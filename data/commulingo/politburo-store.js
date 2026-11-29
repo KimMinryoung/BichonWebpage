@@ -78,7 +78,7 @@ function bodyCareersFor(personId, lang) {
     }).filter(Boolean);
 }
 
-module.exports = { loadBody, spanParts, endText, endRemark, bodyCareersFor };
+module.exports = { loadBody, spanParts, endText, endRemark, PLAIN_ENDS, bodyCareersFor };
 
 // The roster cards of the office index: bodies whose file is present.
 function availableBodies(lang) {

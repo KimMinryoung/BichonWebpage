@@ -1,5 +1,5 @@
 const db = require('../../config/database');
-const { spanParts, endRemark } = require('./politburo-store');
+const { spanParts, endRemark, PLAIN_ENDS } = require('./politburo-store');
 const { loadCommuLingoPeople } = require('./people-store');
 const { localize } = require('./localize');
 const { personLabels, nameColumns } = require('./person-name');
@@ -131,7 +131,9 @@ function buildRoster(data, names, lang, bodyId) {
                 return {
                     ...personCell(key, member || m, names, lang),
                     in: m.in ? dated(IN_KINDS, m.in, lang) : localize(IN_KINDS.re, lang),
-                    out: m.out ? dated(OUT_KINDS, m.out, lang) : '',
+                    // An end the next congress's table already shows (not
+                    // re-elected, body or party dissolved) is left blank.
+                    out: m.out && !PLAIN_ENDS.has(m.out.t) ? dated(OUT_KINDS, m.out, lang) : '',
                     promoted: promotedOn !== null,
                     promotedOn,
                     joinedOn: electedAtCongress(m) ? null : (m.in.d || ''),
