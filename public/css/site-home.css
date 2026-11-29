@@ -46,21 +46,6 @@
     color: color-mix(in srgb, var(--accent-red) 80%, #fff);
 }
 
-@media (max-width: 440px) {
-    .home-hero-inner {
-        grid-template-columns: 1fr;
-        gap: 16px;
-    }
-
-    .home-hero-portrait {
-        justify-self: center;
-    }
-
-    .home-hero h1 {
-        white-space: normal;
-    }
-}
-
 .home-description {
     color: var(--text-secondary);
     font-size: clamp(0.95rem, 0.88rem + 0.25vw, 1.03rem);
@@ -310,6 +295,36 @@ a.home-card:hover::after {
 
     .home-section-header h2 {
         font-size: var(--text-md);
+    }
+}
+@media (max-width: 560px) {
+    .home-hero-inner {
+        grid-template-columns: 96px 1fr;
+        column-gap: 16px;
+        row-gap: 12px;
+    }
+
+    .home-hero-text {
+        display: contents;
+    }
+
+    .home-hero h1 {
+        grid-column: 1 / -1;
+        grid-row: 1;
+        margin-bottom: 0;
+        font-size: min(0.95rem, 4.3vw);
+    }
+
+    .home-hero-portrait {
+        grid-column: 1;
+        grid-row: 2;
+        width: 96px;
+        height: 96px;
+    }
+
+    .home-hero .home-description {
+        grid-column: 2;
+        grid-row: 2;
     }
 }
 .home-page .home-section {

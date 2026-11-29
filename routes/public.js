@@ -141,7 +141,7 @@ router.get('/', async (req, res) => {
             recentHub,
             recentCommuLingo,
             partlyFailed,
-            pageTitle: '사이버-레닌과 비숑의 블로그',
+            pageTitle: res.locals.strings.siteTagline,
             pageDescription: res.locals.strings.siteDescription,
             pagePath: '/',
             jsonLd: seo.graphJsonLd(
@@ -163,7 +163,7 @@ router.get('/', async (req, res) => {
             recentResearch: [],
             recentHub: [],
             recentCommuLingo: [],
-            pageTitle: '사이버-레닌과 비숑의 블로그',
+            pageTitle: res.locals.strings.siteTagline,
             pageDescription: res.locals.strings.siteDescription,
             pagePath: '/',
         });

@@ -28,13 +28,13 @@ async function main() {
     assert.strictEqual(inferLanguage({ headers: { 'accept-language': 'en-US,en;q=0.9' } }), 'en');
 
     const koHead = await renderHead('ko');
-    assert.ok(koHead.includes('<title>Cyber-Lenin</title>'));
-    assert.ok(koHead.includes('국제 정세, 정치경제, 기술 민주주의, AI 주권'));
+    assert.ok(koHead.includes('<title>Cyber-Lenin — 사회주의 운동사 사전·문헌·강좌</title>'));
+    assert.ok(koHead.includes('인물·사건·용어 사전과 번역 문헌, 강좌'));
     assert.ok(koHead.includes('<link rel="canonical" href="https://cyber-lenin.com/">'));
     assert.ok(koHead.includes('hreflang="en" href="https://cyber-lenin.com/en/"'));
 
     const enHead = await renderHead('en');
-    assert.ok(enHead.includes('<title>Cyber-Lenin</title>'));
+    assert.ok(enHead.includes('<title>Cyber-Lenin — Dictionary, Sources and Courses on the History of Socialist Movements</title>'));
     assert.ok(enHead.includes('<link rel="canonical" href="https://cyber-lenin.com/en/">'));
     assert.ok(enHead.includes('hreflang="ko" href="https://cyber-lenin.com/"'));
 
