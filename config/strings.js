@@ -560,7 +560,10 @@ const ko = {
         },
         worldMap: {
             title: '세계 지도',
-            description: '국기를 누르면 그 나라가 직접 연루된 사건, 소속 인물(주요 활동 당시 그 나라에 속했던 인물), 출신 인물(그 나라에 민족적·국가적 뿌리를 둔 인물)을 함께 볼 수 있습니다.',
+            peopleLegend: '인물 구분',
+            citizenshipDef: '주요 활동 당시 그 나라에 속했던 인물',
+            backgroundDef: '그 나라에 민족적·국가적 뿌리를 둔 인물',
+            emptyCountries: '아직 사건·인물이 없는 곳',
             mapLabel: '국가와 지역 지도',
             legend: '지도 범례',
             modern: '현대 국가',
@@ -1318,7 +1321,10 @@ const en = {
         },
         worldMap: {
             title: 'World Map',
-            description: 'Select a flag to see the events it was directly involved in, its citizens (people who belonged to it during their main activity), and people of its origin (people with ethnic or national roots there).',
+            peopleLegend: 'Kinds of people',
+            citizenshipDef: 'people who belonged to the country during their main activity',
+            backgroundDef: 'people with ethnic or national roots there',
+            emptyCountries: 'No events or people yet',
             mapLabel: 'Map of countries and regions',
             legend: 'Map legend',
             modern: 'Present-day country',

@@ -66,9 +66,21 @@
 .commu-world-map-legend i { background: color-mix(in srgb, var(--accent) 62%, transparent); border: 1px solid var(--accent); display: inline-block; height: 12px; width: 20px; }
 .commu-world-map-legend i.is-historical { background: repeating-linear-gradient(135deg, transparent 0 4px, color-mix(in srgb, var(--clr-red) 65%, transparent) 4px 6px); border-color: var(--clr-red); border-style: dashed; }
 .commu-world-map-legend i.is-region { background: color-mix(in srgb, var(--link) 25%, transparent); border-color: var(--link); border-style: dotted; }
+.commu-world-map-terms { display: flex; flex-wrap: wrap; gap: 4px 18px; margin: 8px 0 0; }
+.commu-world-map-terms > div { display: flex; flex-wrap: wrap; font-size: var(--text-meta); gap: 0 7px; }
+.commu-world-map-terms dt { color: var(--text-primary); font-weight: 600; }
+.commu-world-map-terms dd { color: var(--text-secondary); margin: 0; }
 .commu-world-map-note { color: var(--text-muted); font-size: var(--text-meta); line-height: var(--leading-normal); margin: 9px 0 0; }
-.commu-country-groups { display: grid; gap: 1.2rem; }
-.commu-country-grid { display: grid; gap: 0; padding: 1px 0 0 1px; grid-template-columns: repeat(auto-fit, minmax(min(240px, 100%), 1fr)); }
+.commu-country-groups { display: grid; gap: 1.2rem; margin-top: var(--space-5); }
+.commu-country-grid { display: grid; gap: 0; padding: 1px 0 0 1px; grid-template-columns: repeat(auto-fill, minmax(min(240px, 100%), 1fr)); }
+.commu-country-empty { margin-top: var(--space-3); }
+.commu-country-empty > p { color: var(--text-muted); font-size: var(--text-meta); margin: 0 0 var(--space-2); }
+.commu-country-empty:not(:has(.commu-country-card:not([hidden]))) { display: none; }
+.commu-country-grid.is-empty { grid-template-columns: repeat(auto-fill, minmax(min(150px, 50%), 1fr)); }
+.commu-country-card.is-empty { gap: 8px; padding: 6px 10px; }
+.commu-country-card.is-empty .commu-flag { flex-basis: 24px; height: 15px; width: 24px; }
+.commu-country-card.is-empty strong { font-size: var(--text-sm); font-weight: 500; }
+.commu-country-card.is-empty:is(.is-historical, .is-region) { padding-left: 7px; }
 .commu-country-card {
     align-items: center; background: var(--card-bg); border: 1px solid var(--border);
     color: inherit; display: flex; gap: 11px; min-width: 0; padding: 10px 12px; text-decoration: none;

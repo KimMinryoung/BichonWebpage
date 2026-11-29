@@ -19,7 +19,12 @@
                 <span><i class="is-historical"></i><%= copy.historical %></span>
                 <span><i class="is-region"></i><%= copy.region %></span>
             </div>
-            <p class="commu-world-map-note"><%= copy.description %> <%= copy.boundaryNote %></p>
+            <%# What the two people counts on the country buttons below mean. %>
+            <dl class="commu-world-map-terms" aria-label="<%= copy.peopleLegend %>">
+                <div><dt><%= copy.citizenship %></dt><dd><%= copy.citizenshipDef %></dd></div>
+                <div><dt><%= copy.background %></dt><dd><%= copy.backgroundDef %></dd></div>
+            </dl>
+            <p class="commu-world-map-note"><%= copy.boundaryNote %></p>
         </section>
 
         <%- include('../partials/commulingo-dict-search', {
@@ -37,18 +42,40 @@
                     </a>
                 </div>
             </section>
-            <% groups.forEach(function(group) { %>
-            <section class="commu-country-group">
-                <h2><%= group.label %></h2>
-                <div class="commu-country-grid">
-                    <% group.countries.forEach(function(country) { %>
-                    <a class="commu-country-card is-<%= country.kind %>" href="<%= country.href %>"
+            <%
+            // A button names only the counts it has. Places with nothing yet
+            // follow each group as small buttons, so the list is not a wall
+            // of zeros.
+            function countryCounts(country) {
+                return [[copy.events, country.eventCount], [copy.citizenship, country.citizenshipCount], [copy.background, country.originCount]]
+                    .filter(function(part) { return part[1] > 0; })
+                    .map(function(part) { return part[0] + ' ' + part[1]; }).join(' · ');
+            }
+            function countryCard(country, empty) { %>
+                    <a class="commu-country-card is-<%= country.kind %><%= empty ? ' is-empty' : '' %>" href="<%= country.href %>"
                         data-country-code="<%= country.code %>" data-search="<%= country.search %>">
                         <%- flagImg(country.code, country.label) %>
-                        <span><strong><%= country.label %></strong><small><%= copy.events %> <%= country.eventCount %> · <%= copy.citizenship %> <%= country.citizenshipCount %> · <%= copy.background %> <%= country.originCount %></small></span>
+                        <span><strong><%= country.label %></strong><% if (!empty) { %><small><%= countryCounts(country) %></small><% } %></span>
                     </a>
-                    <% }) %>
+            <% }
+            groups.forEach(function(group) {
+                var filled = group.countries.filter(function(country) { return country.totalCount > 0; });
+                var empty = group.countries.filter(function(country) { return !(country.totalCount > 0); }); %>
+            <section class="commu-country-group">
+                <h2><%= group.label %></h2>
+                <% if (filled.length) { %>
+                <div class="commu-country-grid">
+                    <% filled.forEach(function(country) { countryCard(country, false); }) %>
                 </div>
+                <% } %>
+                <% if (empty.length) { %>
+                <div class="commu-country-empty">
+                    <p><%= copy.emptyCountries %></p>
+                    <div class="commu-country-grid is-empty">
+                        <% empty.forEach(function(country) { countryCard(country, true); }) %>
+                    </div>
+                </div>
+                <% } %>
             </section>
             <% }) %>
         </div>
