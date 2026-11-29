@@ -34,16 +34,18 @@ const evidence = [{ field: 'definition', claim: 'c', source, locator: 'p. 1' }];
 const current = { term: { ko: '소비에트', en: 'Soviet' }, blurb: { ko: '', en: '' },
     definition: { ko: '평의회이다. 1905년에 처음 생겼다.', en: 'A council. It first arose in 1905.' }, category: 'concept' };
 
-// Moving the first sentence into the blurb changes nothing said: no evidence.
+// Moving the first sentence into the blurb: no evidence.
 const moved = validateFields({ blurb: { ko: '평의회이다.', en: 'A council.' },
     definition: { ko: '1905년에 처음 생겼다.', en: 'It first arose in 1905.' } }, current, 'update', [source]);
 assert.equal(moved.blurb.ko, '평의회이다.');
 // A one-sentence term: the blurb alone, definition empty.
 validateFields({ blurb: { ko: '평의회이다. 1905년에 처음 생겼다.'.replace('. ', ', '), en: 'A council, first in 1905.' }, definition: { ko: '', en: '' },
     evidence }, current, 'update', [source]);
-// A new blurb sentence is a claim: definition evidence covers it.
-assert.throws(() => validateFields({ blurb: { ko: '혁명 기관이다.', en: 'A revolutionary body.' } }, current, 'update', [source]), /evidence required for definition/);
+// An update that sends the blurb needs no evidence even when the text changes; evidence is still allowed.
+validateFields({ blurb: { ko: '혁명 기관이다.', en: 'A revolutionary body.' } }, current, 'update', [source]);
 validateFields({ blurb: { ko: '혁명 기관이다.', en: 'A revolutionary body.' }, evidence }, current, 'update', [source]);
+// Without a blurb, a changed definition needs evidence as before.
+assert.throws(() => validateFields({ definition: { ko: '혁명 기관이다.', en: 'A revolutionary body.' } }, current, 'update', [source]), /evidence required for definition/);
 // Both languages or neither; the event checks apply.
 assert.throws(() => validateFields({ blurb: { ko: '평의회이다.', en: '' }, evidence }, current, 'update', [source]), /both languages or neither/);
 assert.throws(() => validateFields({ blurb: { ko: '평의회이다?', en: 'A council?' }, evidence }, current, 'update', [source]), /question/);
