@@ -79,3 +79,7 @@ ru.wikipedia 목록·인물 정보상자, knowbysight.info(Справочник 
 - `dprk-leadership`(조선민주주의인민공화국 최고 지도자, 1948–, `country` north-korea). 비숑 요청 「직책 표에 조선민주주의인민공화국 지도자 계보도 넣자」. 직책과 묶음 하나(`dprk`)는 데이터 SQL `scripts/migrations/data/dprk-leadership-office-20261128.sql`(gitignore, R2 보관), 행 3개(김일성 1948.9.9–1994.7.8, 김정일 1994.7.8–2011.12.17, 김정은 2011.12.17–)는 MCP `editorial_batch` office_row create로 넣었다. 세 행 모두 카드에 이어져 있다.
 - 행의 `body`는 재임 기간의 대표 직함(당 최고직과 국가 최고직), 직함 변천은 묶음 설명과 `note`에 적었다. 명목상 국가원수(최고인민회의 상임위원장 김영남 등)와 내각 총리는 넣지 않았다.
 - 출처: 영어 위키백과 Kim Il Sung(1948년 9월 9일 수상), Kim Jong Il(1997년 10월 8일 총비서, 2011년 12월 17일 사망), Kim Jong Un, Supreme Leader (North Korean title).
+
+## 인물 페이지의 직책 계보 칸 (2026-11-29)
+- 비숑 요청: 「직책으로 보기」 입구가 적어, 직책 페이지에 실린 인물의 페이지에서 그 직책 페이지로 가게 한다. 인물 페이지는 정치국·서기국·조직국 칸 뒤에 직책마다 칸 하나(「<직책> 직책 계보」)를 둔다. 제목이 직책 페이지로 가는 링크이고, 그 인물의 가장 이른 행이 든 부문(`#track-<id>`)이 열린다. 칸 안은 그 인물의 행(직함·기간)을 시작일 순으로 적는다. 비고(`note`)는 싣지 않는다.
+- 나라를 가리지 않고 모든 직책 행에서 나온다(`people-standard.js` `officeCareersFor`, 행 → `person.institutionRoles[].trackAnchor`). 데이터는 따로 두지 않으므로 직책 행을 고치면 따라 바뀐다. 「주요 활동과 소속」의 직책 줄(`attachOfficeRows`)은 그대로다.

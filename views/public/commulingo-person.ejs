@@ -100,7 +100,7 @@
         <section class="commu-person-detail-section commu-person-politburo" aria-labelledby="body-<%= career.bodyId %>">
             <h2 id="body-<%= career.bodyId %>"><a class="commu-topic-link" href="<%= career.href %>"><%= career.title %></a></h2>
             <ul class="commu-person-politburo-stints">
-                <% career.parts.forEach(function(part) { %><li><%= part %></li><% }) %>
+                <% career.parts.forEach(function(part) { %><% if (typeof part === 'string') { %><li><%= part %></li><% } else { %><li class="is-post"><%= part.label %> <span class="commu-person-politburo-years"><%= part.years %></span></li><% } %><% }) %>
             </ul>
             <% if (career.note) { %><p class="commu-person-politburo-note"><%= career.note %></p><% } %>
         </section>

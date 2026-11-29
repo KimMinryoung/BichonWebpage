@@ -2385,6 +2385,9 @@ a.commu-dict-chip:hover { text-decoration: none; }
     white-space: nowrap;
 }
 
+.commu-person-politburo-stints li.is-post { white-space: normal; }
+.commu-person-politburo-years { white-space: nowrap; }
+
 .commu-person-politburo-note {
     color: var(--text-muted);
     font-size: var(--text-sm);

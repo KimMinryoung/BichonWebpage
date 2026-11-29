@@ -20,6 +20,7 @@ const { otherNames } = require('../data/commulingo/person-other-names');
 const { hasFlag, flagLabel } = require('../data/commulingo/flag-icons');
 const { getReportsForPerson, getReportsForTopic } = require('../services/report-mentions');
 const { loadStandardizedPeople, peopleShellFor } = require('../data/commulingo/people-view');
+const { officeCareersFor } = require('../data/commulingo/people-standard');
 
 // The people dictionary: shell + card fragments, office /
 // role / nationality hubs, and the person page. Mounted by routes/commulingo.js.
@@ -309,10 +310,11 @@ router.get('/people/:personId', async (req, res) => {
         }));
         // Central Committee body careers (Politburo, Secretariat, Orgburo), when
         // the person sat on them (the rosters are keyed by dictionary person id).
-        // One box each between the career timeline and the related events.
+        // One box each between the career timeline and the related events,
+        // followed by one per office page that lists the person.
         let bodyCareers = [];
         try {
-            bodyCareers = bodyCareersFor(personId, lang);
+            bodyCareers = [...bodyCareersFor(personId, lang), ...officeCareersFor(person, lang)];
         } catch (e) {
             console.error('commulingo person party body boxes:', e);
         }

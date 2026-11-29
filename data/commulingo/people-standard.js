@@ -480,6 +480,31 @@ function lineageStructures(step, rows, lang, peopleById = {}) {
     }));
 }
 
+// The person-page boxes for the office pages a person is listed on, one per
+// office in display order: the posts in time order under a heading that opens
+// the office page at the section of the earliest post. Same shape as the
+// Central Committee body boxes (politburo-store.js bodyCareersFor).
+function officeCareersFor(person, lang) {
+    const byOffice = new Map();
+    (person.institutionRoles || []).forEach(role => {
+        if (!byOffice.has(role.officeId)) byOffice.set(role.officeId, []);
+        byOffice.get(role.officeId).push(role);
+    });
+    return [...byOffice].map(([officeId, roles]) => {
+        const ordered = roles.map((role, index) => [role, index])
+            .sort(([a, i], [b, j]) => periodKey(a.period).reduce((d, part, k) => d || part - periodKey(b.period)[k], 0) || i - j)
+            .map(([role]) => role);
+        return {
+            bodyId: `office-${officeId}`,
+            title: lang === 'en' ? `Offices: ${ordered[0].officeTitle}` : `${ordered[0].officeTitle} 직책 계보`,
+            href: `/commulingo/offices/${officeId}${ordered[0].trackAnchor ? '#' + ordered[0].trackAnchor : ''}`,
+            // A title may wrap on a narrow screen; its dates stay on one line.
+            parts: ordered.map(role => ({ label: role.role, years: role.years })),
+            note: '',
+        };
+    });
+}
+
 function normalizeCommuLingoPeople(data, options = {}) {
     const lang = options.lang || 'ko';
     const sceneIndex = buildSceneIndex(options.catalog, lang);
@@ -531,6 +556,12 @@ function normalizeCommuLingoPeople(data, options = {}) {
         return (aIndex === -1 ? 999 : aIndex) - (bIndex === -1 ? 999 : bIndex);
     });
     const rolesByPersonId = {};
+    // The office page's section of each row (#track-<id>, or its index when
+    // the track has no id), so a person page can open the right one.
+    const trackAnchors = {};
+    offices.forEach(office => {
+        trackAnchors[office.id] = new Map(office.tracks.flatMap((track, index) => track.rows.map(row => [row, `track-${track.id || index}`])));
+    });
     offices.forEach(office => {
         office.rows.forEach(row => {
             if (!row.personId) return;
@@ -538,6 +569,7 @@ function normalizeCommuLingoPeople(data, options = {}) {
             rolesByPersonId[row.personId].push({
                 officeId: office.id,
                 officeTitle: office.title,
+                trackAnchor: trackAnchors[office.id].get(row) || '',
                 period: row.period,
                 years: row.years,
                 role: row.role,
@@ -622,4 +654,5 @@ module.exports = {
     parsePeriod,
     normalizeFateLabel,
     normalizeCommuLingoPeople,
+    officeCareersFor,
 };
