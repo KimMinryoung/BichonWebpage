@@ -24,7 +24,7 @@
                 <% office.lineage.forEach(function(step) { %>
                 <li class="commu-lineage-step">
                     <div class="commu-lineage-node">
-                        <strong><% if (step.termHref) { %><a href="<%= step.termHref %>"><%= step.name %></a><% } else { %><%= step.name %><% } %></strong>
+                        <strong><% if (step.termHref) { %><a class="commu-topic-link" href="<%= step.termHref %>"><%= step.name %></a><% } else { %><%= step.name %><% } %></strong>
                         <span class="commu-office-years"><%= step.period %></span>
                     </div>
                     <p><%= step.body %></p>
@@ -57,50 +57,66 @@
         </section>
         <% } %>
 
-        <% var officeRow = function(row) { %>
+        <%# One holder per row: dates, name, then the post and a short remark.
+            A post every row of the list shares is said once, beside the
+            list's heading (commonBody), not on each row. %>
+        <% var commonBody = function(rows) {
+            var first = rows.length ? rows[0].body : '';
+            return first && rows.every(function(row) { return row.body === first; }) ? first : '';
+        }; %>
+        <% var officeRow = function(row, shared) { %>
                 <li>
                     <<%= row.personId ? 'a' : 'div' %> class="commu-office-row"<% if (row.personId) { %> href="/commulingo/people/<%= row.personId %>"<% } %>>
                         <span class="commu-office-years"><%= row.years %></span>
                         <span class="commu-office-main">
                             <strong><%= row.displayName || row.name %></strong>
-                            <small><%= row.body %></small>
-                            <% if (row.note) { %><em><%= row.note %></em><% } %>
+                            <% if ((row.body && row.body !== shared) || row.note) { %><span class="commu-office-detail"><% if (row.body && row.body !== shared) { %><small><%= row.body %></small><% } %><% if (row.note) { %><em><%= row.note %></em><% } %></span><% } %>
                         </span>
                     </<%= row.personId ? 'a' : 'div' %>>
                 </li>
         <% }; %>
         <% var trackPicker = office.trackDisplay === 'numbered' || (office.trackDisplay === 'picker' && office.tracks.length > 1) || (office.trackDisplay === 'auto' && office.tracks.length > 2); var trackNumbers = office.trackDisplay === 'numbered'; %>
         <% if (trackPicker) { %>
-        <% var trackButton = function(track, index, number) { %>
-                <button type="button" class="commu-office-track-option" data-office-track="<%= index %>" aria-pressed="false"><% if (number) { %><span class="commu-office-track-number"><%= number %></span><% } %><%= track.title || strings.commuLingoViews.office.leadershipTimeline %></button>
+        <%# The line picker is a table of buttons like the office index's: the
+            years a title ends with (or the line's number) on the meta line,
+            the name under it; the leading posts keep a row of their own. %>
+        <% var trackButton = function(track, index, number) {
+            var cut = /^(.*\S)\s*\(([^()]*\d[^()]*)\)$/.exec(track.title || '');
+            var name = cut ? cut[1] : (track.title || strings.commuLingoViews.office.leadershipTimeline); %>
+                <li><button type="button" class="commu-people-era-cell commu-office-track-option" data-office-track="<%= index %>" aria-pressed="false">
+                    <% if (number || cut) { %><span class="commu-people-era-meta"><span class="commu-people-range"><%= number || cut[2] %></span></span><% } %>
+                    <strong><%= name %></strong>
+                </button></li>
         <% }; %>
-        <div class="commu-office-track-picker" role="group" aria-label="<%= strings.commuLingoViews.office.trackPicker %>" hidden>
+        <div class="commu-people-table commu-office-track-picker" role="group" aria-label="<%= strings.commuLingoViews.office.trackPicker %>" hidden>
             <% if (office.tracks.some(function(track) { return track.lead; })) { %>
-            <div class="commu-office-track-row commu-office-track-lead">
+            <ul class="commu-people-era-cells is-wrap commu-office-track-lead">
                 <% office.tracks.forEach(function(track, index) { if (track.lead) trackButton(track, index); }) %>
-            </div>
+            </ul>
             <% } %>
-            <div class="commu-office-track-row">
+            <ul class="commu-people-era-cells is-wrap">
                 <% var trackNumber = 0; office.tracks.forEach(function(track, index) { if (!track.lead) trackButton(track, index, trackNumbers ? ++trackNumber : 0); }) %>
-            </div>
+            </ul>
         </div>
         <% } %>
-        <% office.tracks.forEach(function(track, index) { var columns = track.columns; %>
+        <% office.tracks.forEach(function(track, index) { var columns = track.columns;
+            var loose = columns ? columns.loose : track.rows; var looseBody = commonBody(loose); %>
         <section class="commu-hub-section" id="track-<%= track.id || index %>" aria-labelledby="office-track-<%= index %>"<% if (trackPicker) { %> data-office-track-panel="<%= index %>"<% } %>>
-            <h2 id="office-track-<%= index %>"><%= track.title || strings.commuLingoViews.office.leadershipTimeline %></h2>
-            <% if (!columns || columns.loose.length) { %>
+            <h2 id="office-track-<%= index %>"><%= track.title || strings.commuLingoViews.office.leadershipTimeline %><% if (looseBody && looseBody !== track.title) { %> <span class="commu-office-shared-post"><%= looseBody %></span><% } %></h2>
+            <% if (loose.length) { %>
             <ol class="commu-office-rows commu-hub-office-rows">
-                <% (columns ? columns.loose : track.rows).forEach(officeRow) %>
+                <% loose.forEach(function(row) { officeRow(row, looseBody); }) %>
             </ol>
             <% } %>
-            <% if (columns) { %>
+            <% if (columns) { var seatBody = {};
+                ['state', 'government'].forEach(function(seat) { seatBody[seat] = commonBody(track.rows.filter(function(row) { return row.seat === seat; })); }); %>
             <div class="commu-office-seats">
-                <div class="commu-office-seats-head" aria-hidden="true"><span><%= strings.commuLingoViews.office.seatState %></span><span><%= strings.commuLingoViews.office.seatGovernment %></span></div>
+                <div class="commu-office-seats-head" aria-hidden="true"><span><%= strings.commuLingoViews.office.seatState %><% if (seatBody.state) { %> · <%= seatBody.state %><% } %></span><span><%= strings.commuLingoViews.office.seatGovernment %><% if (seatBody.government) { %> · <%= seatBody.government %><% } %></span></div>
                 <table class="commu-office-seat-grid">
                     <% columns.lines.forEach(function(line) { %>
                     <tr>
                         <% ['state', 'government'].forEach(function(seat) { var cell = line[seat]; if (!cell) return; %>
-                        <td class="commu-office-seat-<%= seat %>"<% if (cell.span > 1) { %> rowspan="<%= cell.span %>"<% } %>><% if (cell.rows.length) { %><ol class="commu-office-rows" aria-label="<%= seat === 'state' ? strings.commuLingoViews.office.seatState : strings.commuLingoViews.office.seatGovernment %>"><% cell.rows.forEach(officeRow) %></ol><% } %></td>
+                        <td class="commu-office-seat-<%= seat %>"<% if (cell.span > 1) { %> rowspan="<%= cell.span %>"<% } %>><% if (cell.rows.length) { %><ol class="commu-office-rows" aria-label="<%= seat === 'state' ? strings.commuLingoViews.office.seatState : strings.commuLingoViews.office.seatGovernment %>"><% cell.rows.forEach(function(row) { officeRow(row, seatBody[seat]); }) %></ol><% } %></td>
                         <% }) %>
                     </tr>
                     <% }) %>

@@ -1,12 +1,15 @@
-<%# Shared office/roster overview. Locals: title, range, description, peopleHref, glossary (optional glossary links). %>
-<header class="ui-card commu-office-head">
-    <<%= peopleHref ? 'a' : 'div' %> class="commu-office-head-row"<% if (peopleHref) { %> href="<%= peopleHref %>"<% } %>>
+<%# Shared head of the office index, an office page and a roster page: the
+    title and its explanation straight on the page, no box. Locals: title,
+    range, description, peopleHref (the people of this office, optional),
+    glossary (optional glossary links). %>
+<header class="commu-office-head">
+    <div class="commu-office-head-row">
         <div class="commu-office-head-title">
             <% if (range) { %><span class="commu-office-range"><%= range %></span><% } %>
             <h1><%= title %></h1>
         </div>
-        <% if (peopleHref) { %><span class="commu-office-head-link"><%= lang === 'en' ? 'People →' : '인물 목록 →' %></span><% } %>
-    </<%= peopleHref ? 'a' : 'div' %>>
+        <% if (peopleHref) { %><a class="btn btn-small" href="<%= peopleHref %>"><%= lang === 'en' ? 'People' : '인물 목록' %></a><% } %>
+    </div>
     <% if (description) { %><p class="commu-office-head-description"><%= description %></p><% } %>
     <%- include('commulingo-glossary-chips', { links: locals.glossary || [], className: 'commu-office-head-glossary' }) %>
 </header>
