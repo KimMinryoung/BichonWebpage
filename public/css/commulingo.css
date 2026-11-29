@@ -2845,8 +2845,11 @@ details.commu-dc-option-note[open] summary { margin-bottom: 6px; }
 .commu-office-entry:hover .commu-office-entry-arrow { color: var(--text-primary); }
 .commu-office-entry:focus-visible { outline: 2px solid var(--accent-line); outline-offset: -2px; }
 
-/* The offices page: one titled group per field (commulingo_offices.section). */
-.commu-office-country + .commu-office-country { margin-top: var(--space-6); }
+/* The offices page: a table of country buttons, then the chosen country's
+   table (the people landing's .commu-people-table). With the picker on
+   (.is-picking, set by the page script) the country heading is read out but
+   not drawn: the pressed button names the country. */
+.commu-office-index .commu-office-country { margin-top: var(--space-5); scroll-margin-top: 4.5rem; }
 .commu-office-country-head {
     display: flex; align-items: center; gap: var(--space-2);
     padding-inline: var(--content-inset);
@@ -2854,16 +2857,26 @@ details.commu-dc-option-note[open] summary { margin-bottom: 6px; }
     font-size: var(--text-xl);
 }
 .commu-office-country-head .commu-flag { width: 24px; height: auto; }
-.commu-office-section { margin-top: var(--space-5); }
-.commu-office-section :is(h2, h3)[id] { scroll-margin-top: 4.5rem; }
-.commu-office-country-head + .commu-office-section { margin-top: 0; }
-.commu-office-section :is(h2, h3) {
-    padding-inline: var(--content-inset);
-    color: var(--text-primary);
-    font-size: var(--text-lg);
-    font-weight: var(--weight-heading);
-    margin: 0 0 var(--space-3);
+.commu-office-index.is-picking .commu-office-country { margin-top: var(--space-4); }
+.commu-office-index.is-picking .commu-office-country-head {
+    position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0; overflow: hidden; clip-path: inset(50%); white-space: nowrap;
 }
+.commu-office-country .commu-people-era-region[id] { scroll-margin-top: 4.5rem; }
+.commu-people-era-cell[aria-pressed="true"] { background: var(--accent); color: var(--clr-cream); }
+.commu-people-era-cell[aria-pressed="true"] .commu-people-range { color: color-mix(in srgb, var(--clr-cream) 72%, var(--accent)); }
+/* A lineage with many tracks: the cells wrap, each row filling the width. */
+.commu-people-era-cells.is-wrap { display: flex; flex-wrap: wrap; }
+.commu-people-era-cells.is-wrap > li { flex: 1 1 9.5rem; }
+/* Another country's lineage: the row over its track cells is the link. */
+.commu-office-table-head {
+    display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: baseline; gap: var(--space-3);
+    padding: 10px 12px; background: var(--card-bg); color: var(--text-primary); text-decoration: none;
+}
+.commu-office-table-head strong { font-size: var(--text-base); line-height: var(--leading-snug); }
+.commu-office-table-head:hover { background: var(--bg-surface-hover); color: var(--text-primary); text-decoration: none; }
+.commu-office-table-head:hover .commu-office-entry-arrow { color: var(--text-primary); }
+.commu-office-table-head:focus-visible { outline: 2px solid var(--focus-ring); outline-offset: -2px; }
+.commu-office-section-glossary { margin-top: var(--space-3); }
 
 .commu-office-card {
     background: var(--card-bg);
@@ -3374,6 +3387,7 @@ button.commu-people-era-cell { width: 100%; font: inherit; text-align: start; cu
     .commu-people-table { border-left: 0; border-right: 0; }
     .commu-people-era-region,
     .commu-people-era-cell,
+    .commu-office-table-head,
     .commu-people-table-all { padding-inline: var(--content-inset); }
     .commu-people-era-cells { grid-auto-flow: row; grid-template-columns: repeat(2, minmax(0, 1fr)); }
     .commu-people-era-cells > li:last-child:nth-child(odd) { grid-column: 1 / -1; }
@@ -4583,7 +4597,7 @@ a.commu-office-head-row:focus-visible { outline: 2px solid var(--accent-line); o
 .commu-glossary-chips { display: flex; align-items: baseline; gap: var(--space-2) var(--space-4); }
 .commu-glossary-chips-label { flex: 0 0 auto; color: var(--text-muted); font-size: var(--text-sm); }
 .commu-office-head-glossary { padding: var(--space-3) var(--content-inset); border-top: 1px solid var(--border); }
-.commu-office-section-glossary { margin-bottom: var(--space-3); padding-inline: var(--content-inset); }
+.commu-office-section-glossary { padding-inline: var(--content-inset); }
 
 .commu-role-hub-head {
     align-items: center;
