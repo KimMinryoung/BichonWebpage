@@ -58,10 +58,10 @@
                 <strong><%= title %></strong>
             </a></li>
 <% } %>
-<div class="commu-people-table commu-office-country-picker" role="group" aria-label="<%= strings.commuLingoViews.office.countryPicker %>" hidden>
+<div class="commu-people-table commu-office-country-picker" data-picker data-picker-alias="country-" role="group" aria-label="<%= strings.commuLingoViews.office.countryPicker %>" hidden>
     <ul class="commu-people-era-cells">
     <% shown.forEach(function(country) { %>
-        <li><button type="button" class="commu-people-era-cell" data-office-country="<%= country.code %>" aria-pressed="false">
+        <li><button type="button" class="commu-people-era-cell" data-pick="<%= country.code %>" aria-pressed="false">
             <span class="commu-people-era-meta is-flagged"><%- flagImg(country.code, '') %><span class="commu-people-range"><%= span(country.own.map(function(office) { return office.range; }).concat(country.soviet ? bodies.map(function(body) { return body.range; }) : [])) %></span></span>
             <strong><%= country.label %></strong>
         </button></li>
@@ -69,7 +69,7 @@
     </ul>
 </div>
 <% shown.forEach(function(country) { %>
-<section class="commu-office-country" id="office-country-<%= country.code %>" data-office-country-panel="<%= country.code %>" aria-labelledby="office-country-head-<%= country.code %>">
+<section class="commu-office-country" id="office-country-<%= country.code %>" data-pick-panel="<%= country.code %>" aria-labelledby="office-country-head-<%= country.code %>">
     <h2 id="office-country-head-<%= country.code %>" class="commu-office-country-head"><%- flagImg(country.code, country.label) %><span><%= country.label %></span></h2>
     <div class="commu-people-table">
 <% if (country.soviet) { %>
@@ -117,39 +117,5 @@
 <% } %>
 </section>
 <% }) %>
-<script>
-(function () {
-    var index = document.querySelector('.commu-office-index');
-    var picker = index && index.querySelector('.commu-office-country-picker');
-    if (!picker) return;
-    var buttons = picker.querySelectorAll('[data-office-country]');
-    var panels = index.querySelectorAll('[data-office-country-panel]');
-    function show(code) {
-        buttons.forEach(function (b) { b.setAttribute('aria-pressed', b.dataset.officeCountry === code ? 'true' : 'false'); });
-        panels.forEach(function (p) { p.hidden = p.dataset.officeCountryPanel !== code; });
-    }
-    // The address may name a country (#country-japan, no element has that id
-    // so the page stays at the picker) or something inside one
-    // (#office-section-party): open that country and go there.
-    function fromHash() {
-        var name = location.hash.length > 1 ? decodeURIComponent(location.hash.slice(1)) : '';
-        var target = name ? document.getElementById(name.replace(/^country-/, 'office-country-')) : null;
-        var panel = target && target.closest('[data-office-country-panel]');
-        if (!panel) return false;
-        show(panel.dataset.officeCountryPanel);
-        if (target !== panel) target.scrollIntoView();
-        return true;
-    }
-    picker.hidden = false;
-    index.classList.add('is-picking');
-    if (!fromHash()) show(buttons[0].dataset.officeCountry);
-    buttons.forEach(function (b) {
-        b.addEventListener('click', function () {
-            show(b.dataset.officeCountry);
-            history.replaceState(null, '', '#country-' + b.dataset.officeCountry);
-        });
-    });
-    window.addEventListener('hashchange', fromHash);
-})();
-</script>
+<%- include('commulingo-panel-picker-script') %>
 <% } %>

@@ -1,0 +1,49 @@
+<%# One picker for the office pages: a table of buttons ([data-picker] holding
+    [data-pick="key"]) that shows one panel ([data-pick-panel="key"]) at a
+    time. Without JavaScript the picker stays hidden and every panel shows.
+    The address names the open panel: its id (#track-prc), an element inside
+    it (#office-section-party, which is also scrolled to), or, when the picker
+    sets data-picker-alias="country-", that alias and the key (#country-japan:
+    no element has that id, so the page stays at the picker). The first panel
+    opens when the address names none. The element marked [data-picker-scope]
+    gets .is-picking while the picker is on. %>
+<script>
+(function () {
+    var picker = document.querySelector('[data-picker]');
+    if (!picker) return;
+    var buttons = picker.querySelectorAll('[data-pick]');
+    var panels = document.querySelectorAll('[data-pick-panel]');
+    var alias = picker.dataset.pickerAlias || '';
+    if (!buttons.length) return;
+    function panelOf(key) {
+        for (var i = 0; i < panels.length; i++) if (panels[i].dataset.pickPanel === key) return panels[i];
+        return null;
+    }
+    function show(key) {
+        buttons.forEach(function (b) { b.setAttribute('aria-pressed', b.dataset.pick === key ? 'true' : 'false'); });
+        panels.forEach(function (p) { p.hidden = p.dataset.pickPanel !== key; });
+    }
+    function fromHash() {
+        var name = location.hash.length > 1 ? decodeURIComponent(location.hash.slice(1)) : '';
+        if (!name) return false;
+        var target = alias && name.indexOf(alias) === 0 ? panelOf(name.slice(alias.length)) : document.getElementById(name);
+        var panel = target && target.closest('[data-pick-panel]');
+        if (!panel) return false;
+        show(panel.dataset.pickPanel);
+        if (target !== panel) target.scrollIntoView();
+        return true;
+    }
+    picker.hidden = false;
+    var scope = picker.closest('[data-picker-scope]');
+    if (scope) scope.classList.add('is-picking');
+    if (!fromHash()) show(buttons[0].dataset.pick);
+    buttons.forEach(function (b) {
+        b.addEventListener('click', function () {
+            var panel = panelOf(b.dataset.pick);
+            show(b.dataset.pick);
+            if (panel) history.replaceState(null, '', '#' + (alias ? alias + b.dataset.pick : panel.id));
+        });
+    });
+    window.addEventListener('hashchange', fromHash);
+})();
+</script>

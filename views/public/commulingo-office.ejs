@@ -83,12 +83,12 @@
         <% var trackButton = function(track, index, number) {
             var cut = /^(.*\S)\s*\(([^()]*\d[^()]*)\)$/.exec(track.title || '');
             var name = cut ? cut[1] : (track.title || strings.commuLingoViews.office.leadershipTimeline); %>
-                <li><button type="button" class="commu-people-era-cell commu-office-track-option" data-office-track="<%= index %>" aria-pressed="false">
+                <li><button type="button" class="commu-people-era-cell commu-office-track-option" data-pick="<%= index %>" aria-pressed="false">
                     <% if (number || cut) { %><span class="commu-people-era-meta"><span class="commu-people-range"><%= number || cut[2] %></span></span><% } %>
                     <strong><%= name %></strong>
                 </button></li>
         <% }; %>
-        <div class="commu-people-table commu-office-track-picker" role="group" aria-label="<%= strings.commuLingoViews.office.trackPicker %>" hidden>
+        <div class="commu-people-table commu-office-track-picker" data-picker role="group" aria-label="<%= strings.commuLingoViews.office.trackPicker %>" hidden>
             <% if (office.tracks.some(function(track) { return track.lead; })) { %>
             <ul class="commu-people-era-cells is-wrap commu-office-track-lead">
                 <% office.tracks.forEach(function(track, index) { if (track.lead) trackButton(track, index); }) %>
@@ -101,7 +101,7 @@
         <% } %>
         <% office.tracks.forEach(function(track, index) { var columns = track.columns;
             var loose = columns ? columns.loose : track.rows; var looseBody = commonBody(loose); %>
-        <section class="commu-hub-section" id="track-<%= track.id || index %>" aria-labelledby="office-track-<%= index %>"<% if (trackPicker) { %> data-office-track-panel="<%= index %>"<% } %>>
+        <section class="commu-hub-section" id="track-<%= track.id || index %>" aria-labelledby="office-track-<%= index %>"<% if (trackPicker) { %> data-pick-panel="<%= index %>"<% } %>>
             <h2 id="office-track-<%= index %>"><%= track.title || strings.commuLingoViews.office.leadershipTimeline %><% if (looseBody && looseBody !== track.title) { %> <span class="commu-office-shared-post"><%= looseBody %></span><% } %></h2>
             <% if (loose.length) { %>
             <ol class="commu-office-rows commu-hub-office-rows">
@@ -125,29 +125,7 @@
             <% } %>
         </section>
         <% }) %>
-        <% if (trackPicker) { %>
-        <script>
-        (function () {
-            var picker = document.querySelector('.commu-office-track-picker');
-            var buttons = picker.querySelectorAll('[data-office-track]');
-            var panels = document.querySelectorAll('[data-office-track-panel]');
-            function show(index, scroll) {
-                buttons.forEach(function (b) { var on = b.dataset.officeTrack === index; b.classList.toggle('is-active', on); b.setAttribute('aria-pressed', on ? 'true' : 'false'); });
-                panels.forEach(function (p) { p.hidden = p.dataset.officeTrackPanel !== index; });
-                var panel = document.querySelector('[data-office-track-panel="' + index + '"]');
-                if (scroll && panel) history.replaceState(null, '', '#' + panel.id);
-            }
-            var start = '0';
-            if (location.hash) {
-                var target = document.getElementById(decodeURIComponent(location.hash.slice(1)));
-                if (target && target.dataset.officeTrackPanel) start = target.dataset.officeTrackPanel;
-            }
-            picker.hidden = false;
-            show(start, false);
-            buttons.forEach(function (b) { b.addEventListener('click', function () { show(b.dataset.officeTrack, true); }); });
-        })();
-        </script>
-        <% } %>
+        <% if (trackPicker) { %><%- include('../partials/commulingo-panel-picker-script') %><% } %>
 
         <% if (typeof relatedReports !== 'undefined' && relatedReports && relatedReports.length) { %>
         <section class="commu-hub-section" aria-labelledby="related-reports">

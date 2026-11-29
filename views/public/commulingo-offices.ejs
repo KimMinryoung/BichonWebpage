@@ -16,7 +16,7 @@
 
         <%- include('../partials/commulingo-office-head', { title: strings.commuLingoViews.office.lineages, range: '', description: strings.commuLingoViews.office.lineagesIntro, peopleHref: '' }) %>
 
-        <div class="commu-office-index">
+        <div class="commu-office-index" data-picker-scope>
             <%- include('../partials/commulingo-office-index', { bodies: bodies, offices: offices, countries: countries, sectionTitles: strings.commuLingoViews.office.sections, rosterGlossary: rosterGlossary, sovietTitle: sovietTitle }) %>
         </div>
     </main>

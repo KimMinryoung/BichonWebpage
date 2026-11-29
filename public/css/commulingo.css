@@ -7121,65 +7121,16 @@ a:hover .gen-node-linked rect, a:focus-visible .gen-node-linked rect { stroke: v
     margin: 10px 4px 0;
 }
 
-.commu-politburo-scroll {
-    margin: 8px 0 14px;
-    overflow-x: auto;
-}
-
-.commu-politburo-table {
-    border-collapse: collapse;
-    font-size: var(--text-base);
-    width: 100%;
-}
-
-.commu-politburo-table th,
-.commu-politburo-table td {
-    border-bottom: 1px solid color-mix(in srgb, var(--border) 25%, transparent);
-    padding: 6px 9px;
-    text-align: left;
-    vertical-align: top;
-    word-break: normal;
-}
-
-/* Only the name column stays on one line; tenure and notes wrap, so the
-   table fits the shell width and the scroll wrapper is a fallback. */
-.commu-politburo-table td:first-child {
-    font-weight: 600;
-    white-space: nowrap;
-}
-
-.commu-politburo-table td:first-child a {
-    color: var(--text-primary);
-}
-
-.commu-politburo-table td:last-child {
-    color: var(--text-muted);
-    min-width: 10em;
-}
-
-/* One stint ("정위원 1919.03–1924.01") per line; digits line up. */
-.commu-politburo-stint {
-    display: block;
-    font-variant-numeric: tabular-nums;
-    white-space: nowrap;
-}
-
-/* Congress tables: full members on a red wash, candidates on a neutral
-   one; a candidate promoted mid-term takes the full-member wash. */
-.commu-politburo-table.is-full tbody tr,
-.commu-politburo-table.is-candidates tbody tr.is-promoted {
-    background: color-mix(in srgb, var(--accent-red) 14%, transparent);
-}
-
-.commu-politburo-table.is-candidates tbody tr {
-    background: color-mix(in srgb, var(--text-muted) 7%, transparent);
-}
-
-.commu-politburo-table th {
-    border-bottom-color: color-mix(in srgb, var(--border) 60%, transparent);
-    color: var(--text-muted);
-    font-size: var(--text-meta);
-    font-weight: 600;
+/* Roster tables use the office pages' holder rows (.commu-hub-office-rows):
+   the dated column holds the stints (or how the member entered), one a line. */
+.commu-roster-rows { margin: 8px 0 14px; }
+.commu-roster-rows .commu-office-row { grid-template-columns: 13rem minmax(0, 1fr); }
+.commu-roster-stint { display: block; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.commu-roster-rows.is-full li,
+.commu-roster-rows.is-candidates li.is-promoted { background: color-mix(in srgb, var(--accent-red) 14%, transparent); }
+.commu-roster-rows.is-candidates li { background: color-mix(in srgb, var(--text-muted) 7%, transparent); }
+@media (max-width: 540px) {
+    .commu-roster-rows .commu-office-row { grid-template-columns: 1fr; }
 }
 
 .commu-politburo-unlinked {

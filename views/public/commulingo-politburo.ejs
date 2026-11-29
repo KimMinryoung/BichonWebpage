@@ -13,6 +13,20 @@
             dictJump: 'people' }) %>
         <%- include('../partials/commulingo-office-head', { title: body.title, range: body.range, description: intro, peopleHref: '', glossary: glossary }) %>
 
+        <%# One member per row, in the office pages' row form: the row is the
+            link to the person. `lead` is the dated column (the stints, or how
+            the member entered at a congress), `remark` the quiet tail. %>
+        <% var rosterRow = function(row, lead, remark, promoted) { %>
+                    <li<% if (promoted) { %> class="is-promoted"<% } %>>
+                        <<%= row.href ? 'a' : 'div' %> class="commu-office-row"<% if (row.href) { %> href="<%= row.href %>"<% } %>>
+                            <span class="commu-office-years"><% lead.forEach(function(part) { %><span class="commu-roster-stint"><%= part %></span><% }) %></span>
+                            <span class="commu-office-main">
+                                <strong<% if (!row.href) { %> class="commu-politburo-unlinked"<% } %>><%= row.name %></strong>
+                                <% if (remark) { %><span class="commu-office-detail"><em><%= remark %></em></span><% } %>
+                            </span>
+                        </<%= row.href ? 'a' : 'div' %>>
+                    </li>
+        <% }; %>
         <% var hasCand = timeline.rows.some(function(row) { return row.bars.some(function(bar) { return bar.kind === 'cand'; }); }); %>
         <section class="commu-politburo-section" aria-labelledby="tenure-chart-title">
             <div class="commu-tenure-headline">
@@ -61,26 +75,9 @@
                     <span class="commu-politburo-preview"><%= era.rows.slice(0, 4).map(function(row) { return row.name; }).join(', ') %><%= era.rows.length > 4 ? (en ? ' …' : ' 외') : '' %></span>
                 </summary>
                 <p class="commu-politburo-era-intro"><%= era.intro %></p>
-                <div class="commu-politburo-scroll">
-                    <table class="commu-politburo-table">
-                        <thead>
-                            <tr>
-                                <th scope="col"><%= strings.commuLingoViews.politburo.person %></th>
-                                <th scope="col"><%= strings.commuLingoViews.politburo.tenure %></th>
-                                <th scope="col"><%= strings.commuLingoViews.politburo.notes %></th>
-                            </tr>
-                        </thead>
-                        <tbody>
-                            <% era.rows.forEach(function(row) { %>
-                            <tr>
-                                <td><% if (row.href) { %><a href="<%= row.href %>"><%= row.name %></a><% } else { %><span class="commu-politburo-unlinked"><%= row.name %></span><% } %></td>
-                                <td><% row.tenureParts.forEach(function(part) { %><span class="commu-politburo-stint"><%= part %></span><% }) %></td>
-                                <td><%= row.note %></td>
-                            </tr>
-                            <% }) %>
-                        </tbody>
-                    </table>
-                </div>
+                <ol class="commu-office-rows commu-hub-office-rows commu-roster-rows">
+                    <% era.rows.forEach(function(row) { rosterRow(row, row.tenureParts, row.note); }) %>
+                </ol>
             </details>
             <% }) %>
         </section>
@@ -99,26 +96,9 @@
                 <% ['full', 'candidates'].forEach(function(bucket) { %>
                 <% var members = congress[bucket]; if (!members.length) return; %>
                 <h3><%= body.buckets[bucket] %></h3>
-                <div class="commu-politburo-scroll">
-                    <table class="commu-politburo-table is-<%= bucket %>">
-                        <thead>
-                            <tr>
-                                <th scope="col"><%= strings.commuLingoViews.politburo.person %></th>
-                                <th scope="col"><%= strings.commuLingoViews.politburo.entry %></th>
-                                <th scope="col"><%= strings.commuLingoViews.politburo.change %></th>
-                            </tr>
-                        </thead>
-                        <tbody>
-                            <% members.forEach(function(row) { %>
-                            <tr<% if (row.promoted) { %> class="is-promoted"<% } %>>
-                                <td><% if (row.href) { %><a href="<%= row.href %>"><%= row.name %></a><% } else { %><span class="commu-politburo-unlinked"><%= row.name %></span><% } %></td>
-                                <td><%= row.in %></td>
-                                <td><%= row.out %></td>
-                            </tr>
-                            <% }) %>
-                        </tbody>
-                    </table>
-                </div>
+                <ol class="commu-office-rows commu-hub-office-rows commu-roster-rows is-<%= bucket %>">
+                    <% members.forEach(function(row) { rosterRow(row, [row.in], row.out, row.promoted); }) %>
+                </ol>
                 <% }) %>
             </details>
             <% }) %>
