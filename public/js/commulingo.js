@@ -1307,7 +1307,9 @@
             els.introTitle.classList.remove('is-hidden');
             els.introTitle.textContent = lang === 'en' ? 'Concept brief before the quiz' : '문제를 풀기 전, 개념 먼저 잡기';
         }
-        if (els.introSummary) els.introSummary.classList.remove('is-hidden');
+        // After scene cards the chapter summary only lists what the scenes
+        // have just told, so the brief opens without it.
+        if (els.introSummary) els.introSummary.classList.toggle('is-hidden', storyCards(active.lesson).length > 0);
         if (els.introFocus) els.introFocus.classList.remove('is-hidden');
         if (els.introSummary) els.introSummary.innerHTML = active.lesson.summaryHtml || escapeHtml(lessonSummary(active.lesson));
         if (els.introFocus) {
