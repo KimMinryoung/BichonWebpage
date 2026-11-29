@@ -82,4 +82,4 @@ ru.wikipedia 목록·인물 정보상자, knowbysight.info(Справочник 
 
 ## 인물 페이지의 직책 계보 칸 (2026-11-29)
 - 비숑 요청: 「직책으로 보기」 입구가 적어, 직책 페이지에 실린 인물의 페이지에서 그 직책 페이지로 가게 한다. 인물 페이지는 정치국·서기국·조직국 칸 뒤에 직책마다 칸 하나(「<직책> 직책 계보」)를 둔다. 제목이 직책 페이지로 가는 링크이고, 그 인물의 가장 이른 행이 든 부문(`#track-<id>`)이 열린다. 칸 안은 그 인물의 행(직함·기간)을 시작일 순으로 적는다. 비고(`note`)는 싣지 않는다.
-- 나라를 가리지 않고 모든 직책 행에서 나온다(`people-standard.js` `officeCareersFor`, 행 → `person.institutionRoles[].trackAnchor`). 데이터는 따로 두지 않으므로 직책 행을 고치면 따라 바뀐다. 「주요 활동과 소속」의 직책 줄(`attachOfficeRows`)은 그대로다.
+- 나라를 가리지 않고 모든 직책 행에서 나온다(`people-standard.js` `officeCareersFor`, 행 → `person.institutionRoles[].trackAnchor`). 데이터는 따로 두지 않으므로 직책 행을 고치면 따라 바뀐다. 직책 행에서 끌어온 직함은 이 칸에만 적는다: 「주요 활동과 소속」은 그 직함 줄(`attachOfficeRows`가 붙인 `fromOfficePage` 항목)을 보이지 않고, 인물 목록의 직책 필터만 그 항목을 계속 센다(같은 날 비숑 지적 「한 쪽에만 넣으면 된다」).
