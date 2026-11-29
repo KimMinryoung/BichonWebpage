@@ -496,11 +496,9 @@ function officeCareersFor(person, lang) {
             .map(([role]) => role);
         return {
             bodyId: `office-${officeId}`,
-            // The person's own posts, so the heading names the office, not the
-            // lineage. Soviet office titles carry no country (국가원수, 외교);
-            // the others do (대한민국 대통령), and the Comintern was no Soviet body.
-            title: ordered[0].officeCountry !== 'soviet' || officeId === 'comintern' ? ordered[0].officeTitle
-                : lang === 'en' ? `${ordered[0].officeTitle} (USSR)` : `소련 ${ordered[0].officeTitle}`,
+            // The person's own posts, so the heading is the office title alone,
+            // not "… lineage".
+            title: ordered[0].officeTitle,
             href: `/commulingo/offices/${officeId}${ordered[0].trackAnchor ? '#' + ordered[0].trackAnchor : ''}`,
             // A title may wrap on a narrow screen; its dates stay on one line.
             parts: ordered.map(role => ({ label: role.role, years: role.years })),
@@ -573,7 +571,6 @@ function normalizeCommuLingoPeople(data, options = {}) {
             rolesByPersonId[row.personId].push({
                 officeId: office.id,
                 officeTitle: office.title,
-                officeCountry: office.country,
                 trackAnchor: trackAnchors[office.id].get(row) || '',
                 period: row.period,
                 years: row.years,
