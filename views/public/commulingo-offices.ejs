@@ -14,7 +14,11 @@
             ],
             dictJump: 'people' }) %>
 
-        <%- include('../partials/commulingo-office-head', { title: strings.commuLingoViews.office.lineages, range: '', description: strings.commuLingoViews.office.lineagesIntro, peopleHref: '' }) %>
+        <%# No head box: the title and one line of explanation sit straight over the tables. %>
+        <header class="commu-office-index-head">
+            <h1><%= strings.commuLingoViews.office.lineages %></h1>
+            <p><%= strings.commuLingoViews.office.lineagesIntro %></p>
+        </header>
 
         <div class="commu-office-index">
             <%- include('../partials/commulingo-office-index', { bodies: bodies, offices: offices, countries: countries, sectionTitles: strings.commuLingoViews.office.sections, rosterGlossary: rosterGlossary }) %>

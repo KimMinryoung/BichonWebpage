@@ -2849,6 +2849,10 @@ details.commu-dc-option-note[open] summary { margin-bottom: 6px; }
    table (the people landing's .commu-people-table). With the picker on
    (.is-picking, set by the page script) the country heading is read out but
    not drawn: the pressed button names the country. */
+.commu-office-index-head { margin: var(--space-4) 0 0; padding-inline: var(--content-inset); }
+.commu-office-index-head h1 { margin: 0; font-size: var(--text-2xl); line-height: var(--leading-tight); }
+.commu-office-index-head p { margin: var(--space-2) 0 0; color: var(--text-secondary); font-size: var(--text-sm); line-height: var(--leading-normal); }
+.commu-office-index { margin-top: var(--space-2); }
 .commu-office-index .commu-office-country { margin-top: var(--space-5); scroll-margin-top: 4.5rem; }
 .commu-office-country-head {
     display: flex; align-items: center; gap: var(--space-2);
