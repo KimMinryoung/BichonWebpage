@@ -3,6 +3,7 @@ const { setShortPublicCache } = require('../data/commulingo/page-helpers');
 const { redirectTarget } = require('../data/commulingo/people-store');
 const { loadStandardizedPeople, localizedPersonSections } = require('../data/commulingo/people-view');
 const { peopleApiBody } = require('../data/commulingo/people-presentation');
+const { termDescription } = require('../data/commulingo/term-blurb');
 
 // JSON API over the people dictionary (people, offices). Same snapshot and
 // standardization as the pages; thirty-second public cache.
@@ -46,7 +47,7 @@ router.get('/api/people/:personId', async (req, res) => {
 // A hover preview of the person, event, term or reference document a link points at
 // (public/js/commulingo-link-preview.js): name, years and one line. Person:
 // the card's epithet. Event: its one-sentence blurb, else its summary's first sentence. Term: its
-// definition's first sentence, the original name and years beside the name.
+// one-sentence blurb, else its definition's first sentence, the original name and years beside the name.
 // Document: its summary's first sentence, the year and kind beside the title.
 // Course: its description, or a chapter's title and summary.
 const firstSentence = (text, max = 200) => {
@@ -84,9 +85,10 @@ router.get('/api/preview/:kind/:id', async (req, res) => {
             const terms = await require('../data/commulingo/terms-store').loadCommuLingoTerms();
             const term = terms.find(item => item.id === id);
             if (term) {
+                const description = termDescription(term);
                 const period = term.period?.[lang] || term.period?.ko || '';
                 preview = { title: term.term[lang] || term.term.ko, meta: [term.original, period].filter(Boolean).join(' · '),
-                    text: firstSentence(term.definition[lang] || term.definition.ko) };
+                    text: (term.blurb && term.blurb[lang]) || firstSentence(description[lang] || description.ko) };
             }
         } else if (req.params.kind === 'doc') {
             const docs = require('../data/commulingo/docs-store');

@@ -14,6 +14,7 @@ const { renderLinkedContent } = require('../data/commulingo/render-links');
 
 require('dotenv').config();
 const { loadCommuLingoTerms } = require('../data/commulingo/terms-store');
+const { termDescription } = require('../data/commulingo/term-blurb');
 const { getReportLinkContext } = require('../data/commulingo/report-links');
 
 function sqlQuote(value) {
@@ -44,7 +45,7 @@ async function main() {
 
         ['ko', 'en'].forEach(lang => {
             const text = [
-                (term.definition && term.definition[lang]) || '',
+                termDescription(term)[lang],
                 (term.body && term.body[lang]) || '',
             ].join('\n').replace(SELF_NAME, '');
             if (!text.trim()) return;

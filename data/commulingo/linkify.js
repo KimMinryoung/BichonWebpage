@@ -18,7 +18,7 @@ const nameContext = require('../../public/js/commulingo-name-context');
 //     Later passes skip anchor contents, preserving explicit links.
 //   * The first mention of an entry links and later ones stay plain, per linker.
 //     One linker covers one reading unit: a person page's bio and all its
-//     sections, a term's definition and body, an event's summary and timeline,
+//     sections, a term's blurb, definition and body, an event's summary and timeline,
 //     one lesson passage, one card, one report.
 //   * Korean refuses a match glued to a preceding word character (no \b), the
 //     guard the per-kind indexes were already built around.

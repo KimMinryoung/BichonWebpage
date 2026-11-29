@@ -72,7 +72,8 @@ async function candidates(config, limit = 40) {
         SELECT 'term', 'update', t.id, topic.name, topic.priority, 'Commissioned glossary explanation: ' || topic.name,
             t.updated_at::text, (t.body_ko='' OR t.body_en='')
         FROM commulingo_terms t CROSS JOIN LATERAL (VALUES
-            ('definition', 30, t.definition_ko='' OR t.definition_en=''),
+            -- A blurb alone is a definition (migration 390: blurb + definition is the whole text).
+            ('definition', 30, (t.definition_ko='' AND t.blurb_ko='') OR (t.definition_en='' AND t.blurb_en='')),
             ('history', 40, t.body_ko='' OR t.body_en='')
         ) AS topic(name, priority, needed)
         WHERE topic.needed

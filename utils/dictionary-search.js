@@ -2,11 +2,12 @@
 // drops the previous index; query strings never accumulate in a result cache.
 const indexes = new WeakMap();
 const { parseEventPeriodQuery } = require('./event-period-search');
+const { composeTermText } = require('../data/commulingo/term-blurb');
 const text = values => values.filter(Boolean).join(' ');
 const fields = {
     terms: item => {
         const title = text([item.original, item.term, item.termOther, item.aliasSearchText]);
-        return { title, text: text([title, item.period, item.definition]), category: item.category || '__none__' };
+        return { title, text: text([title, item.period, composeTermText(item.blurb, item.definition)]), category: item.category || '__none__' };
     },
     docs: item => ({ title: item.searchTitleText, text: item.searchText, category: item.kindId }),
     events: item => ({ title: item.title, text: text([item.period, item.title, item.summary, item.searchExpressions]) }),

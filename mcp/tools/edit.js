@@ -13,6 +13,7 @@ function withTransaction(options, callback) {
 
 const { badRequest, actorOf, changedBy } = require('../common');
 const { BLURB_GUIDE } = require('../../data/commulingo/event-blurb');
+const { TERM_BLURB_GUIDE } = require('../../data/commulingo/term-blurb');
 
 const TARGETS = ['person', 'person_section', 'term'];
 const CONTENT_TARGETS = ['history_event', 'history_event_section', 'history_event_person', 'office_row'];
@@ -116,7 +117,10 @@ const tools = [
             + 'value, or pending (HTTP-202-like) when review is required. review: {suggestionId, approve, note}. enrichment: {id, topic, status, '
             + 'reason, sources, expectedRevision}. note: {id, note, jobRef?}. Terms always stage as pending; a term period is '
             + '{start: [year, month?, day?], end?, startQual?, endQual?, ongoing?, label?: {ko, en}} (null when undated; label only for what '
-            + 'the numbers cannot say, and a remark about the dates goes in the body); a term update can drop wrongly stored source URLs with fields.removeSources [urls] '
+            + 'the numbers cannot say, and a remark about the dates goes in the body); a term takes definition {ko, en}, the summary after the blurb '
+            + '(blurb and definition together at most 400 ko / 900 en characters; definition may be empty beside a blurb), and the term '
+            + TERM_BLURB_GUIDE + ' Blurb in both languages or neither; it has no evidence field of its own: definition evidence covers it, and an update '
+            + 'that only moves text between blurb and definition (the joined text unchanged) needs none. A term update can drop wrongly stored source URLs with fields.removeSources [urls] '
             + '(refused while the text or recorded evidence still cites one). A term delete (merging an entry into another term or an event) takes no sources and fields {expectedRevision, reason, redirectTo?: term id | event:<id> | person:<id>}; it is refused while '
             + 'anything still names the term (child terms, event term_links, offices, position collections, document entries, /commulingo/terms/<id> links in text or data documents), drops its link approvals and sets the redirect. A history_event update takes title {ko, en} (then carry its link reviews with link_reviews_carry), '
             + 'period {start, end?}, summary/outcome {ko, en}, ' + BLURB_GUIDE + ' question {ko, en} is no longer shown on the site; sources, locations [{lat, lng, label {ko, en}, kind: main|place|geo}] (exactly one main), countries [country codes] (replaces the list; timeline row countries must be in it), '
@@ -126,7 +130,7 @@ const tools = [
             + 'apply at once unless directApply is false; they support submit and review only. A term submit with request.directApply: true '
             + 'is approved in the same call (a new term then needs fields.original or request.noOriginal: "<reason>"). '
             + 'A small correction need not resend a whole text: an update may carry request.textEdits [{field: "body.ko", find, replace}] '
-            + '(term: term|definition|body; person: bio|epithet; person_section: heading|body with fields.slug; history_event: '
+            + '(term: term|blurb|definition|body; person: bio|epithet; person_section: heading|body with fields.slug; history_event: '
             + 'title|blurb|question|summary|outcome; history_event_section: body with fields.heading {ko, en}); each find must occur exactly once in the '
             + 'stored text, and the stored text is read and written back in one transaction. A history_event update may carry request.timelineEdits '
             + '[{index, set: {country: [...]}}] (null removes a key) instead of the whole timeline. Evidence and revision rules are unchanged. brief: true returns '

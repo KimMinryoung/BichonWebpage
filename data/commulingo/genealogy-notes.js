@@ -3,7 +3,7 @@
 // A chart's note tells where a node sits in the story; most nodes have none,
 // and on a phone (no hover tooltip) the panel then showed a bare title. The
 // linked dictionary entry already says what the thing is, so its short
-// description stands in: a term's definition, an event's or a document's
+// description stands in: a term's blurb and definition, an event's or a document's
 // summary, a person's epithet. It is read from the entry each time rather than
 // copied into the chart, so it never falls behind an edit of the entry.
 const { termListData } = require('./term-presentation');
@@ -31,7 +31,7 @@ function clip(text) {
 const SOURCES = {
     async term(lang) {
         const { terms } = await termListData(lang, 'name');
-        return id => { const term = terms.find(t => t.id === id); return term && term.definition; };
+        return id => { const term = terms.find(t => t.id === id); return term && term.description; };
     },
     async event(lang) {
         const events = presentedEventList(await loadCommuLingoHistoryEvents(), lang);

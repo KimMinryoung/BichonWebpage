@@ -68,6 +68,7 @@ function loadService(rows, people = [{
             courseUpdatesVersion: () => 'v1',
         },
         '../data/commulingo/localize': require('../../data/commulingo/localize'),
+        '../data/commulingo/term-blurb': require('../../data/commulingo/term-blurb'),
         '../data/commulingo/indicators': { expandIndicators: text => text },
         '../utils/db-change-listener': { onTableChange: () => {} },
         '../data/commulingo/people-store': { loadCommuLingoPeople: async () => ({ data: { people } }) },

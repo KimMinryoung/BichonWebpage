@@ -11,6 +11,7 @@ const { periodColumns, periodOrNull, periodValues, PERIOD_COLUMNS } = require('.
 const { normalizeKoreanQuotes } = require('./korean-quotes');
 const { assertKnownIndicators } = require('./indicators');
 const { termPeriodLabelProblems } = require('./term-period-label');
+const { blurbProblem, termDescription } = require('./term-blurb');
 
 const columns = {
     original: 'original', category: 'category', region: 'region', parentId: 'parent_id', sortOrder: 'sort_order',
@@ -19,7 +20,9 @@ const columns = {
 // a label replaces the numbers only where they cannot say it. The free-text
 // remark beside the years (periodNote) was removed on 2026-11-27 (owner's
 // decision, migration 386): a fact about the dates goes in the body.
-const localized = { term: 'term', definition: 'definition', body: 'body' };
+// blurb (migration 390) is the one-sentence definition, definition the
+// summary after it; the two never overlap (term-blurb.js).
+const localized = { term: 'term', blurb: 'blurb', definition: 'definition', body: 'body' };
 const allowed = new Set([...Object.keys(columns), ...Object.keys(localized), 'period',
     'id', 'sources', 'removeSources', 'aliases', 'people', 'events', 'evidence', 'expectedRevision', 'carryLinkReviews']);
 
@@ -67,15 +70,25 @@ function validateFields(fields, current, action, sources) {
             assertKnownIndicators(field, value);
             merged[field] = { ...(current?.[field] || {}), ...value };
         }
-        const limits = contract.limits[field];
-        if (limits) ['ko','en'].forEach((lang,index) => {
-            const length = [...(merged[field]?.[lang] || '')].length;
-            if (length > limits[index]) throw badRequest(`${field}.${lang} is ${length} characters, over the ${limits[index]} limit by ${length - limits[index]}`);
-        });
     }
-    for (const field of ['term','definition']) {
-        if (!merged[field]?.ko?.trim() || !merged[field]?.en?.trim()) throw badRequest(`${field} requires both languages`);
+    // The blurb: one line, one sentence, a statement, 100 ko / 220 en
+    // characters (the history events' check, event-blurb.js), in both languages
+    // or neither.
+    if (fields.blurb !== undefined) for (const lang of ['ko','en']) {
+        const problem = blurbProblem(merged.blurb?.[lang], lang);
+        if (problem) throw badRequest(`blurb.${lang}: ${problem}`);
     }
+    if (!merged.blurb?.ko?.trim() !== !merged.blurb?.en?.trim()) throw badRequest('blurb needs both languages or neither');
+    // limits.definition caps the whole description, blurb and definition
+    // together, so moving the first sentence into the blurb neither frees nor
+    // costs room; a definition may then be short, or empty beside a blurb.
+    const description = termDescription(merged);
+    ['ko','en'].forEach((lang,index) => {
+        const max = contract.limits.definition[index], length = [...description[lang]].length;
+        if (length > max) throw badRequest(`definition.${lang} (with the blurb) is ${length} characters, over the ${max} limit by ${length - max}`);
+    });
+    if (!merged.term?.ko?.trim() || !merged.term?.en?.trim()) throw badRequest('term requires both languages');
+    if (!description.ko.trim() || !description.en.trim()) throw badRequest('definition requires both languages (a blurb alone counts)');
     // The period is columns, never text: null for an undated term.
     if (fields.period !== undefined && fields.period !== null) {
         merged.periodColumns = periodColumns(fields.period, 'period');
@@ -95,8 +108,19 @@ function validateFields(fields, current, action, sources) {
         (!Array.isArray(fields[field]) || fields[field].some(v => typeof v !== 'string' || !v))) throw badRequest(`invalid ${field}`);
     const evidence = fields.evidence || [];
     const edited = Object.keys(fields).filter(key => !['evidence', 'expectedRevision', 'removeSources', 'carryLinkReviews'].includes(key));
-    require('./evidence-check').assertEvidence(evidence, { sources, required: contract.factFields.filter(field => Object.hasOwn(fields, field)),
-        allowed: field => Object.hasOwn(fields, field), allowedLabel: `only the fields this edit sends (${edited.join(', ') || 'none'})` },
+    // The blurb has no evidence field of its own: definition evidence covers
+    // it. An update that sends the blurb and only moves text between blurb and
+    // definition (the joined description unchanged in both languages, as in
+    // the move of each definition's first sentence) asserts nothing new and
+    // needs none. Without a blurb in the edit the rule is as before.
+    const touchesDescription = Object.hasOwn(fields, 'blurb') || Object.hasOwn(fields, 'definition');
+    const before = termDescription(current || {});
+    const descriptionChanged = touchesDescription && (action !== 'update' || !Object.hasOwn(fields, 'blurb')
+        || ['ko','en'].some(lang => before[lang].replace(/\s+/g, ' ').trim() !== description[lang].replace(/\s+/g, ' ').trim()));
+    const sends = field => Object.hasOwn(fields, field) || (field === 'definition' && Object.hasOwn(fields, 'blurb'));
+    const required = contract.factFields.filter(field => (field === 'definition' ? descriptionChanged : Object.hasOwn(fields, field)));
+    require('./evidence-check').assertEvidence(evidence, { sources, required,
+        allowed: sends, allowedLabel: `only the fields this edit sends (${edited.concat(sends('definition') && !edited.includes('definition') ? ['definition'] : []).join(', ') || 'none'})` },
     missing => missing ? `evidence required for ${missing}` : 'invalid field evidence');
     // Sources otherwise only accumulate, so a wrong URL added by mistake (a
     // 404, another subject's page) could never leave the term. removeSources
@@ -109,7 +133,7 @@ function validateFields(fields, current, action, sources) {
         for (const url of remove) {
             if (!(current?.sources || []).includes(url)) throw badRequest(`removeSources: ${url} is not a stored source`);
             if (sources.includes(url)) throw badRequest(`removeSources: ${url} is also cited by this edit`);
-            for (const field of ['definition','body']) for (const lang of ['ko','en'])
+            for (const field of ['blurb','definition','body']) for (const lang of ['ko','en'])
                 if ((merged[field]?.[lang] || '').includes(url)) throw badRequest(`removeSources: ${url} is still cited in ${field}.${lang}`);
         }
         if (!(current.sources || []).some(url => !remove.includes(url)) && !sources.length) throw badRequest('removeSources would leave the term without sources');
@@ -138,9 +162,9 @@ async function save(client, id, fields, current, action, actor, sources) {
         [id,names.map(n => n.trim().toLowerCase())]);
     if (collision.rows.length) throw badRequest('term name or alias already belongs to another entry');
     if (action==='create') await client.query(`INSERT INTO commulingo_terms
-        (id,term_ko,term_en,definition_ko,definition_en,category,sort_order)
-        VALUES ($1,$2,$3,$4,$5,$6,(SELECT COALESCE(max(sort_order),0)+10 FROM commulingo_terms))`,
-        [id,value.term.ko,value.term.en,value.definition.ko,value.definition.en,value.category]);
+        (id,term_ko,term_en,blurb_ko,blurb_en,definition_ko,definition_en,category,sort_order)
+        VALUES ($1,$2,$3,$4,$5,$6,$7,$8,(SELECT COALESCE(max(sort_order),0)+10 FROM commulingo_terms))`,
+        [id,value.term.ko,value.term.en,value.blurb?.ko || '',value.blurb?.en || '',value.definition?.ko || '',value.definition?.en || '',value.category]);
     const sets = [], params = [id];
     const set = (column,v) => { params.push(v); sets.push(`${column}=$${params.length}`); };
     for (const [field,column] of Object.entries(columns)) if (Object.hasOwn(fields,field)) set(column,fields[field]);
@@ -208,7 +232,7 @@ async function termReferences(client, id) {
         ['office term_ids', 'SELECT id FROM commulingo_offices WHERE $1 = ANY(term_ids)', [id]],
         ['position collection term_ids', 'SELECT id FROM commulingo_person_collections WHERE $1 = ANY(term_ids)', [id]],
         ['document entry', "SELECT id FROM commulingo_docs WHERE entry->'terms' ? $1", [id]],
-        ['link in a term', 'SELECT id FROM commulingo_terms WHERE id<>$2 AND (body_ko LIKE $1 OR body_en LIKE $1 OR definition_ko LIKE $1 OR definition_en LIKE $1)', [href, id]],
+        ['link in a term', 'SELECT id FROM commulingo_terms WHERE id<>$2 AND (body_ko LIKE $1 OR body_en LIKE $1 OR blurb_ko LIKE $1 OR blurb_en LIKE $1 OR definition_ko LIKE $1 OR definition_en LIKE $1)', [href, id]],
         ['link in an event', 'SELECT id FROM commulingo_history_events WHERE body_ko LIKE $1 OR body_en LIKE $1 OR timeline::text LIKE $1', [href]],
         ['link in a document', 'SELECT id FROM commulingo_docs WHERE body LIKE $1', [href]],
         ['data document', 'SELECT key AS id FROM commulingo_data_documents WHERE content::text LIKE $1', [`%/commulingo/terms/${id}%`]],

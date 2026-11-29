@@ -31,7 +31,7 @@ async function fetchTerms() {
     const [terms, aliases, people, events, relations] = await readSnapshot(client => Promise.all([
         client.query(
             `SELECT id, term_ko, term_en, original, start_year, start_month, start_day, end_year, end_month, end_day, start_qual, end_qual, ongoing, period_label_ko, period_label_en, category, region,
-                    definition_ko, definition_en, body_ko, body_en, sources,
+                    blurb_ko, blurb_en, definition_ko, definition_en, body_ko, body_en, sources,
                     parent_id, updated_at, to_jsonb(commulingo_terms)->'link_expressions' AS link_expressions,
                     COALESCE(to_jsonb(commulingo_terms)->'no_auto_link', '[]'::jsonb) AS no_auto_link,
                     to_jsonb(commulingo_terms)->'person_links' AS person_links
@@ -149,6 +149,10 @@ async function fetchTerms() {
         endYear: Number.isInteger(row.end_year) ? row.end_year : null,
         category: row.category || '',
         region: row.region || '',
+        // One-sentence definition (migration 390), then the summary that
+        // follows it; whole text: term-blurb.js termDescription. Empty blurb
+        // until written.
+        blurb: t(row.blurb_ko, row.blurb_en),
         definition: t(row.definition_ko, row.definition_en),
         body: t(row.body_ko, row.body_en),
         sources: Array.isArray(row.sources) ? row.sources : [],

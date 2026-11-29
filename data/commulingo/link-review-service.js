@@ -2,6 +2,7 @@ const { createHash, randomUUID } = require('crypto');
 const db = require('../../config/database');
 const { loadCommuLingoTerms } = require('./terms-store');
 const { loadCommuLingoHistoryEvents } = require('./history-events-store');
+const { termDescription } = require('./term-blurb');
 const { listCommuLingoDocs, getCommuLingoDocContent, refreshCommuLingoDocs } = require('./docs-store');
 const { loadCommuLingoPeople } = require('./people-store');
 const { getLinkIndexes, topicStrings } = require('./linkify');
@@ -55,11 +56,17 @@ async function listingRows() {
     }
     return listing;
 }
+// A term's definition passage is its blurb and definition together, as the
+// page links them with one linker (term-blurb.js).
+function recordText(kind, record, field, lang) {
+    if (kind === 'term' && field === 'definition') return termDescription(record)[lang];
+    return record[field]?.[lang];
+}
 function about(state, row) {
     const record = state.records[row.kind].find(item => item.id === row.id);
     if (!record) return null;
     const pick = value => (typeof value === 'string' ? value : value && (value[row.lang] || value.ko || value.en)) || '';
-    const text = pick(row.kind === 'term' ? record.definition : row.kind === 'event' ? record.summary : record.description)
+    const text = pick(row.kind === 'term' ? termDescription(record) : row.kind === 'event' ? record.summary : record.description)
         .replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').trim();
     return { period: row.kind === 'doc' ? String(record.date || '') : pick(record.period),
         summary: text.length > 200 ? text.slice(0, 200) + '…' : text };
@@ -123,7 +130,7 @@ async function previewLinks(input) {
         const options = { surface: kind, exclude: { [kind]: record.id,
             ...(kind === 'term' && record.sameSubjectEvent ? { event: record.sameSubjectEvent.id } : {}) }, blockStrings: record.noAutoLink };
         const url = '/commulingo/' + (kind === 'term' ? 'terms/' : 'events/') + record.id;
-        for (const field of ['definition', 'summary', 'question', 'outcome', 'body']) add(kind + ':' + record.id + '/' + field, record[field]?.[row.lang], options, url);
+        for (const field of ['definition', 'summary', 'question', 'outcome', 'body']) add(kind + ':' + record.id + '/' + field, recordText(kind, record, field, row.lang), options, url);
         for (const [i, item] of (record.timeline || []).entries()) add(kind + ':' + record.id + '/timeline/' + i, item.body?.[row.lang], options, url);
     }
     const people = state.people;
@@ -208,7 +215,7 @@ async function previewReviews(inputs, { samples = true, state: given } = {}) {
         for (const kind of ['term', 'event']) for (const record of state.records[kind]) {
             const options = { surface: kind, exclude: { [kind]: record.id, ...(kind === 'term' && record.sameSubjectEvent ? { event: record.sameSubjectEvent.id } : {}) }, blockStrings: record.noAutoLink };
             const url = '/commulingo/' + (kind === 'term' ? 'terms/' : 'events/') + record.id;
-            for (const field of ['definition', 'summary', 'question', 'outcome', 'body']) add(kind + ':' + record.id + '/' + field, record[field]?.[lang], options, url);
+            for (const field of ['definition', 'summary', 'question', 'outcome', 'body']) add(kind + ':' + record.id + '/' + field, recordText(kind, record, field, lang), options, url);
             for (const [i, item] of (record.timeline || []).entries()) add(kind + ':' + record.id + '/timeline/' + i, item.body?.[lang], options, url);
         }
         for (const person of state.people.people || []) for (const field of ['epithet', 'moment', 'bio']) add('person:' + person.id + '/' + field, person[field]?.[lang], { surface: 'person', exclude: { person: person.id } }, '/commulingo/people/' + person.id);

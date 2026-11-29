@@ -13,6 +13,6 @@
     </div>
     <h3><%= term.term %></h3>
     <% if (term.original) { %><span class="commu-event-original"><%= term.original %></span><% } %>
-    <p><%= term.definition %></p>
+    <p><%= term.blurb || term.definition %></p>
 </a>
 <% }) %>

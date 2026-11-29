@@ -12,8 +12,12 @@ const { createPersonPageResolver, pagePeriod } = require('./person-page-links');
 const { genealogyLinksForEntry } = require('./genealogy-links');
 const { localize } = require('./localize');
 const { expandIndicators, indicatorsRef } = require('./indicators');
+const { composeTermText } = require('./term-blurb');
 
 function presentTerm(raw, lang) {
+    // {{indicator:…}} tokens become the figure in force (indicators.js).
+    const blurb = expandIndicators(localize(raw.blurb, lang), lang);
+    const definition = expandIndicators(localize(raw.definition, lang), lang);
     return {
         ...raw,
         aliasSearchText: aliasSearchText(raw),
@@ -24,8 +28,12 @@ function presentTerm(raw, lang) {
         term: localize(raw.term, lang),
         termOther: lang === 'en' ? localize(raw.term, 'ko') : localize(raw.term, 'en'),
         period: localize(raw.period, lang),
-        // {{indicator:…}} tokens become the figure in force (indicators.js).
-        definition: expandIndicators(localize(raw.definition, lang), lang),
+        // The one-sentence definition (migration 390) and the summary after
+        // it; description is the two joined, for search and anything that
+        // wants the whole text.
+        blurb,
+        definition,
+        description: composeTermText(blurb, definition),
         body: expandIndicators(localize(raw.body, lang), lang),
         people: (raw.people || []).map(person => ({ ...person, name: localize(person.name, lang) })),
         // The paired event is a whole panel of its own on this page.
@@ -258,7 +266,7 @@ async function termGroupCardsHtml(req, lang, sort, groupId) {
     return html;
 }
 
-// Pure half of the term panel (presented term + linkified definition/body):
+// Pure half of the term panel (presented term + linkified blurb/definition/body):
 // a function of the terms snapshot, the category registry, and the link
 // indexes, so it renders once per data refresh per language — mirroring
 // personBodyMemo in commulingo.js. relatedReports/relatedDocs/genealogies
@@ -282,7 +290,7 @@ async function buildTermPanel(termId, lang) {
         const raw = allTerms.find(item => item.id === termId);
         if (!raw) return null; // unknown ids stay uncached — crawler noise must not grow the map
         const term = presentTerm(raw, lang);
-        // One linker across definition and body: the first mention of an entry
+        // One linker across blurb, definition and body, in reading order: the first mention of an entry
         // links, later ones stay plain. The entry itself is excluded, and so is the
         // history event that is the same subject — the event panel is the other half
         // of this page, so linking its title would point at the tab the reader is
@@ -297,14 +305,18 @@ async function buildTermPanel(termId, lang) {
                 related: (raw.people || []).map(person => person.id),
             }),
         });
+        // The blurb goes through the linker first so a name it mentions links
+        // there and stays plain further down.
+        const blurbHtml = term.blurb ? link.plain(term.blurb) : '';
         pure = {
             term,
+            blurbHtml,
             definitionHtml: link.plain(term.definition),
             bodyHtml: term.body ? link.html(renderMarkdown(term.body)) : '',
         };
         memo.byId.set(termId, pure);
     }
-    const { term, definitionHtml, bodyHtml } = pure;
+    const { term, blurbHtml, definitionHtml, bodyHtml } = pure;
     // Public research reports that mention this term. Failure only costs the
     // section, never the page.
     let relatedReports = [];
@@ -318,6 +330,7 @@ async function buildTermPanel(termId, lang) {
     const relatedDocs = relatedDocsFor('terms', termId, lang);
     return {
         term,
+        blurbHtml,
         definitionHtml,
         bodyHtml,
         sources: presentSources(term.sources, lang, relatedReports, relatedDocs),

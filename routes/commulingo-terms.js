@@ -151,7 +151,7 @@ router.get('/:termId', async (req, res) => {
             gamePromos: promosForAll([['terms', term.id]].concat(term.sameSubjectEvent ? [['events', term.sameSubjectEvent.id]] : []), lang),
             activePanel: 'term',
             pageTitle: lang === 'en' ? `${term.term} — Glossary` : `${term.term} — 용어 사전`,
-            pageDescription: term.definition,
+            pageDescription: term.blurb || term.definition,
             pagePath: `/commulingo/terms/${term.id}`,
             jsonLd: seo.graphJsonLd(commuLingoBreadcrumb(lang, [
                 { name: lang === 'en' ? 'Glossary' : '용어 사전', href: '/commulingo/terms' },

@@ -13,6 +13,7 @@ const db = require('../config/database');
 const { listCommuLingoDocs } = require('../data/commulingo/docs-store');
 const { listCourseUpdates, courseUpdatesVersion } = require('../data/commulingo/course-metadata');
 const { localize } = require('../data/commulingo/localize');
+const { composeTermText } = require('../data/commulingo/term-blurb');
 const { loadCommuLingoPeople } = require('../data/commulingo/people-store');
 
 const TYPE_LABELS = {
@@ -35,7 +36,8 @@ function dictionaryItem(row, lang) {
         typeLabel: TYPE_LABELS[lang][row.kind],
         title: localized(row.title_ko, row.title_en),
         // {{indicator:…}} tokens in a definition or summary become the figure (indicators.js).
-        summary: expandIndicators(localized(row.summary_ko, row.summary_en), lang),
+        // A term's text is its blurb and definition together (term-blurb.js).
+        summary: expandIndicators(localized(composeTermText(row.blurb_ko, row.summary_ko), composeTermText(row.blurb_en, row.summary_en)), lang),
         moment: row.kind === 'person' ? localized(row.moment_ko, row.moment_en) : '',
         bio: row.kind === 'person' ? localized(row.bio_ko, row.bio_en) : '',
         href: TYPE_PATHS[row.kind] + encodeURIComponent(row.id),
@@ -104,7 +106,7 @@ async function recentDictionaryItems(lang) {
             ) AS update_rank
             FROM (
                 SELECT 'event' AS kind, id,
-                       title_ko, title_en, summary_ko, summary_en,
+                       title_ko, title_en, NULL::text AS blurb_ko, NULL::text AS blurb_en, summary_ko, summary_en,
                        NULL::text AS moment_ko, NULL::text AS moment_en,
                        NULL::text AS bio_ko, NULL::text AS bio_en,
                        updated_at
@@ -112,7 +114,7 @@ async function recentDictionaryItems(lang) {
                 UNION ALL
                 SELECT 'term' AS kind, id,
                        term_ko AS title_ko, term_en AS title_en,
-                       definition_ko AS summary_ko, definition_en AS summary_en,
+                       blurb_ko, blurb_en, definition_ko AS summary_ko, definition_en AS summary_en,
                        NULL::text AS moment_ko, NULL::text AS moment_en,
                        NULL::text AS bio_ko, NULL::text AS bio_en,
                        updated_at

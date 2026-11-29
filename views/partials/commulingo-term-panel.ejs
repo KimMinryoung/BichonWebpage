@@ -15,7 +15,12 @@
                 </a>
             </p>
             <% } %>
+            <%# The one-sentence definition in bold, then the summary on the next line. %>
+            <% if (p.blurbHtml) { %>
+            <p><strong><%- p.blurbHtml %></strong><% if (p.definitionHtml) { %><br><%- p.definitionHtml %><% } %></p>
+            <% } else { %>
             <p><%- p.definitionHtml %></p>
+            <% } %>
         </header>
         <%# An entry whose subject is a single document (manifest excerpt '*',
             'toc' for a book too long to print, or a piece marked lead — one law

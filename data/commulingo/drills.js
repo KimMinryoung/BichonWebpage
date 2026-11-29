@@ -7,6 +7,7 @@ const { loadCommuLingoPeople } = require('./people-store');
 const { loadCommuLingoHistoryEvents } = require('./history-events-store');
 const { loadTermCategories } = require('./term-categories');
 const { expandIndicatorPair } = require('./indicators');
+const { termDescription } = require('./term-blurb');
 const { parseLifeYears } = require('./people-standard');
 const { formatBoth } = require('./career-period');
 
@@ -129,7 +130,7 @@ function buildChoiceQuestion({ id, prompt, quote, quoteHeading, correct, distrac
 // ---------------------------------------------------------------- 용어 덱
 
 function termEligibleForQuestion(term) {
-    const def = loc(term.definition);
+    const def = termDescription(term); // blurb + definition (term-blurb.js)
     if (def.ko.length < 60 || def.en.length < 60) return false;
     if (textContainsAny(def.ko, headParts(term.term && term.term.ko), false)) return false;
     if (textContainsAny(def.en, headParts(term.term && term.term.en), true)) return false;
@@ -184,7 +185,7 @@ function buildTermQuestion(term, categoryPool, allTerms) {
             ko: '다음 설명이 가리키는 용어는 무엇인가?',
             en: 'Which term does this description define?',
         },
-        quote: expandIndicatorPair(term.definition), // {{indicator:…}} → the figure (indicators.js)
+        quote: expandIndicatorPair(termDescription(term)), // {{indicator:…}} → the figure (indicators.js)
         correct: termChoice(term),
         distractors: seededPick('t-' + term.id, candidates, 3).map(termChoice),
         explanation: {

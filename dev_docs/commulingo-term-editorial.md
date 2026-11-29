@@ -63,3 +63,14 @@ Python의 term_editorial_service와 legacy_shared_budget은 준비 이후 활성
 (`TERM_RULES`, `TERM_REGION_RULES`)으로 채운다. 기준을 바꾸면 그 두 사전과 이 표만 고치면 된다. 286 적용 때는 전 용어
 1,310건을 새 기준으로 다시 돌리고, 어느 축이든 신뢰도 0.8 미만인 445건을 정의문으로 재검토했다(130건 수정).
 폐기된 범주의 드릴 덱(`/commulingo/drill/terms-<옛 범주>`)은 드릴 허브로 301된다.
+
+## 한 문장 정의(`blurb`) — migration 390 (2026-11-29)
+
+`commulingo_terms.blurb_ko`·`blurb_en`은 용어가 무엇인지 말하는 한 문장이고, `definition`은 그 뒤에 오는 요약만 담는다. 둘은 겹치지 않으며 전체 설명은 `blurb + ' ' + definition`이다. 잇는 곳은 `data/commulingo/term-blurb.js`의 `composeTermText`(문자열)·`termDescription`(`{ko, en}`) 하나뿐이고, 전체 글이 필요한 곳(드릴 문항 인용, 사전·사이트 검색, 링크 검토 본문과 요약, 계보도 노드 설명, schema.org 설명, 최근 갱신 미리보기, 감사 스크립트)은 모두 이것을 거친다. blurb가 빈 용어는 예전과 똑같이 definition만 쓴다.
+
+- 화면: 용어 페이지 머리에서 blurb를 굵게, 줄을 바꿔 definition(`commulingo-term-panel.ejs`, 새 클래스 없음). blurb·definition·본문은 한 링커를 이 순서로 지나므로 첫 언급 링크가 blurb에 걸리면 아래는 평문이다. 한 줄만 필요한 곳(링크 미리보기, 페이지 설명 meta, 용어 목록 카드)은 blurb를 쓰고, 비면 예전 동작(미리보기는 첫 문장, meta·카드는 definition 전체)으로 돌아간다.
+- 저장 검사: 사건 blurb와 같은 `event-blurb.js` `blurbProblem`(한 줄·한 문장·물음 아님, 한국어 100자·영어 220자)을 그대로 쓰고, 문장 꼴은 자유(「…이다.」 가능)다. 쓰는 법은 `term-blurb.js` `TERM_BLURB_GUIDE` 한 곳에 두고 `editorial_store` 설명이 인용한다. blurb는 두 언어 모두 있거나 둘 다 비어야 한다.
+- 길이: 계약의 `limits.definition`(400/900)은 blurb와 definition을 이은 글에 적용한다. 첫 문장을 blurb로 옮겨도 남는 자리가 늘거나 줄지 않는다. definition은 짧아도 되고, blurb가 있으면 비어도 된다(이은 글이 두 언어 모두 비면 거부).
+- 근거: blurb에는 evidence field가 없고 `definition` evidence가 덮는다(blurb를 보내면 field `definition` 근거를 낼 수 있다). blurb를 보내는 update에서 이은 글이 두 언어 모두 그대로면(글을 둘 사이에서 옮기기만 한 경우) 근거를 요구하지 않는다. blurb 없이 definition만 보내는 수정은 예전처럼 근거가 필요하다.
+- 리비전·제안: blurb는 다른 localized field처럼 `readTermEditorial`·리비전 스냅숏·pending 제안에 들어가고, `textEdits` 대상(`blurb.ko`)이다. 행 해시로 계산하는 revision은 390 적용 뒤 모든 용어에서 한 번 바뀐다.
+- 파이프라인: 보강 계획(`services/commulingo-pipeline/planner.js`)은 blurb만 있는 용어를 정의 공백으로 보지 않는다. leninbot 작성기는 아직 blurb를 만들지 않는다(정의 전체를 `definition`으로 보냄).

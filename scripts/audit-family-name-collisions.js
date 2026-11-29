@@ -16,6 +16,7 @@ require('dotenv').config();
 const { getLinkIndexes } = require('../data/commulingo/linkify');
 const { loadCommuLingoPeople } = require('../data/commulingo/people-store');
 const { loadCommuLingoTerms } = require('../data/commulingo/terms-store');
+const { termDescription } = require('../data/commulingo/term-blurb');
 const { loadCommuLingoHistoryEvents } = require('../data/commulingo/history-events-store');
 
 const lang = process.argv[2] === 'en' ? 'en' : 'ko';
@@ -57,7 +58,8 @@ const HANGUL = /[가-힣]/;
     });
     (await loadCommuLingoTerms()).forEach(term => {
         ['definition', 'body'].forEach(field => {
-            const value = term[field] && term[field][lang];
+            // The definition passage is blurb + definition, as the page shows it.
+            const value = field === 'definition' ? termDescription(term)[lang] : term[field] && term[field][lang];
             if (value) passages.push({ where: `term:${term.id}/${field}`, owner: null, text: value });
         });
     });

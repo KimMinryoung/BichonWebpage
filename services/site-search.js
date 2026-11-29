@@ -150,7 +150,7 @@ async function terms(lang, query) {
     const { terms: list } = await termListData(lang, 'name');
     return searchDictionary(list, 'terms', query).map(term => ({
         title: term.term, href: `/commulingo/terms/${term.id}`,
-        meta: [term.period, term.original].filter(Boolean).join(' · '), excerpt: term.definition,
+        meta: [term.period, term.original].filter(Boolean).join(' · '), excerpt: term.description,
     }));
 }
 

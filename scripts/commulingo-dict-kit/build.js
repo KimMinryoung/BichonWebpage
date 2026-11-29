@@ -2,7 +2,9 @@
 // Build an editorial_batch spec for new/updated terms and the matching link-review manifest.
 //   require('../../commulingo-dict-kit/build')({ kit, job, scope, note, terms, extraItems })
 // Each term: { r: { id, ko, en, original, category, region, period, aliases:{ko,en}, people, events },
-//              definition: [ko, en], body: [ko, en], cites: [[field, sourceKey, excerpt, claim], ...],
+//              blurb: [ko, en],           // the one-sentence definition (bold on the page; any sentence form)
+//              definition: [ko, en],      // the summary after it, without repeating the blurb (may be '' beside a blurb)
+//              body: [ko, en], cites: [[field, sourceKey, excerpt, claim], ...],  // blurb is cited as field 'definition'
 //              why: { ko, en }            // what the headword names, for the review notes
 //              search: ['bare form', ...] // forms reviewed as search-only (ambiguous, generic)
 //              special: { 'form': 'note' } // per-form review note overriding the default
@@ -11,26 +13,35 @@
 // pre-checking what the write gates refuse (see README "Write gates").
 const fs = require('fs'), path = require('path');
 const TERM = require('../../data/commulingo/term-editorial-contract.json');
+const { blurbProblem, composeTermText } = require('../../data/commulingo/term-blurb');
 
 module.exports = function build({ kit, dir, job, scope, note, terms = [], extraItems = [], reviewName }) {
     const items = [], decisions = [], seen = new Set();
     const fail = msg => { console.log('GATE', msg); kit.bad && kit.bad(); process.exitCode = 1; };
     for (const t of terms) {
-        const { r, definition, body, cites = [] } = t;
-        kit.lint(r.id, ...(definition || []), ...(body || []));
+        const { r, blurb, definition, body, cites = [] } = t;
+        kit.lint(r.id, ...(blurb || []), ...(definition || []), ...(body || []));
         const evidence = kit.evs(cites);
         for (const f of TERM.factFields) {
-            const present = f === 'period' ? r.period != null : (f === 'definition' ? definition : body);
+            // The blurb has no evidence field: definition evidence covers it.
+            const present = f === 'period' ? r.period != null : (f === 'definition' ? (blurb || definition) : body);
             if (present && !evidence.some(e => e.field === f)) fail(`${r.id}: evidence required for ${f}`);
         }
-        // limits.definition is [ko max, en max] in characters (term-editorial-service.js), not a range.
-        if (definition) for (const [i, lang] of [[0, 'ko'], [1, 'en']]) {
-            const n = [...definition[i]].length, max = TERM.limits.definition[i];
-            if (n > max) fail(`${r.id}: definition.${lang} ${n} exceeds ${max}`);
+        // The blurb: event-blurb.js checks (one line, one sentence, no question, 100/220), both languages or neither.
+        if (blurb) for (const [i, lang] of [[0, 'ko'], [1, 'en']]) {
+            const problem = blurbProblem(blurb[i], lang);
+            if (problem) fail(`${r.id}: blurb.${lang}: ${problem}`);
+        }
+        if (blurb && !blurb[0]?.trim() !== !blurb[1]?.trim()) fail(`${r.id}: blurb needs both languages or neither`);
+        // limits.definition is [ko max, en max] in characters (term-editorial-service.js), not a range,
+        // and caps blurb and definition together.
+        if (blurb || definition) for (const [i, lang] of [[0, 'ko'], [1, 'en']]) {
+            const n = [...composeTermText(blurb?.[i], definition?.[i])].length, max = TERM.limits.definition[i];
+            if (n > max) fail(`${r.id}: definition.${lang} with the blurb ${n} exceeds ${max}`);
         }
         for (const e of evidence) if (/cyber-lenin\.com/.test(e.source)) fail(`${r.id}: cite external sources, not this dictionary`);
         const fields = { term: { ko: r.ko, en: r.en }, category: r.category, region: r.region ?? null, original: r.original,
-            period: r.period, definition: definition && { ko: definition[0], en: definition[1] },
+            period: r.period, blurb: blurb && { ko: blurb[0], en: blurb[1] }, definition: definition && { ko: definition[0], en: definition[1] },
             body: body && { ko: body[0], en: body[1] }, aliases: r.aliases || { ko: [], en: [] },
             people: r.people || [], events: r.events || [], evidence };
         if (r.parentId !== undefined) fields.parentId = r.parentId;
@@ -49,7 +60,7 @@ module.exports = function build({ kit, dir, job, scope, note, terms = [], extraI
             if (n.trim().length < 12) fail(`${key}: review note under 12 characters`);
             decisions.push({ kind: 'term', id: r.id, lang, text, role: 'identity', policy, note: n });
         }
-        console.log(r.id, 'def', definition?.map(s => s.length).join('/'), 'body', body?.map(s => s.length).join('/'), 'ev', evidence.length);
+        console.log(r.id, 'blurb', blurb?.map(s => s.length).join('/'), 'def', definition?.map(s => s.length).join('/'), 'body', body?.map(s => s.length).join('/'), 'ev', evidence.length);
     }
     items.push(...extraItems);
     fs.writeFileSync(path.join(dir, 'terms-batch.json'), JSON.stringify({ items }, null, 1) + '\n');

@@ -9,7 +9,7 @@ scripts/content/<job>/
   BRIEF.md            소유자 지시와 소유표 (규칙 사슬은 이 README와 아래 「규칙」만)
   source/             받은 원문·조사 자료 (받는 즉시 여기에)
   sources.js          키 → { url, file, loc? } (위키백과는 kit.W(lang, title))
-  t-<name>.js         용어 하나: module.exports = { r, definition:[ko,en], body:[ko,en], cites, why, search, special }
+  t-<name>.js         용어 하나: module.exports = { r, blurb:[ko,en], definition:[ko,en], body:[ko,en], cites, why, search, special }
   terms.js            build()로 terms-batch.json과 링크 승인 파일 생성
   cards.js            people-spec.json(people_upsert)과 registry-ops.json(registry_edit)
 ```
@@ -43,7 +43,7 @@ kit.finish();
 
 ## sql_read 스키마 (추측하지 않는다)
 
-- `commulingo_terms`: id, term_ko, term_en, original, definition_ko/en, body_ko/en, category, region, parent_id, start_year … (별칭은 `commulingo_term_aliases(term_id, lang, alias)`)
+- `commulingo_terms`: id, term_ko, term_en, original, blurb_ko/en, definition_ko/en, body_ko/en, category, region, parent_id, start_year … (별칭은 `commulingo_term_aliases(term_id, lang, alias)`)
 - `commulingo_people`: id, given_name_ko/en, family_name_ko/en(**name_ko 없음**), epithet_ko/en, bio_ko/en, citizenship_code, origin_code, wikidata_id … (별칭 `commulingo_person_aliases(person_id, lang, alias)`, 절 `commulingo_person_sections(person_id, slug, heading_ko, body_ko …)`)
 - `commulingo_history_events`: id, title_ko/en(**title 없음**), body_ko/en, summary_ko/en, timeline …
 - `commulingo_docs`: id, entry(jsonb: title, aliases …), body
@@ -53,7 +53,7 @@ kit.finish();
 말뭉치에서 어떤 표현이 어디에 몇 번 나오는지 셀 때:
 
 ```sql
-SELECT 'term' k, id FROM commulingo_terms WHERE body_ko LIKE '%'||$1||'%' OR definition_ko LIKE '%'||$1||'%'
+SELECT 'term' k, id FROM commulingo_terms WHERE body_ko LIKE '%'||$1||'%' OR blurb_ko LIKE '%'||$1||'%' OR definition_ko LIKE '%'||$1||'%'
 UNION ALL SELECT 'person', person_id FROM commulingo_person_sections WHERE body_ko LIKE '%'||$1||'%'
 UNION ALL SELECT 'person-bio', id FROM commulingo_people WHERE bio_ko LIKE '%'||$1||'%'
 UNION ALL SELECT 'event', id FROM commulingo_history_events WHERE body_ko LIKE '%'||$1||'%' OR summary_ko LIKE '%'||$1||'%'
@@ -64,8 +64,9 @@ UNION ALL SELECT 'event', id FROM commulingo_history_events WHERE body_ko LIKE '
 ## 쓰기 검사 (지난 작업에서 자주 거부된 것)
 
 용어(`editorial_batch`, 규칙 `data/commulingo/term-editorial-contract.json`·`term-editorial-service.js`):
-- definition·body·period마다 그 field의 evidence가 필요하다(`evidence required for period`). build.js가 미리 잡는다.
-- definition은 한국어 400자, 영어 900자 이하다(`definition.ko exceeds 400`; 계약의 `limits.definition`은 범위가 아니라 [ko, en] 상한). build.js가 GATE로 잡는다.
+- 용어 파일은 `blurb: [ko, en]`(한 문장 정의, 화면 맨 위 굵은 줄)과 `definition: [ko, en]`(그 뒤 요약, blurb 문장을 되풀이하지 않음)을 따로 쓴다. 둘을 이은 것이 전체 설명이다(`data/commulingo/term-blurb.js`). blurb는 한 줄·한 문장·물음 아님, 한국어 100자·영어 220자 이하, 두 언어 모두 또는 둘 다 비움이다. 문장 꼴은 자유(「…이다.」 가능). 한 문장으로 끝나는 용어는 definition을 `''`로 둔다.
+- definition·body·period마다 그 field의 evidence가 필요하다(`evidence required for period`). blurb에는 따로 field가 없고 `definition` evidence가 덮는다(cites의 field도 `definition`). build.js가 미리 잡는다. 서버는 blurb와 definition 사이에서 글만 옮기고 이은 글이 그대로인 update에는 evidence를 요구하지 않지만, build.js는 이를 따지지 않는다.
+- blurb와 definition을 이은 글이 한국어 400자, 영어 900자 이하다(`definition.ko (with the blurb) is … over the 400 limit`; 계약의 `limits.definition`은 범위가 아니라 [ko, en] 상한). build.js가 GATE로 잡는다.
 - evidence 항목은 field·claim·source·locator가 필요하고, source는 `request.sources`에 있어야 한다(`invalid field evidence`). build.js가 sources를 evidence에서 모은다.
 - cyber-lenin.com(이 사전 자신)은 출처로 인정되지 않는다.
 - 새 용어는 `original`이 필요하다. 없으면 `request.noOriginal: "<이유>"`.

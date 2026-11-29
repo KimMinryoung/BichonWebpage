@@ -2,6 +2,7 @@
 // BreadcrumbList in one @graph (seo.graphJsonLd). Only facts the page itself
 // shows go in: names, the short description, dates where they are exact.
 const seo = require('../../utils/seo');
+const { composeTermText } = require('./term-blurb');
 
 const pad = n => String(n).padStart(2, '0');
 
@@ -53,7 +54,7 @@ function termJsonLd(term, { lang, urlLang }) {
         '@type': 'DefinedTerm',
         '@id': `${url}#term`,
         name: term.term,
-        ...description(term.definition),
+        ...description(composeTermText(term.blurb, term.definition)),
         url,
         mainEntityOfPage: url,
         inLanguage: lang,
