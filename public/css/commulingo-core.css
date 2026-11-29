@@ -1044,6 +1044,13 @@ button.commu-people-era-cell { width: 100%; font: inherit; text-align: start; cu
     .commu-people-era-cells { grid-auto-flow: row; grid-template-columns: repeat(2, minmax(0, 1fr)); }
     .commu-people-era-cells > li:last-child:nth-child(odd) { grid-column: 1 / -1; }
 }
+.commu-people-eras .commu-people-era-cells { display: flex; flex-wrap: wrap; }
+.commu-people-eras .commu-people-era-cells > li { flex: 1 1 0; min-width: max-content; }
+.commu-people-eras :is(.commu-people-era-cell strong, .commu-people-era-region > span, .commu-people-range) { white-space: nowrap; }
+@media (max-width: 640px) {
+    .commu-people-eras .commu-people-era-cells > li { flex: 1 1 auto; max-width: 100%; min-width: 0; }
+    .commu-people-eras .commu-people-era-cell strong { white-space: normal; }
+}
 
 .commu-people-range {
     font-family: var(--font-sans);

@@ -620,6 +620,8 @@ const ko = {
             browseTitle: '직책으로 보기',
             browseAll: '직책 계보 전체 보기',
             otherCountries: '그 밖의 나라',
+            // Short cell labels for the people landing table; the lineage page keeps its full title.
+            browseShort: { 'china-leadership': '국가 · 당 지도자', 'japan-leadership': '국가 · 공산당 지도자' },
             sections: {
                 rosters: '중앙위원회 구성표',
                 party: '당 지도부와 이념',
@@ -1373,6 +1375,7 @@ const en = {
             browseTitle: 'By office',
             browseAll: 'All office lineages',
             otherCountries: 'Other countries',
+            browseShort: { 'china-leadership': 'State and party leaders', 'japan-leadership': 'State and Communist Party leaders' },
             sections: {
                 rosters: 'Central Committee rosters',
                 party: 'Party leadership and ideology',

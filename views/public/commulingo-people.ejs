@@ -265,7 +265,9 @@
                 if (country && en) post = post.replace(new RegExp(' of (the )?' + country.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + '$'), '');
                 // The cell is a fifth of the table: the one long name takes its short form.
                 var shortName = office.country === 'north-korea' ? (en ? 'DPRK' : '조선') : country;
-                return { id: office.id, code: office.country, country: shortName || office.title, post: post };
+                // A long lineage title takes its short cell label (strings: office.browseShort).
+                var shortPost = (officeText.browseShort || {})[office.id];
+                return { id: office.id, code: office.country, country: shortName || office.title, post: shortPost || post, title: office.title };
             }).sort(function(x, y) { return x.country.localeCompare(y.country, lang); });
             // Row heads: the country's flag, or a glyph where the row is no country
             // (researchers: the scholarship activity's icon, as on person cards).
@@ -325,7 +327,7 @@
                     <h3 class="commu-people-era-region"><% rowMark('world') %><span><%= officeText.otherCountries %></span></h3>
                     <ul class="commu-people-era-cells">
                     <% otherOffices.forEach(function(office) { %>
-                        <li><a class="commu-people-era-cell" href="/commulingo/offices/<%= encodeURIComponent(office.id) %>">
+                        <li><a class="commu-people-era-cell" href="/commulingo/offices/<%= encodeURIComponent(office.id) %>" title="<%= office.title %>">
                             <span class="commu-people-era-meta is-flagged"><%- flagImg(office.code, '') %><span class="commu-people-era-count"><%= office.country %></span></span>
                             <strong><%= office.post %></strong>
                         </a></li>
