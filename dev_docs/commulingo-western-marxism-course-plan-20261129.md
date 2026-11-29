@@ -109,4 +109,4 @@
 - 통독(한국어만 처음부터 끝까지)은 재번역 에이전트 다수가 건너뛰어 따로 돌렸다(`retranslate/readthrough/`).
 - 정한 번역어: Substrat 「기층」, coupure épistémologique 「인식론적 절단」, subalterno 「서발턴」(subordinato는 「종속」), corporativismo 「동업조합주의」, commissariati urbani 「도시 위원부」.
 - 강좌(리비전 5)와 용어 14개를 새 번역에 맞췄다(`scripts/content/western-marxism-course-20261129/sync/RESULT.md`). 정답이 바뀐 문항: 9편 q5, 11편 q4, 12편 q2.
-- 남은 확인: 강좌 인용 가운데 사이트 문헌에 없는 저작에서 온 것(「위대한 거부」 등 6곳, 용어의 벤야민 「비상 브레이크」)은 출처 대조를 하지 않았다. 벤야민 XVII(모나드로 결정되는 것은 「사유」)는 통용 번역과 다르다.
+- 강좌·용어 인용 출처 대조(2026-11-29 끝남, `scripts/content/western-marxism-dict-fix-20261129/QUOTES.md`): 그람시 두 인용, 『계몽의 변증법』 용어 변경, 벤야민 「비상 브레이크」는 원문과 맞음. 벤야민 XVII의 「사유」는 문법상(es = das Denken) 맞아 그대로. 마르쿠제 「위대한 거부」는 결론 장의 쓰임과 3장의 풀이가 섞여 있어 강좌 12편(리비전 7)과 마르쿠제 절을 고쳤다.
