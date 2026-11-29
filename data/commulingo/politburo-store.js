@@ -53,13 +53,15 @@ function careerFor(bodyId, personId, lang) {
     const noteParts = [];
     if (member.end) noteParts.push(endText(member.end, lang));
     if (member.note) noteParts.push(localize(member.note, lang));
+    const kinds = BODIES[bodyId].spans;
     return {
-        parts: spanParts(member.spans, lang, bodyId),
+        // One post per stint, as on the office rows: its kind (정위원) and months.
+        parts: member.spans.map(span => ({ label: localize(kinds[span.k] || kinds.full, lang), years: span.f ? `${span.f}–${span.t || ''}` : '' })),
         note: noteParts.join(' · '),
     };
 }
 
-// The person-page boxes for every body the person sat on, in BODIES order.
+// The person page's office rows for every body the person sat on, in BODIES order.
 function bodyCareersFor(personId, lang) {
     return BODY_IDS.map(bodyId => {
         const career = careerFor(bodyId, personId, lang);

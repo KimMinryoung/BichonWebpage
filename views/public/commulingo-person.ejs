@@ -96,15 +96,26 @@
         </section>
         <% } %>
 
-        <% (typeof bodyCareers !== 'undefined' ? bodyCareers : []).forEach(function(career) { %>
-        <section class="commu-person-detail-section commu-person-politburo" aria-labelledby="body-<%= career.bodyId %>">
-            <h2 id="body-<%= career.bodyId %>"><a class="commu-topic-link" href="<%= career.href %>"><%= career.title %></a></h2>
-            <ul class="commu-person-politburo-stints">
-                <% career.parts.forEach(function(part) { %><% if (typeof part === 'string') { %><li><%= part %></li><% } else { %><li class="is-post"><%= part.label %> <span class="commu-person-politburo-years"><%= part.years %></span></li><% } %><% }) %>
+        <%# The offices the person held: Central Committee bodies first, then the
+            office pages that list the person. One row per office; the row is
+            the link to that office's page. %>
+        <% var officeRows = typeof bodyCareers !== 'undefined' ? bodyCareers : []; %>
+        <% if (officeRows.length) { %>
+        <section class="commu-person-detail-section commu-person-offices" aria-labelledby="person-offices">
+            <h2 id="person-offices"><%= strings.commuLingoViews.person.offices %></h2>
+            <ul class="commu-person-office-table">
+                <% officeRows.forEach(function(career) { %>
+                <li><a class="commu-person-office-row" href="<%= career.href %>">
+                    <strong class="commu-person-office-name"><%= career.title %></strong>
+                    <span class="commu-person-office-posts">
+                        <% career.parts.forEach(function(part) { %><span class="commu-person-office-post"><span><%= part.label %></span><span class="commu-person-office-years"><%= part.years %></span></span><% }) %>
+                        <% if (career.note) { %><span class="commu-person-office-note"><%= career.note %></span><% } %>
+                    </span>
+                </a></li>
+                <% }) %>
             </ul>
-            <% if (career.note) { %><p class="commu-person-politburo-note"><%= career.note %></p><% } %>
         </section>
-        <% }) %>
+        <% } %>
 
         <%# Reading order (2026-11-29): the record tables (activities, career,
             offices), then the written sections, then the lists that lead

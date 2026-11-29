@@ -481,10 +481,10 @@ function lineageStructures(step, rows, lang, peopleById = {}) {
     }));
 }
 
-// The person-page boxes for the office pages a person is listed on, one per
-// office in display order: the posts in time order under a heading that opens
+// The person page's office rows for the office pages a person is listed on,
+// one per office in display order: the posts in time order, the row opening
 // the office page at the section of the earliest post. Same shape as the
-// Central Committee body boxes (politburo-store.js bodyCareersFor).
+// Central Committee body rows (politburo-store.js bodyCareersFor).
 function officeCareersFor(person, lang) {
     const byOffice = new Map();
     (person.institutionRoles || []).forEach(role => {

@@ -1792,31 +1792,33 @@ a.commu-dict-chip:hover { text-decoration: none; }
     line-height: var(--leading-snug);
     margin: 0;
 }
-.commu-person-politburo-stints {
-    list-style: none;
-    margin: 10px 0 0;
-    padding: 10px 12px;
-    background: var(--bg-surface);
-    border: 1px solid var(--border);
-    display: flex;
-    flex-direction: column;
-    gap: 5px;
+.commu-person-office-table {
+    list-style: none; margin: 10px 0 0; padding: 0;
+    background: var(--border); border: 1px solid var(--border);
+    display: grid; gap: 1px;
 }
-
-.commu-person-politburo-stints li {
-    font-size: var(--text-sm);
-    line-height: var(--leading-snug);
-    white-space: nowrap;
+.commu-person-office-row {
+    display: grid; grid-template-columns: 11rem minmax(0, 1fr); gap: 1px;
+    background: var(--border); color: var(--text-primary); text-decoration: none;
 }
-
-.commu-person-politburo-stints li.is-post { white-space: normal; }
-.commu-person-politburo-years { white-space: nowrap; }
-
-.commu-person-politburo-note {
-    color: var(--text-muted);
-    font-size: var(--text-sm);
-    line-height: var(--leading-snug);
-    margin: 8px 0 0;
+.commu-person-office-name {
+    display: flex; align-items: center; padding: 8px 12px; background: var(--card-bg);
+    font-size: var(--text-sm); font-weight: var(--weight-emphasis); line-height: var(--leading-snug);
+}
+.commu-person-office-posts {
+    display: flex; flex-direction: column; justify-content: center; gap: 4px;
+    padding: 8px 12px; background: var(--bg-surface);
+    font-size: var(--text-sm); line-height: var(--leading-snug);
+}
+.commu-person-office-post { display: flex; align-items: baseline; justify-content: space-between; gap: var(--space-3); max-width: 34rem; }
+.commu-person-office-years { flex: none; color: var(--text-muted); font-size: var(--text-meta); white-space: nowrap; }
+.commu-person-office-note { color: var(--text-muted); font-size: var(--text-meta); }
+.commu-person-office-row:hover :is(.commu-person-office-name, .commu-person-office-posts) { background: var(--bg-surface-hover); }
+.commu-person-office-row:hover { color: var(--text-primary); text-decoration: none; }
+.commu-person-office-row:focus-visible { outline: 2px solid var(--focus-ring); outline-offset: -2px; }
+@media (max-width: 640px) {
+    .commu-person-office-row { grid-template-columns: minmax(0, 1fr); gap: 0; }
+    .commu-person-office-name { padding-bottom: 0; background: var(--bg-surface); }
 }
 .commu-updates {
     padding: 0;
