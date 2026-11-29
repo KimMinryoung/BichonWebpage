@@ -1,5 +1,5 @@
 const db = require('../../config/database');
-const { spanParts, endText } = require('./politburo-store');
+const { spanParts, endRemark } = require('./politburo-store');
 const { loadCommuLingoPeople } = require('./people-store');
 const { localize } = require('./localize');
 const { personLabels, nameColumns } = require('./person-name');
@@ -92,8 +92,7 @@ function buildRoster(data, names, lang, bodyId) {
         count: era.list.length,
         rows: era.list.map(key => {
             const member = data.members[key];
-            const noteParts = [];
-            if (member.end) noteParts.push(endText(member.end, lang));
+            const noteParts = [endRemark(member, lang)].filter(Boolean);
             if (member.note) noteParts.push(localize(member.note, lang));
             return {
                 ...personCell(key, member, names, lang),

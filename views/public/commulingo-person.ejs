@@ -109,7 +109,6 @@
                     <strong class="commu-person-office-name"><%= career.title %></strong>
                     <span class="commu-person-office-posts">
                         <% career.parts.forEach(function(part) { %><span class="commu-person-office-post"><span><%= part.label %></span><span class="commu-person-office-years"><%= part.years %></span></span><% }) %>
-                        <% if (career.note) { %><span class="commu-person-office-note"><%= career.note %></span><% } %>
                     </span>
                 </a></li>
                 <% }) %>

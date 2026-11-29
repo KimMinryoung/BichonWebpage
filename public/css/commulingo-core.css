@@ -2401,7 +2401,6 @@ a.commu-dict-chip:hover { text-decoration: none; }
 }
 .commu-person-office-post { display: flex; align-items: baseline; justify-content: space-between; gap: var(--space-3); max-width: 34rem; }
 .commu-person-office-years { flex: none; color: var(--text-muted); font-size: var(--text-meta); white-space: nowrap; }
-.commu-person-office-note { color: var(--text-muted); font-size: var(--text-meta); }
 .commu-person-office-row:hover :is(.commu-person-office-name, .commu-person-office-posts) { background: var(--bg-surface-hover); }
 .commu-person-office-row:hover { color: var(--text-primary); text-decoration: none; }
 .commu-person-office-row:focus-visible { outline: 2px solid var(--focus-ring); outline-offset: -2px; }

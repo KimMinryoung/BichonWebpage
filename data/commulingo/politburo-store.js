@@ -35,6 +35,18 @@ function endText(event, lang) {
     return event.d ? `${event.d} ${label}` : label;
 }
 
+// The roster table's remark on how a tenure ended. Ends that only restate
+// the tenure column say nothing (not re-elected, served until the body or
+// the party was dissolved) and are left out; the month is left out when it
+// is the month the last stint already ends on.
+const PLAIN_ENDS = new Set(['not', 'banned', 'abolished']);
+function endRemark(member, lang) {
+    const event = member.end;
+    if (!event || PLAIN_ENDS.has(event.t)) return '';
+    const last = member.spans[member.spans.length - 1];
+    return endText(last && last.t === event.d ? { t: event.t } : event, lang);
+}
+
 // One string per stint; callers keep each unbreakable and break lines only
 // between stints. Span labels are the body's (정위원 / 서기 / 위원 …).
 function spanParts(spans, lang, bodyId = 'politburo') {
@@ -50,14 +62,11 @@ function careerFor(bodyId, personId, lang) {
     const data = loadBody(bodyId);
     const member = data && data.members[personId];
     if (!member || member.name) return null;
-    const noteParts = [];
-    if (member.end) noteParts.push(endText(member.end, lang));
-    if (member.note) noteParts.push(localize(member.note, lang));
     const kinds = BODIES[bodyId].spans;
     return {
         // One post per stint, as on the office rows: its kind (정위원) and months.
+        // How the tenure ended and the roster's remarks stay on the roster page.
         parts: member.spans.map(span => ({ label: localize(kinds[span.k] || kinds.full, lang), years: span.f ? `${span.f}–${span.t || ''}` : '' })),
-        note: noteParts.join(' · '),
     };
 }
 
@@ -69,7 +78,7 @@ function bodyCareersFor(personId, lang) {
     }).filter(Boolean);
 }
 
-module.exports = { loadBody, spanParts, endText, bodyCareersFor };
+module.exports = { loadBody, spanParts, endText, endRemark, bodyCareersFor };
 
 // The roster cards of the office index: bodies whose file is present.
 function availableBodies(lang) {
