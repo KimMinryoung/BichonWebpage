@@ -20,7 +20,7 @@ const TEXT = [
     ['commulingo_person_career_entries', 'id', ['role_ko']],
     ['commulingo_person_sections', 'id', ['heading_ko', 'body_ko']],
     ['commulingo_terms', 'id', ['blurb_ko', 'definition_ko', 'body_ko']],
-    ['commulingo_history_events', 'id', ['question_ko', 'summary_ko', 'body_ko', 'outcome_ko']],
+    ['commulingo_history_events', 'id', ['blurb_ko', 'question_ko', 'summary_ko', 'body_ko', 'outcome_ko']],
     ['commulingo_history_event_people', "event_id || '/' || person_id", ['relation_ko', 'note_ko']],
     ['commulingo_offices', 'id', ['blurb_ko']],
     ['commulingo_office_rows', 'id', ['body_ko', 'note_ko']],
