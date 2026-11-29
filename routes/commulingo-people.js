@@ -15,7 +15,7 @@ const { roleIconSvg, roleHubHref } = require('../data/commulingo/role-icons');
 const { genealogyLinksFor } = require('../data/commulingo/genealogy-links');
 const { bodyCareersFor, availableBodies } = require('../data/commulingo/politburo-store');
 const { glossaryLinksFor } = require('../data/commulingo/office-term-links');
-const { CENTRAL_COMMITTEE_TERM_ID } = require('../data/commulingo/party-bodies');
+const { CENTRAL_COMMITTEE_TERM_ID, sovietBoxTitle } = require('../data/commulingo/party-bodies');
 const { otherNames } = require('../data/commulingo/person-other-names');
 const { hasFlag, flagLabel } = require('../data/commulingo/flag-icons');
 const { getReportsForPerson, getReportsForTopic } = require('../services/report-mentions');
@@ -155,6 +155,9 @@ router.get('/offices', async (req, res) => {
         const title = res.locals.strings.commuLingoViews.office.lineages;
         setShortPublicCache(res);
         res.render('public/commulingo-offices', {
+            // Row heads of the Soviet table name the country, as the other
+            // countries' lineage titles do.
+            sovietTitle: title => sovietBoxTitle(title, lang),
             offices,
             countries,
             bodies: availableBodies(lang),

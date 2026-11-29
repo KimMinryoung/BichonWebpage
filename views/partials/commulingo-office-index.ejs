@@ -8,7 +8,8 @@
     Locals: bodies (availableBodies), offices (standardized offices, in
     sort_order), countries ([{code, label}] in display order), sectionTitles
     (strings.commuLingoViews.office.sections), rosterGlossary (glossary links
-    under the Soviet table, optional).
+    under the Soviet table, optional), sovietTitle (names the country in a
+    Soviet row head).
     Without sectionTitles (an office page's own rosters) the grid stands alone. %>
 <% var sectionTitles = locals.sectionTitles;
    var sections = ['party', 'state', 'economy', 'international'];
@@ -74,7 +75,7 @@
 <% if (country.soviet) { %>
     <% if (bodies.length) { %>
         <div class="commu-people-era-row">
-            <h3 class="commu-people-era-region" id="office-section-rosters"><span><%= sectionTitles.rosters %></span></h3>
+            <h3 class="commu-people-era-region" id="office-section-rosters"><span><%= sovietTitle(sectionTitles.rosters) %></span></h3>
             <ul class="commu-people-era-cells">
             <% bodies.forEach(function(body) { cell(body.href, body.range, body.title, body.description); }) %>
             </ul>
@@ -86,7 +87,7 @@
         });
         if (!items.length) return; %>
         <div class="commu-people-era-row">
-            <h3 class="commu-people-era-region" id="office-section-<%= section %>"><span><%= sectionTitles[section] || '' %></span></h3>
+            <h3 class="commu-people-era-region" id="office-section-<%= section %>"><span><%= sectionTitles[section] ? sovietTitle(sectionTitles[section]) : '' %></span></h3>
             <ul class="commu-people-era-cells">
             <% items.forEach(function(office) {
                 cell('/commulingo/offices/' + office.id, office.range, office.title,
