@@ -12,6 +12,7 @@ const { normalizeKoreanQuotes } = require('./korean-quotes');
 const { assertKnownIndicators } = require('./indicators');
 const { termPeriodLabelProblems } = require('./term-period-label');
 const { blurbProblem, termDescription } = require('./term-blurb');
+const { termRecutProblems } = require('./term-recut');
 
 const columns = {
     original: 'original', category: 'category', region: 'region', parentId: 'parent_id', sortOrder: 'sort_order',
@@ -109,19 +110,25 @@ function validateFields(fields, current, action, sources) {
     const evidence = fields.evidence || [];
     const edited = Object.keys(fields).filter(key => !['evidence', 'expectedRevision', 'removeSources', 'carryLinkReviews'].includes(key));
     // The blurb has no evidence field of its own: definition evidence covers
-    // it. An update that sends the blurb and only moves text between blurb and
-    // definition (the joined description unchanged in both languages, as in
-    // the move of each definition's first sentence) asserts nothing new and
-    // needs none. Without a blurb in the edit the rule is as before.
+    // it. An update that sends the blurb asserts nothing new, and needs no
+    // evidence, when it only moves text between blurb and definition (the
+    // joined description unchanged in both languages) or only recuts the
+    // sentences: every fact-carrying token of the new blurb + definition is
+    // already in the stored blurb + definition + body (term-recut.js; owner,
+    // 2026-11-29). Without a blurb in the edit the rule is as before.
     const touchesDescription = Object.hasOwn(fields, 'blurb') || Object.hasOwn(fields, 'definition');
     const before = termDescription(current || {});
-    const descriptionChanged = touchesDescription && (action !== 'update' || !Object.hasOwn(fields, 'blurb')
-        || ['ko','en'].some(lang => before[lang].replace(/\s+/g, ' ').trim() !== description[lang].replace(/\s+/g, ' ').trim()));
+    const blurbUpdate = action === 'update' && Object.hasOwn(fields, 'blurb');
+    const textChanged = ['ko','en'].some(lang => before[lang].replace(/\s+/g, ' ').trim() !== description[lang].replace(/\s+/g, ' ').trim());
+    const recut = blurbUpdate && textChanged ? termRecutProblems(current, merged) : null;
+    const newTokens = recut ? ['ko','en'].filter(lang => recut[lang].length).map(lang => `${lang}: ${recut[lang].join(', ')}`).join('; ') : '';
+    const descriptionChanged = touchesDescription && (!blurbUpdate || (textChanged && newTokens !== ''));
     const sends = field => Object.hasOwn(fields, field) || (field === 'definition' && Object.hasOwn(fields, 'blurb'));
     const required = contract.factFields.filter(field => (field === 'definition' ? descriptionChanged : Object.hasOwn(fields, field)));
     require('./evidence-check').assertEvidence(evidence, { sources, required,
         allowed: sends, allowedLabel: `only the fields this edit sends (${edited.concat(sends('definition') && !edited.includes('definition') ? ['definition'] : []).join(', ') || 'none'})` },
-    missing => missing ? `evidence required for ${missing}` : 'invalid field evidence');
+    missing => (missing ? `evidence required for ${missing}` : 'invalid field evidence')
+        + (newTokens ? ` (not a sentence recut: the new blurb/definition has words the stored text lacks — ${newTokens})` : ''));
     // Sources otherwise only accumulate, so a wrong URL added by mistake (a
     // 404, another subject's page) could never leave the term. removeSources
     // names stored URLs to drop; one this edit cites again, or one still quoted
