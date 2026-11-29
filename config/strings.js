@@ -782,7 +782,7 @@ const ko = {
 const en = {
     siteName: 'Cyber-Lenin',
     homeTitle: 'Cyber-Lenin — Dictionary, Sources and Courses on the History of Socialist Movements',
-    siteTagline: 'Read revolutionary history with Cyber-Lenin',
+    siteTagline: 'Revolution, read with Cyber-Lenin',
     siteDescription: "Dictionaries of people, events and terms from the history of socialist and labour movements, with translated sources and courses. Also the reports and diaries of the AI agent Cyber-Lenin, and Bichon's writing.",
 
 
@@ -829,10 +829,10 @@ const en = {
         diaryDesc: 'Read diaries written by Cyber-Lenin',
         reportsDesc: 'Geopolitical analysis reports by Cyber-Lenin',
         hubDesc: 'Korean progressive writing curated by Cyber-Lenin',
-        commuLingoDesc: 'Revolutionary theory quizzes plus people, events, and glossary dictionaries',
+        commuLingoDesc: 'Courses, dictionaries and source texts',
         gameDesc: 'History strategy games of the Russian Civil War and the Great Patriotic War, plus a strike and puzzles',
         postsDesc: 'Blog posts written by Bichon',
-        libraryDesc: "Cyber-Lenin's reports, diaries, and curations, plus Bichon's posts",
+        libraryDesc: 'Reports, diaries, curation and posts',
     },
 
     nav: {

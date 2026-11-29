@@ -818,21 +818,24 @@ header h1 {
 
 
 .home-hero {
-    padding: 16px 24px;
+    padding: 0;
 }
 
+/* 초상은 상자에 여백 없이 붙고, 문구 쪽에만 구분선을 둔다. */
 .home-hero-inner {
     display: grid;
     grid-template-columns: 128px 1fr;
     gap: 24px;
     align-items: center;
+    padding-right: 24px;
 }
 
 .home-hero-portrait {
     width: 128px;
     height: 128px;
     object-fit: cover;
-    border: 1px solid var(--border);
+    border-right: 1px solid var(--border);
+    box-sizing: content-box;
     display: block;
 }
 
@@ -843,17 +846,11 @@ header h1 {
 .home-hero h1 {
     font-size: clamp(0.95rem, 2.8vw, 1.2rem);
     font-weight: 600;
-    color: var(--accent-red);
+    color: var(--text-primary);
     margin-bottom: 0;
     letter-spacing: -0.01em;
     line-height: var(--leading-tight);
     white-space: nowrap;
-}
-
-/* The brand red on the dark canvas is 3.6:1; lifted a fifth toward white it
-   reads at 4.8:1 (axe, 2026-11-02). */
-[data-theme="dark"] .home-hero h1 {
-    color: color-mix(in srgb, var(--accent-red) 80%, #fff);
 }
 
 .home-cards {
@@ -1085,13 +1082,10 @@ a.home-card:hover::after {
 }
 
 @media (max-width: 640px) {
-    .home-hero {
-        padding: 24px 18px;
-    }
-
     .home-hero-inner {
         grid-template-columns: 112px 1fr;
         gap: 18px;
+        padding-right: 18px;
     }
 
     .home-hero-portrait {
@@ -1120,21 +1114,23 @@ a.home-card:hover::after {
     }
 }
 
-/* 좁은 화면: 문구가 초상 옆 칸에 한 줄로 들어가지 않으므로 초상 아래에 가운데로 둔다. */
+/* 좁은 화면: 초상을 줄여 문구가 옆 칸에 한 줄로 들어가게 한다. 그래도 넘치면 줄을 바꾼다. */
 @media (max-width: 560px) {
     .home-hero-inner {
-        grid-template-columns: 1fr;
+        grid-template-columns: 80px 1fr;
         gap: 14px;
-        justify-items: center;
+        padding-right: 12px;
     }
 
     .home-hero h1 {
-        font-size: min(0.95rem, 4.1vw);
+        font-size: min(0.95rem, 4vw);
+        white-space: normal;
+        text-wrap: balance;
     }
 
     .home-hero-portrait {
-        width: 96px;
-        height: 96px;
+        width: 80px;
+        height: 80px;
     }
 }
 
