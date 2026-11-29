@@ -99,3 +99,4 @@ ru.wikipedia 목록·인물 정보상자, knowbysight.info(Справочник 
 - 조직 변천: 용어로 가는 이름은 본문색 + 점선 밑줄(`.commu-topic-link`), 시기별 구성 펼침 줄은 본문색(녹색 글씨를 쓰지 않는다).
 - 명부 페이지의 표(시기별 구성·당대회 기수별 구성)도 직책 페이지의 재임자 행을 쓴다(2026-11-29 비숑 결정 「디자인은 통일」): `<table>` 대신 `.commu-hub-office-rows.commu-roster-rows`, 행 전체가 인물 페이지로 가는 링크이고 머리줄(인물/재임/비고)은 없다. 날짜 칸에는 재임 구간(기수별 표는 진입 사유)을 한 줄씩, 이름 뒤에 비고(기수별 표는 변동). 정위원·후보 바탕색은 그대로다.
 - 고르면 한 칸만 펼치는 동작(색인의 나라, 직책 페이지의 부문)은 스크립트 하나다: `partials/commulingo-panel-picker-script`(`[data-picker]`·`[data-pick]`·`[data-pick-panel]`, 주소 별칭 `data-picker-alias`, 범위 `[data-picker-scope]`에 `.is-picking`).
+- 기수별 표의 「진입」 기본값(2026-11-29 비숑 지시): 진입 사유가 비어 있는 사람은 바로 앞 구성에 있었으면 「유임」, 첫 구성이거나 앞 구성에 없었으면 「선출」로 적는다(`politburo-presentation.js`). 전에는 무조건 「유임」이라 1917년 10월 정치국 7명이 유임으로 나왔다. 데이터는 바꾸지 않았다.

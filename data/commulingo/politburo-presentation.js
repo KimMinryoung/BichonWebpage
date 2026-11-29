@@ -112,7 +112,12 @@ function buildRoster(data, names, lang, bodyId) {
         || ['new', 're', 'fromCand'].includes(m.in.t)
         || (m.in.t === 'demoted' && !m.in.d);
 
-    const congresses = data.congresses.map(congress => {
+    // A member with no entry event was carried over from the composition
+    // before; in the first composition, or when the member was not in the one
+    // before, that reads as elected.
+    const seated = congress => new Set(['full', 'candidates'].flatMap(bucket => congress.members[bucket].map(m => m.p).filter(Boolean)));
+    const congresses = data.congresses.map((congress, position) => {
+        const before = position ? seated(data.congresses[position - 1]) : new Set();
         const buckets = {};
         const elected = {};
         for (const bucket of ['full', 'candidates']) {
@@ -130,7 +135,7 @@ function buildRoster(data, names, lang, bodyId) {
                 const promotedOn = cand && m.out && m.out.t === 'promotedOut' ? (m.out.d || '') : null;
                 return {
                     ...personCell(key, member || m, names, lang),
-                    in: m.in ? dated(IN_KINDS, m.in, lang) : localize(IN_KINDS.re, lang),
+                    in: m.in ? dated(IN_KINDS, m.in, lang) : localize(before.has(key) ? IN_KINDS.re : IN_KINDS.new, lang),
                     // An end the next congress's table already shows (not
                     // re-elected, body or party dissolved) is left blank.
                     out: m.out && !PLAIN_ENDS.has(m.out.t) ? dated(OUT_KINDS, m.out, lang) : '',
