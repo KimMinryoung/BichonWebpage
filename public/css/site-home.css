@@ -15,15 +15,15 @@
 }
 .home-hero-inner {
     display: grid;
-    grid-template-columns: 128px 1fr;
+    grid-template-columns: 120px 1fr;
     gap: 24px;
     align-items: center;
     padding-right: 24px;
 }
 
 .home-hero-portrait {
-    width: 128px;
-    height: 128px;
+    width: 120px;
+    height: 120px;
     object-fit: cover;
     border-right: 1px solid var(--border);
     box-sizing: content-box;
@@ -79,14 +79,17 @@ a.home-card::after {
     font-size: var(--text-md);
     transition: transform 0.15s, color 0.15s;
 }
-
 a.home-card:hover {
-    background-color: var(--bg-surface-hover);
+    background-color: var(--accent);
     text-decoration: none;
 }
 
+a.home-card:hover :is(h2, p, .home-card-icon) {
+    color: var(--clr-cream);
+}
+
 a.home-card:hover::after {
-    color: var(--link);
+    color: var(--clr-cream);
     transform: translate(4px, -50%);
 }
 
@@ -153,7 +156,7 @@ a.home-card:hover::after {
 }
 
 .home-card-group:has(> h2 a:is(:hover, :active)) h2 a::after {
-    color: var(--link);
+    color: var(--clr-cream);
     transform: translate(4px, -50%);
 }
 .home-card-group h2 a:is(:hover, :active, :focus) {
@@ -162,12 +165,18 @@ a.home-card:hover::after {
 }
 
 .home-card-group:has(> h2 a:is(:hover, :active)) {
-    background-color: var(--bg-surface-hover);
+    background-color: var(--accent);
+}
+
+.home-card-group:has(> h2 a:is(:hover, :active)) > :is(h2, p),
+.home-card-group:has(> h2 a:is(:hover, :active)) .home-card-icon {
+    color: var(--clr-cream);
 }
 .home-card-links {
     display: flex;
     margin-top: 12px;
     border-top: 1px solid var(--border);
+    background-color: var(--card-bg);
 }
 
 .home-card-links a {
@@ -201,7 +210,8 @@ a.home-card:hover::after {
 }
 
 .home-card-links a:hover {
-    background-color: var(--bg-surface-hover);
+    background-color: var(--accent);
+    color: var(--clr-cream);
     text-decoration: none;
 }
 
@@ -254,17 +264,6 @@ a.home-card:hover::after {
 }
 
 @media (max-width: 640px) {
-    .home-hero-inner {
-        grid-template-columns: 112px 1fr;
-        gap: 18px;
-        padding-right: 18px;
-    }
-
-    .home-hero-portrait {
-        width: 112px;
-        height: 112px;
-    }
-
     .home-cards {
         grid-template-columns: 1fr;
         grid-template-rows: auto;
@@ -359,9 +358,15 @@ a.home-card:hover::after {
 }
 
 .home-page .home-section-header:is(:hover, :active) {
-    background-color: var(--bg-surface-hover);
-    color: var(--text-primary);
+    background-color: var(--accent);
+    color: var(--clr-cream);
     text-decoration: none;
+}
+.home-page .home-section-header:is(:hover, :active) h2 {
+    border-left-color: var(--clr-cream);
+}
+.home-page .home-section-header:is(:hover, :active) .home-section-arrow {
+    color: var(--clr-cream);
 }
 .home-page .home-section-header:focus-visible {
     outline-offset: -2px;
@@ -370,4 +375,18 @@ a.home-card:hover::after {
     flex: 0 0 auto;
     color: var(--text-muted);
     font-size: var(--text-lg);
+}
+.home-page .home-section {
+    margin-top: 20px;
+    background-color: var(--card-bg);
+    border: 1px solid var(--border);
+}
+.home-page .home-section-header {
+    padding: 12px 16px;
+}
+.home-page .home-section .post-item {
+    border-top-color: var(--border);
+}
+.home-page .home-search .ui-search-input {
+    background: var(--card-bg);
 }

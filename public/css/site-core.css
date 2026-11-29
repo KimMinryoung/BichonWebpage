@@ -298,8 +298,13 @@ nav .nav-links a:hover,
 nav .nav-links .theme-toggle:hover,
 nav .nav-links .lang-btn:hover,
 nav .nav-links .nav-logout-btn:hover {
-    background-color: var(--bg-surface-hover);
+    background-color: var(--accent);
+    color: var(--clr-cream);
     text-decoration: none;
+}
+
+nav .nav-links a[aria-current="page"]:hover .nav-icon {
+    color: var(--clr-cream);
 }
 
 nav .nav-links a[aria-current="page"] {
@@ -481,8 +486,7 @@ header h1 {
 }
 
 .toolbar-account-btn:hover {
-    background-color: var(--bg-surface-hover);
-    color: var(--text-primary);
+    color: var(--toolbar-hover);
     text-decoration: none;
 }
 
@@ -535,10 +539,17 @@ header h1 {
     color: currentColor;
     flex-shrink: 0;
 }
-
-.home-toolbar .theme-toggle:hover,
+.home-toolbar {
+    --toolbar-hover: var(--accent-red);
+}
+[data-theme="dark"] .home-toolbar {
+    --toolbar-hover: color-mix(in srgb, var(--accent-red) 80%, #fff);
+}
+.home-toolbar .theme-toggle:hover {
+    color: var(--toolbar-hover) !important;
+}
 .home-toolbar .lang-btn:hover {
-    color: var(--text-primary);
+    color: var(--toolbar-hover);
 }
 
 .home-toolbar .lang-dropdown {
@@ -760,7 +771,7 @@ nav .nav-links .nav-logout-btn {
 }
 
 .home-toolbar .toolbar-search-btn:hover {
-    color: var(--text-primary);
+    color: var(--toolbar-hover);
 }
 
 .toolbar-search-icon {
@@ -1303,6 +1314,30 @@ a.site-search-head:focus-visible {
 .sk-postcard .sk-line.is-title { width: 85%; height: 18px; }
 .sk-tags { display: flex; gap: 6px; }
 .sk-tags .sk-line { width: 70px; height: 24px; }
+.sk-search.is-plain { background: transparent; }
+.sk-page.is-home .sk-search { border-top: 0; }
+.sk-page.is-home .sk-cards { margin-top: 0; }
+.sk-page.is-home .sk-card { border-top: 0; }
+.site-nav-wait > .sk-page.is-home { padding-top: 0; }
+.sk-homehero { display: flex; align-items: center; gap: 24px; padding: 0; }
+.sk-portrait { flex: 0 0 120px; height: 120px; border-right: 1px solid var(--border); }
+.sk-homehero .sk-line { width: 40%; height: 20px; margin: 0; }
+.sk-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: var(--space-3); margin-top: var(--space-4); }
+.sk-panel { height: 420px; margin-top: var(--space-4); }
+.sk-panel + .sk-search { border-top: 0; }
+.site-nav-wait > .sk-page.is-auth { max-width: 400px; padding-top: 50px; }
+.sk-login { padding: 30px; }
+.sk-field { height: 44px; margin-top: var(--space-4); border: 1px solid var(--border); }
+.site-nav-wait > .sk-page.is-chat { max-width: none; padding-top: 0; }
+.sk-chatbar { display: flex; justify-content: flex-end; align-items: center; gap: 10px; height: 76px; padding-inline: 20px; border-bottom: 1px solid var(--border); }
+.sk-chatbar .sk-field { flex: 0 0 96px; margin: 0; }
+.sk-chatbar .sk-field:first-child { flex-basis: 160px; }
+.sk-chatbox { height: calc(100vh - 290px); min-height: 200px; padding: var(--space-5) 20px; border-bottom: 1px solid var(--border); }
+.sk-chatbox .sk-line { width: 46%; }
+.sk-chatinput { margin: var(--space-4) 20px 0; }
+.site-nav-wait > .sk-page.is-wide { max-width: none; padding-inline: var(--gutter); }
+.is-wide .sk-hero { border-top: 1px solid var(--border); }
+.is-wide .sk-grid { gap: 24px; }
 @media (max-width: 640px) {
     .is-doc .sk-titlebox,
 .is-doc .sk-quote,
@@ -1311,6 +1346,15 @@ a.site-search-head:focus-visible {
     .sk-post { padding: var(--space-4) var(--space-3); border: 0; }
     .is-doc .sk-line.is-byline { margin-inline: 12px; }
     .sk-page { padding-top: var(--space-3); }
+    .sk-portrait { flex-basis: 80px; height: 80px; }
+    .sk-homehero { gap: 14px; }
+    .sk-homehero .sk-line { width: 60%; height: 16px; }
+    .sk-grid { grid-template-columns: 1fr; }
+    .sk-panel { height: 260px; }
+    .site-nav-wait > .sk-page.is-auth { max-width: none; padding-top: var(--space-4); padding-inline: var(--gutter); }
+    .sk-chatbar { height: 56px; padding-inline: 12px; }
+    .sk-chatbar .sk-field { flex-basis: 64px; height: 36px; }
+    .sk-chatbar .sk-field:first-child { flex-basis: 110px; }
 }
 @media (prefers-reduced-motion: reduce) {
     .sk-line { animation: none; opacity: 0.6; }

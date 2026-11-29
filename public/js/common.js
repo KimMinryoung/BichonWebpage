@@ -114,8 +114,26 @@ document.addEventListener('submit', function(e) {
         [/^\/commulingo\/events\/[^/]+\/?$/, ['bar', 'hero:8', 'rows:2', 'rows:4']],
         [/^\/commulingo\/terms\/[^/]+\/?$/, ['bar', 'hero:6', 'section:6']],
         [/^\/commulingo\/docs\/[^/]+(?:\/original)?\/?$/, ['bar', 'titlebox', 'byline', 'quote', 'text:6'], 'is-doc'],
-        [/^\/(?:hub|posts|reports|ai-diary)\/[^/]+\/?$/, ['tabs:4', 'post'], 'is-post'],
-        [/^\/(?:hub|posts|reports|ai-diary)\/?$/, ['tabs:4', 'search', 'posts:3'], 'is-post'],
+        [/^\/commulingo\/?$/, ['hero:3', 'rows:4']],
+        [/^\/commulingo\/search\/?$/, ['bar', 'search', 'text:4']],
+        [/^\/commulingo\/learn\/?$/, ['bar', 'hero:1', 'rows:3', 'rows:3']],
+        [/^\/commulingo\/book\/[^/]+\/?$/, ['bar', 'hero:1', 'rows:1', 'rows:5']],
+        [/^\/commulingo\/lesson\/[^/]+/, ['bar', 'hero:2', 'text:6']],
+        [/^\/commulingo\/genealogy\/?$/, ['bar', 'grid:6']],
+        [/^\/commulingo\/genealogy\/[^/]+\/?$/, ['bar', 'panel']],
+        [/^\/commulingo\/map\/?$/, ['bar', 'panel', 'search', 'rows:3']],
+        [/^\/commulingo\/offices\/?$/, ['bar', 'section:1', 'rows:1', 'rows:6']],
+        [/^\/commulingo\/drill\/?$/, ['bar', 'hero:1', 'rows:4', 'rows:5']],
+        // Any other CommuLingo page: its bar, a head box and rows.
+        [/^\/commulingo\//, ['bar', 'hero:2', 'rows:5']],
+        [/^\/(?:hub|posts|reports|ai-diary)\/(?:search\/?)?$/, ['tabs:4', 'search', 'posts:3'], 'is-post'],
+        [/^\/(?:hub|posts|reports|ai-diary|post|novels)\/[^/]+\/?$/, ['tabs:4', 'post'], 'is-post'],
+        [/^\/reports\/research\/[^/]+\/?$/, ['tabs:4', 'post'], 'is-post'],
+        [/^\/$/, ['homehero', 'search:plain', 'cards:4', 'rows:4'], 'is-home'],
+        [/^\/chat\/?$/, ['chatbar', 'chatbox', 'chatinput'], 'is-chat'],
+        [/^\/(?:auth\/(?:login|signup)|admin\/login)\/?$/, ['login'], 'is-auth'],
+        [/^\/search\/?$/, ['search', 'text:4']],
+        [/^\/games\/?$/, ['hero:2', 'grid:4'], 'is-wide'],
     ];
     function el(tag, className, parent) {
         var node = document.createElement(tag);
@@ -133,7 +151,7 @@ document.addEventListener('submit', function(e) {
             row.style.gridTemplateColumns = 'repeat(' + n + ', 1fr)';
             for (var i = 0; i < n; i++) el('span', 'sk-line is-crumb', el('div', '', row));
         },
-        search: function(root) { el('div', 'sk-search', root); },
+        search: function(root, kind) { el('div', 'sk-search' + (kind === 'plain' ? ' is-plain' : ''), root); },
         facets: function(root, n) { var row = el('div', 'sk-facets' + (n < 3 ? ' is-few' : ''), root); for (var i = 0; i < n; i++) el('div', 'sk-facet', row); },
         chips: function(root, n) { var row = el('div', 'sk-chips', root); for (var i = 0; i < n; i++) el('div', 'sk-chip', row); },
         rows: function(root, n) {
@@ -185,6 +203,37 @@ document.addEventListener('submit', function(e) {
         quote: function(root) { lines(el('div', 'sk-quote', root), 5); },
         section: function(root, n) { var sec = el('div', 'sk-section', root); el('span', 'sk-line is-head', sec); lines(sec, n); },
         text: function(root, n) { lines(el('div', 'sk-text', root), n); },
+        // 메인: 상자에 붙은 초상과 한 줄 문구.
+        homehero: function(root) {
+            var box = el('div', 'sk-box sk-homehero', root);
+            el('div', 'sk-portrait', box);
+            el('span', 'sk-line is-big', box);
+        },
+        // 두 칸 카드 격자(계보 목록, 게임).
+        grid: function(root, n) {
+            var grid = el('div', 'sk-grid', root);
+            for (var i = 0; i < n; i++) {
+                var card = el('div', 'sk-box', grid);
+                el('span', 'sk-line is-label', card);
+                el('span', 'sk-line is-title', card);
+                lines(card, 3);
+            }
+        },
+        // 지도·계보 그림처럼 화면을 크게 차지하는 상자 하나.
+        panel: function(root) { el('div', 'sk-box sk-panel', root); },
+        // 로그인·가입: 가운데 좁은 상자에 제목, 입력 칸 둘, 버튼 둘.
+        login: function(root) {
+            var box = el('div', 'sk-box sk-login', root);
+            el('span', 'sk-line is-big', box);
+            for (var i = 0; i < 4; i++) el('div', 'sk-field', box);
+        },
+        // 채팅: 오른쪽에 조작 단추가 있는 윗줄, 대화 상자, 입력 줄.
+        chatbar: function(root) {
+            var bar = el('div', 'sk-chatbar', root);
+            for (var i = 0; i < 3; i++) el('div', 'sk-field', bar);
+        },
+        chatbox: function(root) { lines(el('div', 'sk-chatbox', root), 3); },
+        chatinput: function(root) { el('div', 'sk-field sk-chatinput', root); },
         post: function(root) {
             var box = el('div', 'sk-box sk-post', root);
             el('span', 'sk-line is-big', box);

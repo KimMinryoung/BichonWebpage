@@ -100,16 +100,17 @@ body.commulingo-page > .admin-bar {
     width: 16px;
 }
 
-.commu-crumb-jump-link:hover {
-    background: var(--bg-surface-hover);
-    border-color: var(--border);
-    color: var(--text-primary);
-}
-
 .commu-crumb-jump-link.is-active {
     background: color-mix(in srgb, var(--accent-red) 26%, var(--bg-canvas));
     border-color: var(--border);
     color: var(--text-primary);
+}
+
+/* 마우스를 올리면 다른 버튼들처럼 초록 바탕에 크림색이 된다. */
+.commu-crumb-jump-link:hover {
+    background: var(--accent);
+    border-color: var(--border);
+    color: var(--clr-cream);
 }
 
 /* Narrow phones: the home segment keeps its icon and drops its label, and a

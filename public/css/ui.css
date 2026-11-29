@@ -391,12 +391,15 @@ svg {
 }
 
 .ui-tab:first-child { border-left: 0; }
-.ui-tab:hover { color: var(--text-primary); background: var(--bg-surface-hover); text-decoration: none; }
+/* 마우스를 올리면 메인 카드와 같이 초록 바탕에 크림 글씨가 된다. */
+.ui-tab:hover { color: var(--clr-cream); background: var(--accent); text-decoration: none; }
 /* Same current-page mark as the site menu: a red underline and red icon. */
 .ui-tab.is-active,
 .ui-tab[aria-current='page'] { box-shadow: inset 0 -3px 0 var(--accent-red); font-weight: 600; }
 .ui-tab.is-active svg,
 .ui-tab[aria-current='page'] svg { color: var(--accent-red); }
+.ui-tab:hover svg,
+.ui-tab[aria-current='page']:hover svg { color: var(--clr-cream); }
 
 .ui-crumb {
     display: flex;
