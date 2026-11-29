@@ -2782,7 +2782,8 @@ a.commu-dict-chip:hover { text-decoration: none; }
     font-size: var(--text-sm); cursor: pointer; list-style: none; user-select: none;
 }
 .commu-people-facet > summary::-webkit-details-marker { display: none; }
-.commu-people-facet > summary:hover { border-color: color-mix(in srgb, var(--text-muted) 55%, var(--border)); }
+.commu-people-facet > summary:hover { border-color: var(--accent); background: var(--accent); color: var(--clr-cream); }
+.commu-people-facet > summary:hover .commu-role-icon { color: inherit; }
 .commu-people-facet > summary:focus-visible { outline: 2px solid var(--link); outline-offset: 2px; }
 .commu-people-facet > summary .commu-role-icon { width: 15px; height: 15px; flex: none; color: var(--text-muted); transition: transform var(--duration-fast) var(--ease-standard); }
 .commu-people-facet[open] > summary { border-color: var(--link); }
