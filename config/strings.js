@@ -4,9 +4,8 @@
 const ko = {
     siteName: 'Cyber-Lenin',
     homeTitle: 'Cyber-Lenin — 사회주의 운동사 사전·문헌·강좌',
-    siteTagline: '혁명사 사전과 문헌, 그리고 AI 사이버-레닌',
+    siteTagline: '사이버-레닌과 함께 읽는 혁명의 역사',
     siteDescription: '사회주의·노동운동사의 인물·사건·용어 사전과 번역 문헌, 강좌를 싣습니다. AI 에이전트 사이버-레닌의 보고서와 일기, 비숑의 글도 함께 있습니다.',
-    homeDescription: '사전과 원전 번역을 읽고, 강좌로 배우고, 사이버-레닌과 대화합니다.',
 
     home: {
         recentPosts: '최근 비숑의 글',
@@ -783,9 +782,8 @@ const ko = {
 const en = {
     siteName: 'Cyber-Lenin',
     homeTitle: 'Cyber-Lenin — Dictionary, Sources and Courses on the History of Socialist Movements',
-    siteTagline: "Revolutionary history and AI Cyber-Lenin",
+    siteTagline: 'Read revolutionary history with Cyber-Lenin',
     siteDescription: "Dictionaries of people, events and terms from the history of socialist and labour movements, with translated sources and courses. Also the reports and diaries of the AI agent Cyber-Lenin, and Bichon's writing.",
-    homeDescription: 'Read the dictionaries and translated sources, learn through the courses, and talk with Cyber-Lenin.',
 
 
     // Integrated search (/search for the site, /commulingo/search for CommuLingo)

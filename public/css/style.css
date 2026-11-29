@@ -844,7 +844,7 @@ header h1 {
     font-size: clamp(0.95rem, 2.8vw, 1.2rem);
     font-weight: 600;
     color: var(--accent-red);
-    margin-bottom: 6px;
+    margin-bottom: 0;
     letter-spacing: -0.01em;
     line-height: var(--leading-tight);
     white-space: nowrap;
@@ -854,13 +854,6 @@ header h1 {
    reads at 4.8:1 (axe, 2026-11-02). */
 [data-theme="dark"] .home-hero h1 {
     color: color-mix(in srgb, var(--accent-red) 80%, #fff);
-}
-
-.home-description {
-    color: var(--text-secondary);
-    font-size: clamp(0.95rem, 0.88rem + 0.25vw, 1.03rem);
-    line-height: var(--leading-normal);
-    white-space: pre-line;
 }
 
 .home-cards {
@@ -1127,35 +1120,21 @@ a.home-card:hover::after {
     }
 }
 
-/* 좁은 화면: 제목이 초상 옆 칸에 들어가지 않으므로 제목을 윗줄 전체 폭에 둔다. */
+/* 좁은 화면: 문구가 초상 옆 칸에 한 줄로 들어가지 않으므로 초상 아래에 가운데로 둔다. */
 @media (max-width: 560px) {
     .home-hero-inner {
-        grid-template-columns: 96px 1fr;
-        column-gap: 16px;
-        row-gap: 12px;
-    }
-
-    .home-hero-text {
-        display: contents;
+        grid-template-columns: 1fr;
+        gap: 14px;
+        justify-items: center;
     }
 
     .home-hero h1 {
-        grid-column: 1 / -1;
-        grid-row: 1;
-        margin-bottom: 0;
-        font-size: min(0.95rem, 4.3vw);
+        font-size: min(0.95rem, 4.1vw);
     }
 
     .home-hero-portrait {
-        grid-column: 1;
-        grid-row: 2;
         width: 96px;
         height: 96px;
-    }
-
-    .home-hero .home-description {
-        grid-column: 2;
-        grid-row: 2;
     }
 }
 

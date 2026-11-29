@@ -13,7 +13,6 @@
                 <img class="home-hero-portrait" src="/images/home/portrait-256.webp" srcset="/images/home/portrait-256.webp 2x, /images/home/portrait-384.webp 3x" alt="Cyber-Lenin" width="128" height="128" loading="eager" decoding="async" fetchpriority="high">
                 <div class="home-hero-text">
                     <h1><%= strings.siteTagline %></h1>
-                    <p class="home-description"><%= strings.homeDescription %></p>
                 </div>
             </div>
         </header>
@@ -22,10 +21,6 @@
 
         <!-- Menu Cards -->
         <div class="home-cards">
-            <a href="/chat" class="ui-card home-card home-card-full">
-                <h2><%- include('../partials/menu-icon', { icon: 'chat', iconClass: 'home-card-icon' }) %><%= strings.nav.chat %></h2>
-                <p><%= strings.home.chatDesc %></p>
-            </a>
             <div class="ui-card home-card home-card-full home-card-group">
                 <h2><a href="/commulingo"><%- include('../partials/menu-icon', { icon: 'commulingo', iconClass: 'home-card-icon' }) %><%= strings.nav.commuLingo %></a></h2>
                 <p><%= strings.home.commuLingoDesc %></p>
@@ -39,6 +34,10 @@
                     <% } %>
                 </div>
             </div>
+            <a href="/chat" class="ui-card home-card home-card-full">
+                <h2><%- include('../partials/menu-icon', { icon: 'chat', iconClass: 'home-card-icon' }) %><%= strings.nav.chat %></h2>
+                <p><%= strings.home.chatDesc %></p>
+            </a>
             <div class="ui-card home-card home-card-full home-card-group">
                 <h2><a href="/reports"><%- include('../partials/menu-icon', { icon: 'library', iconClass: 'home-card-icon' }) %><%= strings.nav.library %></a></h2>
                 <p><%= strings.home.libraryDesc %></p>

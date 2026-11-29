@@ -77,8 +77,8 @@ const _libraryPaths = ['/reports', '/hub', '/ai-diary', '/posts', '/post', '/nov
 // and the last home card, and readers inside the site could not find it).
 // Korean only, as the games are (menuShown, config/menu-languages.js).
 const _navItems = [
-    { key: 'chat', href: '/chat', label: strings.nav.chat, cur: _navCur(['/chat']) },
     { key: 'commulingo', href: '/commulingo', label: strings.nav.commuLingo, cur: _navCur(['/commulingo']) },
+    { key: 'chat', href: '/chat', label: strings.nav.chat, cur: _navCur(['/chat']) },
     ...(menuShown('games') ? [{ key: 'game', href: '/games/', label: strings.nav.game, cur: _navCur(['/games']) }] : []),
     { key: 'library', href: '/reports', label: strings.nav.library, cur: _navCur(_libraryPaths) },
 ];
