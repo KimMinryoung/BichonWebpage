@@ -247,9 +247,8 @@ function mergeMemberships(rows) {
 // any activity of that office, else a Soviet party-state activity of those
 // years; it shows its own office link only when the host names another one.
 // A post the card already writes out (same office and title, or same office
-// and years) is not repeated. These posts (fromOfficePage) count for the
-// office filter of the people list; the person page writes them once, in its
-// office boxes (people-standard.js officeCareersFor), not under the activity.
+// and years) is not repeated. The person page also lists them per office
+// in its office boxes (people-standard.js officeCareersFor).
 function attachOfficeRows(rows, officeRows) {
     if (!officeRows || !officeRows.length) return rows;
     // An activity with a start and no end is still running (군사·국방 1919–).
@@ -267,7 +266,7 @@ function attachOfficeRows(rows, officeRows) {
         if (!host) continue;
         if (!extra.has(host)) extra.set(host, []);
         extra.get(host).push({ functionId: host.functionId, officeId: host.officeId === r.officeId ? null : r.officeId,
-            title: r.title, startYear: r.startYear, endYear: r.endYear, fromOfficePage: true });
+            title: r.title, startYear: r.startYear, endYear: r.endYear });
     }
     const start = p => p.startYear ?? p.endYear ?? Infinity;
     return rows.map(a => extra.has(a)
@@ -293,7 +292,7 @@ function displayActivities(raw, lang, officeTitles = {}, officeRows = []) {
             posts: (a.posts || []).map(s => {
                 const sf = functions.get(s.functionId), names = office(s);
                 const own = s.functionId !== a.functionId;
-                return { functionId: s.functionId, officeId: s.officeId || null, fromOfficePage: s.fromOfficePage === true, startYear: s.startYear, endYear: s.endYear, years: activityYears(s), ...names,
+                return { functionId: s.functionId, officeId: s.officeId || null, startYear: s.startYear, endYear: s.endYear, years: activityYears(s), ...names,
                     functionLabel: !names.titleLabel && !names.officeLabel ? '' : own ? localize(sf.label, lang) : '',
                     functionIcon: own ? sf.icon : '',
                     nameLabel: names.titleLabel || names.officeLabel ? '' : localize(sf.label, lang) };
