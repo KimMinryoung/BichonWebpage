@@ -3284,7 +3284,7 @@ a.site-search-head:focus-visible {
 .sk-postcard .sk-line.is-title { width: 85%; height: 18px; }
 .sk-tags { display: flex; gap: 6px; }
 .sk-tags .sk-line { width: 70px; height: 24px; }
-.sk-search.is-plain { background: transparent; }
+.sk-search-plain { background: transparent; }
 .sk-page.is-home .sk-search { border-top: 0; }
 .sk-page.is-home .sk-cards { margin-top: 0; }
 .sk-page.is-home .sk-card { border-top: 0; }

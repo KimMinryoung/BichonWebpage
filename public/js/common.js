@@ -151,7 +151,7 @@ document.addEventListener('submit', function(e) {
             row.style.gridTemplateColumns = 'repeat(' + n + ', 1fr)';
             for (var i = 0; i < n; i++) el('span', 'sk-line is-crumb', el('div', '', row));
         },
-        search: function(root, kind) { el('div', 'sk-search' + (kind === 'plain' ? ' is-plain' : ''), root); },
+        search: function(root, kind) { el('div', 'sk-search' + (kind === 'plain' ? ' sk-search-plain' : ''), root); },
         facets: function(root, n) { var row = el('div', 'sk-facets' + (n < 3 ? ' is-few' : ''), root); for (var i = 0; i < n; i++) el('div', 'sk-facet', row); },
         chips: function(root, n) { var row = el('div', 'sk-chips', root); for (var i = 0; i < n; i++) el('div', 'sk-chip', row); },
         rows: function(root, n) {
