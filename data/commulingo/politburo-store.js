@@ -6,7 +6,7 @@ const { getDataDocument } = require('./data-documents');
 // per-congress tables. Each is a database document (commulingo_data_documents,
 // key = body id), so correcting a date or filling in a person id needs no
 // commit or deploy.
-const { BODIES, BODY_IDS } = require('./party-bodies');
+const { BODIES, BODY_IDS, sovietBoxTitle } = require('./party-bodies');
 
 // null when the body has no document yet.
 function loadBody(bodyId) {
@@ -63,7 +63,7 @@ function careerFor(bodyId, personId, lang) {
 function bodyCareersFor(personId, lang) {
     return BODY_IDS.map(bodyId => {
         const career = careerFor(bodyId, personId, lang);
-        return career && { bodyId, title: localize(BODIES[bodyId].personTitle || BODIES[bodyId].title, lang), href: BODIES[bodyId].path, ...career };
+        return career && { bodyId, title: sovietBoxTitle(localize(BODIES[bodyId].title, lang), lang), href: BODIES[bodyId].path, ...career };
     }).filter(Boolean);
 }
 

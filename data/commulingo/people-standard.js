@@ -2,6 +2,7 @@ const { displayActivities, affiliations } = require('./person-activities');
 const { resolvePosition, collectionPosition, RED_LABELS, RED_COLLECTIONS } = require('./person-position');
 const { hasFlag, flagLabel } = require('./flag-icons');
 const { localize } = require('./localize');
+const { sovietBoxTitle } = require('./party-bodies');
 const { composeFromParts, personLabel } = require('./person-name');
 const { parseLifeYears } = require('./person-life-years');
 const { lifeDatesLabel } = require('./person-life-dates');
@@ -500,7 +501,7 @@ function officeCareersFor(person, lang) {
             // lineage. Soviet office titles carry no country (국가원수, 외교);
             // the others do (대한민국 대통령), and the Comintern was no Soviet body.
             title: ordered[0].officeCountry !== 'soviet' || officeId === 'comintern' ? ordered[0].officeTitle
-                : lang === 'en' ? `${ordered[0].officeTitle} (USSR)` : `소련 ${ordered[0].officeTitle}`,
+                : sovietBoxTitle(ordered[0].officeTitle, lang),
             href: `/commulingo/offices/${officeId}${ordered[0].trackAnchor ? '#' + ordered[0].trackAnchor : ''}`,
             // A title may wrap on a narrow screen; its dates stay on one line.
             parts: ordered.map(role => ({ label: role.role, years: role.years })),
