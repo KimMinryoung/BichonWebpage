@@ -4582,7 +4582,19 @@ a.commu-person-role-tag:hover {
     margin: 0; color: var(--text-primary); font-size: var(--text-2xl);
     font-weight: var(--weight-heading); line-height: var(--leading-tight);
 }
-.commu-office-head-row .btn { flex: none; }
+/* The way to the office's people: a square bordered button in the page's
+   own colours, filled with the accent pair on hover like the table cells. */
+.commu-office-head-people {
+    flex: none; display: inline-flex; align-items: center; gap: var(--space-2);
+    min-height: 36px; padding: 0 var(--space-3);
+    border: 1px solid var(--border); background: var(--bg-surface);
+    color: var(--text-primary); font-size: var(--text-sm); font-weight: 600; text-decoration: none;
+}
+.commu-office-head-people:hover { background: var(--accent); border-color: var(--accent); color: var(--clr-cream); text-decoration: none; }
+.commu-office-head-people:focus-visible { outline: 2px solid var(--focus-ring); outline-offset: 2px; }
+.commu-office-head-people-icon { width: 16px; height: 16px; flex: none; }
+.commu-office-head .commu-office-range { display: flex; align-items: center; gap: var(--space-2); }
+.commu-office-head .commu-office-range .commu-flag { width: 22px; height: auto; flex: none; }
 .commu-office-head-description {
     margin: var(--space-2) 0 0; max-width: 44rem;
     color: var(--text-secondary); font-size: var(--text-sm); line-height: var(--leading-normal);
