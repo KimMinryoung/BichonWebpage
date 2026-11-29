@@ -63,7 +63,7 @@ function careerFor(bodyId, personId, lang) {
 function bodyCareersFor(personId, lang) {
     return BODY_IDS.map(bodyId => {
         const career = careerFor(bodyId, personId, lang);
-        return career && { bodyId, title: localize(BODIES[bodyId].title, lang), href: BODIES[bodyId].path, ...career };
+        return career && { bodyId, title: localize(BODIES[bodyId].personTitle || BODIES[bodyId].title, lang), href: BODIES[bodyId].path, ...career };
     }).filter(Boolean);
 }
 

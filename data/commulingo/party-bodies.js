@@ -39,6 +39,8 @@ const BODIES = {
         officeId: 'party-secretariat-cadres',
         range: '1917–1991',
         title: { ko: '중앙위원회 서기국', en: 'The Central Committee Secretariat' },
+        // On a person page, among boxes of other countries' offices.
+        personTitle: { ko: '소련 중앙위원회 서기국', en: 'The Soviet Central Committee Secretariat' },
         description: {
             ko: '1917년부터 1991년까지 소련 공산당 중앙위원회 서기국의 서기들을 시기별·당대회 기수별로 정리한 표.',
             en: 'The secretaries of the Central Committee of the CPSU, 1917–1991, by era and by party congress.',
@@ -62,6 +64,8 @@ const BODIES = {
         officeId: 'party-secretariat-cadres',
         range: '1919–1952',
         title: { ko: '중앙위원회 조직국', en: 'The Central Committee Orgburo' },
+        // On a person page, among boxes of other countries' offices.
+        personTitle: { ko: '소련 중앙위원회 조직국', en: 'The Soviet Central Committee Orgburo' },
         description: {
             ko: '1919년 창설부터 1952년 폐지까지 소련 공산당 중앙위원회 조직국의 구성원을 시기별·당대회 기수별로 정리한 표.',
             en: 'Membership of the Organisational Bureau of the Central Committee, from its creation in 1919 to its abolition in 1952, by era and by party congress.',
