@@ -4055,13 +4055,13 @@
             : el('button', { type: 'button', class: 'cw-feat-pill', 'data-key': key, onclick: () => { if (act('b:feat', u.id)) afterBattleAct(`${u.name}의 ${f.name}`); } }, `★ ${f.name}`);
     }
 
-    // The feat's text shows the first time a unit is picked in a battle;
-    // picked again it is just the button (and 「설명」 opens the text).
-    let featSeen = { b: null, seen: new Set(), now: null, open: new Set() };
+    // The feat is its button and 「설명」, which opens the text until
+    // another unit is picked.
+    let featSeen = { b: null, now: null, open: new Set() };
     function featInfo(b, u) {
         if (!featLeft(b, u) && !(u.feat && b.heroics)) return null;
-        if (featSeen.b !== b) featSeen = { b, seen: new Set(), now: null, open: new Set() };
-        if (featSeen.now !== u.id) { featSeen.now = u.id; if (featSeen.seen.has(u.id)) featSeen.open.delete(u.id); else featSeen.open.add(u.id); featSeen.seen.add(u.id); }
+        if (featSeen.b !== b) featSeen = { b, now: null, open: new Set() };
+        if (featSeen.now !== u.id) { featSeen.now = u.id; featSeen.open.delete(u.id); }
         const full = featSeen.open.has(u.id);
         const f = u.feat;
         const why = B.featBlock(b, u);
