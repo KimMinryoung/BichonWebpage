@@ -3583,7 +3583,7 @@
                 el('aside', { class: 'cw-battle-side' },
                     el('dl', { class: 'cw-battle-status', 'data-pane': 'status' }, ...status.map(x => el('div', { class: x.tone || null }, el('dt', {}, x.label), el('dd', {}, x.text)))),
                     targets.length && !battleEnded ? el('div', { id: 'cwForecast', class: 'cw-forecast-box cw-wide-only', 'aria-hidden': 'true' }) : null,
-                    unit || foe || wing || hint ? el('div', { id: 'cwUnitInfo', class: 'cw-unit-info', 'data-pane': unit || foe || wing ? 'field' : 'guide' }, wing ? wingInfo(b, wing) : unit ? unitInfo(unit) : foe ? unitInfo(foe) : hint) : null,
+                    unit || foe || wing || hint ? el('div', { id: 'cwUnitInfo', class: 'cw-unit-info' + ((unit || foe) && !unitInfoOpen ? ' is-shut' : ''), 'data-pane': unit || foe || wing ? 'field' : 'guide' }, wing ? wingInfo(b, wing) : unit ? unitInfo(unit) : foe ? unitInfo(foe) : hint) : null,
                     battleEnded ? battleClose(b) : el('div', { class: 'cw-battle-actions' },
                         battleTabs(),
                         aimedBlow ? aimedStrip(b, aimedBlow, wingFlies ? wing : unit) : unit || foe ? pickedStrip(b, unit || foe) : tilePicked ? tileCard(b, tilePicked.r, tilePicked.c, 'cw-act-unit cw-act-tile') : null,
@@ -3595,7 +3595,7 @@
                         el('button', { type: 'button', 'data-key': 'menace', class: 'cw-toggle', 'aria-pressed': String(menaceAll), 'aria-label': `${foeName()} 위협`, onclick: () => { menaceAll = !menaceAll; renderBattle(); } }, el('span', { class: 'cw-wide-only' }, `${foeName()} `), '위협'),
                         def.supply ? el('button', { type: 'button', 'data-key': 'supply', class: 'cw-toggle', 'aria-pressed': String(supplyShown), onclick: () => { supplyShown = !supplyShown; renderBattle(); } }, '보급선') : null,
                         el('button', { type: 'button', class: 'cw-primary' + (endArmed ? ' is-armed' : ''), 'data-key': 'end', title: 'E', onclick: endTurn },
-                            replay ? `${foeName()}의 차례 · 건너뛰기` : endArmed ? (postOpen(b) ? `${josa(postOpen(b).name, "을", "를")} 비운 채 턴 종료` : '한 번 더 누르면 턴 종료') : ready || airReady ? `턴 종료 (${[ready ? `${ready}부대` : null, airReady ? `항공 ${airReady}` : null].filter(Boolean).join(' · ')} 남음)` : '턴 종료 →')),
+                            replay ? `${foeName()}의 차례 · 건너뛰기` : endArmed ? (postOpen(b) ? `${josa(postOpen(b).name, "을", "를")} 비운 채 턴 종료` : '한 번 더 누르면 턴 종료') : ready || airReady ? ['턴 종료 ', el('span', { class: 'cw-wide-only' }, `(${[ready ? `${ready}부대` : null, airReady ? `항공 ${airReady}` : null].filter(Boolean).join(' · ')} 남음)`), el('span', { class: 'cw-narrow-only' }, `(${[ready ? String(ready) : null, airReady ? `✈${airReady}` : null].filter(Boolean).join(' · ')})`)] : '턴 종료 →')),
                     b.events.length ? el('div', { class: 'cw-battle-events', 'data-pane': 'status' },
                         el('p', { class: 'games-kicker' }, whiteMoved ? `지난 ${foeName()}의 차례` : '방금 일어난 일'),
                         ...eventLog(b)) : null)));
@@ -3723,6 +3723,7 @@
     // is and what it can do show with the board: its strength, its numbers,
     // what it can do now, and its feat (hidden on a wide screen, where the
     // unit's card beside the board says all of it).
+    let unitInfoOpen = false; // a phone's unit card, kept as the player left it
     function pickedStrip(b, u) {
         const foeUnit = B.isEnemy(b, u);
         // Only what the board does not show: the bright tiles, the marked
@@ -3734,7 +3735,9 @@
             el('p', {}, el('strong', {}, u.name),
                 // The counter carries its attack and defence; the strip adds what it cannot.
                 el('span', {}, `병력 ${u.hp}/${u.maxHp} · 이동 ${u.mv}${u.range > 1 ? ` · 사거리 ${B.rangeNow ? B.rangeNow(b, u) : u.range}` : ''}`),
-                foeUnit ? null : featPill(b, u, 'feat-bar')),
+                foeUnit ? null : featPill(b, u, 'feat-bar'),
+                // The unit's card (its leader, feat text, notes) folded over the board until asked for.
+                el('button', { type: 'button', class: 'cw-toggle cw-info-toggle', 'aria-pressed': String(unitInfoOpen), onclick: () => { unitInfoOpen = !unitInfoOpen; renderBattle(); } }, '정보')),
             state ? el('p', { class: 'cw-act-state' }, state) : null);
     }
 

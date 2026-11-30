@@ -1061,7 +1061,7 @@
     .cw-act-state { color: var(--text-secondary); }
     .games-shell .cw-act-unit .cw-feat-pill { min-height: 30px; padding: 2px 8px; font-size: .78rem; }
 }
-@media (min-width: 721px) { .cw-act-unit { display: none; } }
+@media (min-width: 721px) { .cw-act-unit { display: none; } .cw-battle .cw-narrow-only { display: none; } }
 /* The strip already says it: the card under the board keeps the rest. */
 @media (max-width: 720px) {
     .cw-unit-info .cw-info-dup { display: none; }
@@ -1848,6 +1848,13 @@
        (「다음 부대」 leads the roster instead, the threat toggle is left
        to a wider screen). */
     .cw-battle .cw-wide-only { display: none; }
+    .cw-battle[data-tab="field"] .cw-unit-info.is-shut { display: none; }
+    /* Opened, the card runs its short rows on together (kind, leader, feat, arms); an opened feat text takes its own row. */
+    .cw-battle[data-tab="field"] .cw-unit-info > div { display: flex; flex-wrap: wrap; align-items: center; gap: 2px 10px; }
+    .cw-battle[data-tab="field"] .cw-unit-info > div > * { margin: 0; }
+    .cw-battle[data-tab="field"] .cw-unit-info .cw-feat.is-brief { padding: 0; border: 0; }
+    .cw-battle[data-tab="field"] .cw-unit-info .cw-feat:not(.is-brief) { flex-basis: 100%; }
+    .games-shell .cw-act-unit .cw-info-toggle { min-height: 30px; padding: 2px 10px; font-size: .78rem; margin-left: auto; }
     .cw-battle[data-tab="field"] .cw-unit-info { padding: 6px 10px; }
     .cw-battle[data-tab="field"] .cw-unit-info p { margin-top: 2px; font-size: .8rem; line-height: 1.4; }
     .cw-battle[data-tab="field"] .cw-unit-info h3 { display: inline; font-size: .84rem; margin: 0; }
