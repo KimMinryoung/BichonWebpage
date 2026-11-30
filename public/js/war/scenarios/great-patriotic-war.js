@@ -223,7 +223,7 @@
         {
             id: 'barbarossa', date: '1941년 6–9월', end: [1941, 9], title: '바르바로사',
             scene: {
-                picture: 'barbarossa',
+                picture: 'barbarossa', poster: 'poster-militia',
                 lead: '1941년 6월 22일 새벽, 독일군 300만이 발트해에서 흑해까지 국경을 넘었다. 국경의 군은 포위망 속에서 사라지고, 민스크와 스몰렌스크가 차례로 떨어진다.',
                 witness: { as: '최고사령부', text: '전투 중 계급장을 떼어 내고 후방으로 달아나거나 적에게 항복하는 지휘관과 정치일꾼은 악질 탈영병으로 보고, 그 가족은 … 체포한다.', src: ['최고사령부 명령 제270호, 1941년 8월 16일', ML('docs/da/nko_1941-1942/03')] },
             },
@@ -281,7 +281,7 @@
         {
             id: 'typhoon', date: '1941년 10월–1942년 1월', end: [1942, 1], title: '태풍',
             scene: {
-                picture: 'moscow-defence',
+                picture: 'moscow-defence', poster: 'poster-napoleon',
                 lead: '10월 2일 중부 집단군이 모스크바로 마지막 공세를 열었다. 뱌지마와 브랸스크에서 일곱 개 군이 포위되고, 수도 앞은 비었다.',
                 witness: { as: '국가방위위원회', text: '1941년 10월 20일부터 모스크바시와 그 주변 지역에 계엄을 선포한다. … 질서를 어지럽히자고 선동하는 도발자, 첩자, 그 밖의 적 첩보원은 그 자리에서 총살한다.', src: ['국가방위위원회 결정 「모스크바 계엄에 관하여」, 1941년 10월 19일', ST(11)] },
             },
@@ -324,7 +324,7 @@
         {
             id: 'general', date: '1942년 2–4월', end: [1942, 4], title: '전면 공세',
             scene: {
-                picture: 'general-offensive',
+                picture: 'general-offensive', poster: 'poster-motherland',
                 lead: '모스크바 앞에서 독일군이 밀려나자 스탈린은 모든 전선에서 한꺼번에 치라고 명령했다. 눈 속의 공세는 봄까지 이어진다.',
             },
             mobilize: 11, commissars: 1, army: [['rifle', 7], ['shock', 3], ['guards', 1]],
@@ -1064,7 +1064,7 @@
                 SUPPLY_BRIEF,
             ],
         } },
-        scene: { picture: 'order227' },
+        scene: { picture: 'stalingrad-city' },
         title: '스탈린그라드 시가전', date: '1942년 9월 13일–11월 18일',
         settle: '스탈린그라드로 →', board: '스탈린그라드 시가', enemyName: '독일군',
         pushNote: '독일 돌격대. 중앙 나루로 곧장 온다. 붉은 부대 곁에서는 멈춰 싸운다(전차는 지나친다). 나루에 독일군이 들어서면 진다.',
@@ -1696,6 +1696,11 @@
         berlin: { w: 1447, h: 1080, sm: true, caption: '베를린 시가의 전투, 1945년 4월', credit: ['빅토르 툐민 · 러시아 국방부 · CC BY 4.0', C('Темин_Бой_на_улицах_Берлина.jpg')] },
         reichstag: { w: 800, h: 796, caption: '불탄 제국의회 건물, 1945년 7월', credit: ['영국 육군 사진반', C('Berlin-_the_Capture_and_Aftermath_of_War_1945-1947_BU8922.jpg')] },
         victory: { w: 1600, h: 1231, sm: true, caption: '1945년 5월 8일 베를린 카를스호르스트, 항복 문서에 서명하는 카이텔 원수', credit: ['미 육군 사진병', C('Field_Marshal_Keitel_signs_German_surrender_terms_in_Berlin_8_May_1945_-_Restoration.jpg')] },
+        'stalingrad-city': { w: 1511, h: 1002, sm: true, caption: '스탈린그라드 역 앞 광장의 분수 「아이들의 원무」, 전투가 끝난 뒤, 1943년', credit: ['세르게이 스트루니코프', C('Фонтан_«Детский_хоровод».jpg')] },
+        'victory-parade': { w: 1600, h: 1063, sm: true, caption: '1945년 6월 24일 붉은 광장의 승전 열병식, 전차병 종대', credit: ['미하일 트라흐만 · 모스크바시 문서고 · CC BY 4.0', C('Tankists_on_1945_Victory_Parade.jpg')] },
+        'poster-motherland': { w: 800, h: 1200, sm: true, poster: true, caption: '알렉세이 시타로, 「조국을 위하여」, 1941년', credit: ['알렉세이 시타로', C('1941._За_Родину.jpg')] },
+        'poster-napoleon': { w: 887, h: 1200, sm: true, poster: true, caption: '에마누일 란드레스, 「나폴레옹은 러시아에서 추웠지만 히틀러는 뜨거울 것이다!」, 1941년', credit: ['에마누일 란드레스', C('1941._Наполеону_было_холодно_в_России,_а_Гитлеру_будет_жарко!.jpg')] },
+        'poster-militia': { w: 800, h: 1087, sm: true, poster: true, caption: '알렉세이 시타로, 「인민 의용군에 들어오라!」, 1941년', credit: ['알렉세이 시타로', C('1941._Плакат_«Вступайте_в_ряды_народного_ополчения!».jpg')] },
     };
 
     // ── Portraits (art.js FEATURES) ──
@@ -1937,7 +1942,7 @@
     };
     const epilogue = {
         title: '승리의 값',
-        scene: { picture: 'victory' },
+        scene: { picture: 'victory-parade' },
         texts: [
             { when: { stat: ['manpower', '>=', 55] }, text: '전쟁은 끝났다. 덜 무모한 공세와 제때 물린 군대가 수백만의 목숨을 남겼다. 그래도 서쪽의 마을 일곱만 곳이 재가 되었고, 돌아오지 못한 사람은 헤아릴 수 없다. 살아남은 사람들이 무너진 드네프르 발전소와 스탈린그라드의 공장을 다시 세운다. 승리는 이 나라를 초강대국으로 만들었고, 그 승리를 이끈 체제를 누구도 물을 수 없게 만들었다.' },
             { when: { stat: ['manpower', '>=', 40] }, text: '전쟁은 끝났다. 소련은 2천만이 넘는 사람을 잃었다. 1923년에 태어난 남자 가운데 살아 돌아온 사람은 몇 되지 않는다. 그래도 최악은 피했다. 장군들은 싸우는 법을 배웠고, 최고사령부는 차츰 그들의 말을 들었다. 승리는 이 나라를 초강대국으로 만들었고, 그 승리를 이끈 체제를 누구도 물을 수 없게 만들었다.' },
