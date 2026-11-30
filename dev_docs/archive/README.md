@@ -62,3 +62,4 @@
 | 입문 강좌 데이터 신규 등록 큐(2026-09-13) | [큐 42건과 처리 결과](commulingo-course-registration-queue-20260913.md) |
 | 유고슬라비아 출신 배경 재분류(2026-09-07) | [인물별 분류·근거](yugoslav-origins-20260907.md) |
 | 혁명사·사회주의 비교 강좌 초기 작업 | [2026-09-27 미등록 항목 등록](commulingo-history-courses-registration-20260927.md), [초기 1~3편 원고](commulingo-french-revolution-drafts.md) |
+| KT 회선 지연·정적 파일 CDN (폐기, 2026-11-30) | [2026-10-12 진단과 계획](static-cdn-kt-plan-20261012.md) |
