@@ -16,9 +16,3 @@
 | --- | --- |
 | 실습 형식 계측 비교(첫 답 전 이탈·완료율): 표본이 적어 12월 말에 다시 본다(이벤트는 30일만 남는다) | [실습 형식](commulingo-workshop-format.md) |
 | 김정일 『주체사상에 대하여』 문헌 등록 | [1부 구성안 0절](commulingo-east-asia-course-plan-20261115.md) |
-
-## 3. 데이터
-
-| 항목 | 출처 |
-| --- | --- |
-| 카드 없는 프랑스 핵심 인물: 뒤아멜·마들랭·레오타르 | `scripts/content/french-parties-r2-20261130/RESULT.md` |
