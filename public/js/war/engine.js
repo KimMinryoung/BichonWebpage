@@ -1094,6 +1094,32 @@
         // to the heaviest front; skip, cards never played; guard: { stat,
         // min }, a stat the cards may not take below min.
         const REHEARSAL = Object.assign({ lead: [], skip: [], guard: null, spread: false }, D.rehearsal);
+        // A season planned the rehearsal's way (after its answers).
+        function rehearsalPlan(s) {
+            // The scenario's lead cards (rehearsal.lead) to the
+            // heaviest front, a card history sent somewhere
+            // (historyAt) there, the other cards but those it
+            // skips and those that would take its guarded stat
+            // below the floor, the leaders with a division each to
+            // the heaviest fronts, the rest by need.
+            const threats = threatsOf(s);
+            const fronts = activeFronts(s).sort((a, b) => threats[b].pressure - threats[a].pressure);
+            for (const c of turnData(s).cards) {
+                if (REHEARSAL.lead.includes(c)) act(s, 'play', c, fronts[0]);
+                else if (D.cards[c].historyAt) { if (D.cards[c].historyAt[turnData(s).id]) act(s, 'play', c, D.cards[c].historyAt[turnData(s).id]); }
+                // spread: a front card history gives no place goes
+                // to the second-heaviest front (the lead's is the first).
+                else if (REHEARSAL.spread && D.cards[c].target === 'front') act(s, 'play', c, fronts[1] || fronts[0]);
+                else if (!REHEARSAL.skip.includes(c) && (!REHEARSAL.guard || s.stats[REHEARSAL.guard.stat] + cardStat(s, D.cards[c], c, REHEARSAL.guard.stat) >= REHEARSAL.guard.min)) act(s, 'play', c);
+            }
+            fronts.forEach(f => act(s, 'alloc', f, 0));
+            fronts.slice(0, s.plan.commissars).forEach(f => { if (free(s) > 0) act(s, 'alloc', f, 1); act(s, 'commissar', f, true); });
+            while (free(s) > 0) {
+                const fc = forecast(s).fronts;
+                const f = fronts.slice().sort((a, b) => fc[a].margin - fc[b].margin)[0];
+                if (!act(s, 'alloc', f, s.plan.alloc[f] + 1)) break;
+            }
+        }
         function rehearse(id, rules = RULES) {
             const s = start(rules);
             for (let guard = 0; guard < 4 * D.turns.length; guard++) {
@@ -1105,29 +1131,7 @@
                 } else if (s.phase === 'plan') {
                     act(s, 'choose', turnData(s).choice.history);
                     for (const inc of incidentsOf(s)) if (!responseOf(s, inc)) act(s, 'respond', inc.history);
-                    // The scenario's lead cards (rehearsal.lead) to the
-                    // heaviest front, a card history sent somewhere
-                    // (historyAt) there, the other cards but those it
-                    // skips and those that would take its guarded stat
-                    // below the floor, the leaders with a division each to
-                    // the heaviest fronts, the rest by need.
-                    const threats = threatsOf(s);
-                    const fronts = activeFronts(s).sort((a, b) => threats[b].pressure - threats[a].pressure);
-                    for (const c of turnData(s).cards) {
-                        if (REHEARSAL.lead.includes(c)) act(s, 'play', c, fronts[0]);
-                        else if (D.cards[c].historyAt) { if (D.cards[c].historyAt[turnData(s).id]) act(s, 'play', c, D.cards[c].historyAt[turnData(s).id]); }
-                        // spread: a front card history gives no place goes
-                        // to the second-heaviest front (the lead's is the first).
-                        else if (REHEARSAL.spread && D.cards[c].target === 'front') act(s, 'play', c, fronts[1] || fronts[0]);
-                        else if (!REHEARSAL.skip.includes(c) && (!REHEARSAL.guard || s.stats[REHEARSAL.guard.stat] + cardStat(s, D.cards[c], c, REHEARSAL.guard.stat) >= REHEARSAL.guard.min)) act(s, 'play', c);
-                    }
-                    fronts.forEach(f => act(s, 'alloc', f, 0));
-                    fronts.slice(0, s.plan.commissars).forEach(f => { if (free(s) > 0) act(s, 'alloc', f, 1); act(s, 'commissar', f, true); });
-                    while (free(s) > 0) {
-                        const fc = forecast(s).fronts;
-                        const f = fronts.slice().sort((a, b) => fc[a].margin - fc[b].margin)[0];
-                        if (!act(s, 'alloc', f, s.plan.alloc[f] + 1)) break;
-                    }
+                    rehearsalPlan(s);
                     if (!act(s, 'settle')) return null;
                 } else return null;
             }
@@ -1135,7 +1139,7 @@
         }
 
         return {
-            calendar, prevOf, DATA: D, VERSION: D.saveVersion, EDITION, saveOf, canTakeBack, takeBack, canRetryBattle, retryBattle, canRetrySeason, retrySeason, rehearse, RULES, TRANSFER: O.transfer, MOMENTUM: O.momentum, PURSUIT: O.pursuit, SPOILS_FOOD: D.spoils.food, SPOILS_MAX: D.spoils.max,
+            calendar, prevOf, DATA: D, VERSION: D.saveVersion, EDITION, saveOf, canTakeBack, takeBack, canRetryBattle, retryBattle, canRetrySeason, retrySeason, rehearse, rehearsalPlan, RULES, TRANSFER: O.transfer, MOMENTUM: O.momentum, PURSUIT: O.pursuit, SPOILS_FOOD: D.spoils.food, SPOILS_MAX: D.spoils.max,
             start, act, restore, serialize, forecast, activeFronts, turnData, when,
             free, allocated, threatsOf, traitsOn, traitOf, prizeOf, battleOf, incidentsOf, responseOf, barred, musterOf, battleResult, cardDivisions, cardStat, commandOf, mobilizeSources, outcomeOf, outcomeBands, capBattle, commissarsUsed, canPlay, cardOffered, canSettle, quality, foodIncome,
         };

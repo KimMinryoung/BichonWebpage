@@ -65,7 +65,11 @@ const reseed = n => { seed = n; };
 
 const commandFloor = (D.command.tiers[1] || D.command.tiers[0])[0];
 
+// --plan=rehearsal: the scenario's own rehearsal plan (engine
+// rehearsalPlan, D.rehearsal) instead of this generic one.
+const PLAN = opt('plan', 'generic');
 function plan(s) {
+    if (PLAN === 'rehearsal') return G.rehearsalPlan(s);
     const t = G.turnData(s);
     const threats = G.threatsOf(s);
     const fronts = G.activeFronts(s);
@@ -269,7 +273,7 @@ if (require.main === module) {
     seed = Number(opt('seed', 1));
     const specs = args.filter(a => !a.startsWith('--'));
     const list = specs.length ? specs : ['history', 'opposite', 'lookahead', 'rollout', 'lookahead:0.2', 'lookahead:0.4', 'random'];
-    console.log(`war-campaign: ${D.title} · 전투 ${BATTLES} · 무작위가 섞인 봇 ×${RUNS} · seed ${seed}`);
+    console.log(`war-campaign: ${D.title} · 계획 ${PLAN} · 전투 ${BATTLES} · 무작위가 섞인 봇 ×${RUNS} · seed ${seed}`);
     const t0 = Date.now();
     for (const spec of list) {
         const t = Date.now();

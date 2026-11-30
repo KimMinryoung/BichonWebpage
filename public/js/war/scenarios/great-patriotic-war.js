@@ -354,7 +354,7 @@
                 ],
                 options: [
                     { id: 'everywhere', label: '모든 전선에서 공세를 잇는다', effect: '역사대로 · 따로 변하는 수치 없음' },
-                    { id: 'concentrate', label: '모스크바 방면 하나에 모은다', manpower: 5, staff: -3, effect: '이번 시기 모스크바 방면 우리 힘 +4, 레닌그라드·키예프 방면 −2 · 인력 +5 · 최고사령관의 뜻을 꺾은 값으로 지휘 체계 −3' },
+                    { id: 'concentrate', label: '모스크바 방면 하나에 모은다', manpower: 5, staff: -3, effect: '이번 시기 모스크바 방면 우리 힘 +4, 레닌그라드·키예프 방면 −1 · 인력 +5 · 최고사령관의 뜻을 꺾은 값으로 지휘 체계 −3' },
                 ],
                 history: 'everywhere',
                 after: '공세는 4월 진창이 올 때까지 모든 전선에서 이어졌다. 르제프–뱌지마 작전에서만 사상자가 77만 명이었고, 뱌지마 뒤로 들어간 제33군의 예프레모프는 포위 속에서 전사했다. 류반의 제2충격군은 여름에 포위되어 사라지고 사령관 블라소프는 독일군에 넘어갔다. 독일 중부 집단군은 무너지지 않았다.',
@@ -569,7 +569,7 @@
                 lead: '독일군은 드네프르강 뒤로 물러나며 마을과 다리를 태운다. 높은 오른쪽 둑에 「동부 방벽」이 선다. 다섯 전선군이 700킬로미터 너비로 강을 향해 달린다.',
                 witness: { as: '최고사령부', text: '스몰렌스크와 그 아래의 드네프르강처럼, 또는 건너기 어렵기가 드네프르에 맞먹는 강을 건넌 데 대해서는 … 부대 지휘관들을 소련 영웅 칭호에 추천하라.', src: ['최고사령부 지령 제30187호, 1943년 9월 9일', 'https://ru.wikisource.org/wiki/%D0%A1%D0%B1%D0%BE%D1%80%D0%BD%D0%B8%D0%BA_%D0%B1%D0%BE%D0%B5%D0%B2%D1%8B%D1%85_%D0%B4%D0%BE%D0%BA%D1%83%D0%BC%D0%B5%D0%BD%D1%82%D0%BE%D0%B2/05/09'] },
             },
-            mobilize: 14, commissars: 2, army: [['rifle', 7], ['guards', 4], ['tank', 3]],
+            mobilize: 14, commissars: 2, army: [['rifle', 7], ['guards', 4], ['tank', 3]], battle: 'kiev',
             brief: [
                 '드네프르강은 유럽에서 세 번째로 큰 강이다. 9월 9일 스타프카는 강을 건넌 부대의 지휘관을 소비에트연방영웅 칭호에 추천하라고 지시했다. 병사들은 나룻배와 뗏목, 문짝과 드럼통으로 건넌다.',
                 '강을 건너면 키예프와 스몰렌스크, 돈바스가 걸려 있다. 세 방면이 모두 전진하는 시기다. 뒤처지는 전선은 그만큼 덜 나아간다.',
@@ -1577,7 +1577,93 @@
         history: '4월 16일 새벽 공세가 시작되었다. 젤로 고지는 사흘 만에 넘어갔고, 그 값은 붉은 군대 3만 명이었다. 25일 주코프와 코네프의 선봉이 포츠담 서쪽에서 만나 도시를 가뒀고, 같은 날 엘베강의 토르가우에서 미군과 만났다. 30일 히틀러가 벙커에서 자살했고, 그날 밤 제국의회에 깃발이 올랐다. 5월 2일 바이들링이 항복했다. 베를린 작전에서 붉은 군대는 8만 명 가까이 전사했다.',
     };
 
-    const battles = { yelnya, moscow: moscowBattle, stalingrad: stalingradBattle, uranus: uranusBattle, kursk: kurskBattle, bagration: bagrationBattle, berlin: berlinBattle };
+    // Kiev, 3–6 November 1943 (edition 6): the 1st Ukrainian Front breaks
+    // out of the Lyutezh bridgehead north of the city. Its supply comes over
+    // two crossings of the Dnieper (column 8); the Germans' comes from the
+    // Zhitomir road in the west and the Vasylkiv road in the south, so the
+    // garrison is pocketed only with both shut.
+    const kievBattle = {
+        id: 'kiev', sides: SIDES, ground: 'autumn', front: 'southwest', final: false, prisoners: true, when: { edition: ['>=', 6] },
+        scene: { picture: 'dnieper' },
+        title: '키예프: 류테시 교두보', date: '1943년 11월 3–6일',
+        settle: '드네프르강으로 →', board: '류테시 교두보와 키예프', enemyName: '독일군',
+        legend: [['steppe', '늦가을 들판'], ['forest', '숲 (방어 +1, 이동 2)'], ['trench', '교두보 둘레의 참호 (방어 +2, 이동 2, 포격으로 깎임)'], ['river', '드네프르강'], ['pontoon', '부교 (이동 2, 방어 −1)'], ['crossing', '나루 (이동 3, 방어 −1)'], ['town', '스뱌토시노 (방어 +1)'], ['city', '키예프 (방어 +2)']],
+        reward: { quick: 5, quickBy: 3, lostBy: -6 },
+        supply: { player: [[0, 11], [1, 11], [2, 11]], enemy: [[5, 0], [8, 6]] },
+        map: [
+            '....ft..~...',
+            '...fft..p...',
+            '....ft..x...',
+            '....fftt~...',
+            '.....ff.~...',
+            '....S.KK~...',
+            '......KK~...',
+            '........~...',
+            '........~...',
+        ],
+        voices: [
+            { when: 'start', unit: ['khq2', 'k50'], who: ['니콜라이 바투틴', 'nikolai-vatutin'], text: '부크린은 미끼였다. 주공은 여기, 류테시에서 간다. 교두보를 넓히고 서쪽으로 돌아 지토미르 길을 끊어라.' },
+            { when: 'start', unit: ['k6g', 'k7g'], who: ['파벨 리발코', 'pavel-rybalko'], text: '전차군이 강을 두 번 건너 북쪽으로 왔다. 적은 아직 우리가 부크린에 있는 줄 안다.' },
+            { when: 'start', unit: ['k82', 'kgar'], by: 'ags', who: ['에리히 폰 만슈타인', 'erich-von-manstein'], text: '키예프 북쪽의 교두보가 터지면 도시를 지킬 사단이 없다.' },
+            { when: 'cut', unit: ['k6g', 'k7g', 'k1c', 'k50'], face: 'red-soldier-43', text: '지토미르 대로를 끊었다! 키예프의 독일군은 남쪽 길 하나만 남았다.' },
+            { when: 'surrender', unit: ['k50', 'k51', 'kcz'], face: 'red-soldier-43', text: '독일군이 손을 들고 나온다. 키예프는 코앞이다.' },
+            { when: 'goal', unit: ['kcz', 'k51', 'k50', 'k5g'], face: 'red-soldier-43', text: '키예프다! 혁명 기념일 전에 도시를 되찾았다.' },
+        ],
+        goals: [{ at: [6, 7], name: '키예프 중심' }],
+        towns: [['키예프', 6, 7], ['스뱌토시노', 5, 4]],
+        places: [['드네프르강', 8, 9.4], ['← 지토미르 대로', 5, 0.6], ['바실코프 길 ↓', 8, 5.4], ['푸샤보디차 숲', 4, 5]],
+        areas: [{ name: '류테시 교두보', tiles: [[0, 6], [0, 7], [1, 6], [1, 7], [2, 6], [2, 7]] }],
+        turnLimit: 7,
+        lines: {}, sectors: {},
+        terrain: {
+            '.': { name: '늦가을 들판', cost: 1, def: 0, cls: 'steppe' },
+            f: { name: '숲', cost: 2, def: 1, cls: 'forest' },
+            t: { name: '교두보 둘레의 참호', cost: 2, def: 2, fort: 'lyutezh', cls: 'trench' },
+            '~': { name: '드네프르강', cost: 99, def: 0, water: true, cls: 'river' },
+            p: { name: '류테시 부교', cost: 2, def: -1, cls: 'pontoon' },
+            x: { name: '류테시 나루', cost: 3, def: -1, cls: 'crossing' },
+            S: { name: '스뱌토시노', cost: 1, def: 1, cls: 'town' },
+            K: { name: '키예프', cost: 1, def: 2, cls: 'city' },
+        },
+        wings: [
+            { id: 'w2s', tag: '습격기', name: '제2항공군 습격기', sub: '크라솝스키, Il-2', kind: 'strike', hp: 3, atk: 4, card: 'airarmy' },
+        ],
+        units: [
+            { id: 'k240', tag: '240', side: 'red', name: '제240소총사단', sub: '제60군, 교두보 북쪽', kind: 'inf', at: [0, 6], hp: 10, atk: 5, def: 3, mv: 3, look: 'helmet' },
+            { id: 'k5g', tag: '5근위전차', side: 'red', name: '제5근위전차군단', sub: '크랍첸코, 제38군', kind: 'tank', at: [1, 6], hp: 10, atk: 6, def: 3, mv: 4 },
+            { id: 'k50', tag: '50군단', side: 'red', name: '제50소총군단', sub: '제38군', kind: 'inf', at: [2, 6], hp: 10, atk: 6, def: 3, mv: 3, lead: true, look: 'helmet' },
+            { id: 'k51', tag: '51군단', side: 'red', name: '제51소총군단', sub: '제38군', kind: 'inf', at: [2, 7], hp: 10, atk: 6, def: 3, mv: 3, look: 'helmet' },
+            { id: 'kart', tag: '포병', side: 'red', name: '제7돌파포병군단', sub: '강 동쪽 기슭', kind: 'art', at: [1, 9], hp: 7, atk: 6, def: 1, mv: 2, range: 3,
+                feat: { id: 'forty-minutes', name: '40분의 포격', kind: 'barrage', plus: 3, text: '이번 공격 피해 +3, 반격 없음. 맞은 부대 곁의 적도 절반의 피해를 입는다.', history: '11월 3일 아침 40분의 포병 준비 사격 뒤 제38군과 제5근위전차군단이 류테시 교두보에서 공격에 나섰다. 첫날 5–12킬로미터를 나아갔다.' } },
+            { id: 'k6g', tag: '6근위전차', side: 'red', name: '제6근위전차군단', sub: '제3근위전차군, 부크린에서 몰래 옮겨 옴', kind: 'tank', at: [0, 9], hp: 10, atk: 6, def: 3, mv: 4, arrive: 2, person: ['파벨 리발코', 'pavel-rybalko'] },
+            { id: 'k7g', tag: '7근위전차', side: 'red', name: '제7근위전차군단', sub: '제3근위전차군, 전차군 카드', kind: 'tank', at: [0, 10], hp: 10, atk: 6, def: 3, mv: 4, arrive: 2, card: 'tankarmy' },
+            { id: 'k1c', tag: '1근위기병', side: 'red', name: '제1근위기병군단', sub: '바라노프', kind: 'cav', at: [2, 10], hp: 8, atk: 5, def: 2, mv: 5, skirmish: true, flank: 2, arrive: 3, need: 2 },
+            { id: 'kcz', tag: '체코', side: 'red', name: '체코슬로바키아 제1독립여단', sub: '스보보다, 제38군', kind: 'inf', at: [2, 9], hp: 8, atk: 5, def: 3, mv: 3, look: 'helmet' },
+            { id: 'khq2', tag: '사령부', pic: 'hq', side: 'red', name: '제1우크라이나 전선군 사령부', sub: '바투틴', kind: 'inf', at: [0, 10], hp: 6, atk: 3, def: 3, mv: 2, person: ['니콜라이 바투틴', 'nikolai-vatutin'],
+                feat: { id: 'regroup', name: '오늘의 명령', kind: 'order', plus: 2, text: '이번 턴의 모든 협공에 피해 +2(협공: 치려는 적의 곁에 다른 붉은 부대가 있는 공격). 사령부는 이번 턴 다른 행동을 하지 않는다.', history: '10월 24일 스타프카는 부크린의 주력을 류테시로 옮기라고 명령했다. 전차군과 포병 군단이 데스나강과 드네프르강을 다시 건너 밤에만 움직였고, 부크린에서는 11월 1일 적을 묶어 두려는 공격이 시작되었다.' } },
+            { id: 'k88', tag: '88', side: 'axis', name: '제88보병사단', sub: '제7군단, 교두보 서쪽', kind: 'inf', at: [0, 5], hp: 9, atk: 5, def: 3, mv: 3, role: 'field', reach: 1 },
+            { id: 'k208', tag: '208', side: 'axis', name: '제208보병사단', sub: '교두보 서쪽', kind: 'inf', at: [2, 5], hp: 9, atk: 5, def: 3, mv: 3, role: 'field', reach: 1 },
+            { id: 'k68', tag: '68', side: 'axis', name: '제68보병사단', sub: '교두보 남쪽', kind: 'inf', at: [3, 6], hp: 9, atk: 5, def: 3, mv: 3, role: 'field', reach: 1 },
+            { id: 'k75', tag: '75', side: 'axis', name: '제75보병사단', sub: '교두보 남쪽, 강가', kind: 'inf', at: [3, 7], hp: 9, atk: 5, def: 3, mv: 3, role: 'field', reach: 1 },
+            { id: 'k20m', tag: '20차량', side: 'axis', name: '제20차량화사단', sub: '제4기갑군 예비', kind: 'inf', at: [5, 5], hp: 11, atk: 6, def: 3, mv: 4, role: 'field', reach: 9, wake: 2 },
+            { id: 'k82', tag: '82', side: 'axis', name: '제82보병사단', sub: '키예프 북쪽 어귀', kind: 'inf', at: [5, 7], hp: 10, atk: 5, def: 3, mv: 3, role: 'field', reach: 1 },
+            { id: 'kgar', tag: '수비대', side: 'axis', name: '키예프 수비대', sub: '제7군단 후방 부대와 공병', kind: 'inf', at: [6, 7], hp: 10, atk: 5, def: 3, mv: 2, role: 'field', reach: 0 },
+            { id: 'k25p', tag: '25기갑', side: 'axis', name: '제25기갑사단', sub: '프랑스에서 막 옴, 파스토프 쪽', kind: 'tank', at: [8, 0], hp: 11, atk: 7, def: 3, mv: 4, role: 'field', reach: 9, arrive: 5 },
+        ],
+        summary: '키예프 중심에 서면 승리 · 7턴 · 교두보의 길목은 부교와 나루 두 칸 · 지토미르 대로와 바실코프 길을 모두 막으면 키예프의 적이 포위된다',
+        brief: [
+            '제1우크라이나 전선군이 키예프 북쪽 류테시의 좁은 교두보에 서 있다. 강 동쪽 기슭에서 교두보로 건너는 길은 부교와 나루 두 칸뿐이고, 붉은 군대의 보급도 그 두 칸으로 온다. 키예프는 강 서쪽, 판 아래쪽에 있다.',
+            '키예프 중심에 붉은 부대를 세우면 이긴다. 7턴이 주어진다. 5턴 안에 차지하면 키예프 방면의 우리 힘이 3 늘고, 차지하지 못하면 6 준다.',
+            '하는 법: ① 강 건너 포병으로 교두보 둘레의 참호 한 곳을 열고 보병이 넓힌다. ② 2턴에 오는 제3근위전차군은 길목 두 칸으로 차례로 건너야 한다. 길목을 막지 않게 먼저 건넌 부대를 앞으로 뺀다. ③ 독일군의 보급(회색 띠)은 서쪽의 지토미르 대로와 남쪽의 바실코프 길 두 곳에서 온다. 숲을 돌아 서쪽으로 가 스뱌토시노 쪽 대로를 끊고, 남쪽 길도 막으면 키예프의 수비가 포위된다.',
+            '독일 제20차량화사단이 2턴부터 움직이고, 5턴에 제25기갑사단이 남서쪽에서 온다.',
+            SUPPLY_BRIEF,
+            AIR_BRIEF,
+            ARMS_BRIEF,
+        ],
+        history: '10월 24일 스타프카는 부크린 교두보의 주력을 북쪽 류테시로 옮기라고 명령했다. 11월 1일 부크린에서 적을 묶어 두려는 공격이 시작되었고, 11월 3일 아침 40분의 포병 준비 사격 뒤 제38군과 제5근위전차군단이 류테시에서 공격에 나섰다. 4–5일 제3근위전차군과 제1근위기병군단이 들어가 키예프 서쪽 어귀에서 지토미르 대로를 끊었다. 5일 아침부터 독일군은 바실코프 길로 도시를 빠져나갔고, 6일 아침 키예프가 해방되었다. 체코슬로바키아 제1독립여단도 시가에 들어갔다. 7일 파스토프를 되찾았고, 막 도착한 독일 제25기갑사단이 그곳에서 막혔다.',
+    };
+
+    const battles = { yelnya, moscow: moscowBattle, stalingrad: stalingradBattle, uranus: uranusBattle, kursk: kurskBattle, bagration: bagrationBattle, kiev: kievBattle, berlin: berlinBattle };
 
     // ── The map ──
     // The trunk railways of 1941 by station [lat, lon] (approximate);
@@ -1918,7 +2004,11 @@
         { front: 'west', when: { turn: 'general', noFlag: 'reservesKept', edition: ['>=', 2] }, strength: -4, label: '방어선에서 닳은 예비' },
         { front: 'west', when: { turn: 'typhoon', choice: 'commit' }, strength: 3, label: '방어선에 넣은 예비 군' },
         { front: 'west', when: { turn: 'general', choice: 'concentrate' }, strength: 4, label: '모스크바 방면에 모은 힘' },
-        { fronts: ['north', 'southwest'], when: { turn: 'general', choice: 'concentrate' }, strength: -2, label: '모스크바 방면으로 간 포탄' },
+        { fronts: ['north', 'southwest'], when: { turn: 'general', choice: 'concentrate', edition: ['<', 6] }, strength: -2, label: '모스크바 방면으로 간 포탄' },
+        // Edition 6: −2 on both lost Leningrad under any plan (the north was
+        // short by 1.7 with every division there), so Zhukov's answer cost
+        // the city outright; −1 makes it a trade (war-campaign.js --plan=rehearsal).
+        { fronts: ['north', 'southwest'], when: { turn: 'general', choice: 'concentrate', edition: ['>=', 6] }, strength: -1, label: '모스크바 방면으로 간 포탄' },
         { front: 'south', when: { turn: 'blau', choice: 'defend' }, pressure: -3, label: '바르벤코보에서 잃지 않은 군' },
         { front: 'south', when: { turn: 'stalingrad', choice: 'feed' }, strength: 3, label: '도시 북쪽 반격에 넣은 예비' },
         { front: 'south', when: { turn: 'uranus', noFlag: 'uranusReady' }, strength: -4, label: '가을에 써 버린 예비' },
@@ -1962,13 +2052,14 @@
             uranus: { picture: 'uranus', terms: ['operation-uranus'], pitch: '루마니아군을 지나쳐 달린다. 칼라치의 다리와 소비에츠키에서 두 전선군이 만나면 제6군이 갇힌다.' },
             kursk: { picture: 'kursk', events: ['battle-of-kursk'], terms: ['operation-citadel', 'battle-of-prokhorovka'], pitch: '티거를 앞세운 기갑 쐐기가 온다. 대전차포와 묻어 둔 전차로 오보얀과 프로호롭카를 지킨다.' },
             bagration: { picture: 'bagration', terms: ['operation-bagration'], pitch: '로코솝스키의 두 주먹. 늪을 건너 보브루이스크 뒤를 끊고 강 동쪽의 독일군을 가둔다.' },
+            kiev: { picture: 'dnieper', events: ['battle-of-the-dnieper'], pitch: '부크린은 미끼다. 류테시의 좁은 교두보에서 전차군을 건네 지토미르 대로를 끊고 키예프를 되찾는다.' },
             berlin: { picture: 'berlin', events: ['battle-of-berlin'], pitch: '젤로 고지를 넘어 베를린으로. 제국의회에 깃발을 올리면 전쟁이 끝난다.' },
         },
     };
 
     const rehearsal = { lead: ['reserve'], skip: ['militia', 'pause', 'labour'], guard: { stat: 'manpower', min: 30 }, spread: true };
     const data = {
-        id: 'great-patriotic-war', title: '조국 전선 1941–1945', saveVersion: 1, edition: 5, factions, troops, fronts, frontOrder, startLines, cards, turns, battles, epilogue,
+        id: 'great-patriotic-war', title: '조국 전선 1941–1945', saveVersion: 1, edition: 6, factions, troops, fronts, frontOrder, startLines, cards, turns, battles, epilogue,
         map, ui, portraits, pictures, pictureDir: '/images/great-patriotic-war/', roles, glossary,
         texts, economy, command, leaders, quality, mobilize, unrest, outcome, spoils, frontMoves, verdict, modifiers, extraThreats, scoring, rehearsal, promo,
     };
