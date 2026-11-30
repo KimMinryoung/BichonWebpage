@@ -3513,7 +3513,7 @@
         // events; anything else came from the White turn.
         const whiteMoved = b.events.some(e => e.type === 'attack' ? B.isEnemy(b, b.units.find(u => u.id === e.from)) : e.type === 'air' ? !e.wing : !['fall', 'turned', 'wear', 'feat', 'surrender', 'raised', 'cut', 'relieved', 'splash', 'cover', 'dogfight'].includes(e.type));
         const reds = b.units.filter(u => B.isPlayer(b, u) && u.hp > 0);
-        const ready = reds.filter(u => !u.acted).length;
+        const ready = reds.filter(u => hasWork(b, u)).length;
         const airReady = battleEnded ? 0 : (b.wings || []).filter(w => !B.wingBlock(b, w)).length;
         // The units that could shut the enemy's supply this turn and have not moved.
         const closers = battleEnded || !(def.supply && def.supply.enemy) ? [] : reds.filter(u => !u.moved && !u.acted && B.canMove(b, u) && B.reachable(b, u).some(m => B.wouldCut(b, u, m.r, m.c).length));
@@ -4317,9 +4317,14 @@
 
     // With units still to act, or the post left open, the first press only
     // arms the button.
+    // A unit with something left to do this turn: it can still move, or an
+    // enemy stands in its reach. A unit that moved and has no one to strike
+    // is done; a feat unused is not a thing left undone (it waits its turn).
+    const hasWork = (b, u) => B.isPlayer(b, u) && u.hp > 0 && !u.acted && (B.canMove(b, u) || B.targets(b, u).length > 0);
+
     function endTurn() {
         if (skipReplay()) return;
-        const ready = s.battle.units.some(u => B.isPlayer(s.battle, u) && u.hp > 0 && !u.acted);
+        const ready = s.battle.units.some(u => hasWork(s.battle, u));
         const open = postOpen(s.battle);
         if ((ready || open) && !endArmed) {
             endArmed = true;
@@ -4328,6 +4333,9 @@
             return;
         }
         endArmed = false;
+        // The warning that armed the press is answered: off the screen.
+        window.clearTimeout(noticeTimer);
+        if ($('cwNotice')) $('cwNotice').hidden = true;
         const fought = s.battle;
         const snap = new Map(fought.units.map(u => [u.id, { r: u.r, c: u.c, hp: u.hp }]));
         if (!act('b:end')) return;
