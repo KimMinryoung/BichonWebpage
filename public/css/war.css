@@ -720,7 +720,11 @@
 .cw-unit.is-cut .cw-cut-band { animation: cw-cut-pulse 1.6s ease-in-out infinite; }
 @keyframes cw-cut-pulse { 50% { fill: var(--cw-red); } }
 @media (prefers-reduced-motion: reduce) { .cw-unit.is-cut .cw-cut-band { animation: none; } }
-.cw-lesson { margin: 8px 0; }
+.cw-lesson { display: flex; align-items: center; gap: 6px; margin: 6px 0; padding: 4px 4px 4px 10px; border-left: 4px solid var(--cw-red); background: var(--bg-surface); font-size: .86rem; line-height: 1.4; }
+.cw-lesson p { flex: 1 1 auto; margin: 0; }
+.cw-lesson-step { margin-right: 6px; color: var(--cw-red); font-size: .74rem; font-weight: 800; }
+.games-shell .cw-lesson button { flex: none; min-height: 30px; padding: 0 10px; font-size: .8rem; }
+.games-shell .cw-lesson .cw-lesson-close { padding: 0 8px; font-size: 1rem; line-height: 1; }
 .cw-cut-text { font-size: 8.5px; font-weight: 800; fill: var(--bg-surface); letter-spacing: .08em; }
 .cw-unit.is-cut > rect:first-of-type { stroke-dasharray: 4 3; }
 .cw-note-cut { font-weight: 700; }
@@ -882,6 +886,7 @@
 .cw-roster-feat { color: var(--cw-gold); font-weight: 800; }
 .cw-feat { margin-top: 8px; padding-top: 6px; border-top: 1px dashed var(--border); }
 .cw-feat.is-used { color: var(--text-secondary); }
+.games-shell .cw-feat-more { min-height: 28px; padding: 0 10px; margin-left: 6px; font-size: .8rem; }
 .cw-feat details { margin-top: 4px; font-size: .84rem; }
 .cw-feat summary { cursor: pointer; color: var(--text-secondary); }
 .cw-feat > p { line-height: 1.75; margin: 0 0 4px; }
@@ -1400,6 +1405,9 @@
     font-size: .86rem; line-height: 1.45; text-align: left;
 }
 .cw-voice.is-below { translate: -50% 18px; }
+/* In a battle the bubble lets presses through to the board under it (a press there hushes it); its buttons still take them. */
+.cw-grid-scroll .cw-voice { pointer-events: none; }
+.cw-grid-scroll .cw-voice button, .cw-grid-scroll .cw-voice a { pointer-events: auto; }
 .cw-voice::after {
     content: ''; position: absolute; left: calc(var(--tail) - 8px); top: 100%; border: 8px solid transparent; border-top: 12px solid var(--cw-white); border-bottom: 0;
 }
@@ -1854,6 +1862,7 @@
     .cw-battle[data-tab="field"] .cw-unit-info, .cw-battle[data-tab="field"] .cw-unit-info h3 { line-height: 1.4; }
     /* The strip below already carries the feat's button. */
     .cw-battle[data-tab="field"] .cw-feat-head:has(button) { display: none; }
+    .cw-battle[data-tab="field"] .cw-feat.is-brief { display: none; }
     .cw-battle[data-tab="field"] .cw-battle-actions { flex-wrap: wrap; gap: 6px; padding-block: 6px; }
     .cw-battle[data-tab="field"] .cw-act-unit { gap: 0; padding-bottom: 4px; font-size: .76rem; }
     .cw-battle[data-tab="field"] .cw-act-unit p { gap: 2px 6px; }
@@ -2117,7 +2126,7 @@
 .cw-shell.is-battle-only .cw-hud { display: none; }
 /* The closing row's ways out that leave the page, drawn as its buttons. */
 .games-shell .cw-close-link { display: inline-flex; align-items: center; min-height: 44px; border: 1px solid var(--border); padding: 12px 16px; color: var(--text-primary); background: var(--bg-canvas); text-decoration: none; }
-.games-shell .cw-close-link.cw-primary { color: #fff; }
+.games-shell .cw-close-link.cw-primary { color: #fff; background: var(--cw-red); border-color: var(--cw-red); font-weight: 700; }
 @media (max-width: 720px) { .games-shell .cw-battle-actions .cw-close-link { padding: 6px 10px; font-size: .82rem; min-height: 36px; } }
 
 /* ── Said on the screen, not only to a screen reader (2026-11-15) ──
