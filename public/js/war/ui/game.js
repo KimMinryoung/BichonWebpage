@@ -4075,11 +4075,18 @@
         const on = featArmed === u.id;
         const name = ready ? featPill(b, u, 'feat') : el('span', { class: 'cw-feat-pill' }, `★ ${f.name}`);
         const aims = ready && aimed ? [on ? el('strong', {}, ' 판에서 칠 적을 고른다.') : ' 켜면 판에서 칠 적을 고른다. 쓰지 않고 끄면 소진되지 않는다.'] : [];
-        if (!full) return el('div', { class: 'cw-feat is-brief' + (b.feats[f.id] ? ' is-used' : '') },
-            el('p', { class: 'cw-feat-head' }, el('strong', {}, '결정적 한 수'), name,
-                el('button', { type: 'button', class: 'cw-feat-more', 'aria-expanded': 'false', onclick: () => { featSeen.open.add(u.id); renderBattle(); } }, '설명')));
-        return el('div', { class: 'cw-feat' + (b.feats[f.id] ? ' is-used' : '') },
-            el('p', { class: 'cw-feat-head' }, el('strong', {}, '결정적 한 수'), name),
+        // The whole block opens and folds at a press (its use button and
+        // 「역사에서는」 do their own); 「설명」 and 「접기」 show the way.
+        const toggle = e => {
+            if (e.target.closest('button.cw-feat-pill, summary, details > p, a')) return;
+            if (full) featSeen.open.delete(u.id); else featSeen.open.add(u.id);
+            renderBattle();
+        };
+        const fold = el('button', { type: 'button', class: 'cw-feat-more', 'aria-expanded': String(full) }, full ? '접기' : '설명');
+        const cls = 'cw-feat' + (full ? '' : ' is-brief') + (b.feats[f.id] ? ' is-used' : '');
+        if (!full) return el('div', { class: cls, onclick: toggle }, el('p', { class: 'cw-feat-head' }, el('strong', {}, '결정적 한 수'), name, fold));
+        return el('div', { class: cls, onclick: toggle },
+            el('p', { class: 'cw-feat-head' }, el('strong', {}, '결정적 한 수'), name, fold),
             el('p', {}, f.text, ...aims),
             !ready && wait ? el('p', { class: 'cw-note' }, wait) : null,
             f.history ? el('details', {}, el('summary', {}, '역사에서는'), el('p', {}, f.history)) : null);
