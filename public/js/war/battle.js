@@ -273,20 +273,24 @@
             const queue = [];
             const base = new Set();
             // Each reached tile's step back toward its source (the road drawn on the board).
-            const back = new Map();
+            // Each reached tile's distance from a source, and the tiles
+            // supply passes on through (for the road drawn on the board).
+            const dist = new Map(), passes = new Set(), order = [];
             for (const [r, c] of sources) {
                 const o = at.get(key(r, c));
                 if (o && o.side !== side) continue;
-                seen.add(key(r, c)); base.add(key(r, c)); queue.push([r, c]);
+                seen.add(key(r, c)); base.add(key(r, c)); queue.push([r, c]); dist.set(key(r, c), 0);
             }
             while (queue.length) {
                 const [r, c] = queue.shift();
                 const here = at.get(key(r, c));
+                order.push(key(r, c));
                 // Supply does not pass on through ground the enemy stands
                 // beside unless a friend stands on it or beside it too (ground
                 // both sides reach is open); a source itself gives out until
                 // the enemy stands on it.
                 if (!(here && here.side === side) && !base.has(key(r, c)) && beside(r, c, false) && !beside(r, c, true)) continue;
+                passes.add(key(r, c));
                 for (const [dr, dc] of DIRS) {
                     const rr = r + dr, cc = c + dc, k = key(rr, cc);
                     if (!inside(b, rr, cc) || seen.has(k)) continue;
@@ -294,13 +298,44 @@
                     if (t.cost >= 99 && !t.span && !t.supply) continue;
                     const o = at.get(k);
                     if (o && o.side !== side) continue;
-                    seen.add(k); back.set(k, key(r, c)); queue.push([rr, cc]);
+                    seen.add(k); dist.set(k, dist.get(key(r, c)) + 1); queue.push([rr, cc]);
                 }
             }
-            map[side] = seen; roads[side] = back;
+            map[side] = seen; roads[side] = { order, dist, passes };
         }
         b.supplyCache = { stamp, map, roads };
         return map;
+    }
+
+    // The roads drawn on the board: among the shortest ways back to a
+    // source, the one with the fewest turns (a plain flood's first-found
+    // way zigzags). Drawing only; which tiles have supply is the flood's.
+    // A state is a tile and the direction it was entered by; each tile
+    // keeps its best state, each state the state it came from.
+    function straightRoads(order, dist, passes) {
+        const turns = new Map(), from = new Map(), best = new Map();
+        for (const k of order) {
+            const d = dist.get(k);
+            if (d === 0) { turns.set(k * 5 + 4, 0); best.set(k, k * 5 + 4); continue; }
+            const r = Math.floor(k / 100), c = k % 100;
+            let top = null;
+            DIRS.forEach(([dr, dc], i) => {
+                const n = key(r - dr, c - dc);
+                if (!passes.has(n) || dist.get(n) !== d - 1) return;
+                let low = null, lowState = null;
+                for (let j = 0; j < 5; j++) {
+                    const s = n * 5 + j;
+                    if (!turns.has(s)) continue;
+                    const t = turns.get(s) + (j === 4 || j === i ? 0 : 1);
+                    if (low === null || t < low) { low = t; lowState = s; }
+                }
+                if (low === null) return;
+                turns.set(k * 5 + i, low); from.set(k * 5 + i, lowState);
+                if (top === null || low < turns.get(top)) top = k * 5 + i;
+            });
+            if (top !== null) best.set(k, top);
+        }
+        return { best, from };
     }
 
     // Whether a unit is cut off from its side's supply.
@@ -314,10 +349,14 @@
     // has no sources).
     function supplyRoad(b, u) {
         if (!supplyMap(b) || cutOff(b, u)) return null;
-        const back = b.supplyCache.roads[u.side];
-        if (!back) return null;
+        const flood = b.supplyCache.roads[u.side];
+        if (!flood) return null;
+        // Worked out only when a road is drawn (the players never ask).
+        if (!flood.road) flood.road = straightRoads(flood.order, flood.dist, flood.passes);
+        const road = flood.road;
+        if (!road.best.has(key(u.r, u.c))) return null;
         const out = [[u.r, u.c]];
-        for (let k = key(u.r, u.c), n = 0; back.has(k) && n < 400; n++) { k = back.get(k); out.push([Math.floor(k / 100), k % 100]); }
+        for (let s = road.best.get(key(u.r, u.c)), n = 0; road.from.has(s) && n < 400; n++) { s = road.from.get(s); const k = Math.floor(s / 5); out.push([Math.floor(k / 100), k % 100]); }
         return out;
     }
     // Whether an empty tile is shut to a side's supply: the other side
