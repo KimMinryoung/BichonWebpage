@@ -80,36 +80,45 @@
 .commu-event-control-bar { display: flex; align-items: center; gap: .75rem; }
 .commu-event-control-bar[hidden] { display: none; }
 .commu-event-control-play {
-    flex-shrink: 0; min-width: 4.2rem; padding: .3rem .8rem; border: 1px solid var(--border);
-    background: transparent; color: var(--text-primary); font: inherit; font-size: var(--text-sm); cursor: pointer;
+    flex-shrink: 0; display: inline-flex; align-items: center; justify-content: center;
+    width: 30px; height: 30px; padding: 0; border: 1px solid var(--border);
+    background: var(--bg-canvas); color: var(--text-primary); cursor: pointer;
 }
-.commu-event-control-play:hover { border-color: var(--accent); }
-.commu-event-control-play[aria-pressed="true"] { background: var(--accent); border-color: var(--accent); color: var(--clr-cream); }
-.commu-event-control-track { --thumb: 12px; position: relative; flex: 1; min-width: 0; height: 30px; }
+.commu-event-control-play svg { width: 12px; height: 12px; fill: currentColor; }
+.commu-event-control-play .is-pause,
+.commu-event-control-play[aria-pressed="true"] .is-play { display: none; }
+.commu-event-control-play[aria-pressed="true"] .is-pause { display: block; }
+.commu-event-control-play:hover { background: var(--bg-surface-hover); }
+.commu-event-control-play[aria-pressed="true"] { background: var(--text-primary); border-color: var(--text-primary); color: var(--bg-canvas); }
+.commu-event-control-track { --thumb: 14px; position: relative; flex: 1; min-width: 0; height: 30px; }
 .commu-event-control-track::before,
 .commu-event-control-track::after {
-    content: ""; position: absolute; top: 50%; left: calc(var(--thumb) / 2); height: 2px; margin-top: -1px;
+    content: ""; position: absolute; top: 50%; left: calc(var(--thumb) / 2); height: 4px; margin-top: -2px;
 }
-.commu-event-control-track::before { right: calc(var(--thumb) / 2); background: color-mix(in srgb, var(--border) 40%, transparent); }
+.commu-event-control-track::before { right: calc(var(--thumb) / 2); background: color-mix(in srgb, var(--border) 28%, var(--bg-canvas)); }
 .commu-event-control-track::after { width: calc((100% - var(--thumb)) * var(--at, 0)); background: var(--text-primary); }
 .commu-event-control-stops i {
     position: absolute; top: 50%; left: calc(var(--thumb) / 2 + (100% - var(--thumb)) * var(--i));
-    width: 2px; height: 10px; margin: -5px 0 0 -1px; background: color-mix(in srgb, var(--border) 55%, var(--bg-canvas));
+    box-sizing: border-box; width: 8px; height: 8px; margin: -4px 0 0 -4px;
+    border: 1px solid color-mix(in srgb, var(--border) 60%, var(--bg-canvas)); background: var(--bg-canvas);
 }
-.commu-event-control-stops i.is-past { background: var(--text-primary); }
+.commu-event-control-track.is-dense .commu-event-control-stops i { width: 4px; margin-left: -2px; }
+.commu-event-control-stops i.is-past { border-color: var(--text-primary); background: var(--text-primary); }
 .commu-event-control-range {
-    position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; padding: 0;
+    position: absolute; z-index: 1; inset: 0; width: 100%; height: 100%; margin: 0; padding: 0;
     -webkit-appearance: none; appearance: none; background: transparent; cursor: pointer;
 }
 .commu-event-control-range::-webkit-slider-runnable-track { height: 100%; background: transparent; }
 .commu-event-control-range::-moz-range-track { height: 100%; background: transparent; }
 .commu-event-control-range::-webkit-slider-thumb {
-    -webkit-appearance: none; appearance: none; box-sizing: border-box; width: var(--thumb); height: 20px; margin-top: 5px;
-    border: 1px solid var(--text-primary); border-radius: 0; background: var(--clr-red);
+    -webkit-appearance: none; appearance: none; box-sizing: border-box; width: var(--thumb); height: var(--thumb); margin-top: 8px;
+    border: 3px solid var(--text-primary); border-radius: 0; background: var(--clr-red);
+    box-shadow: 0 0 0 2px var(--bg-canvas);
 }
 .commu-event-control-range::-moz-range-thumb {
-    box-sizing: border-box; width: var(--thumb); height: 20px;
-    border: 1px solid var(--text-primary); border-radius: 0; background: var(--clr-red);
+    box-sizing: border-box; width: var(--thumb); height: var(--thumb);
+    border: 3px solid var(--text-primary); border-radius: 0; background: var(--clr-red);
+    box-shadow: 0 0 0 2px var(--bg-canvas);
 }
 .commu-event-control-range:focus-visible { outline: 2px solid var(--accent-line); outline-offset: 2px; }
 .commu-event-control-caption { margin: .45rem 0 0; font-size: var(--text-base); }
@@ -135,7 +144,7 @@
     border-bottom: 1px solid var(--border);
 }
 .commu-event-mapdock .commu-event-timeline-map { margin: 0; position: relative; }
-.commu-event-mapdock .commu-event-map-viewport { max-height: 42svh; }
+.commu-event-mapdock .commu-event-map-viewport { width: 100%; max-height: 50svh; background: var(--bg-surface); }
 .commu-event-mapdock .commu-event-map-tools { position: absolute; right: 6px; bottom: 6px; z-index: 2; }
 .commu-event-mapdock .commu-event-map-tools[hidden] { display: none; }
 .commu-event-mapdock .commu-world-map-controls button {
@@ -167,10 +176,9 @@
 .commu-event-mapdock .commu-event-control {
     display: flex; flex-wrap: wrap; align-items: center; gap: .15rem .8rem; margin-block: .35rem .25rem;
 }
-.commu-event-mapdock .commu-event-control-bar { order: 1; flex: 1 1 11rem; gap: .5rem; }
+.commu-event-mapdock .commu-event-control-bar { order: 1; flex: 1 1 15rem; gap: .5rem; }
 .commu-event-mapdock .commu-event-control-legend { order: 2; flex: 0 1 auto; margin: 0; gap: .15rem .7rem; font-size: var(--text-meta); }
 .commu-event-mapdock .commu-event-control-caption { order: 3; flex: 1 0 100%; margin: 0; font-size: var(--text-sm); line-height: var(--leading-snug); }
-.commu-event-mapdock .commu-event-control-play { min-width: 0; width: 30px; height: 30px; padding: 0; font-size: var(--text-xs); line-height: 1; }
 @media (max-width: 999px) {
     .commu-event-mapdock { margin-inline: calc(-1 * var(--content-inset)); }
     .commu-event-mapdock .commu-event-control { padding-inline: var(--content-inset); }

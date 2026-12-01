@@ -223,6 +223,10 @@
             try { phases = JSON.parse(data.textContent); } catch (e) { return; }
             if (!layers.length || !range || !phases.length) return;
             control.querySelector('.commu-event-control-bar').hidden = false;
+            // Under ~14px a stop, the squares would touch.
+            function fitStops() { if (track) track.classList.toggle('is-dense', track.clientWidth / phases.length < 14); }
+            window.addEventListener('resize', fitStops);
+            fitStops();
             if (stopBox) phases.forEach(function (phase, i) {
                 var stop = document.createElement('i');
                 stop.style.setProperty('--i', phases.length > 1 ? i / (phases.length - 1) : 0);
@@ -253,7 +257,6 @@
                 clearInterval(timer);
                 timer = null;
                 play.setAttribute('aria-pressed', 'false');
-                play.textContent = play.getAttribute('data-label-play');
             }
 
             range.addEventListener('input', function () {
@@ -264,7 +267,6 @@
                 if (timer !== null) { stop(); return; }
                 if (current >= phases.length - 1) setPhase(0);
                 play.setAttribute('aria-pressed', 'true');
-                play.textContent = play.getAttribute('data-label-pause');
                 timer = setInterval(function () {
                     if (current >= phases.length - 1) { stop(); return; }
                     setPhase(current + 1);

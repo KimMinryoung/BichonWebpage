@@ -114,7 +114,7 @@ var sections = p.event.bodySections || [];
             <% if (p.event.control) { var ctl = p.event.control; %>
             <div class="commu-event-control" data-event-control>
                 <div class="commu-event-control-bar" hidden>
-                    <button type="button" class="commu-event-control-play" data-control-play aria-pressed="false" aria-label="<%= ep.controlPlay %>" title="<%= ep.controlPlay %>" data-label-play="▶" data-label-pause="❚❚">▶</button>
+                    <button type="button" class="commu-event-control-play" data-control-play aria-pressed="false" aria-label="<%= ep.controlPlay %>" title="<%= ep.controlPlay %>"><svg class="is-play" viewBox="0 0 12 12" aria-hidden="true"><path d="M3 1.5v9l7.5-4.5z"/></svg><svg class="is-pause" viewBox="0 0 12 12" aria-hidden="true"><path d="M2.5 1.5h2.5v9H2.5zM7 1.5h2.5v9H7z"/></svg></button>
                     <%# One tick per dated phase, placed where the thumb stops (drawn by commulingo-event-map.js). %>
                     <div class="commu-event-control-track" data-control-track>
                         <span class="commu-event-control-stops" aria-hidden="true" data-control-stops></span>
