@@ -303,7 +303,7 @@ async function buildEventPanel(eventId, lang) {
         // location markers, and the numbered campaign when the timeline
         // carries geometry. Rendered here so it rides the same per-snapshot
         // memo as the prose. hasCampaign gates the highlight script.
-        const map = renderEventMapSvg(events[index].locations, lang, event.title, events[index].timeline, control, { tall: true });
+        const map = renderEventMapSvg(events[index].locations, lang, event.title, events[index].timeline, control);
         event.mapSvg = map ? map.svg : '';
         event.control = map && control ? presentEventControl(control, lang) : null;
         event.hasCampaign = Boolean(event.mapSvg) && geoNums.size > 0;
