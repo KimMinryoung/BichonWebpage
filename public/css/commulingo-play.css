@@ -2809,6 +2809,11 @@ a.commu-faction-position:focus-visible { color: var(--pos-ink); text-decoration:
     font-weight: 700;
     margin-left: 8px;
 }
+.commu-sort-item.is-correct,
+.commu-sort-item.is-wrong {
+    cursor: default;
+    touch-action: auto;
+}
 
 .commu-sort-item.is-correct,
 .commu-cloze-blank.is-correct {

@@ -6655,6 +6655,13 @@ a:hover .gen-node-linked rect, a:focus-visible .gen-node-linked rect { stroke: v
     margin-left: 8px;
 }
 
+/* Once checked, a touch on an item scrolls the page again. */
+.commu-sort-item.is-correct,
+.commu-sort-item.is-wrong {
+    cursor: default;
+    touch-action: auto;
+}
+
 .commu-sort-item.is-correct,
 .commu-cloze-blank.is-correct {
     background: var(--correct-bg);
