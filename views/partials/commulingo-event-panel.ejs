@@ -115,9 +115,13 @@ var sections = p.event.bodySections || [];
             <div class="commu-event-control" data-event-control>
                 <div class="commu-event-control-bar" hidden>
                     <button type="button" class="commu-event-control-play" data-control-play aria-pressed="false" aria-label="<%= ep.controlPlay %>" title="<%= ep.controlPlay %>" data-label-play="▶" data-label-pause="❚❚">▶</button>
-                    <input type="range" class="commu-event-control-range" min="0" max="<%= ctl.phases.length - 1 %>" step="1" value="0" aria-label="<%= ep.controlPhase %>" aria-valuetext="<%= ctl.phases[0].date %> <%= ctl.phases[0].label %>" data-control-range>
+                    <%# One tick per dated phase, placed where the thumb stops (drawn by commulingo-event-map.js). %>
+                    <div class="commu-event-control-track" data-control-track>
+                        <span class="commu-event-control-stops" aria-hidden="true" data-control-stops></span>
+                        <input type="range" class="commu-event-control-range" min="0" max="<%= ctl.phases.length - 1 %>" step="1" value="0" aria-label="<%= ep.controlPhase %>" aria-valuetext="<%= ctl.phases[0].date %> <%= ctl.phases[0].label %>" data-control-range>
+                    </div>
                 </div>
-                <p class="commu-event-control-caption" aria-live="polite" data-control-caption><strong><%= ctl.phases[0].date %></strong> <span><%= ctl.phases[0].label %></span></p>
+                <p class="commu-event-control-caption" aria-live="polite" data-control-caption><strong><%= ctl.phases[0].date %></strong> <span><%= ctl.phases[0].label %></span><small aria-hidden="true" data-control-count>1/<%= ctl.phases.length %></small></p>
                 <ul class="commu-event-control-legend"><% ctl.sides.forEach(function(side) { %><li><i class="is-<%= side.tone %><%= side.overlay ? ' is-hatch' : '' %>" aria-hidden="true"></i><%= side.label %></li><% }) %></ul>
                 <script type="application/json" data-control-phases><%- JSON.stringify(ctl.phases).replace(/</g, '\\u003c') %></script>
             </div>

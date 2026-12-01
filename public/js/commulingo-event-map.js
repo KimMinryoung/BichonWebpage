@@ -105,15 +105,24 @@
 
             function clamp(value, low, high) { return Math.max(low, Math.min(high, value)); }
 
-            function setScale(next) {
+            // The viewport is capped in height (short phones, landscape); the
+            // whole plate then shrinks to fit instead of scrolling at rest.
+            function baseWidth() {
+                return Math.min(viewport.clientWidth, viewport.clientHeight * box.width / box.height);
+            }
+
+            // (ax, ay) is the point of the viewport that stays put: the
+            // pointer or the pinch centre, the middle for the buttons.
+            function setScale(next, ax, ay) {
                 next = clamp(next, minZoom, maxZoom);
                 if (Math.abs(next - 1) < 1e-6) next = 1;
+                if (ax === undefined) { ax = viewport.clientWidth / 2; ay = viewport.clientHeight / 2; }
                 var enlarged = Math.max(next, 1);
                 var ratio = enlarged / Math.max(scale, 1);
-                var x = (viewport.scrollLeft + viewport.clientWidth / 2) * ratio - viewport.clientWidth / 2;
-                var y = (viewport.scrollTop + viewport.clientHeight / 2) * ratio - viewport.clientHeight / 2;
+                var x = (viewport.scrollLeft + ax) * ratio - ax;
+                var y = (viewport.scrollTop + ay) * ratio - ay;
                 scale = next;
-                svg.style.width = (enlarged * 100) + '%';
+                svg.style.width = (enlarged * baseWidth()) + 'px';
                 svg.style.maxWidth = 'none';
                 if (world) {
                     // Widen round the frame's centre, slid back inside the surround.
@@ -141,6 +150,32 @@
                 else if (action === 'zoom-out') setScale(scale * 0.72);
                 else if (action === 'reset') setScale(1);
             });
+            // Ctrl/⌘ + wheel and a two-finger pinch zoom round the pointer; a
+            // plain wheel or one finger keeps scrolling the page or the map.
+            viewport.addEventListener('wheel', function (event) {
+                if (!event.ctrlKey && !event.metaKey) return;
+                event.preventDefault();
+                var rect = viewport.getBoundingClientRect();
+                setScale(scale * Math.exp(-event.deltaY / 300), event.clientX - rect.left, event.clientY - rect.top);
+            }, { passive: false });
+            var pinch = null;
+            function spread(touches) {
+                return Math.hypot(touches[0].clientX - touches[1].clientX, touches[0].clientY - touches[1].clientY);
+            }
+            viewport.addEventListener('touchstart', function (event) {
+                pinch = event.touches.length === 2 ? { spread: spread(event.touches), scale: scale } : null;
+            }, { passive: true });
+            viewport.addEventListener('touchmove', function (event) {
+                if (!pinch || event.touches.length !== 2 || !pinch.spread) return;
+                event.preventDefault();
+                var rect = viewport.getBoundingClientRect();
+                setScale(pinch.scale * spread(event.touches) / pinch.spread,
+                    (event.touches[0].clientX + event.touches[1].clientX) / 2 - rect.left,
+                    (event.touches[0].clientY + event.touches[1].clientY) / 2 - rect.top);
+            }, { passive: false });
+            viewport.addEventListener('touchend', function () { pinch = null; });
+            viewport.addEventListener('touchcancel', function () { pinch = null; });
+            window.addEventListener('resize', function () { setScale(scale); });
             setScale(1);
         });
 
@@ -154,11 +189,21 @@
             var range = control.querySelector('[data-control-range]');
             var play = control.querySelector('[data-control-play]');
             var caption = control.querySelector('[data-control-caption]');
+            var track = control.querySelector('[data-control-track]');
+            var stopBox = control.querySelector('[data-control-stops]');
+            var stops = [];
+            var count = control.querySelector('[data-control-count]');
             var data = control.querySelector('[data-control-phases]');
             var phases = [];
             try { phases = JSON.parse(data.textContent); } catch (e) { return; }
             if (!layers.length || !range || !phases.length) return;
             control.querySelector('.commu-event-control-bar').hidden = false;
+            if (stopBox) phases.forEach(function (phase, i) {
+                var stop = document.createElement('i');
+                stop.style.setProperty('--i', phases.length > 1 ? i / (phases.length - 1) : 0);
+                stopBox.appendChild(stop);
+                stops.push(stop);
+            });
             var current = 0;
             var timer = null;
 
@@ -173,6 +218,9 @@
                 range.setAttribute('aria-valuetext', phase.date + ' ' + phase.label);
                 caption.querySelector('strong').textContent = phase.date;
                 caption.querySelector('span').textContent = phase.label;
+                if (count) count.textContent = (index + 1) + '/' + phases.length;
+                if (track) track.style.setProperty('--at', phases.length > 1 ? index / (phases.length - 1) : 0);
+                stops.forEach(function (stop, i) { stop.classList.toggle('is-past', i <= index); });
             };
 
             function stop() {
@@ -236,6 +284,22 @@
         var shown = null;   // number currently lit
         var pinned = null;  // number held through mouseleave/scroll, or null
 
+        // A zoomed-in map scrolls to the feature a reader pins from the list.
+        function reveal(num) {
+            shapes(num).forEach(function (el) {
+                if (!el.classList.contains('emap-badge')) return;
+                var viewport = el.closest('.commu-event-map-viewport');
+                if (!viewport || (viewport.scrollWidth <= viewport.clientWidth + 1 && viewport.scrollHeight <= viewport.clientHeight + 1)) return;
+                var at = el.getBoundingClientRect();
+                var frame = viewport.getBoundingClientRect();
+                viewport.scrollTo({
+                    left: viewport.scrollLeft + at.left + at.width / 2 - frame.left - viewport.clientWidth / 2,
+                    top: viewport.scrollTop + at.top + at.height / 2 - frame.top - viewport.clientHeight / 2,
+                    behavior: 'smooth'
+                });
+            });
+        }
+
         function markPinned() {
             rows.forEach(function (row) {
                 row.classList.toggle('is-map-pinned',
@@ -272,6 +336,7 @@
                 pinned = pinned === num ? null : num;
                 markPinned();
                 show(pinned);       // a second click clears the row and map immediately
+                if (pinned !== null) reveal(pinned);
             });
         });
 

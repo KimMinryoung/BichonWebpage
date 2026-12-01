@@ -310,6 +310,8 @@
   "commu-event-control-note",
   "commu-event-control-play",
   "commu-event-control-range",
+  "commu-event-control-stops",
+  "commu-event-control-track",
   "commu-event-head",
   "commu-event-map-failed",
   "commu-event-map-tools",

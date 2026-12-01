@@ -2090,6 +2090,12 @@ a.commu-person-role-tag:hover {
 }
 .emap-phase { display: none; }
 .emap-phase.is-current { display: inline; }
+.commu-event-map .emap-phase { display: inline; opacity: 0; visibility: hidden; transition: opacity .28s ease, visibility 0s .28s; }
+.commu-event-map .emap-phase.is-current { opacity: 1; visibility: visible; transition: opacity .28s ease; }
+@media (prefers-reduced-motion: reduce) {
+    .commu-event-map .emap-phase,
+.commu-event-map .emap-phase.is-current { transition: none; }
+}
 .commu-event-control-legend { display: flex; flex-wrap: wrap; gap: .3rem 1rem; margin: .45rem 0 0; padding: 0; list-style: none; font-size: var(--text-sm); color: var(--text-secondary, var(--text-primary)); }
 .commu-event-control-legend li { display: inline-flex; align-items: center; gap: .35rem; }
 .commu-event-control-legend i { width: 14px; height: 10px; border: 1px solid; }

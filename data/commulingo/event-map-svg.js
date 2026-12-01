@@ -16,6 +16,10 @@ const BASEMAP = require('./event-basemap.json');
 const WIDTH = 720;
 const MIN_HEIGHT = 300;
 const MAX_HEIGHT = 460;
+// The event page's map sits in a dock beside (or pinned above) the timeline,
+// where a squarer plate fits: a north–south campaign then fills the frame
+// instead of being padded out sideways to the default band.
+const DOCK_MAX_HEIGHT = 580;
 const PAD_FACTOR = 1.6;     // frame span = marker span × this (≥30% air each side)
 const MIN_LAT_SPAN = 7;     // one city marker still gets a regional frame
 const MIN_LON_SPAN = 10;
@@ -191,7 +195,7 @@ function graticuleStep(lonSpan) {
 
 // Fit a frame around the markers: pad, honor minimum spans, then trade span
 // for aspect so the height stays in a pleasant band at a fixed width.
-function fitFrame(markers) {
+function fitFrame(markers, maxHeight = MAX_HEIGHT) {
     let lons = markers.map(m => m.lng);
     if (Math.max(...lons) - Math.min(...lons) > 180) {
         lons = lons.map(lng => (lng < 0 ? lng + 360 : lng));
@@ -207,9 +211,9 @@ function fitFrame(markers) {
     if (height < MIN_HEIGHT) {
         latSpan = MIN_HEIGHT * lonSpan * kx / WIDTH;
         height = MIN_HEIGHT;
-    } else if (height > MAX_HEIGHT) {
-        lonSpan = WIDTH * latSpan / (MAX_HEIGHT * kx);
-        height = MAX_HEIGHT;
+    } else if (height > maxHeight) {
+        lonSpan = WIDTH * latSpan / (maxHeight * kx);
+        height = maxHeight;
     }
     if (lonSpan > 360) lonSpan = 360;
 
@@ -706,7 +710,7 @@ function placesNamed(text, labels, lang) {
     });
 }
 
-function renderEventMapSvg(locations, lang, title, timeline, control) {
+function renderEventMapSvg(locations, lang, title, timeline, control, options = {}) {
     const entries = (Array.isArray(locations) ? locations : []).filter(loc =>
         loc && Number.isFinite(loc.lat) && Number.isFinite(loc.lng)
         && Math.abs(loc.lat) <= 85 && Math.abs(loc.lng) <= 180);
@@ -719,7 +723,7 @@ function renderEventMapSvg(locations, lang, title, timeline, control) {
 
     const controlFit = control && Array.isArray(control.focus)
         ? control.focus.map(([lat, lng]) => ({ lat, lng })) : [];
-    const frame = fitFrame(markers.concat(geoFit, controlFit));
+    const frame = fitFrame(markers.concat(geoFit, controlFit), options.tall ? DOCK_MAX_HEIGHT : MAX_HEIGHT);
     const project = (lng, lat) => [
         (lng - frame.x0) / frame.lonSpan * frame.width,
         (frame.y1 - lat) / frame.latSpan * frame.height,
