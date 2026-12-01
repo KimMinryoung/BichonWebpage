@@ -63,6 +63,12 @@ const VALIDATORS = [
         if (!Array.isArray(c.phases) || !c.phases.length) throw badRequest('event-control: phases missing');
         if (!Array.isArray(c.sides)) throw badRequest('event-control: sides missing');
     }],
+    // Conflicting accounts placed in an event body (event-accounts.js;
+    // required lazily because that module reads this store).
+    [/^event-accounts\//, (c, key) => {
+        const problems = require('./event-accounts').eventAccountsProblems(c, key);
+        if (problems.length) throw badRequest(problems.slice(0, 20).join('\n'));
+    }],
     [/^genealogy\//, (c, key) => {
         if (c.id !== key.slice('genealogy/'.length)) throw badRequest(`${key}: chart id must match the key`);
         if (!Array.isArray(c.columns) || !c.columns.length || !Array.isArray(c.nodes) || !c.nodes.length

@@ -16,6 +16,7 @@ const { localize } = require('./localize');
 const { renderMarkdown } = require('../../utils/markdown');
 const { genealogyLinksFor } = require('./genealogy-links');
 const { placeEventDocExcerpts } = require('./event-doc-excerpts');
+const { loadEventAccounts, placeEventAccounts } = require('./event-accounts');
 
 // Both scans below walk every glossary term; they are pure functions of the
 // terms snapshot, so cache per snapshot instead of re-scanning per request.
@@ -196,8 +197,9 @@ async function buildEventPanel(eventId, lang) {
         eventPanelMemo.set(indexes, memo);
     }
     const control = loadEventControl(eventId);
+    const accounts = loadEventAccounts(eventId);
     let pure = memo.byId.get(eventId);
-    if (pure && pure.control !== control) pure = null;
+    if (pure && (pure.control !== control || pure.accounts !== accounts)) pure = null;
     if (!pure) {
         const index = events.findIndex(event => event.id === eventId);
         if (index === -1) return null; // unknown ids stay uncached — crawler noise must not grow the map
@@ -293,6 +295,8 @@ async function buildEventPanel(eventId, lang) {
                 return `<h2 id="${id}">${linkedFlags}${inner}</h2>`;
             });
         }
+        // Conflicting-accounts boxes ([[accounts:<id>]], event-accounts.js).
+        event.bodyHtml = placeEventAccounts(event.bodyHtml, accounts, lang);
         event.outcomeHtml = link(event.outcome);
         if (event.body) linkTimeline();
         // The one map of the page, at the head of the 연표와 지도 section:
@@ -308,7 +312,7 @@ async function buildEventPanel(eventId, lang) {
             return item ? { id: item.id, period: item.period, title: localize(item.title, lang) } : null;
         };
         event.relatedEvents = eventRelationsFor(events, eventId, lang);
-        pure = { event, prevEvent: neighbor(-1), nextEvent: neighbor(1), control };
+        pure = { event, prevEvent: neighbor(-1), nextEvent: neighbor(1), control, accounts };
         memo.byId.set(eventId, pure);
     }
     let relatedReports = [];

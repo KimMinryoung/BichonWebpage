@@ -24,6 +24,19 @@
         row.addEventListener('mouseenter', function () { mark(true); });
         row.addEventListener('mouseleave', function () { mark(false); });
     });
+    // Phones keep the map pinned above the timeline; the fold button lets a
+    // reader take it away for plain reading (wide screens hide the button,
+    // the map sits beside the list there).
+    document.querySelectorAll('[data-mapdock]').forEach(function (dock) {
+        var fold = dock.querySelector('[data-mapdock-fold]');
+        if (!fold) return;
+        fold.hidden = false;
+        fold.addEventListener('click', function () {
+            var folded = dock.classList.toggle('is-folded');
+            fold.setAttribute('aria-expanded', folded ? 'false' : 'true');
+            fold.textContent = fold.getAttribute(folded ? 'data-label-unfold' : 'data-label-fold');
+        });
+    });
     // The page holds loading bars where the map goes and names its URL
     // (data-map-src); everything below needs the SVG, so it runs once the
     // map is in. A failed load leaves a note and the timeline as it is.

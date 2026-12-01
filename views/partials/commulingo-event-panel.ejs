@@ -87,22 +87,29 @@ var sections = p.event.bodySections || [];
         </section>
         <section class="commu-person-detail-section commu-event-outcome" aria-labelledby="event-outcome"><h2 id="event-outcome"><%= strings.commuLingoViews.eventPanel.consequences %></h2><p><%- p.event.outcomeHtml %></p></section>
         <% } %>
-        <section class="commu-person-detail-section commu-section-wide commu-event-timeline" aria-labelledby="event-timeline">
+        <section class="commu-person-detail-section commu-section-wide commu-event-timeline<%= p.event.mapSvg ? ' has-mapdock' : '' %>" aria-labelledby="event-timeline">
             <div class="commu-event-timeline-header">
                 <h2 id="event-timeline"><%= p.event.mapSvg ? (strings.commuLingoViews.eventPanel.timelineMap) : (strings.commuLingoViews.eventPanel.timeline) %></h2>
-                <% if (p.event.mapSvg) { %>
-                <div class="commu-event-map-tools" hidden>
-                    <%- include('commulingo-world-map-controls', { copy: strings.commuLingoViews.worldMap }) %>
-                </div>
-                <% } %>
             </div>
-            <% if (p.event.mapSvg) { %>
+            <% if (p.event.mapSvg) { var ep = strings.commuLingoViews.eventPanel; %>
+            <%# The map stays in view beside (wide screens) or above (phones) the
+                timeline while the list scrolls, so a row a reader taps shows on
+                the map without scrolling back. commulingo-event-map.js wires the
+                fold button. %>
+            <div class="commu-event-tl-body">
+            <div class="commu-event-mapdock" data-mapdock>
+                <div class="commu-event-mapdock-bar">
+                    <button type="button" class="commu-event-mapdock-fold" data-mapdock-fold aria-expanded="true" data-label-fold="<%= ep.mapFold %>" data-label-unfold="<%= ep.mapUnfold %>" hidden><%= ep.mapFold %></button>
+                    <div class="commu-event-map-tools" hidden>
+                        <%- include('commulingo-world-map-controls', { copy: strings.commuLingoViews.worldMap }) %>
+                    </div>
+                </div>
             <figure class="commu-event-map commu-event-timeline-map">
                 <%# The SVG comes on its own (routes/commulingo-events.js /:id/map),
                     fetched by commulingo-event-map.js into these bars. %>
                 <div class="commu-event-map-viewport" data-drag-scroll data-map-src="<%= (typeof urlLanguage !== 'undefined' && urlLanguage === 'en' ? '/en' : '') + '/commulingo/events/' + p.event.id + '/map' %>"><%- include('loading-bars', { count: 5, head: true, label: lang === 'en' ? 'Loading the map…' : '지도를 불러오는 중…' }) %></div>
             </figure>
-            <% if (p.event.control) { var ctl = p.event.control, ep = strings.commuLingoViews.eventPanel; %>
+            <% if (p.event.control) { var ctl = p.event.control; %>
             <div class="commu-event-control" data-event-control>
                 <div class="commu-event-control-bar" hidden>
                     <button type="button" class="commu-event-control-play" data-control-play aria-pressed="false" data-label-play="<%= ep.controlPlay %>" data-label-pause="<%= ep.controlPause %>"><%= ep.controlPlay %></button>
@@ -110,10 +117,11 @@ var sections = p.event.bodySections || [];
                 </div>
                 <p class="commu-event-control-caption" aria-live="polite" data-control-caption><strong><%= ctl.phases[0].date %></strong> <span><%= ctl.phases[0].label %></span></p>
                 <ul class="commu-event-control-legend"><% ctl.sides.forEach(function(side) { %><li><i class="is-<%= side.tone %><%= side.overlay ? ' is-hatch' : '' %>" aria-hidden="true"></i><%= side.label %></li><% }) %></ul>
-                <p class="commu-event-control-note"><%= ctl.note %><% if (ctl.sources.length) { %> <%= ep.controlSources %>: <% ctl.sources.forEach(function(src, i) { %><a href="<%= src.url %>" rel="noopener"><%= src.label %></a><%= i < ctl.sources.length - 1 ? '; ' : '' %><% }) %><% } %></p>
                 <script type="application/json" data-control-phases><%- JSON.stringify(ctl.phases).replace(/</g, '\\u003c') %></script>
             </div>
             <% } %>
+            </div>
+            <div class="commu-event-tl-col">
             <% } %>
             <% if (p.event.hasCountryFilter) { %>
             <div class="commu-tl-filter" role="group" aria-label="<%= strings.commuLingoViews.eventPanel.byCountry %>" data-tl-filter>
@@ -122,6 +130,13 @@ var sections = p.event.bodySections || [];
             </div>
             <% } %>
             <ol class="commu-event-timeline-list"><% p.event.timeline.forEach(function(item) { %><li<% if (item.geoNum) { %> data-geo-num="<%= item.geoNum %>"<% } %><% if (item.controlPhase != null) { %> data-control-phase="<%= item.controlPhase %>"<% } %><% if (item.countries && item.countries.length) { %> data-countries="<%= item.countries.join(' ') %>"<% } %><% if (item.place) { %> data-place="<%= item.place %>"<% } %>><span><% if (item.geoNum) { %><i class="commu-tl-geo-badge"><%= item.geoNum %></i><% } %><span class="commu-tl-date"><% String(item.date).split('–').forEach(function(part, i) { %><% if (i) { %>–<wbr><% } %><span><%= part %></span><% }) %></span><% if (item.flagsHtml) { %><span class="commu-tl-flags"><%- item.flagsHtml %></span><% } %></span><div><strong><%= item.title %></strong><% if (item.place) { %><span class="commu-tl-place"><%= item.place %></span><% } %><p><%- item.bodyHtml %></p></div></li><% }) %></ol>
+            <% if (p.event.mapSvg) { %>
+            <% if (p.event.control) { var ctlNote = p.event.control; %>
+            <p class="commu-event-control-note"><%= ctlNote.note %><% if (ctlNote.sources.length) { %> <%= strings.commuLingoViews.eventPanel.controlSources %>: <% ctlNote.sources.forEach(function(src, i) { %><a href="<%= src.url %>" rel="noopener"><%= src.label %></a><%= i < ctlNote.sources.length - 1 ? '; ' : '' %><% }) %><% } %></p>
+            <% } %>
+            </div>
+            </div>
+            <% } %>
         </section>
         <% if (!p.event.bodyHtml) { %>
         <section class="commu-person-detail-section commu-event-outcome" aria-labelledby="event-outcome"><h2 id="event-outcome"><%= strings.commuLingoViews.eventPanel.consequences %></h2><p><%- p.event.outcomeHtml %></p></section>
