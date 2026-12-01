@@ -4843,7 +4843,7 @@ a.commu-person-role-tag:hover {
 /* Territorial control (event-control.js): translucent side tones over the
    land, one dated layer shown at a time. The hues are map colours, not UI
    states; each event's legend below the map names what a tone means. */
-.commu-event-map, .commu-event-control {
+.commu-event-map, .commu-event-control, .commu-event-plate {
     --emap-blue: #2f6fb8; --emap-red: var(--clr-red); --emap-amber: #c7861c;
     --emap-purple: #7b5aa6; --emap-gray: #8d8d86; --emap-green: #3f8a4a;
     /* Ink: the anarchists' black, which turns light on a dark map. */
@@ -5061,14 +5061,15 @@ a.commu-person-role-tag:hover {
     .commu-event-mapdock .emap-legend-num circle { r: 9px; }
     .commu-event-mapdock .emap-legend-num text { font-size: var(--text-xs); }
 }
-.emap-arrow { fill: none; stroke-width: 2.6; stroke-linecap: round; }
-.emap-arrow.is-red { stroke: var(--clr-red); }
-.emap-arrow.is-axis { stroke: var(--text-muted); stroke-dasharray: 7 4; }
-.emap-arrow.is-neutral { stroke: var(--text-primary); }
-.emap-arrow-tip { fill: none; stroke-linecap: round; stroke-linejoin: round; }
-.emap-arrow-tip.is-red { stroke: var(--clr-red); }
-.emap-arrow-tip.is-axis { stroke: var(--text-muted); }
-.emap-arrow-tip.is-neutral { stroke: var(--text-primary); }
+/* Movement arrows are filled shapes with a light outline, so they read over
+   either side's colour in both themes; a planned move is hollow and dashed. */
+.emap-arrow { stroke: var(--clr-cream); stroke-width: 1; stroke-linejoin: round; paint-order: stroke; }
+.emap-arrow.is-red { fill: var(--clr-red); }
+.emap-arrow.is-axis { fill: var(--clr-ink); }
+.emap-arrow.is-neutral { fill: var(--text-primary); stroke: var(--bg-surface); }
+.emap-arrow.is-planned { fill-opacity: .38; stroke-width: 1.6; stroke-dasharray: 5 2.5; }
+.emap-arrow.is-planned.is-red { stroke: var(--clr-red); }
+.emap-arrow.is-planned.is-axis { stroke: var(--clr-ink); }
 .emap-badge circle { fill: var(--bg-surface); stroke: color-mix(in srgb, var(--border) 65%, transparent); stroke-width: 1; }
 .emap-badge text { fill: var(--text-primary); font-size: var(--text-xs); font-weight: 700; }
 .emap-leader { stroke: var(--text-primary); stroke-width: 1; stroke-opacity: .55; }
@@ -5092,7 +5093,7 @@ a.commu-person-role-tag:hover {
 .emap-legend-num.is-active text { fill: var(--clr-cream); }
 .emap-svg.has-active [data-geo-num] { opacity: .28; transition: opacity .12s ease; }
 .emap-svg.has-active [data-geo-num].is-active { opacity: 1; }
-.emap-geo.is-active .emap-arrow { stroke-width: 3.8; }
+.emap-geo.is-active .emap-arrow { stroke-width: 2.2; }
 .emap-badge.is-active circle { fill: var(--clr-red); stroke: var(--clr-red); }
 .emap-badge.is-active text { fill: var(--clr-cream); }
 /* The row's twin of the map badge; the pair lights together. */
@@ -5133,7 +5134,6 @@ a.commu-person-role-tag:hover {
     .emap-geo-label { font-size: var(--text-md); }
     .emap-marker { r: 6px; }
     .emap-marker.is-main { r: 8px; }
-    .emap-arrow { stroke-width: 3.2; }
     .emap-badge circle { r: 12px; }
     .emap-leader { stroke-width: 1.8; }
     .emap-badge text { font-size: var(--text-base); }
@@ -5252,6 +5252,19 @@ a.commu-person-role-tag:hover {
     .commu-war-main .commu-person-detail-section { padding-inline: 0; }
     .commu-war-panel > .commu-event-toc { margin-top: 0; }
 }
+/* Decision plates set into the narrative ([[map:<id>]], event-brief.js): the
+   map at one date with the moves a decision turned on, then its caption. */
+.commu-event-plate { margin: 1.4rem 0; border: 1px solid var(--border); background: var(--card-bg); }
+.commu-event-plate-map { display: block; width: 100%; margin: 0; background: var(--bg-surface); overflow: hidden; }
+.commu-event-plate-map .eplate-svg { display: block; width: 100%; height: auto; }
+.commu-event-plate-map .site-loading { padding: 1rem; }
+.commu-event-plate figcaption { padding: .6rem .8rem .7rem; border-top: 1px solid var(--border); font-size: var(--text-sm); line-height: var(--leading-snug); }
+.commu-event-plate figcaption strong { display: block; }
+.commu-event-plate figcaption span { display: block; margin-top: .2rem; color: var(--text-secondary, var(--text-primary)); }
+.commu-event-plate .commu-event-control-legend { margin-top: .4rem; font-size: var(--text-meta); }
+.eplate-label { fill: var(--text-primary); font-size: var(--text-sm); paint-order: stroke; stroke: var(--bg-surface); stroke-width: 3px; stroke-linejoin: round; }
+.eplate-label.is-main { font-weight: 700; }
+.eplate-label.is-move { font-size: var(--text-xs); font-weight: 700; }
 /* A part of the war narrative: heading row with its 「지도」 button (phones),
    key points straight under it, memoir parts folded behind their heading. */
 .commu-event-sec { scroll-margin-top: calc(var(--war-top, var(--bar-height)) + var(--crumb-height) + .5rem); }

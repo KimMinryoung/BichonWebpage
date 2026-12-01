@@ -17,6 +17,8 @@ const doc = {
         { name: t('제9군', '9th Army'), commander: t('아무개', 'Someone') },
     ] }],
     sections: [{ at: [1943, 7, 5] }, { kind: 'memoir' }, {}],
+    plates: [{ id: 'plan', at: [1943, 7, 5], title: t('계획', 'The plan'), caption: t('두 집게', 'Two pincers'), frame: { south: 49, north: 54, west: 33, east: 39 },
+        arrows: [{ variant: 'axis', planned: true, label: t('제9군', '9th Army'), points: [[52.7, 36], [51.9, 36.5]] }] }],
     sources: ['https://example.org/battle'],
 };
 
@@ -39,6 +41,11 @@ assert.match(problems(d => { d.orderOfBattle[0].side = 'c'; }), /side must be on
 assert.match(problems(d => { d.sections[1].kind = 'aside'; }), /kind must be one of memoir/);
 assert.match(problems(d => { d.sections[0].at = '1943-07-05'; }), /at must be \[year, month\?, day\?\]/);
 assert.match(problems(d => { d.sources = []; }), /sources must list/);
+assert.match(problems(d => { d.plates[0].arrows[0].variant = 'blue'; }), /variant must be one of red, axis/);
+assert.match(problems(d => { d.plates[0].arrows[0].points = [[52.7, 36]]; }), /points must be two or more/);
+assert.match(problems(d => { d.plates[0].frame.north = 40; }), /frame needs south < north/);
+assert.match(problems(d => { d.plates.push({ ...d.plates[0] }); }), /duplicate id plan/);
+assert.match(problems(d => { delete d.plates[0].title; }), /title needs ko and en/);
 
 // Numbers are written out per language; nothing is parsed back.
 assert.equal(formatFigure({ kind: 'personnel', min: 1300000, approx: true }, 'ko').value, '약 130만 명');

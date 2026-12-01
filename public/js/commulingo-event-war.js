@@ -104,6 +104,33 @@
     }, { passive: true });
     document.addEventListener('commu-event-map-ready', follow);
 
+    // Decision plates in the narrative: each drawing is fetched when the
+    // reader comes within a screen of it. A failed load leaves the caption.
+    var plates = Array.prototype.slice.call(war.querySelectorAll('[data-plate-src]'));
+    function loadPlate(box) {
+        var src = box.getAttribute('data-plate-src');
+        if (!src) return;
+        box.removeAttribute('data-plate-src');
+        fetch(src, { credentials: 'same-origin' })
+            .then(function (res) { if (!res.ok) throw new Error('HTTP ' + res.status); return res.text(); })
+            .then(function (svg) { box.innerHTML = svg; })
+            .catch(function () { box.hidden = true; });
+    }
+    if (plates.length) {
+        if ('IntersectionObserver' in window) {
+            var watcher = new IntersectionObserver(function (entries) {
+                entries.forEach(function (entry) {
+                    if (!entry.isIntersecting) return;
+                    watcher.unobserve(entry.target);
+                    loadPlate(entry.target);
+                });
+            }, { rootMargin: '100% 0px' });
+            plates.forEach(function (box) { watcher.observe(box); });
+        } else {
+            plates.forEach(loadPlate);
+        }
+    }
+
     // A link into the page (contents list, shared URL): open the folded part
     // that holds the target and bring its tab forward.
     function reveal() {

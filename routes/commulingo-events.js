@@ -89,10 +89,15 @@ router.get('/:eventId/map', async (req, res) => {
     try {
         const eventId = typeof req.params.eventId === 'string' ? req.params.eventId.trim() : '';
         const panel = await buildEventPanel(eventId, res.locals.lang);
-        if (!panel || !panel.event.mapSvg) return res.status(404).end();
+        // ?plate=<id>: one decision plate of the body instead of the event map.
+        const plate = typeof req.query.plate === 'string' ? req.query.plate : '';
+        const svg = plate
+            ? (panel && Object.hasOwn(panel.event.plateSvgs || {}, plate) ? panel.event.plateSvgs[plate] : '')
+            : (panel ? panel.event.mapSvg : '');
+        if (!svg) return res.status(404).end();
         setShortPublicCache(res);
         res.set('X-Robots-Tag', 'noindex');
-        res.type('html').send(panel.event.mapSvg);
+        res.type('html').send(svg);
     } catch (err) {
         console.error('commulingo event map:', err);
         res.status(500).end();

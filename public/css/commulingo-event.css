@@ -42,7 +42,8 @@
 .emap-svg.is-zoomed-far .emap-geo-label.is-active { display: none; }
 .emap-lake { fill: var(--bg-surface); stroke: color-mix(in srgb, var(--border) 30%, transparent); stroke-width: .5; }
 .emap-river { fill: none; stroke: var(--bg-surface); stroke-width: 1.1; stroke-linecap: round; }
-.commu-event-control {
+.commu-event-control,
+.commu-event-plate {
     --emap-blue: #2f6fb8; --emap-red: var(--clr-red); --emap-amber: #c7861c;
     --emap-purple: #7b5aa6; --emap-gray: #8d8d86; --emap-green: #3f8a4a;
     --emap-black: var(--text-primary);
@@ -207,14 +208,13 @@
     .commu-event-mapdock .emap-legend-num circle { r: 9px; }
     .commu-event-mapdock .emap-legend-num text { font-size: var(--text-xs); }
 }
-.emap-arrow { fill: none; stroke-width: 2.6; stroke-linecap: round; }
-.emap-arrow.is-red { stroke: var(--clr-red); }
-.emap-arrow.is-axis { stroke: var(--text-muted); stroke-dasharray: 7 4; }
-.emap-arrow.is-neutral { stroke: var(--text-primary); }
-.emap-arrow-tip { fill: none; stroke-linecap: round; stroke-linejoin: round; }
-.emap-arrow-tip.is-red { stroke: var(--clr-red); }
-.emap-arrow-tip.is-axis { stroke: var(--text-muted); }
-.emap-arrow-tip.is-neutral { stroke: var(--text-primary); }
+.emap-arrow { stroke: var(--clr-cream); stroke-width: 1; stroke-linejoin: round; paint-order: stroke; }
+.emap-arrow.is-red { fill: var(--clr-red); }
+.emap-arrow.is-axis { fill: var(--clr-ink); }
+.emap-arrow.is-neutral { fill: var(--text-primary); stroke: var(--bg-surface); }
+.emap-arrow.is-planned { fill-opacity: .38; stroke-width: 1.6; stroke-dasharray: 5 2.5; }
+.emap-arrow.is-planned.is-red { stroke: var(--clr-red); }
+.emap-arrow.is-planned.is-axis { stroke: var(--clr-ink); }
 .emap-badge circle { fill: var(--bg-surface); stroke: color-mix(in srgb, var(--border) 65%, transparent); stroke-width: 1; }
 .emap-badge text { fill: var(--text-primary); font-size: var(--text-xs); font-weight: 700; }
 .emap-leader { stroke: var(--text-primary); stroke-width: 1; stroke-opacity: .55; }
@@ -229,7 +229,7 @@
 .emap-legend-num.is-active text { fill: var(--clr-cream); }
 .emap-svg.has-active [data-geo-num] { opacity: .28; transition: opacity .12s ease; }
 .emap-svg.has-active [data-geo-num].is-active { opacity: 1; }
-.emap-geo.is-active .emap-arrow { stroke-width: 3.8; }
+.emap-geo.is-active .emap-arrow { stroke-width: 2.2; }
 .emap-badge.is-active circle { fill: var(--clr-red); stroke: var(--clr-red); }
 .emap-badge.is-active text { fill: var(--clr-cream); }
 .commu-tl-geo-badge {
@@ -265,7 +265,6 @@
     .emap-geo-label { font-size: var(--text-md); }
     .emap-marker { r: 6px; }
     .emap-marker.is-main { r: 8px; }
-    .emap-arrow { stroke-width: 3.2; }
     .emap-badge circle { r: 12px; }
     .emap-leader { stroke-width: 1.8; }
     .emap-badge text { font-size: var(--text-base); }
@@ -359,6 +358,17 @@
     .commu-war-main .commu-person-detail-section { padding-inline: 0; }
     .commu-war-panel > .commu-event-toc { margin-top: 0; }
 }
+.commu-event-plate { margin: 1.4rem 0; border: 1px solid var(--border); background: var(--card-bg); }
+.commu-event-plate-map { display: block; width: 100%; margin: 0; background: var(--bg-surface); overflow: hidden; }
+.commu-event-plate-map .eplate-svg { display: block; width: 100%; height: auto; }
+.commu-event-plate-map .site-loading { padding: 1rem; }
+.commu-event-plate figcaption { padding: .6rem .8rem .7rem; border-top: 1px solid var(--border); font-size: var(--text-sm); line-height: var(--leading-snug); }
+.commu-event-plate figcaption strong { display: block; }
+.commu-event-plate figcaption span { display: block; margin-top: .2rem; color: var(--text-secondary, var(--text-primary)); }
+.commu-event-plate .commu-event-control-legend { margin-top: .4rem; font-size: var(--text-meta); }
+.eplate-label { fill: var(--text-primary); font-size: var(--text-sm); paint-order: stroke; stroke: var(--bg-surface); stroke-width: 3px; stroke-linejoin: round; }
+.eplate-label.is-main { font-weight: 700; }
+.eplate-label.is-move { font-size: var(--text-xs); font-weight: 700; }
 .commu-event-sec { scroll-margin-top: calc(var(--war-top, var(--bar-height)) + var(--crumb-height) + .5rem); }
 .commu-event-body .commu-person-markdown .commu-event-sec-head { display: flex; align-items: flex-end; gap: .6rem; margin: 2em 0 .7em; padding-top: .9em; border-top: 1px solid var(--border); }
 .commu-event-body .commu-person-markdown .commu-event-sec:first-child > .commu-event-sec-head { margin-top: 0; padding-top: .4em; border-top: 0; }

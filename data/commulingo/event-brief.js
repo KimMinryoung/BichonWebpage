@@ -12,6 +12,10 @@
 //       commander?: personId | {ko, en}, sector?: {ko, en},
 //       units?: [{ko, en}, ...] }] }],
 //     sections?: [{ at?: [y, m?, d?], kind?: 'memoir' }, ...],
+//     plates?: [{ id, at: [y, m?, d?], title: {ko, en}, caption?: {ko, en},
+//       frame?: { south, north, west, east },
+//       arrows: [{ variant: 'red' | 'axis', points: [[lat, lng], ...],
+//         label?: {ko, en}, planned?: true }] }],
 //     sources: [url, ...] }
 // A figure is { kind, min, max?, approx?, scope?: {ko, en} }: numbers stay
 // numbers and formatFigure writes them out, so no label is parsed back.
@@ -19,6 +23,12 @@
 // date the map shows for that part, `kind: 'memoir'` folds a part that retells
 // the events from one participant's memoirs. The list must be as long as the
 // body's heading list, or the page ignores it (event-presentation.js).
+//
+// A plate is a decision map: the front on the date `at` with the moves the
+// decision turned on (`planned` for a move that was ordered or proposed, not
+// yet made). A standalone [[map:<id>]] paragraph of the event body places it;
+// event-map-svg.js renderPlateSvg draws it from the event's control phases,
+// so no image file is stored.
 //
 // An event with a brief gets the war layout: narrative and map as two tabs on
 // a phone, side by side on a wide screen.
@@ -39,6 +49,7 @@ const FIGURE_KINDS = {
 const STRENGTH_KINDS = ['personnel', 'tanks', 'guns', 'aircraft'];
 const LOSS_KINDS = ['casualties', 'irrecoverable', 'prisoners', 'tanks', 'guns', 'aircraft'];
 const SECTION_KINDS = ['memoir'];
+const PLATE_VARIANTS = ['red', 'axis'];
 
 function loadEventBrief(eventId) {
     if (typeof eventId !== 'string' || !ID.test(eventId)) return null;
@@ -118,6 +129,39 @@ function eventBriefProblems(doc, key) {
             if (section.at !== undefined && !isDate(section.at)) problems.push(`${at}: at must be [year, month?, day?]`);
             if (section.kind !== undefined && !SECTION_KINDS.includes(section.kind)) problems.push(`${at}: kind must be one of ${SECTION_KINDS.join(', ')}`);
         });
+    }
+    if (doc.plates !== undefined) {
+        if (!Array.isArray(doc.plates) || !doc.plates.length) problems.push(`${key}: plates must be a non-empty list`);
+        else {
+            const plateIds = new Set();
+            doc.plates.forEach((plate, i) => {
+                const at = `${key} plates[${i}]`;
+                if (!plate || typeof plate.id !== 'string' || !ID.test(plate.id)) { problems.push(`${at}: id missing or malformed`); return; }
+                if (plateIds.has(plate.id)) problems.push(`${at}: duplicate id ${plate.id}`);
+                plateIds.add(plate.id);
+                if (!isDate(plate.at)) problems.push(`${at}: at must be [year, month?, day?]`);
+                if (!hasText(plate.title)) problems.push(`${at}: title needs ko and en`);
+                if (plate.caption !== undefined && !hasText(plate.caption)) problems.push(`${at}: caption needs ko and en`);
+                if (plate.frame !== undefined) {
+                    const f = plate.frame || {};
+                    const ok = ['south', 'north', 'west', 'east'].every(side => Number.isFinite(f[side]))
+                        && f.south < f.north && f.west < f.east && f.south >= -85 && f.north <= 85;
+                    if (!ok) problems.push(`${at}: frame needs south < north and west < east in degrees`);
+                }
+                if (!Array.isArray(plate.arrows) || !plate.arrows.length) { problems.push(`${at}: arrows missing`); return; }
+                plate.arrows.forEach((arrow, j) => {
+                    const aat = `${at} arrows[${j}]`;
+                    if (!arrow || !PLATE_VARIANTS.includes(arrow.variant)) problems.push(`${aat}: variant must be one of ${PLATE_VARIANTS.join(', ')}`);
+                    const points = arrow && arrow.points;
+                    if (!Array.isArray(points) || points.length < 2 || !points.every(p => Array.isArray(p) && p.length === 2
+                        && Number.isFinite(p[0]) && Number.isFinite(p[1]) && Math.abs(p[0]) <= 85 && Math.abs(p[1]) <= 180)) {
+                        problems.push(`${aat}: points must be two or more [lat, lng]`);
+                    }
+                    if (arrow && arrow.label !== undefined && !hasText(arrow.label)) problems.push(`${aat}: label needs ko and en`);
+                    if (arrow && arrow.planned !== undefined && typeof arrow.planned !== 'boolean') problems.push(`${aat}: planned must be true or false`);
+                });
+            });
+        }
     }
     return problems;
 }

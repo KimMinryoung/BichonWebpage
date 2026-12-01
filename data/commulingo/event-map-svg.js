@@ -8,8 +8,6 @@
 // locates the frame on the globe. All colors come from CSS classes
 // (commulingo.css) so the map follows the site theme.
 const { localize } = require('./localize');
-const { pointsToSegments, projectPatternOnPointPath, parseRelativeOrAbsoluteValue } = require('./vendor/leaflet-polyline-decorator/pattern-utils');
-const buildArrowHead = require('./vendor/leaflet-polyline-decorator/arrow-head');
 
 const BASEMAP = require('./event-basemap.json');
 
@@ -472,29 +470,69 @@ function numberedGeos(locations, timeline) {
 }
 
 const ARROW_VARIANTS = { red: 'red', axis: 'axis' };
+// On the event map an arrow is a little larger than its legend sample.
+const MAP_ARROW_SCALE = 1.3;
 
-// Upstream Leaflet.PolylineDecorator supplies path length, direction,
-// endpoint placement and arrowhead geometry. Keep every curated waypoint.
-// See vendor/leaflet-polyline-decorator/README.md for pinned source/license.
-function movementArrow(pts, variant) {
-    const points = pts.map(([x, y]) => ({ x, y }));
-    const segments = pointsToSegments(points);
-    if (!segments.length) return '';
-    const length = segments[segments.length - 1].distB;
+// A movement arrow is one filled shape, as on a campaign map: the route is
+// smoothed through its waypoints, the shaft widens from the tail to the
+// neck, and a solid head closes it. `planned` marks an intended move (an
+// order, a proposal), drawn hollow and dashed by the stylesheet. Sizes are
+// in frame pixels; a short route gets a proportionally smaller arrow.
+function smoothRoute(pts) {
+    if (pts.length < 3) return pts.map(([x, y]) => [x, y]);
+    const out = [];
+    for (let i = 0; i < pts.length - 1; i++) {
+        const p0 = pts[Math.max(0, i - 1)], p1 = pts[i], p2 = pts[i + 1], p3 = pts[Math.min(pts.length - 1, i + 2)];
+        for (let step = 0; step < 8; step++) {
+            const t = step / 8;
+            // Catmull-Rom through the curated waypoints.
+            out.push([0, 1].map(k => 0.5 * ((2 * p1[k]) + (-p0[k] + p2[k]) * t
+                + (2 * p0[k] - 5 * p1[k] + 4 * p2[k] - p3[k]) * t * t
+                + (-p0[k] + 3 * p1[k] - 3 * p2[k] + p3[k]) * t * t * t)));
+        }
+    }
+    out.push(pts[pts.length - 1].slice());
+    return out;
+}
+
+function movementArrow(pts, variant, planned, scale = 1) {
+    const route = smoothRoute(pts).filter((p, i, all) => i === 0 || Math.hypot(p[0] - all[i - 1][0], p[1] - all[i - 1][1]) > 1e-6);
+    if (route.length < 2) return '';
+    const dist = [0];
+    for (let i = 1; i < route.length; i++) dist.push(dist[i - 1] + Math.hypot(route[i][0] - route[i - 1][0], route[i][1] - route[i - 1][1]));
+    const length = dist[dist.length - 1];
     if (length < 0.01) return '';
-    const [end] = projectPatternOnPointPath(points, {
-        offset: parseRelativeOrAbsoluteValue('100%'),
-        endOffset: parseRelativeOrAbsoluteValue(0),
-        repeat: parseRelativeOrAbsoluteValue(0),
-    });
-    const size = Math.min(12, length * 0.4);
-    const head = buildArrowHead(end, size, 60);
-    const path = points => 'M' + points.map(p => `${p.x.toFixed(3)} ${p.y.toFixed(3)}`).join('L');
-    const stroke = Math.min(2.6, size / 4).toFixed(3);
-    // Solid shafts keep short routes legible; the open upstream symbol is
-    // drawn as a separate polyline, so it cannot disappear inside a marker.
-    return `<path class="emap-arrow is-${variant}" d="${path(points)}" style="stroke-width:${stroke};stroke-dasharray:none"/>`
-        + `<path class="emap-arrow-tip is-${variant}" d="${path(head)}" style="stroke-width:${stroke}"/>`;
+    const headLength = Math.min(13 * scale, length * 0.45);
+    const headHalf = headLength * 0.56;
+    const neckHalf = headHalf * 0.42;
+    const tailHalf = Math.max(0.5, headHalf * 0.14);
+    const neckAt = length - headLength;
+    // Point and unit direction at a distance along the route.
+    const at = d => {
+        let i = 1;
+        while (i < route.length - 1 && dist[i] < d) i++;
+        const span = dist[i] - dist[i - 1] || 1;
+        const t = Math.min(1, Math.max(0, (d - dist[i - 1]) / span));
+        const a = route[i - 1], b = route[i];
+        return { x: a[0] + (b[0] - a[0]) * t, y: a[1] + (b[1] - a[1]) * t, ux: (b[0] - a[0]) / span, uy: (b[1] - a[1]) / span };
+    };
+    const left = [];
+    const right = [];
+    const steps = Math.max(2, Math.min(24, Math.round(neckAt / 6)));
+    for (let i = 0; i <= steps; i++) {
+        const d = neckAt * i / steps;
+        const p = at(d);
+        const half = tailHalf + (neckHalf - tailHalf) * (i / steps);
+        left.push([p.x + p.uy * half, p.y - p.ux * half]);
+        right.push([p.x - p.uy * half, p.y + p.ux * half]);
+    }
+    const neck = at(neckAt);
+    const tip = route[route.length - 1];
+    const outline = [...left,
+        [neck.x + neck.uy * headHalf, neck.y - neck.ux * headHalf], tip,
+        [neck.x - neck.uy * headHalf, neck.y + neck.ux * headHalf], ...right.reverse()];
+    const d = 'M' + outline.map(([x, y]) => `${x.toFixed(1)} ${y.toFixed(1)}`).join('L') + 'Z';
+    return `<path class="emap-arrow is-${variant}${planned ? ' is-planned' : ''}" d="${d}"/>`;
 }
 
 // The numbered geometry itself — arrows, point markers, ①②… badges and the
@@ -519,7 +557,7 @@ function renderGeometryLayer(geos, lang, frame, projectPt, avoid) {
             const pts = geo.points.map(projectPt);
             const variant = ARROW_VARIANTS[geo.variant] || 'neutral';
             parts.push(`<g class="emap-geo" data-geo-num="${num}">`
-                + movementArrow(pts, variant)
+                + movementArrow(pts, variant, false, MAP_ARROW_SCALE)
                 + '</g>');
             const mid = pts.length === 2
                 ? [(pts[0][0] + pts[1][0]) / 2, (pts[0][1] + pts[1][1]) / 2]
@@ -950,4 +988,125 @@ function renderRegionMapSvg(box, control, label) {
     return { svg: parts.join('\n'), width: frame.width, height: frame.height, project: (lat, lng) => project(lng, lat) };
 }
 
-module.exports = { renderEventMapSvg, renderRegionMapSvg, timelineGeos, numberedGeos, isCityScale, validGeo, storyMapPlaces, placesNamed };
+
+// A decision plate: the map at one date with the moves a decision turned
+// on, set into the narrative where the text reaches that decision
+// (event-brief.js `plates`, placed by a [[map:<id>]] paragraph). One phase of
+// the event's control areas, the event's places that fall in the frame, and
+// the plate's own arrows with their names. The frame is the plate's `frame`
+// box or the arrows with air round them; the plate is 480 wide so its
+// lettering stays legible at a phone's column width. `key` keeps the ids of
+// several plates on one page apart.
+const PLATE_WIDTH = 480;
+const PLATE_MAX_ASPECT = 0.8;
+const PLATE_ARROW_SCALE = 1.5;
+function renderPlateSvg(locations, lang, control, plate, key) {
+    const arrows = (plate.arrows || []).filter(arrow => validGeo({ kind: 'arrow', points: arrow.points }));
+    const points = arrows.flatMap(arrow => arrow.points);
+    let box = plate.frame;
+    if (!box) {
+        if (!points.length) return null;
+        const lats = points.map(p => p[0]);
+        const lngs = points.map(p => p[1]);
+        const midLat = (Math.min(...lats) + Math.max(...lats)) / 2;
+        const latSpan = Math.max((Math.max(...lats) - Math.min(...lats)) * 1.7, 2.2);
+        const lonSpan = Math.max((Math.max(...lngs) - Math.min(...lngs)) * 1.7, latSpan * 1.25 / Math.cos(midLat * Math.PI / 180));
+        const midLng = (Math.min(...lngs) + Math.max(...lngs)) / 2;
+        box = { south: midLat - latSpan / 2, north: midLat + latSpan / 2, west: midLng - lonSpan / 2, east: midLng + lonSpan / 2 };
+    }
+    const latSpan = box.north - box.south;
+    const kx = Math.cos((box.north + box.south) / 2 * Math.PI / 180);
+    // Never taller than four fifths of its width (a phone screen holds the
+    // plate and its caption): a north-south frame is widened east and west.
+    const lonSpan = Math.max(box.east - box.west, latSpan / (kx * PLATE_MAX_ASPECT));
+    const midLng = (box.east + box.west) / 2;
+    const frame = {
+        x0: midLng - lonSpan / 2, x1: midLng + lonSpan / 2, y0: box.south, y1: box.north, lonSpan, latSpan, kx,
+        width: PLATE_WIDTH, height: Math.round(PLATE_WIDTH * latSpan / (lonSpan * kx)), lonShifted: false,
+    };
+    const project = (lng, lat) => [
+        (lng - frame.x0) / frame.lonSpan * frame.width,
+        (frame.y1 - lat) / frame.latSpan * frame.height,
+    ];
+    const id = String(key || 'plate').replace(/[^a-z0-9-]/gi, '');
+    const title = localize(plate.title, lang) || '';
+    const parts = [`<svg xmlns="http://www.w3.org/2000/svg" class="emap-svg eplate-svg" viewBox="0 0 ${frame.width} ${frame.height}" role="img" aria-label="${esc(lang === 'en' ? `Map: ${title}` : `지도: ${title}`)}">`];
+    parts.push(`<rect class="emap-sea" x="0" y="0" width="${frame.width}" height="${frame.height}"/>`);
+    const land = landPath('high', frame, project);
+    if (control) {
+        const clipId = `eplate-clip-${id}`;
+        const ctl = renderControlLayer(control, frame, project, `eplate-ctl-${id}`);
+        parts.push(`<path id="eplate-land-${id}" class="emap-land" fill-rule="evenodd" clip-rule="evenodd" d="${land}"/>`);
+        parts.push(`<defs><clipPath id="${clipId}"><use href="#eplate-land-${id}"/></clipPath></defs>`);
+        parts.push(ctl.defs, ctl.layer(clipId), ctl.spots);
+    } else {
+        parts.push(`<path class="emap-land" fill-rule="evenodd" d="${land}"/>`);
+    }
+    parts.push(waterLayers('high', frame, project));
+    const textWidth = text => Array.from(text).reduce((sum, ch) => sum + (ch.charCodeAt(0) > 0x2e80 ? 14 : 7.5), 0);
+    // Arrows under the place names, so a name is never cut by a shaft.
+    const tags = [];
+    for (const arrow of arrows) {
+        const pts = arrow.points.map(p => project(p[1], p[0]));
+        parts.push(movementArrow(pts, ARROW_VARIANTS[arrow.variant] || 'neutral', Boolean(arrow.planned), PLATE_ARROW_SCALE));
+        const text = localize(arrow.label, lang);
+        if (text) tags.push({ text, tail: pts[0], next: pts[1] });
+    }
+    // Names: the main place first, then the moves (behind each arrow's
+    // tail, away from where it is heading; further back or beside it when
+    // that spot is taken), then the other places. A place name that would
+    // cover one already set is left out and its dot stays.
+    const boxes = [];
+    const free = box => boxes.every(b => Math.min(b.x1, box.x1) <= Math.max(b.x0, box.x0) || Math.min(b.y1, box.y1) <= Math.max(b.y0, box.y0));
+    const names = [];
+    const inside = (x, y) => x > 6 && x < frame.width - 6 && y > 6 && y < frame.height - 6;
+    const places = (Array.isArray(locations) ? locations : [])
+        .filter(loc => loc && loc.kind !== 'geo' && Number.isFinite(loc.lat) && Number.isFinite(loc.lng))
+        .map(loc => ({ loc, xy: project(loc.lng, loc.lat), main: loc.kind === 'main' }))
+        .filter(place => inside(place.xy[0], place.xy[1]));
+    // Right of its dot, or left when that side is taken or off the plate;
+    // the main place is named even when neither side is clear.
+    const namePlace = ({ loc, xy: [x, y], main }) => {
+        const text = localize(loc.label, lang) || '';
+        if (!text) return;
+        const w = textWidth(text);
+        const sides = [false, true].map(end => {
+            const x0 = end ? x - 8 - w : x + 8;
+            return { end, box: { x0, x1: x0 + w, y0: y - 9, y1: y + 8 } };
+        }).filter(side => side.box.x0 >= 4 && side.box.x1 <= frame.width - 4);
+        if (!sides.length) return;
+        const pick = sides.find(side => free(side.box)) || (main ? sides[sides.length - 1] : null);
+        if (!pick) return;
+        boxes.push(pick.box);
+        names.push(`<text class="eplate-label${main ? ' is-main' : ''}" x="${(pick.end ? x - 8 : x + 8).toFixed(1)}" y="${(y + 5).toFixed(1)}" text-anchor="${pick.end ? 'end' : 'start'}">${esc(text)}</text>`);
+    };
+    for (const place of places) {
+        const [x, y] = place.xy;
+        parts.push(`<circle class="emap-marker${place.main ? ' is-main' : ''}" cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="${place.main ? 5 : 3.5}"/>`);
+        boxes.push({ x0: x - 5, x1: x + 5, y0: y - 5, y1: y + 5 });
+    }
+    places.filter(place => place.main).forEach(namePlace);
+    for (const tag of tags) {
+        const dx = tag.tail[0] - tag.next[0];
+        const dy = tag.tail[1] - tag.next[1];
+        const len = Math.hypot(dx, dy) || 1;
+        const w = textWidth(tag.text);
+        let pick = null;
+        for (const [back, side] of [[12, 0], [26, 0], [12, 16], [12, -16], [40, 0]]) {
+            const x = Math.min(frame.width - 4 - w / 2, Math.max(4 + w / 2, tag.tail[0] + dx / len * back - dy / len * side));
+            const y = Math.min(frame.height - 6, Math.max(16, tag.tail[1] + dy / len * (back + 4) + dx / len * side + 5));
+            const box = { x0: x - w / 2 - 2, x1: x + w / 2 + 2, y0: y - 13, y1: y + 4 };
+            if (!pick) pick = { x, y, box };
+            if (free(box)) { pick = { x, y, box }; break; }
+        }
+        boxes.push(pick.box);
+        names.push(`<text class="eplate-label is-move" x="${pick.x.toFixed(1)}" y="${pick.y.toFixed(1)}" text-anchor="middle">${esc(tag.text)}</text>`);
+    }
+    places.filter(place => !place.main).forEach(namePlace);
+    parts.push(...names);
+    parts.push(`<rect class="emap-border" x="0.5" y="0.5" width="${frame.width - 1}" height="${frame.height - 1}"/>`);
+    parts.push('</svg>');
+    return { svg: parts.join('\n'), width: frame.width, height: frame.height };
+}
+
+module.exports = { renderEventMapSvg, renderRegionMapSvg, renderPlateSvg, timelineGeos, numberedGeos, isCityScale, validGeo, storyMapPlaces, placesNamed };

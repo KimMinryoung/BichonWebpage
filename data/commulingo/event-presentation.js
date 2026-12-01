@@ -5,7 +5,7 @@ const { relatedDocsFor, docExcerptsFor, presentSitePathSource, isSitePathSource 
 const { getReportsForEvent } = require('../../services/report-mentions');
 const { getLinkIndexes, createLinker } = require('./linkify');
 const { createPersonPageResolver, pagePeriod } = require('./person-page-links');
-const { renderEventMapSvg, timelineGeos, numberedGeos, isCityScale } = require('./event-map-svg');
+const { renderEventMapSvg, renderPlateSvg, timelineGeos, numberedGeos, isCityScale } = require('./event-map-svg');
 const { loadEventControl, phaseIndexForPeriod, phaseIndexForPoint, presentEventControl } = require('./event-control');
 const { formatPeriod } = require('./career-period');
 const { expandIndicators, indicatorsRef } = require('./indicators');
@@ -167,6 +167,32 @@ function presentEvent(raw, lang) {
         peopleGroups: groupEventPeople(people, lang),
         peopleBySide: groupEventPeopleBySide(people, raw.sides, lang),
     };
+}
+
+const escHtml = text => String(text).replace(/[&<>"']/g, ch => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[ch]));
+
+function placeEventPlates(bodyHtml, brief, control, event, lang, svgs) {
+    if (!bodyHtml) return bodyHtml;
+    const plates = new Map(((brief && brief.plates) || []).map(plate => [plate.id, plate]));
+    const en = lang === 'en';
+    return bodyHtml.replace(/<p>\s*\[\[map:([a-z0-9][a-z0-9-]*)\]\]\s*<\/p>/g, (match, id) => {
+        const plate = plates.get(id);
+        if (!plate) return '';
+        const phase = control ? phaseIndexForPoint(control.phases, plate.at) : null;
+        const drawn = renderPlateSvg(event.locations, lang,
+            control ? { ...control, phases: [control.phases[phase]] } : null, plate, `${event.id}-${id}`);
+        if (!drawn) return '';
+        svgs[id] = drawn.svg;
+        const src = `${en ? '/en' : ''}/commulingo/events/${event.id}/map?plate=${id}`;
+        const caption = plate.caption ? `<span>${escHtml(localize(plate.caption, lang))}</span>` : '';
+        const legend = control ? `<ul class="commu-event-control-legend">${(presentEventControl(control, lang).sides).map(side =>
+            `<li><i class="is-${side.tone}${side.overlay ? ' is-hatch' : ''}" aria-hidden="true"></i>${escHtml(side.label)}</li>`).join('')}</ul>` : '';
+        return `<figure class="commu-event-plate" id="plate-${id}">`
+            + `<div class="commu-event-map commu-event-plate-map" data-plate-src="${src}" style="aspect-ratio:${drawn.width} / ${drawn.height}">`
+            + `<div class="site-loading"><span aria-hidden="true" class="is-head"></span><span aria-hidden="true"></span><span aria-hidden="true" class="is-short"></span>`
+            + `<p class="visually-hidden" role="status">${en ? 'Loading the map…' : '지도를 불러오는 중…'}</p></div></div>`
+            + `<figcaption><strong>${escHtml(formatPeriod({ start: plate.at }, lang))} · ${escHtml(localize(plate.title, lang))}</strong>${caption}${legend}</figcaption></figure>`;
+    });
 }
 
 // The war layout's body: each `<h2 id="body-N">` part becomes a block of its
@@ -341,6 +367,12 @@ async function buildEventPanel(eventId, lang) {
         // commanders and numbers, and with a map turns the page into the war
         // layout: the body's parts know the map date they belong to, and a
         // part retold from one memoir folds.
+        // Decision plates ([[map:<id>]], event-brief.js): the figure goes
+        // into the body with its caption, the drawing is kept for the map
+        // route (routes/commulingo-events.js ?plate=) and fetched when the
+        // reader reaches it. A token without a plate is dropped.
+        event.plateSvgs = {};
+        event.bodyHtml = placeEventPlates(event.bodyHtml, brief, control, events[index], lang, event.plateSvgs);
         event.brief = presentEventBrief(brief, events[index], lang);
         event.war = Boolean(event.brief && event.mapSvg && event.bodySections.length);
         if (event.war) {
