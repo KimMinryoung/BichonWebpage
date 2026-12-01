@@ -200,7 +200,9 @@ function placeEventPlates(bodyHtml, brief, control, event, lang, svgs) {
 // own. A part with a map date carries the phase and a 「지도」 button (the
 // client moves the map there, commulingo-event-war.js); a memoir part is a
 // folded <details> whose heading row opens it; a list straight under the
-// heading is the part's key points.
+// heading is the part's key points. A memoir part shows no key points: the
+// box holds only the telling itself (owner, 2026-12-01: the summary
+// sentences made the box too long).
 function wrapWarSections(bodyHtml, sections, lang) {
     const en = lang === 'en';
     const chunks = bodyHtml.split(/(?=<h2 id="body-\d+">)/);
@@ -213,8 +215,9 @@ function wrapWarSections(bodyHtml, sections, lang) {
         const phase = section.phase === undefined ? '' : ` data-control-phase="${section.phase}"`;
         if (section.kind === 'memoir') {
             const tag = `<span class="commu-event-sec-tag">${en ? 'Memoir' : '회고'}</span>`;
+            const telling = rest.replace(/^<ul class="commu-event-sec-points">[\s\S]*?<\/ul>\s*/, '');
             return `<details class="commu-event-sec is-memoir" data-sec="${section.id}"${phase}>`
-                + `<summary class="commu-event-sec-head">${heading}${tag}</summary>${rest}`
+                + `<summary class="commu-event-sec-head">${heading}${tag}</summary>${telling}`
                 + `<button type="button" class="commu-event-sec-fold" data-sec-fold hidden>${en ? 'Fold' : '접기'}</button></details>`;
         }
         const button = phase
