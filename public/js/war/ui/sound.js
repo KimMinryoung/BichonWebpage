@@ -27,13 +27,13 @@
 
     const KEY = 'war-sound';
     // What the screen asks for. The variant after the dot is the unit's
-    // kind (inf, cav, art, tank, at, or a scenario's own), a feat's kind,
-    // or the side of a fallen unit's kind as noted.
+    // kind (inf, cav, art, tank, at, or a scenario's own) or rail for a
+    // unit on the rails (tried before its kind), or a feat's kind.
     const CUES = {
-        move: 'a unit marches (.kind)',
-        attack: 'a blow (.kind of the attacker)',
+        move: 'a unit marches (.rail, .kind)',
+        attack: 'a blow (.rail, .kind of the attacker)',
         splash: 'a barrage falls on the target\'s neighbours',
-        fall: 'a unit is destroyed (.kind)',
+        fall: 'a unit is destroyed (.rail, .kind)',
         surrender: 'a unit gives up',
         feat: 'a unit\'s feat (.kind of the feat: strike, barrage, sortie…)',
         air: 'planes strike (.mine for the player\'s own sortie)',
@@ -48,19 +48,21 @@
         won: 'the battle is won',
         lost: 'the battle is lost',
         settle: 'a season is sent',
+        play: 'a card is played or moved to another front (.id of the card: play.train)',
     };
 
     // The cues of a battle's events, in order: each a list of names to
     // try, most particular first. b gives the units' kinds.
     function cuesOf(b, events) {
         const unit = id => b.units.find(u => u.id === id);
-        const kind = id => { const u = unit(id); return u && u.kind; };
         const out = [];
-        const say = (name, variant) => out.push(variant ? [`${name}.${variant}`, name] : [name]);
+        const say = (name, ...variants) => out.push([...variants.filter(Boolean).map(v => `${name}.${v}`), name]);
+        // A unit's variants: rail first for one on the rails (an armoured train), then its kind.
+        const as = (name, id) => { const u = unit(id); say(name, u && u.rail ? 'rail' : null, u && u.kind); };
         for (const e of events) {
-            if (e.type === 'move') say('move', kind(e.id));
-            else if (e.type === 'attack') say('attack', kind(e.from));
-            else if (e.type === 'fall') say('fall', kind(e.id));
+            if (e.type === 'move') as('move', e.id);
+            else if (e.type === 'attack') as('attack', e.from);
+            else if (e.type === 'fall') as('fall', e.id);
             else if (e.type === 'feat') {
                 const u = unit(e.id);
                 say('feat', u && u.feat && u.feat.kind);

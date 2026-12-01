@@ -10,6 +10,7 @@ const { checkScenario } = require('../lib/war-scenario-check.js');
 const b = { units: [
     { id: 'tank', kind: 'tank', feat: { id: 'f1', kind: 'barrage' } },
     { id: 'rifle', kind: 'inf' },
+    { id: 'train', kind: 'art', rail: true },
 ] };
 
 // Events become cues in order, the most particular name first.
@@ -21,8 +22,9 @@ assert.deepEqual(S.cuesOf(b, [
     { type: 'air', id: 'rifle', mine: true },
     { type: 'turned', line: 'x' },
     { type: 'reserve', sector: 's' },
+    { type: 'move', id: 'train' },
 ]), [
-    ['move.inf', 'move'], ['feat.barrage', 'feat'], ['attack.tank', 'attack'], ['fall.inf', 'fall'], ['air.mine', 'air'], ['turned'],
+    ['move.inf', 'move'], ['feat.barrage', 'feat'], ['attack.tank', 'attack'], ['fall.inf', 'fall'], ['air.mine', 'air'], ['turned'], ['move.rail', 'move.art', 'move'],
 ]);
 
 // A variant the scenario lacks falls back to the bare name; a cue it does
@@ -40,7 +42,7 @@ assert.equal(S.create(null).has, false);
 
 // Every cue the screen asks for is in CUES, and the check holds a
 // scenario to them.
-for (const name of ['move', 'attack', 'fall', 'feat', 'air', 'turned', 'turn', 'won', 'lost', 'settle']) assert.ok(S.CUES[name], name);
+for (const name of ['move', 'attack', 'fall', 'feat', 'air', 'turned', 'turn', 'won', 'lost', 'settle', 'play']) assert.ok(S.CUES[name], name);
 const D = require('../../public/js/war/scenarios/great-patriotic-war.js');
 const withSounds = sounds => Object.assign({}, D, { ui: Object.assign({}, D.ui, { sounds }) });
 assert.deepEqual(checkScenario(withSounds({ cues: { 'attack.tank': 'x.mp3', won: [{ src: 'w.mp3', gain: 0.5 }] } })), checkScenario(D));

@@ -258,7 +258,9 @@
     // Orders on the fronts: the first of a season folds its brief on a phone.
     const PLAN_ORDERS = ['alloc', 'commissar', 'play', 'unplay'];
 
-    // The sound of an order the rules took. A player's order sounds its
+    // The sound of an order the rules took. A card sent to a front (or
+    // moved to another: unplay, then play) sounds play.<card>. A player's
+    // battle order sounds its
     // events at once; the enemy's turn (b:end) opens with its own cue and
     // its events sound with the playback (startReplay), or at once when
     // nothing is played back. soundUntil: when the last of them sounds, so
@@ -267,6 +269,7 @@
     function heard(name, args) {
         if (!S.has) return;
         if (name === 'settle') { S.play('settle'); return; }
+        if (name === 'play') { S.play([`play.${args[0]}`, 'play']); return; }
         const b = s.battle;
         if (!b || !name.startsWith('b:') || name === 'b:undo' || name === 'b:wait') return;
         if (name === 'b:end') { S.play('turn'); soundUntil = performance.now(); return; }

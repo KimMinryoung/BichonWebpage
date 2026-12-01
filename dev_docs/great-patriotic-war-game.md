@@ -1,6 +1,6 @@
 # 「조국 전선 1941–1945」 설계·구현
 
-갱신: 2026-12-01 (효과음 18개: 시나리오 `ui.sounds`, 출처 `public/sounds/great-patriotic-war/CREDITS.md`) · 2026-11-30 (판 6: 키예프 전투, 전면 공세의 대가, 남은 그림 다섯) · 첫 판 2026-11-15 (전선 다섯·열두 시기·전투 일곱, 전투 엔진의 보급선과 포위)
+갱신: 2026-12-01 (효과음 18개, 승리는 팡파르 나안: 시나리오 `ui.sounds`, 출처 `public/sounds/great-patriotic-war/CREDITS.md`) · 2026-11-30 (판 6: 키예프 전투, 전면 공세의 대가, 남은 그림 다섯) · 첫 판 2026-11-15 (전선 다섯·열두 시기·전투 일곱, 전투 엔진의 보급선과 포위)
 게임: https://cyber-lenin.com/games/great-patriotic-war/ (배포 전에는 dev preview)
 
 대조국전쟁을 최고사령부(스타프카)의 자리에서 치르는 역사 학습 게임이다. 「붉은 전선 1918–1920」과 같은 엔진([war-engine.md](war-engine.md)) 위의 둘째 시나리오이고, 화면·규칙의 일반 설명은 [civil-war-game.md](civil-war-game.md)에 있다. 이 문서는 이 전쟁만의 설계와 수치의 근거를 적는다. 수치의 최종 기준은 코드다.

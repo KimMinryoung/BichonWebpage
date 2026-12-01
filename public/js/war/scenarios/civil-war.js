@@ -2006,6 +2006,32 @@
         // The game's two numbers in plain words (war/ui/game.js).
         words: { strength: '우리 힘', pressure: '적의 힘', perDivision: '사단 하나의 힘' },
         save: 'civil-war-v1-save',
+        // Sound effects (war/ui/sound.js): most shared with 「조국 전선」, the
+        // armoured train and the sabre charge its own (public/sounds/civil-war/
+        // CREDITS.md). The train sounds on the rails in battle and when
+        // Trotsky's train is sent to a front or moved to another (play.train).
+        // No tanks, anti-tank guns or rocket launchers here; one air raid (a
+        // biplane's pass); feats sound a bugle.
+        sounds: {
+            base: '/sounds/',
+            cues: {
+                'attack.inf': 'great-patriotic-war/attack.inf-v1.mp3',
+                attack: 'great-patriotic-war/attack-v1.mp3',
+                'attack.art': 'great-patriotic-war/attack.art-v1.mp3',
+                'attack.cav': 'civil-war/attack.cav-v1.mp3',
+                fall: 'great-patriotic-war/fall-v1.mp3',
+                move: 'great-patriotic-war/move-v1.mp3',
+                'move.cav': 'great-patriotic-war/move.cav-v1.mp3',
+                'move.rail': 'civil-war/move.rail-v1.mp3',
+                'play.train': 'civil-war/move.rail-v1.mp3',
+                feat: 'great-patriotic-war/arrive-v1.mp3',
+                arrive: 'great-patriotic-war/arrive-v1.mp3',
+                air: 'great-patriotic-war/cover-v1.mp3',
+                won: 'great-patriotic-war/won-v1.mp3',
+                lost: 'great-patriotic-war/lost-v1.mp3',
+                settle: 'great-patriotic-war/settle-v1.mp3',
+            },
+        },
         // The season's medal (war/ui/game.js outlook): no front behind
         // history's line, one ahead of it. Shown, never counted by the rules.
         medal: {

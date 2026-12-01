@@ -42,8 +42,8 @@ ui.sounds = {
 }
 ```
 
-- 신호 이름은 `sound.js`의 `CUES`가 정한다: `move` `attack` `splash` `fall` `surrender` `feat` `air` `cover` `dogfight` `arrive` `turned` `starve` `water` `weather`(전투 사건), `turn`(적 차례 시작), `won`·`lost`(전투 결과), `settle`(시기를 보냄). 검사기가 모르는 이름과 파일 없는 신호를 잡는다.
-- 점 뒤는 변형이다: `move`·`attack`·`fall`은 부대 병종(`attack.tank`는 공격한 쪽), `feat`는 한 수의 종류(`feat.barrage`), `air.mine`은 내 출격. 변형이 없으면 맨 이름으로, 맨 이름도 없으면 소리 없음.
+- 신호 이름은 `sound.js`의 `CUES`가 정한다: `move` `attack` `splash` `fall` `surrender` `feat` `air` `cover` `dogfight` `arrive` `turned` `starve` `water` `weather`(전투 사건), `turn`(적 차례 시작), `won`·`lost`(전투 결과), `settle`(시기를 보냄), `play`(카드를 씀·다른 전선으로 옮김, 변형은 카드 id: 「붉은 전선」의 `play.train`은 트로츠키의 열차). 검사기가 모르는 이름과 파일 없는 신호를 잡는다.
+- 점 뒤는 변형이다: `move`·`attack`·`fall`은 철길 위 부대(`rail`, 장갑열차)면 `.rail`을 먼저, 다음에 부대 병종(`attack.tank`는 공격한 쪽), `feat`는 한 수의 종류(`feat.barrage`), `air.mine`은 내 출격. 변형이 없으면 맨 이름으로, 맨 이름도 없으면 소리 없음.
 - 소리는 규칙이 이미 적은 `b.events`를 따라갈 뿐 규칙·저장·골든 마스터와 무관하다. 내 명령은 그 자리에서, 적 차례는 다시 보기(`startReplay`) 걸음마다 그 걸음의 사건을, 다시 보기가 없으면(움직임 줄이기) 한꺼번에 앞 여섯 개만. 같은 신호는 60ms 안에 한 번, 동시에 여섯까지.
 - 브라우저는 누름 뒤에만 소리를 허락하므로 첫 누름·키에 오디오를 깨우고 파일을 모두 받는다. 켬·끔은 전투판의 「소리」 단추, 브라우저에 `war-sound`로 두 게임 공통 저장. 숨은 탭에서는 울리지 않는다.
 
