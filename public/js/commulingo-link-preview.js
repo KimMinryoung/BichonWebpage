@@ -1,7 +1,8 @@
 // Hover previews for the dictionary, reference-library and course links in any page's text (loaded by
 // partials/head site-wide and by the reference reader, 2026-11-28): with a mouse, resting on a person, event,
 // term or reference-library link shows its name, years and one line in a box under the link —
-// GET /commulingo/api/preview/<person|event|term>/<id>. The link still opens
+// GET /commulingo/api/preview/<person|event|term>/<id> (on a phone, fetched ahead
+// in batches: GET /commulingo/api/previews?keys=…). The link still opens
 // its page. While the box is in use the link's title (the browser's own
 // tooltip, 「이름: 소개」) is taken off, so the two never stack; a link with no
 // preview gets it back.
@@ -65,6 +66,79 @@
         }
         return previews[key];
     }
+    // On a phone the boxes are fetched ahead (owner 2026-12-01: tapping
+    // should find the box ready): links within a screen of the view are
+    // gathered for a moment and asked for in one request
+    // (GET /commulingo/api/previews?keys=…), so a tap reads from memory. A
+    // key the batch misses falls back to the single request above.
+    var BATCH_MAX = 60;
+    var queued = [];
+    var flushTimer = null;
+    var waiting = {}; // key -> resolve, for keys a batch is fetching
+    function settle(key, data) {
+        known[key] = data;
+        if (waiting[key]) { waiting[key](data); delete waiting[key]; }
+    }
+    function flush() {
+        flushTimer = null;
+        while (queued.length) {
+            var keys = queued.splice(0, BATCH_MAX);
+            (function (keys) {
+                fetch(prefix + '/commulingo/api/previews?keys=' + keys.map(encodeURIComponent).join(','), { headers: { Accept: 'application/json' } })
+                    .then(function (r) { return r.ok ? r.json() : {}; })
+                    .catch(function () { return {}; })
+                    .then(function (got) {
+                        keys.forEach(function (key) {
+                            if (Object.prototype.hasOwnProperty.call(got, key)) { settle(key, got[key]); return; }
+                            // Not answered: forget the batch promise, ask alone.
+                            var resolve = waiting[key];
+                            delete waiting[key];
+                            delete previews[key];
+                            if (resolve) load(key).then(resolve);
+                        });
+                    });
+            })(keys);
+        }
+    }
+    function queue(key) {
+        if (previews[key]) return;
+        previews[key] = new Promise(function (resolve) { waiting[key] = resolve; });
+        queued.push(key);
+        if (!flushTimer) flushTimer = setTimeout(flush, 120);
+    }
+    if (!hoverable && window.IntersectionObserver) {
+        var seen = new WeakSet();
+        var watcher = new IntersectionObserver(function (entries) {
+            entries.forEach(function (entry) {
+                if (!entry.isIntersecting) return;
+                watcher.unobserve(entry.target);
+                var key = keyOf(entry.target);
+                if (key) queue(key);
+            });
+        }, { rootMargin: '100% 0px' });
+        var scan = function () {
+            var links = document.querySelectorAll(SELECTOR);
+            for (var i = 0; i < links.length; i++) {
+                var a = links[i];
+                if (seen.has(a)) continue;
+                seen.add(a);
+                if (!hoverOnly(a) && keyOf(a)) watcher.observe(a);
+            }
+        };
+        var scanTimer = null;
+        var start = function () {
+            scan();
+            // Text drawn later (search results, chat answers, a reader page).
+            if (window.MutationObserver) {
+                new MutationObserver(function () {
+                    if (!scanTimer) scanTimer = setTimeout(function () { scanTimer = null; scan(); }, 300);
+                }).observe(document.body, { childList: true, subtree: true });
+            }
+        };
+        if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', start);
+        else start();
+    }
+
     function hideTitle(a) {
         if (!a.hasAttribute('title')) return;
         a.setAttribute('data-preview-title', a.getAttribute('title'));
