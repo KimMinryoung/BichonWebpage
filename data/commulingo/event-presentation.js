@@ -173,6 +173,7 @@ const escHtml = text => String(text).replace(/[&<>"']/g, ch => ({ '&': '&amp;', 
 
 function placeEventPlates(bodyHtml, brief, control, event, lang, svgs) {
     if (!bodyHtml) return bodyHtml;
+    const mentions = JSON.stringify([event, brief && brief.plates]);
     const plates = new Map(((brief && brief.plates) || []).map(plate => [plate.id, plate]));
     const en = lang === 'en';
     return bodyHtml.replace(/<p>\s*\[\[map:([a-z0-9][a-z0-9-]*)\]\]\s*<\/p>/g, (match, id) => {
@@ -180,7 +181,7 @@ function placeEventPlates(bodyHtml, brief, control, event, lang, svgs) {
         if (!plate) return '';
         const phase = control ? phaseIndexForPoint(control.phases, plate.at) : null;
         const drawn = renderPlateSvg(event.locations, lang,
-            control ? { ...control, phases: [control.phases[phase]] } : null, plate, `${event.id}-${id}`);
+            control ? { ...control, phases: [control.phases[phase]] } : null, plate, `${event.id}-${id}`, mentions);
         if (!drawn) return '';
         svgs[id] = drawn.svg;
         const src = `${en ? '/en' : ''}/commulingo/events/${event.id}/map?plate=${id}`;
@@ -359,7 +360,7 @@ async function buildEventPanel(eventId, lang) {
         // location markers, and the numbered campaign when the timeline
         // carries geometry. Rendered here so it rides the same per-snapshot
         // memo as the prose. hasCampaign gates the highlight script.
-        const map = renderEventMapSvg(events[index].locations, lang, event.title, events[index].timeline, control);
+        const map = renderEventMapSvg(events[index].locations, lang, event.title, events[index].timeline, control, JSON.stringify(events[index]));
         event.mapSvg = map ? map.svg : '';
         event.control = map && control ? presentEventControl(control, lang) : null;
         event.hasCampaign = Boolean(event.mapSvg) && geoNums.size > 0;

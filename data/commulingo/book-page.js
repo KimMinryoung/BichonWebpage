@@ -296,7 +296,7 @@ async function lessonStoryMap(lessonId, lang) {
         .join('\n'));
     const storyText = story.cards.map(cardText).join('\n');
     const places = storyMapPlaces(event, label => placesNamed(storyText, [localize(label, lang)], lang).length > 0);
-    const map = renderEventMapSvg(places, lang, localize(event.title, lang), [], control);
+    const map = renderEventMapSvg(places, lang, localize(event.title, lang), [], control, storyText);
     if (!map) return null;
     // The places each card names, marked in red while it shows (in place of
     // the event's one fixed main marker).

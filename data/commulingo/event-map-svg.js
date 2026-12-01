@@ -183,13 +183,16 @@ function waterLayers(level, frame, project) {
     return parts.join('');
 }
 
-// The named rivers inside a frame: their lines as one path, and a name for
-// each river that runs far enough through the frame to be worth naming, set
-// at the middle of its longest stretch there (with two fallbacks along it for
-// a caller that finds the middle taken). Wide frames name only the great
-// rivers. minLength is in frame pixels.
+// The rivers the event's own text names, inside a frame: their lines as one
+// path, and a name for each that runs far enough through the frame, set at
+// the middle of its longest stretch there (with two fallbacks along it for a
+// caller that finds the middle taken). `mentions` is the event's text in any
+// language (the Korean name with 강 decides, so "Don" or "San" in English
+// prose cannot bring a river in); a river the text never names is left to the
+// thin unnamed base-map lines. minLength is in frame pixels.
 let riverBoxes = null;
-function namedRivers(frame, project, lang, minLength = 70) {
+function namedRivers(frame, project, lang, minLength = 70, mentions = '') {
+    if (!mentions) return { path: '', labels: [] };
     if (!riverBoxes) {
         riverBoxes = RIVERS.map(river => {
             let minX = Infinity, maxX = -Infinity, minY = Infinity, maxY = -Infinity;
@@ -205,11 +208,10 @@ function namedRivers(frame, project, lang, minLength = 70) {
             return { river, lines, minX, maxX, minY, maxY };
         });
     }
-    const maxRank = frame.lonSpan > 90 ? 4 : frame.lonSpan > 40 ? 6 : 9;
     let d = '';
     const labels = [];
     for (const { river, lines, minX, maxX, minY, maxY } of riverBoxes) {
-        if (river.rank > maxRank) continue;
+        if (!mentions.includes(river.ko) && !mentions.includes(`${river.ko.slice(0, -1)} 강`)) continue;
         if (minX > frame.x1 || maxX < frame.x0 || minY > frame.y1 || maxY < frame.y0) continue;
         let best = null; // the longest unbroken stretch inside the frame
         let total = 0;
@@ -819,7 +821,7 @@ function placesNamed(text, labels, lang) {
     });
 }
 
-function renderEventMapSvg(locations, lang, title, timeline, control) {
+function renderEventMapSvg(locations, lang, title, timeline, control, mentions) {
     const entries = (Array.isArray(locations) ? locations : []).filter(loc =>
         loc && Number.isFinite(loc.lat) && Number.isFinite(loc.lng)
         && Math.abs(loc.lat) <= 85 && Math.abs(loc.lng) <= 180);
@@ -883,7 +885,7 @@ function renderEventMapSvg(locations, lang, title, timeline, control) {
     } else {
         parts.push(`<path class="emap-land" fill-rule="evenodd" d="${land}"/>`);
     }
-    const rivers = level === 'high' ? namedRivers(frame, project, lang) : { path: '', labels: [] };
+    const rivers = level === 'high' ? namedRivers(frame, project, lang, 70, mentions) : { path: '', labels: [] };
     parts.push(waterLayers(level, frame, project), rivers.path, spots);
 
     // Faint graticule so scale reads at a glance.
@@ -1089,7 +1091,7 @@ function renderRegionMapSvg(box, control, label) {
 const PLATE_WIDTH = 480;
 const PLATE_MAX_ASPECT = 0.8;
 const PLATE_ARROW_SCALE = 1.5;
-function renderPlateSvg(locations, lang, control, plate, key) {
+function renderPlateSvg(locations, lang, control, plate, key, mentions) {
     const arrows = (plate.arrows || []).filter(arrow => validGeo({ kind: 'arrow', points: arrow.points }));
     const points = arrows.flatMap(arrow => arrow.points);
     let box = plate.frame;
@@ -1131,7 +1133,7 @@ function renderPlateSvg(locations, lang, control, plate, key) {
     } else {
         parts.push(`<path class="emap-land" fill-rule="evenodd" d="${land}"/>`);
     }
-    const rivers = namedRivers(frame, project, lang, 50);
+    const rivers = namedRivers(frame, project, lang, 50, mentions);
     parts.push(waterLayers('high', frame, project), rivers.path);
     const textWidth = text => Array.from(text).reduce((sum, ch) => sum + (ch.charCodeAt(0) > 0x2e80 ? 14 : 7.5), 0);
     // Arrows under the place names, so a name is never cut by a shaft.

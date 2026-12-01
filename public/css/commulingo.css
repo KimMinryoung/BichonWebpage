@@ -4851,7 +4851,7 @@ a.commu-person-role-tag:hover {
    and carry their names. */
 .emap-svg { --emap-water: #3a8ad8; }
 .emap-lake { fill: color-mix(in srgb, var(--emap-water) 55%, var(--bg-surface)); stroke: var(--emap-water); stroke-width: .6; }
-.emap-river { fill: none; stroke: var(--emap-water); stroke-width: 1; stroke-linecap: round; stroke-linejoin: round; opacity: .75; }
+.emap-river { fill: none; stroke: var(--emap-water); stroke-width: .8; stroke-linecap: round; stroke-linejoin: round; opacity: .4; }
 .emap-river.is-named { stroke-width: 2.2; opacity: 1; }
 .emap-label.is-water,
 .eplate-label.is-water { fill: color-mix(in srgb, var(--emap-water) 70%, var(--text-primary)); font-style: italic; font-weight: 700; }
