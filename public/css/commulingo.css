@@ -6470,9 +6470,13 @@ a:hover .gen-node-linked rect, a:focus-visible .gen-node-linked rect { stroke: v
     -webkit-user-select: none;
 }
 
+/* Once checked, nothing moves: a touch on a row scrolls the page again. */
 .commu-order-drag .commu-drill-order-item.is-correct,
 .commu-order-drag .commu-drill-order-item.is-wrong {
     cursor: default;
+    touch-action: auto;
+    user-select: text;
+    -webkit-user-select: text;
 }
 
 .commu-order-drag .commu-drill-order-item.is-dragging {
