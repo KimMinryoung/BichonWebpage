@@ -56,7 +56,7 @@ function renderAccount(account, lang) {
     const kicker = lang === 'en' ? 'Conflicting accounts' : '엇갈린 증언';
     const voices = account.voices.map(voice => {
         const who = esc(localize(voice.who, lang));
-        const name = voice.personId ? `<a href="/commulingo/people/${esc(voice.personId)}">${who}</a>` : who;
+        const name = voice.personId ? `<a class="commu-person-link" href="/commulingo/people/${esc(voice.personId)}">${who}</a>` : who;
         const workText = voice.work ? esc(localize(voice.work, lang)) : '';
         const work = workText
             ? `<span class="commu-account-work">${voice.url ? `<a href="${esc(voice.url)}" target="_blank" rel="noopener noreferrer">${workText}</a>` : workText}</span>`

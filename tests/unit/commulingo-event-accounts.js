@@ -32,7 +32,7 @@ const body = renderMarkdown('Before.\n\n[[accounts:retreat]]\n\n[[accounts:missi
 const ko = placeEventAccounts(body, doc, 'ko');
 assert.match(ko, /<aside class="commu-accounts" id="accounts-retreat"/);
 assert.match(ko, /엇갈린 증언/);
-assert.match(ko, /<a href="\/commulingo\/people\/person-a">갑<\/a>/);
+assert.match(ko, /<a class="commu-person-link" href="\/commulingo\/people\/person-a">갑<\/a>/);
 assert.match(ko, /물러나자 &lt;했다&gt;/);
 assert.doesNotMatch(ko, /\[\[accounts:/);
 assert.match(ko, /Before\.[\s\S]*<aside[\s\S]*After\./);

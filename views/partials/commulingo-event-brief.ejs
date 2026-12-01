@@ -7,7 +7,7 @@
             <table class="commu-event-brief-table">
                 <thead><tr><td></td><% brief.sides.forEach(function(side) { %><th scope="col"><%= side.label %></th><% }) %></tr></thead>
                 <tbody>
-                    <tr><th scope="row"><%= ep.briefCommanders %></th><% brief.sides.forEach(function(side) { %><td><ul><% side.commanders.forEach(function(person) { %><li><a href="/commulingo/people/<%= person.id %>"><%= person.name %></a><% if (person.relation) { %><small><%= person.relation %></small><% } %></li><% }) %></ul></td><% }) %></tr>
+                    <tr><th scope="row"><%= ep.briefCommanders %></th><% brief.sides.forEach(function(side) { %><td><ul><% side.commanders.forEach(function(person) { %><li><a class="commu-person-link" href="/commulingo/people/<%= person.id %>"><%= person.name %></a><% if (person.relation) { %><small><%= person.relation %></small><% } %></li><% }) %></ul></td><% }) %></tr>
                     <% [['hasStrength', 'strength', ep.briefStrength], ['hasLosses', 'losses', ep.briefLosses]].forEach(function(row) { if (!brief[row[0]]) return; %>
                     <tr><th scope="row"><%= row[2] %></th><% brief.sides.forEach(function(side) { %><td><ul><% side[row[1]].forEach(function(figure) { %><li><span class="commu-event-brief-kind"><%= figure.label %></span> <strong><%= figure.value %></strong><% if (figure.scope) { %><small><%= figure.scope %></small><% } %></li><% }) %></ul></td><% }) %></tr>
                     <% }) %>
@@ -25,7 +25,7 @@
                     <h3><%= block.label %></h3>
                     <ul>
                     <% block.formations.forEach(function(formation) { %>
-                    <li><strong><%= formation.name %></strong><% if (formation.commander) { %> <span class="commu-event-oob-commander"><% if (formation.commander.id) { %><a href="/commulingo/people/<%= formation.commander.id %>"><%= formation.commander.name %></a><% } else { %><%= formation.commander.name %><% } %></span><% } %><% if (formation.sector) { %><small><%= formation.sector %></small><% } %><% if (formation.units.length) { %><span class="commu-event-oob-units"><%= formation.units.join(' · ') %></span><% } %></li>
+                    <li><strong><%= formation.name %></strong><% if (formation.commander) { %> <span class="commu-event-oob-commander"><% if (formation.commander.id) { %><a class="commu-person-link" href="/commulingo/people/<%= formation.commander.id %>"><%= formation.commander.name %></a><% } else { %><%= formation.commander.name %><% } %></span><% } %><% if (formation.sector) { %><small><%= formation.sector %></small><% } %><% if (formation.units.length) { %><span class="commu-event-oob-units"><%= formation.units.join(' · ') %></span><% } %></li>
                     <% }) %>
                     </ul>
                 </section>
