@@ -1,3 +1,4 @@
+/* global module */
 /* Sound of the war games' screen (war/ui/game.js). A scenario names its
    sounds in ui.sounds; without that section the game stays silent and
    shows no sound button.
