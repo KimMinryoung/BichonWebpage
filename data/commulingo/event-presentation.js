@@ -14,7 +14,6 @@ const { decode: decodeEntities } = require('./html-fragments');
 const { timelineCountries, countryFilter, flagsHtml, splitSectionCountries } = require('./event-countries');
 const { localize } = require('./localize');
 const { renderMarkdown } = require('../../utils/markdown');
-const { citationMarkers } = require('./event-citations');
 const { genealogyLinksFor } = require('./genealogy-links');
 const { placeEventDocExcerpts } = require('./event-doc-excerpts');
 const { loadEventAccounts, placeEventAccounts } = require('./event-accounts');
@@ -336,7 +335,7 @@ async function buildEventPanel(eventId, lang) {
         // Section country markers come off the headings before rendering
         // (event-countries.js) and rejoin them as flags in the h2 pass below.
         const split = splitSectionCountries(event.body);
-        event.bodyHtml = event.body ? linker.html(citationMarkers(renderMarkdown(split.markdown))) : '';
+        event.bodyHtml = event.body ? linker.html(renderMarkdown(split.markdown)) : '';
         // Anchor every `## ` part of the body and collect the contents list from
         // the same pass, so the two can never disagree about what is on the page.
         event.bodySections = [];

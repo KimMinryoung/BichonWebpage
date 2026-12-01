@@ -4,6 +4,7 @@ const linkAttrs = ['href', 'title', 'target', 'rel', 'class'];
 const textTags = [
     'a', 'br', 'b', 'i', 'strong', 'em', 'span', 'p', 'ul', 'ol', 'li',
     'h1', 'h2', 'h3', 'h4', 'h5', 'h6', 'blockquote', 'code', 'pre',
+    'sup',  // source markers (utils/citations.js)
 ];
 const richTags = [
     ...textTags,
@@ -14,6 +15,7 @@ const richTags = [
 const baseOptions = {
     allowedAttributes: {
         a: linkAttrs,
+        sup: ['class'],
     },
     allowedSchemes: ['http', 'https', 'mailto'],
     transformTags: {

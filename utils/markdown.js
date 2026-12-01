@@ -1,3 +1,4 @@
+const { citationMarkers } = require('./citations');
 const { findUrl, trimUrl } = require('./url-in-text');
 
 function escapeHtml(value = '') {
@@ -378,7 +379,7 @@ function renderMarkdown(markdown = '', options = {}) {
     flushList(out, list, citationLinks, footnoteDefinitions);
     flushTable(out, table, citationLinks, footnoteDefinitions);
 
-    return downgradeUnknownReportLinks(out.join('\n'), options.isKnownReport);
+    return downgradeUnknownReportLinks(citationMarkers(out.join('\n')), options.isKnownReport);
 }
 
 function stripFirstHeading(markdown = '') {

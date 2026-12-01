@@ -5990,12 +5990,6 @@ a.commu-dict-chip:hover { text-decoration: none; }
 .commu-person-markdown a:not([class]):hover,
 .commu-event-head > p a:not([class]):hover,
 .commu-event-timeline-list a:not([class]):hover { border-bottom-style: solid; }
-/* Source markers after a sentence in an event body (event-citations.js): one
-   superscript run of bracketed numbers, link-coloured and without the dotted
-   rule the body's other links carry, so they read as references, not words. */
-.commu-cite { font-size: .72em; line-height: 0; white-space: nowrap; margin-left: .05em; }
-.commu-cite-ref { color: var(--link); text-decoration: none; }
-.commu-cite-ref:hover { color: var(--link-hover); text-decoration: underline; }
 
 .commu-term-chips { display: flex; flex-wrap: wrap; gap: .5rem; }
 .commu-term-chip { display: inline-block; padding: .3rem .8rem; border: 1px solid var(--border); border-radius: 0; color: inherit; text-decoration: none; font-size: var(--text-base); }

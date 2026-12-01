@@ -3334,3 +3334,11 @@ a.site-search-head:focus-visible {
 @media (prefers-reduced-motion: reduce) {
     .site-loading > span { animation: none; opacity: 0.6; }
 }
+
+/* Source markers (utils/citations.js), on every page that renders a body:
+   one superscript run of bracketed numbers attached to the sentence,
+   link-coloured, without the underline or dotted rule of other body links,
+   so they read as references rather than words. */
+.site-cite { font-size: .72em; line-height: 0; white-space: nowrap; margin-left: .05em; }
+.site-cite-ref { color: var(--link); text-decoration: none; }
+.site-cite-ref:hover { color: var(--link-hover); text-decoration: underline; }

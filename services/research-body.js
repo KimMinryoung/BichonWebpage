@@ -4,6 +4,7 @@ const { ResearchCacheDisk } = require('./research-cache-disk');
 const { collectLinkedEntities } = require('../data/commulingo/linked-entities');
 const { downgradeUnknownReportLinks, renderMarkdown, stripFirstHeading, reportLinkSlugs } = require('../utils/markdown');
 const { sanitizeRich } = require('../utils/sanitize');
+const { citationMarkers } = require('../utils/citations');
 const { linkifyReportHtml } = require('../data/commulingo/report-links');
 
 function researchMarkdown(data) {
@@ -18,7 +19,7 @@ function researchHtmlBody(data, markdown, knownSlugs) {
     // Inspect the undowngraded HTML so missing reports remain dependencies:
     // publishing one later must restore its link even though it is plain now.
     const prerendered = data && (data.html_body || data.htmlBody);
-    const base = prerendered || renderMarkdown(stripFirstHeading(markdown));
+    const base = prerendered ? citationMarkers(prerendered) : renderMarkdown(stripFirstHeading(markdown));
     const reportStates = reportLinkSlugs(base).map(slug => [slug, reportState(slug, knownSlugs)]);
     const html = downgradeUnknownReportLinks(base, knownSlugs ? slug => knownSlugs.has(slug) : undefined);
     return { html: sanitizeRich(html), reportStates };
