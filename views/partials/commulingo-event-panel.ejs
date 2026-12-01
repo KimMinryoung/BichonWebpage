@@ -20,26 +20,31 @@ var sections = p.event.bodySections || [];
         <% if (p.event.relatedEvents && p.event.relatedEvents.length) {
             /* Parent, children and siblings share the event's period; hand-picked
                related ids may come from any era, so they get their own heading. */
-            var relParent = p.event.relatedEvents.filter(function(e) { return e.kind === 'parent'; })[0];
-            var relRows = p.event.relatedEvents.filter(function(e) { return e.kind !== 'parent' && e.kind !== 'related'; });
+            var relTop = p.event.relatedEvents.filter(function(e) { return e.kind === 'top'; })[0];
+            var relRows = p.event.relatedEvents.filter(function(e) { return e.kind !== 'top' && e.kind !== 'related'; });
             var relLinks = p.event.relatedEvents.filter(function(e) { return e.kind === 'related'; });
             var relLabel = en ? 'Documents from this period' : '이 시기의 문서';
             var relLinksLabel = en ? 'Related documents' : '관련 문서';
         %>
-        <% if (relParent || relRows.length) { %>
+        <% if (relTop || relRows.length) { %>
+        <%# The whole family in one list (event-relations.js): the topmost
+            event as the bar, its children below, and under the page's own
+            parent (marked 상위 문서) the page among its siblings, one step in. %>
         <nav class="commu-event-relations" aria-label="<%= relLabel %>">
             <h2 class="commu-event-relations-head"><%= relLabel %></h2>
             <div class="commu-event-relations-box" data-link-preview="button">
-                <% if (relParent) { %>
-                <a class="commu-event-relations-parent" href="/commulingo/events/<%= encodeURIComponent(relParent.id) %>"><span class="commu-event-relations-tag"><%= en ? 'Overview' : '상위 문서' %></span><strong class="commu-event-relations-title"><%= relParent.title %></strong><span class="commu-event-relations-period"><%= relParent.period %></span></a>
+                <% if (relTop) { %>
+                <a class="commu-event-relations-parent" href="/commulingo/events/<%= encodeURIComponent(relTop.id) %>"><span class="commu-event-relations-tag"><%= relTop.direct ? (en ? 'Overview' : '상위 문서') : (en ? 'Top overview' : '최상위 문서') %></span><strong class="commu-event-relations-title"><%= relTop.title %></strong><span class="commu-event-relations-period"><%= relTop.period %></span></a>
                 <% } %>
                 <% if (relRows.length) { %>
                 <ol class="commu-event-relations-list">
-                    <% relRows.forEach(function(entry) { %>
+                    <% relRows.forEach(function(entry) { var relDepth = entry.depth ? ' style="--depth: ' + entry.depth + '"' : ''; %>
                     <% if (entry.kind === 'self') { %>
-                    <li class="is-current" aria-current="page"><span class="commu-event-relations-title"><%= entry.title %></span><span class="commu-event-relations-tag"><%= en ? 'This page' : '현재 문서' %></span><span class="commu-event-relations-period"><%= entry.period %></span></li>
+                    <li class="is-current"<%- relDepth %> aria-current="page"><span class="commu-event-relations-title"><%= entry.title %></span><span class="commu-event-relations-tag"><%= en ? 'This page' : '현재 문서' %></span><span class="commu-event-relations-period"><%= entry.period %></span></li>
+                    <% } else if (entry.kind === 'parent') { %>
+                    <li class="is-parent"<%- relDepth %>><a href="/commulingo/events/<%= encodeURIComponent(entry.id) %>"><span class="commu-event-relations-title"><%= entry.title %></span><span class="commu-event-relations-tag"><%= en ? 'Overview' : '상위 문서' %></span><span class="commu-event-relations-period"><%= entry.period %></span></a></li>
                     <% } else { %>
-                    <li><a href="/commulingo/events/<%= encodeURIComponent(entry.id) %>"><span class="commu-event-relations-title"><%= entry.title %></span><span class="commu-event-relations-period"><%= entry.period %></span></a></li>
+                    <li<%- relDepth %>><a href="/commulingo/events/<%= encodeURIComponent(entry.id) %>"><span class="commu-event-relations-title"><%= entry.title %></span><span class="commu-event-relations-period"><%= entry.period %></span></a></li>
                     <% } %>
                     <% }) %>
                 </ol>

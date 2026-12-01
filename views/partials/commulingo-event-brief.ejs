@@ -22,7 +22,7 @@
                 <% if (brief.matchups.length) { %>
                 <%# By front: one row per place the two sides met, each side's
                     formations there side by side. %>
-                <div class="commu-event-oob-fronts">
+                <div class="commu-event-oob-fronts" style="--oob-sides: <%= brief.sides.length %>">
                     <div class="commu-event-oob-row is-head"><% brief.sides.forEach(function(side) { %><div class="commu-event-oob-cell"><%= side.label %></div><% }) %></div>
                     <% brief.matchups.forEach(function(row) { %>
                     <% if (row.label) { %><h3 class="commu-event-oob-front"><%= row.label %></h3><% } %>

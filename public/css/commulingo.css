@@ -5219,7 +5219,7 @@ a.commu-person-role-tag:hover {
 /* By front: two columns at every width (the point is who faced whom), a
    front's name across both, then the two sides' formations there. */
 .commu-event-oob-fronts { border-top: 1px solid var(--border); font-size: var(--text-sm); line-height: var(--leading-snug); }
-.commu-event-oob-row { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.commu-event-oob-row { display: grid; grid-template-columns: repeat(var(--oob-sides, 2), minmax(0, 1fr)); }
 .commu-event-oob-row.is-head { background: var(--card-bg); font-weight: 700; }
 .commu-event-oob-cell { padding: .5rem .7rem .6rem; min-width: 0; overflow-wrap: anywhere; }
 .commu-event-oob-cell + .commu-event-oob-cell { border-left: 1px solid var(--border); }
@@ -7583,6 +7583,14 @@ a:hover .gen-node-linked rect, a:focus-visible .gen-node-linked rect { stroke: v
     box-shadow: inset 4px 0 0 var(--accent-line);
 }
 .commu-event-relations-list .is-current .commu-event-relations-period { font-weight: 400; }
+/* A family three or more deep: rows under the page's own parent step in
+   (--depth), with a rule down their left, and the parent row is marked. */
+.commu-event-relations-list li[style] > a,
+.commu-event-relations-list li[style].is-current { padding-left: calc(.9rem + var(--depth) * 1.2rem); background: color-mix(in srgb, var(--border) 14%, transparent); }
+.commu-event-relations-list li[style] { box-shadow: inset calc(.9rem + (var(--depth) - 1) * 1.2rem) 0 0 var(--bg-surface), inset calc(.9rem + (var(--depth) - 1) * 1.2rem + 2px) 0 0 var(--border); }
+.commu-event-relations-list li[style].is-current { box-shadow: inset 4px 0 0 var(--accent-line); }
+.commu-event-relations-list .is-parent > a { font-weight: 700; }
+.commu-event-relations-list .is-parent .commu-event-relations-period { font-weight: 400; }
 
 /* A quiet disclosure between the dictionary masthead and learning menu. */
 .commu-updates {
