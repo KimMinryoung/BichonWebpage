@@ -190,8 +190,21 @@
             head.appendChild(meta);
         }
         pop.appendChild(head);
-        if (data.loading && window.siteLoading) {
-            pop.appendChild(window.siteLoading.bars(2, { compact: true, className: 'link-pop-loading' }));
+        if (data.loading) {
+            // Shaped like the box it becomes: a wide box, two thin text
+            // lines pulsing, and 「불러오는 중…」 where the years go.
+            pop.className += ' is-loading';
+            var wait = document.createElement('span');
+            wait.className = 'link-pop-meta link-pop-wait';
+            wait.setAttribute('role', 'status');
+            wait.textContent = prefix ? 'Loading…' : '불러오는 중…';
+            head.appendChild(wait);
+            var lines = document.createElement('div');
+            lines.className = 'link-pop-lines';
+            lines.setAttribute('aria-hidden', 'true');
+            lines.appendChild(document.createElement('span'));
+            lines.appendChild(document.createElement('span'));
+            pop.appendChild(lines);
         } else if (data.text) {
             var text = document.createElement('div');
             text.className = 'link-pop-body';

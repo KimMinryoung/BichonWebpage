@@ -46,8 +46,34 @@
   text-align: end;
 }
 
-/* A tapped box waiting on its text: two thin bars (siteLoading). */
-.link-pop .link-pop-loading {
-  margin-top: 0.4rem;
-  min-width: 12rem;
+/* A tapped box waiting on its text: as wide as a filled box, two thin
+   pulsing lines where the text will be, 「불러오는 중…」 beside the name. */
+.link-pop.is-loading {
+  width: min(320px, calc(100vw - 24px));
+}
+.link-pop-wait {
+  animation: link-pop-pulse 1.2s ease-in-out infinite;
+}
+.link-pop-lines {
+  display: flex;
+  flex-direction: column;
+  gap: 0.45em;
+  margin-top: 0.45rem;
+}
+.link-pop-lines > span {
+  display: block;
+  height: 0.8em;
+  background: color-mix(in srgb, var(--text-muted) 22%, transparent);
+  animation: link-pop-pulse 1.2s ease-in-out infinite;
+}
+.link-pop-lines > span + span {
+  width: 65%;
+  animation-delay: 0.2s;
+}
+@keyframes link-pop-pulse {
+  0%, 100% { opacity: 0.45; }
+  50% { opacity: 1; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .link-pop-wait, .link-pop-lines > span { animation: none; }
 }
