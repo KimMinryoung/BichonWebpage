@@ -2020,6 +2020,7 @@
         coach: { stats: '위의 세 막대가 공화국의 형편입니다. 농민·노동자 지지와 당 결속이 무너지면 나라가 버티지 못합니다.' },
         // Battle units' kinds as the unit card names them (war/ui/game.js unitInfo).
         kinds: { rail: '장갑열차' },
+        kindLinks: { rail: T('armoured-train'), cav: T('red-army-cavalry') },
     };
 
     // ── The campaign's rules (war/engine.js; schema in dev_docs/war-engine.md) ──

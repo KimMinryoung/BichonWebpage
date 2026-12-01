@@ -139,7 +139,7 @@
         shock: { name: '충격군', link: T('deep-operation'), note: '적의 방어선을 뚫는 데 쓰려고 포병과 전차를 더 붙인 군. 제1충격군은 1941년 12월 모스크바 북쪽에서 반격을 열었다.' },
         guards: { name: '근위군', link: T('soviet-guards'), note: '전투에서 이름을 얻은 부대가 받은 근위 칭호의 군. 1941년 9월 옐냐에서 싸운 네 사단이 첫 근위사단이 되었다.' },
         tank: { name: '전차군', link: T('deep-operation'), note: '전차군단과 기계화군단만으로 짠 군. 1943년부터 뚫린 틈으로 들어가 적의 뒤 깊숙이 달렸다.' },
-        air: { name: '항공군', link: T('red-army'), note: '1942년 5월부터 전선군마다 비행기를 하나의 항공군으로 묶었다. 1943년 쿠반과 쿠르스크 상공에서 제공권이 넘어왔다.' },
+        air: { name: '항공군', link: T('air-army-soviet'), note: '1942년 5월부터 전선군마다 비행기를 하나의 항공군으로 묶었다. 1943년 쿠반과 쿠르스크 상공에서 제공권이 넘어왔다.' },
         polish: { name: '폴란드 제1군', link: E('poland-1944-1948'), note: '소련 땅에서 편성되어 붉은 군대와 함께 싸운 폴란드군. 1944년 여름 비스와강에 닿았고 베를린까지 갔다.' },
     };
 
@@ -1935,6 +1935,10 @@
         merits: { quick: '빠른 승리', whole: '한 부대도 잃지 않음' },
         coach: { stats: '위의 세 막대가 나라의 형편입니다. 인력은 전선에 설 사람, 생산은 공장이 대는 무기와 포탄, 지휘 체계는 최고사령부와 장군들 사이의 믿음입니다.' },
         kinds: { tank: '전차', at: '대전차포' },
+        kindLinks: { tank: T('tanks-eastern-front'), at: T('anti-tank-gun'), cav: T('red-army-cavalry'), strike: T('il-2-shturmovik') },
+        // By 1941 the cavalry corps rode to the fight and fought on foot; the
+        // machine-gun cart was gone from them by 1943.
+        skirmish: '기병(말로 달려가 내려서 싸운다)',
     };
 
     // ── The campaign's rules (war/engine.js; schema in dev_docs/war-engine.md) ──

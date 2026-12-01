@@ -3988,6 +3988,12 @@
     // A unit's kind as its card names it: the common arms, and the
     // scenario's own words (ui.kinds) over them.
     const UNIT_KIND = Object.assign({ inf: '보병', cav: '기병', art: '포병', tank: '전차', at: '대전차포', rail: '열차' }, U.kinds);
+    function kindName(u) {
+        const kind = u.rail ? 'rail' : u.kind;
+        const href = (U.kindLinks || {})[kind];
+        const name = UNIT_KIND[kind] || '';
+        return href && name ? el('a', Object.assign({ href }, NEW_TAB), name) : name;
+    }
     function unitInfo(u) {
         const b = s.battle;
         const t = B.terrain(b, u.r, u.c);
@@ -4005,13 +4011,17 @@
         // only what the strip leaves out (marked 'cw-info-dup' there).
         const more = [parts.length > 1 ? `방어 ${B.defenseOf(b, u)} (${parts.join(', ')})` : null, u.rail ? '철길로만 이동' : null, u.range > 1 ? (B.fogged(b) ? `사거리 ${u.range}→1 (안개)` : `사거리 ${u.range}`) : null].filter(Boolean);
         return el('div', {},
-            el('h3', {}, el('span', { class: 'cw-info-dup' }, u.name), el('small', {}, [UNIT_KIND[u.rail ? 'rail' : u.kind], u.sub].filter(Boolean).join(' · '))),
+            // The arm's name opens its glossary entry when the scenario has
+            // one (ui.kindLinks): nobody reads the rules for what a tank is.
+            el('h3', {}, el('span', { class: 'cw-info-dup' }, u.name), el('small', {}, kindName(u), u.sub ? ` · ${u.sub}` : null)),
             el('p', { class: 'cw-info-hp cw-info-dup' }, el('strong', {}, `병력 ${u.hp}/${u.maxHp}`), el('span', { class: 'cw-info-bar is-' + sideOf(b, u), style: `--hp:${(100 * u.hp / u.maxHp).toFixed(0)}%`, 'aria-hidden': 'true' })),
             el('p', { class: 'cw-info-dup' }, `공격 ${u.atk} · 방어 ${B.defenseOf(b, u)}${parts.length > 1 ? ` (${parts.join(', ')})` : ''} · 이동 ${u.mv}${u.rail ? ' (철길로만)' : ''}${u.range > 1 ? (B.fogged(b) ? ` · 사거리 ${u.range}→1 (안개)` : ` · 사거리 ${u.range}`) : ''}`),
             more.length ? el('p', { class: 'cw-info-more' }, more.join(' · ')) : null,
             u.person ? el('p', {}, '지휘: ', person(u.person)) : null,
             featInfo(b, u),
-            u.skirmish ? el('p', { class: 'cw-note' }, '타찬카(기관총 수레): 움직이기 전에 치면, 친 뒤에도 움직일 수 있다.') : null,
+            // The civil war's cavalry fights from its machine-gun carts; a scenario
+            // names its own skirmishers otherwise (ui.skirmish).
+            u.skirmish ? el('p', { class: 'cw-note' }, `${U.skirmish || '타찬카(기관총 수레)'}: 움직이기 전에 치면, 친 뒤에도 움직일 수 있다.`) : null,
             u.flank ? el('p', { class: 'cw-note' }, `측면 타격: 곁에 같은 편 부대가 없는 부대를 칠 때 피해 +${u.flank}.`) : null,
             armsNote(u),
             u.yielded ? el('p', { class: 'cw-note' }, `투항해 ${josa(U.player, '으로', '로')} 넘어온 부대다.`) : null,
