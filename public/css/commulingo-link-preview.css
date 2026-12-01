@@ -47,12 +47,9 @@
 }
 
 /* A tapped box waiting on its text: as wide as a filled box, two thin
-   pulsing lines where the text will be, 「불러오는 중…」 beside the name. */
+   pulsing lines where the text will be. */
 .link-pop.is-loading {
   width: min(320px, calc(100vw - 24px));
-}
-.link-pop-wait {
-  animation: link-pop-pulse 1.2s ease-in-out infinite;
 }
 .link-pop-lines {
   display: flex;
@@ -75,5 +72,5 @@
   50% { opacity: 1; }
 }
 @media (prefers-reduced-motion: reduce) {
-  .link-pop-wait, .link-pop-lines > span { animation: none; }
+  .link-pop-lines > span { animation: none; }
 }

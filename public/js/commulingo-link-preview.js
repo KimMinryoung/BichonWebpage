@@ -191,11 +191,12 @@
         }
         pop.appendChild(head);
         if (data.loading) {
-            // Shaped like the box it becomes: a wide box, two thin text
-            // lines pulsing, and 「불러오는 중…」 where the years go.
+            // Shaped like the box it becomes: a wide box and two thin text
+            // lines pulsing (the words are for screen readers only, so a
+            // long name never wraps for them).
             pop.className += ' is-loading';
             var wait = document.createElement('span');
-            wait.className = 'link-pop-meta link-pop-wait';
+            wait.className = 'visually-hidden';
             wait.setAttribute('role', 'status');
             wait.textContent = prefix ? 'Loading…' : '불러오는 중…';
             head.appendChild(wait);
