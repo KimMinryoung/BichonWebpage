@@ -1,6 +1,6 @@
 # 전쟁 게임 엔진 `public/js/war/` — 시나리오 작성 기준
 
-갱신: 2026-11-15 (둘째 시나리오 「조국 전선 1941–1945」와 전투의 보급선·포위 `supply`, 포로 `prisoners`, 늦게 오는 부대 `arrive`, 출격하는 수비대 `guard`, 여러 거점 `protect` 목록·`breach`, 모든 목표 `goalsAll`, 부대의 `aim`, 한 수 `barrage`·`sortie`, 리허설의 `spread`, 밸런스 도구의 `--tune`, 테스트 `tests/unit/war-supply.js`) / 2026-11-15 (게임 밖으로 알리기: 시나리오의 `promo`, `services/war-promos.js`, 전투 하나의 자기 페이지 `/games/<id>/battle/<battle>/`, 공유 그림 `scripts/war-og-images.py`, 결과 공유 단추) / 2026-11-15 (2차대전 그림: 세력 `axis`와 방패 문장 `balkenkreuz`·`fasces`·`roundel`, 화면 테마 `ui.theme: 'axis'`, 전투 부대의 기본 모자 `ui.caps`와 모습 `helmet`·`stahlhelm`·`pilotka`·`ushanka`, 전차·대전차포 부대 그림, 지도 표지 `tank`·`plane`, 공습의 비행기, 얼음·눈·진창 칸, 초상의 모자 넷과 옷 `boards`·`feldgrau`) / 2026-11-15 (2차대전 대비 기반 정비: 시나리오별 데이터 판 `edition`, 연습의 카드 운용 `rehearsal`, 카드의 지도 표지 `glyph`와 `MAP_MARKS`, 화면 문구 `ui.coach`·`ui.kinds`·`scoring.*.kicker`, 전투의 병종 상성 `vs`·돌파 `breaks`와 전차·대전차포 `KINDS`, 날씨 `weather`, 여러 번·양편의 공습 `air`, 테스트 `tests/unit/war-arms.js`) / 2026-11-02 (전략 밸런스 측정 도구 `scripts/war-campaign.js`, 시기를 다시 계획하는 `canRetrySeason`·`retrySeason`, 끝난 전투의 `lost`(`WarBattle.lost`), 전투의 `par`, 화면의 `ui.medal`·`ui.merits`) / 2026-10-19 (규칙 11: 역사가 진 시기 전투의 `reward.wonBy`, 적 역할 `hunt`, 부대 `flank`, 한 수 `order`·`brace`, 옛 규칙에 없는 전투의 명령은 재생에서 건너뜀) / 2026-10-18 (전투 밸런스 측정 도구 / 규칙 9: 비례 전진과 위치 압력 / 규칙 8: 위협의 `traits`·`as`, 조건 `alloc`) / 2026-10-17 (규칙 7: 규칙 세대마다의 달력(시기의 `when`), 한 시기의 사건 목록과 사건의 `when`, 지키는 전투 `outlast`) / 2026-10-16 (규칙 6: 전투로 여는 `cap`과 그 보상, 조건 있는 전투·카드, 적 역할 `push`) / 2026-10-15 (「붉은 전선」에서 공통 엔진을 떼어 냄)
+갱신: 2026-12-01 (효과음: 시나리오의 `ui.sounds`, `war/ui/sound.js`, 전투판의 「소리」 단추, 테스트 `tests/unit/war-sound.js`) / 2026-11-15 (둘째 시나리오 「조국 전선 1941–1945」와 전투의 보급선·포위 `supply`, 포로 `prisoners`, 늦게 오는 부대 `arrive`, 출격하는 수비대 `guard`, 여러 거점 `protect` 목록·`breach`, 모든 목표 `goalsAll`, 부대의 `aim`, 한 수 `barrage`·`sortie`, 리허설의 `spread`, 밸런스 도구의 `--tune`, 테스트 `tests/unit/war-supply.js`) / 2026-11-15 (게임 밖으로 알리기: 시나리오의 `promo`, `services/war-promos.js`, 전투 하나의 자기 페이지 `/games/<id>/battle/<battle>/`, 공유 그림 `scripts/war-og-images.py`, 결과 공유 단추) / 2026-11-15 (2차대전 그림: 세력 `axis`와 방패 문장 `balkenkreuz`·`fasces`·`roundel`, 화면 테마 `ui.theme: 'axis'`, 전투 부대의 기본 모자 `ui.caps`와 모습 `helmet`·`stahlhelm`·`pilotka`·`ushanka`, 전차·대전차포 부대 그림, 지도 표지 `tank`·`plane`, 공습의 비행기, 얼음·눈·진창 칸, 초상의 모자 넷과 옷 `boards`·`feldgrau`) / 2026-11-15 (2차대전 대비 기반 정비: 시나리오별 데이터 판 `edition`, 연습의 카드 운용 `rehearsal`, 카드의 지도 표지 `glyph`와 `MAP_MARKS`, 화면 문구 `ui.coach`·`ui.kinds`·`scoring.*.kicker`, 전투의 병종 상성 `vs`·돌파 `breaks`와 전차·대전차포 `KINDS`, 날씨 `weather`, 여러 번·양편의 공습 `air`, 테스트 `tests/unit/war-arms.js`) / 2026-11-02 (전략 밸런스 측정 도구 `scripts/war-campaign.js`, 시기를 다시 계획하는 `canRetrySeason`·`retrySeason`, 끝난 전투의 `lost`(`WarBattle.lost`), 전투의 `par`, 화면의 `ui.medal`·`ui.merits`) / 2026-10-19 (규칙 11: 역사가 진 시기 전투의 `reward.wonBy`, 적 역할 `hunt`, 부대 `flank`, 한 수 `order`·`brace`, 옛 규칙에 없는 전투의 명령은 재생에서 건너뜀) / 2026-10-18 (전투 밸런스 측정 도구 / 규칙 9: 비례 전진과 위치 압력 / 규칙 8: 위협의 `traits`·`as`, 조건 `alloc`) / 2026-10-17 (규칙 7: 규칙 세대마다의 달력(시기의 `when`), 한 시기의 사건 목록과 사건의 `when`, 지키는 전투 `outlast`) / 2026-10-16 (규칙 6: 전투로 여는 `cap`과 그 보상, 조건 있는 전투·카드, 적 역할 `push`) / 2026-10-15 (「붉은 전선」에서 공통 엔진을 떼어 냄)
 
 「붉은 전선 1918–1920」의 규칙·전투·화면을 시나리오와 떼어 놓은 공통 엔진이다. 다른 시대의 전쟁은 **시나리오 파일 하나**(+ 지도의 세력 범위 문서, 라우트 한 줄)로 더한다. 편집 GUI는 없다. 이 문서는 시나리오를 쓰는 사람(미래의 Claude)을 위한 레퍼런스다. 「붉은 전선」 고유의 설계·밸런스는 [civil-war-game.md](civil-war-game.md).
 
@@ -18,6 +18,7 @@
 | [war/ui/game.js](../public/js/war/ui/game.js) | 화면 전체(상태를 쥔 컨트롤러). `#cwPlay[data-scenario]`가 고른 시나리오를 띄운다 |
 | [war/ui/ground.js](../public/js/war/ui/ground.js) | 전투판의 땅을 칸마다가 아니라 한 장의 지도로 그린다(2026-11-15, 사용자 검토를 여러 번 거침). 바닥은 계절의 색(전투의 `ground`: `summer`·`spring`·`autumn`·`steppe`, 눈 칸이 있는 판은 겨울) 위에 이어 붙는 풀밭·눈 텍스처(`public/images/war/turf-v1.webp`·`snow-v1.webp`, `python3 -P scripts/war-ground-textures.py`로 만든다). 그 위에 물은 이어진 띠와 강기슭, 여울은 모래톱과 잔물결, 숲은 크기가 다른 전나무 무리, 시가는 전나무처럼 옆에서 본 모습으로 두 줄의 여러 층 건물(창문 줄, 박공·평지붕, 벽 색 셋), 폐허(`ruins`)는 윗부분이 부서지고 창이 빠진 같은 건물, 마을은 박공지붕 오두막 서넛, 고지는 등고선과 비탈의 빗금(남·동쪽은 그늘), 참호는 흙둑·도랑·철조망과 칸 둘레의 톱니 흙벽(부대가 서도 보임), 운하는 돌 둑 사이의 곧은 물길, 다리는 강을 가로지르는 널판, 격자는 모서리의 작은 십자. `WarGround.paint(rows, cols, at)`. 땅의 `cls`가 모습을 고르고(새 모습 `marsh` 늪, `canal` 운하, `ruins` 폐허), 칸 자체는 그 위의 투명한 누름 칸이다. 범례 견본 색은 `war.css`의 `.cw-terrain-key .k-*` |
 | [war/ui/dom.js](../public/js/war/ui/dom.js), [glyphs.js](../public/js/war/ui/glyphs.js), [rail.js](../public/js/war/ui/rail.js), [basemap.js](../public/js/war/ui/basemap.js) | 상태 없는 화면 부품: 요소·조사(`josa`), 별·열차·지형·병종 그림, 철도망 경로, 바탕 지도 비트맵 |
+| [war/ui/sound.js](../public/js/war/ui/sound.js) | 효과음 `WarSound.create(ui.sounds)`. 시나리오가 `ui.sounds`를 두지 않으면 소리도 단추도 없다. 아래 「효과음」 |
 | [war/ui/report.js](../public/js/war/ui/report.js), [routes/war-plays.js](../routes/war-plays.js), [services/war-plays.js](../services/war-plays.js) | 플레이 로그 수집(6절) |
 | [war.css](../public/css/war.css) | 화면. 클래스 접두어는 `cw-` 그대로 |
 | [services/war-map.js](../services/war-map.js) | 서버 지도. `SCENARIOS` 등록표가 곧 공개 시나리오 목록이다. `warMap(id)` |
@@ -26,6 +27,25 @@
 | [tests/unit/war-scenarios.js](../tests/unit/war-scenarios.js) | 모든 공개 시나리오 검사 + 최소 시나리오를 끝까지 둔다 |
 | [tests/unit/war-golden.js](../tests/unit/war-golden.js) | 「붉은 전선」 골든 마스터(6절) |
 | [tests/unit/war-arms.js](../tests/unit/war-arms.js), [war-supply.js](../tests/unit/war-supply.js) | 전투의 병종 상성·돌파·날씨·공습, 보급·포위·증원·출격·여러 거점·새 한 수를 작은 판으로 |
+
+### 효과음 (`ui.sounds`)
+
+```js
+ui.sounds = {
+    base: '/sounds/war/',                           // 파일 경로 앞부분
+    volume: 0.7,                                    // 전체 음량(기본 0.7)
+    cues: {
+        attack: ['rifle-1.mp3', 'rifle-2.mp3'],     // 여럿이면 차례로 돌아 가며
+        'attack.tank': { src: 'tank-gun.mp3', gain: 0.8 },
+        fall: 'blast.mp3', won: 'won.mp3', lost: 'lost.mp3',
+    },
+}
+```
+
+- 신호 이름은 `sound.js`의 `CUES`가 정한다: `move` `attack` `splash` `fall` `surrender` `feat` `air` `cover` `dogfight` `arrive` `turned` `starve` `water` `weather`(전투 사건), `turn`(적 차례 시작), `won`·`lost`(전투 결과), `settle`(시기를 보냄). 검사기가 모르는 이름과 파일 없는 신호를 잡는다.
+- 점 뒤는 변형이다: `move`·`attack`·`fall`은 부대 병종(`attack.tank`는 공격한 쪽), `feat`는 한 수의 종류(`feat.barrage`), `air.mine`은 내 출격. 변형이 없으면 맨 이름으로, 맨 이름도 없으면 소리 없음.
+- 소리는 규칙이 이미 적은 `b.events`를 따라갈 뿐 규칙·저장·골든 마스터와 무관하다. 내 명령은 그 자리에서, 적 차례는 다시 보기(`startReplay`) 걸음마다 그 걸음의 사건을, 다시 보기가 없으면(움직임 줄이기) 한꺼번에 앞 여섯 개만. 같은 신호는 60ms 안에 한 번, 동시에 여섯까지.
+- 브라우저는 누름 뒤에만 소리를 허락하므로 첫 누름·키에 오디오를 깨우고 파일을 모두 받는다. 켬·끔은 전투판의 「소리」 단추, 브라우저에 `war-sound`로 두 게임 공통 저장. 숨은 탭에서는 울리지 않는다.
 
 화면 컨트롤러(`ui/game.js`)는 공유 상태가 많아 한 파일로 두었다. 상태 없는 부분만 모듈로 뺐다.
 

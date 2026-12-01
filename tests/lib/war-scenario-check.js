@@ -404,6 +404,14 @@ function checkScenario(D) {
     if (D.ui.theme) need(THEMES.includes(D.ui.theme), `ui.theme ${D.ui.theme}`);
     for (const [side, cap] of Object.entries(D.ui.caps || {})) need(['red', 'white'].includes(side) && CAPS.includes(cap), `ui.caps ${side}: ${cap}`);
     need(D.ui.aria && D.ui.aria.calendar && D.ui.aria.stats && D.ui.aria.army, 'ui.aria');
+    // Sounds (war/ui/sound.js): known cue names, each with a file.
+    if (D.ui.sounds) {
+        const { CUES } = require('../../public/js/war/ui/sound.js');
+        for (const [name, src] of Object.entries(D.ui.sounds.cues || {})) {
+            need(CUES[name.split('.')[0]], `ui.sounds: cue ${name}`);
+            need([].concat(src).length && [].concat(src).every(f => typeof f === 'string' ? f : f && f.src), `ui.sounds: ${name} has a file`);
+        }
+    }
     need(D.map.legend && D.map.historyLegend, 'map legends');
     return problems;
 }

@@ -13,6 +13,8 @@
     const B = window.WarBattle;
     const A = window.WarArt.create(D);
     const U = D.ui;
+    // The scenario's sounds (ui.sounds, war/ui/sound.js); silent without them.
+    const S = window.WarSound.create(U.sounds);
     // The scenario's palette (ui.theme, war.css .cw-theme-*): the enemy's
     // colours on the board and on the history map.
     if (U.theme) document.querySelector('.cw-shell').classList.add('cw-theme-' + U.theme);
@@ -249,11 +251,30 @@
     function act(name, ...args) {
         const ok = G.act(s, name, ...args);
         if (ok) save();
+        if (ok) heard(name, args);
         if (ok && PLAN_ORDERS.includes(name)) brief.read = true;
         return ok;
     }
     // Orders on the fronts: the first of a season folds its brief on a phone.
     const PLAN_ORDERS = ['alloc', 'commissar', 'play', 'unplay'];
+
+    // The sound of an order the rules took. A player's order sounds its
+    // events at once; the enemy's turn (b:end) opens with its own cue and
+    // its events sound with the playback (startReplay), or at once when
+    // nothing is played back. soundUntil: when the last of them sounds, so
+    // the verdict's cue (battleOver) comes after.
+    let soundUntil = 0;
+    function heard(name, args) {
+        if (!S.has) return;
+        if (name === 'settle') { S.play('settle'); return; }
+        const b = s.battle;
+        if (!b || !name.startsWith('b:') || name === 'b:undo' || name === 'b:wait') return;
+        if (name === 'b:end') { S.play('turn'); soundUntil = performance.now(); return; }
+        soundUntil = performance.now() + S.battle(b, name === 'b:move' ? [{ type: 'move', id: args[0] }, ...b.events] : b.events);
+    }
+    function soundAll(b) {
+        if (S.has) soundUntil = performance.now() + S.battle(b, b.events, { at: 250 });
+    }
 
 
 
@@ -3126,6 +3147,7 @@
         const tick = () => {
             if (!replay || replay.b !== s.battle || s.phase !== 'battle') { replay = null; return; }
             replay.i++;
+            S.battle(replay.b, replay.events.slice(replay.i > 1 ? replay.cuts[replay.i - 2] : 0, replay.cuts[replay.i - 1]), { step: 110 });
             if (replay.i >= replay.cuts.length) replay = null;
             renderBattle();
             if (replay) replay.timer = window.setTimeout(tick, replay.ms);
@@ -3593,6 +3615,7 @@
                         unit && !unit.acted ? el('button', { type: 'button', 'data-key': 'wait', onclick: () => { if (act('b:wait', unit.id)) afterBattleAct(`${unit.name} 대기`); } }, el('span', { class: 'cw-wide-only' }, '이 부대 '), '대기') : null,
                         ready && !(unit && !unit.acted && ready === 1) ? el('button', { type: 'button', class: 'cw-wide-only', 'data-key': 'next-unit', title: 'N', onclick: nextUnit }, '다음 부대') : null,
                         el('button', { type: 'button', 'data-key': 'menace', class: 'cw-toggle', 'aria-pressed': String(menaceAll), 'aria-label': `${foeName()} 위협`, onclick: () => { menaceAll = !menaceAll; renderBattle(); } }, el('span', { class: 'cw-wide-only' }, `${foeName()} `), '위협'),
+                        S.has ? el('button', { type: 'button', 'data-key': 'sound', class: 'cw-toggle', 'aria-pressed': String(S.isOn()), onclick: () => { S.toggle(); renderBattle(); } }, '소리') : null,
                         def.supply ? el('button', { type: 'button', 'data-key': 'supply', class: 'cw-toggle', 'aria-pressed': String(supplyShown), onclick: () => { supplyShown = !supplyShown; renderBattle(); } }, '보급선') : null,
                         el('button', { type: 'button', class: 'cw-primary' + (endArmed ? ' is-armed' : ''), 'data-key': 'end', title: 'E', onclick: endTurn },
                             replay ? `${foeName()}의 차례 · 건너뛰기` : endArmed ? (postOpen(b) ? `${josa(postOpen(b).name, "을", "를")} 비운 채 턴 종료` : '한 번 더 누르면 턴 종료') : ready || airReady ? ['턴 종료 ', el('span', { class: 'cw-wide-only' }, `(${[ready ? `${ready}부대` : null, airReady ? `항공 ${airReady}` : null].filter(Boolean).join(' · ')} 남음)`), el('span', { class: 'cw-narrow-only' }, `(${[ready ? String(ready) : null, airReady ? `✈${airReady}` : null].filter(Boolean).join(' · ')})`)] : '턴 종료 →')),
@@ -4208,6 +4231,7 @@
         inspected = null;
         battleEnded = true;
         verdictAt = null;
+        if (S.has) S.play(s.battle.result === 'won' ? 'won' : 'lost', Math.max(0, soundUntil - performance.now()) + 300);
         keepBest(s.battle);
         render();
         // The verdict shows on the board: bring it into view (a phone was scrolled to the actions).
@@ -4351,8 +4375,10 @@
         if (!act('b:end')) return;
         selected = null;
         inspected = null;
+        if (s.phase !== 'battle') soundAll(fought);
         if (battleOver()) return;
         if (s.battle === fought) startReplay(fought, snap);
+        if (!replay) soundAll(fought);
         renderBattle();
         announce(`${s.battle.turn}턴. ` + eventLines(s.battle).join(' '));
     }
