@@ -113,7 +113,9 @@
 .commu-event-mapdock .commu-event-control-caption { margin-top: .3rem; font-size: var(--text-sm); line-height: var(--leading-snug); }
 .commu-event-mapdock .commu-event-control-legend { margin-top: .25rem; font-size: var(--text-meta); }
 @media (max-width: 999px) {
-    .commu-event-mapdock { padding-top: .25rem; }
+    .commu-event-mapdock { padding-top: .25rem; margin-inline: calc(-1 * var(--content-inset)); }
+    .commu-event-mapdock-bar,
+.commu-event-mapdock .commu-event-control { padding-inline: var(--content-inset); }
     .commu-event-mapdock-bar { margin-bottom: .25rem; }
     .commu-event-mapdock .commu-event-control { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 .8rem; margin-block: .3rem .2rem; }
     .commu-event-mapdock .commu-event-control-bar { flex: 1 0 100%; }
