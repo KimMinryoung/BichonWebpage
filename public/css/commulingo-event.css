@@ -16,7 +16,11 @@
     margin-inline: var(--content-inset);
 }
 .commu-event-people-grid > a { display: block; border: 1px solid var(--border); border-radius: 0; padding: 1.1rem; color: inherit; text-decoration: none; background: var(--surface, rgba(255,255,255,.03)); }
-.commu-event-people-grid > a:hover { border-color: var(--accent); }
+.commu-event-people-grid > a { transition: box-shadow var(--duration-fast) var(--ease-standard); }
+.commu-event-people-grid > a:hover,
+.commu-event-people-grid > a:focus-visible { box-shadow: inset 0 0 0 999px color-mix(in srgb, var(--text-primary) 9%, transparent), inset 0 0 0 2px color-mix(in srgb, var(--text-primary) 55%, transparent); }
+.commu-event-people-grid > a:hover strong,
+.commu-event-people-grid > a:focus-visible strong { text-decoration: underline; text-underline-offset: 3px; }
 .commu-event-head > p { line-height: var(--leading-normal); }
 .commu-event-head { padding: 14px var(--content-inset) 16px; margin: 8px 0 0; border: 1px solid var(--border); background: var(--card-bg); }
 .commu-event-head > p:last-child { margin-bottom: 0; }
