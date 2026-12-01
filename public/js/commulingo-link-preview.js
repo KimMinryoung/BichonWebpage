@@ -6,7 +6,8 @@
 // tooltip, 「이름: 소개」) is taken off, so the two never stack; a link with no
 // preview gets it back.
 //
-// Touch (owner, 2026-11-28): a tap on the link shows the box instead of
+// Touch (owner, 2026-11-28): a tap on the link shows the box at once (text
+// filled in when it loads, 2026-12-01) instead of
 // opening; the whole box is the button that opens the page, and a tap
 // anywhere else only closes it. A long press is left to the browser, whose
 // menu (new tab, copy link) the owner wants kept. Opening from the box goes the
@@ -115,7 +116,9 @@
             head.appendChild(meta);
         }
         pop.appendChild(head);
-        if (data.text) {
+        if (data.loading && window.siteLoading) {
+            pop.appendChild(window.siteLoading.bars(2, { compact: true, className: 'link-pop-loading' }));
+        } else if (data.text) {
             var text = document.createElement('div');
             text.className = 'link-pop-body';
             text.textContent = data.text;
@@ -158,15 +161,29 @@
         var pop = box(data, tap ? anchor : null, passive);
         document.body.appendChild(pop);
         place(pop, anchor, x, y);
-        open = { el: pop, anchor: anchor, tap: !!tap, passive: passive };
+        open = { el: pop, anchor: anchor, tap: !!tap, passive: passive, loading: !!data.loading };
     }
 
     // ---- touch: tap shows, the box opens ----
-    function notePointer(event) { touching = event.pointerType === 'touch' || event.pointerType === 'pen'; }
+    // The box no longer waits on the network (owner 2026-12-01: the wait made
+    // the tap feel dead): the finger going down already starts the request,
+    // and a tap on a link not yet loaded opens the box at once with the
+    // link's own words and loading bars, filled in when the answer lands.
+    // The box is the button to the page from the first frame.
+    function prefetch(target) {
+        var a = linkOf(target);
+        if (!a || hoverOnly(a)) return;
+        var key = keyOf(a);
+        if (key) load(key);
+    }
+    function notePointer(event) {
+        touching = event.pointerType === 'touch' || event.pointerType === 'pen';
+        if (touching) prefetch(event.target);
+    }
     if (window.PointerEvent) {
         document.addEventListener('pointerdown', notePointer, true);
     } else {
-        document.addEventListener('touchstart', function () { touching = true; }, { capture: true, passive: true });
+        document.addEventListener('touchstart', function (event) { touching = true; prefetch(event.target); }, { capture: true, passive: true });
         document.addEventListener('mousedown', function () { touching = false; }, true);
     }
     // While a tapped box is open, a tap outside it (and off another previewed
@@ -193,12 +210,15 @@
         var x = event.clientX;
         var y = event.clientY;
         clearTimeout(hoverTimer);
-        pendingTap = a;
         hideTitle(a);
+        if (known[key]) { pendingTap = null; show(a, known[key], x, y, true); return; }
+        pendingTap = a;
+        show(a, { title: (a.textContent || '').trim(), loading: true }, x, y, true);
         load(key).then(function (data) {
             if (pendingTap !== a) return;
             pendingTap = null;
-            if (!data) { restoreTitle(a); follow(a); return; }
+            if (!open || open.anchor !== a || !open.loading) return; // closed or already left
+            if (!data) { close(); restoreTitle(a); follow(a); return; }
             show(a, data, x, y, true);
         });
     });

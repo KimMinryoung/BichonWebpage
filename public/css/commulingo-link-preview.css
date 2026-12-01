@@ -45,3 +45,9 @@
   font-size: var(--text-xs);
   text-align: end;
 }
+
+/* A tapped box waiting on its text: two thin bars (siteLoading). */
+.link-pop .link-pop-loading {
+  margin-top: 0.4rem;
+  min-width: 12rem;
+}
