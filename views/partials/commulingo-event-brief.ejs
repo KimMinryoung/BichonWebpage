@@ -19,6 +19,17 @@
             <% if (brief.orderOfBattle.length) { %>
             <details class="commu-event-oob">
                 <summary class="commu-event-oob-head"><%= ep.orderOfBattle %></summary>
+                <% if (brief.matchups.length) { %>
+                <%# By front: one row per place the two sides met, each side's
+                    formations there side by side. %>
+                <div class="commu-event-oob-fronts">
+                    <div class="commu-event-oob-row is-head"><% brief.sides.forEach(function(side) { %><div class="commu-event-oob-cell"><%= side.label %></div><% }) %></div>
+                    <% brief.matchups.forEach(function(row) { %>
+                    <% if (row.label) { %><h3 class="commu-event-oob-front"><%= row.label %></h3><% } %>
+                    <div class="commu-event-oob-row"><% row.sides.forEach(function(list) { %><div class="commu-event-oob-cell"><ul><% list.forEach(function(formation) { %><li><strong><%= formation.name %></strong><% if (formation.commander) { %> <span class="commu-event-oob-commander"><% if (formation.commander.id) { %><a class="commu-person-link" href="/commulingo/people/<%= formation.commander.id %>"><%= formation.commander.name %></a><% } else { %><%= formation.commander.name %><% } %></span><% } %><% if (formation.sector) { %><small><%= formation.sector %></small><% } %><% if (formation.units.length) { %><span class="commu-event-oob-units"><%= formation.units.join(' · ') %></span><% } %></li><% }) %></ul></div><% }) %></div>
+                    <% }) %>
+                </div>
+                <% } else { %>
                 <div class="commu-event-oob-sides">
                 <% brief.orderOfBattle.forEach(function(block) { %>
                 <section class="commu-event-oob-side">
@@ -31,6 +42,7 @@
                 </section>
                 <% }) %>
                 </div>
+                <% } %>
             </details>
             <% } %>
         </section>

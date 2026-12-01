@@ -12,10 +12,11 @@ const doc = {
         { side: 'a', commanders: ['person-a', 'unlinked'], strength: [{ kind: 'personnel', min: 1300000, approx: true, scope: t('예비대 제외', 'Without reserves') }], losses: [{ kind: 'casualties', min: 177877 }] },
         { side: 'b', commanders: ['person-b'], strength: [{ kind: 'tanks', min: 2451 }, { kind: 'personnel', min: 780000, max: 900000 }] },
     ],
+    fronts: [{ id: 'north', label: t('북면', 'North face') }],
     orderOfBattle: [{ side: 'a', formations: [
-        { name: t('중부 전선군', 'Central Front'), commander: 'person-a', sector: t('북면', 'North face'), units: [t('제13군', '13th Army')] },
+        { name: t('중부 전선군', 'Central Front'), commander: 'person-a', sector: t('북면', 'North face'), front: 'north', units: [t('제13군', '13th Army')] },
         { name: t('제9군', '9th Army'), commander: t('아무개', 'Someone') },
-    ] }],
+    ] }, { side: 'b', formations: [{ name: t('을군', 'B Army'), front: 'north' }] }],
     sections: [{ at: [1943, 7, 5] }, { kind: 'memoir' }, {}],
     plates: [{ id: 'plan', at: [1943, 7, 5], title: t('계획', 'The plan'), caption: t('두 집게', 'Two pincers'), frame: { south: 49, north: 54, west: 33, east: 39 },
         arrows: [{ variant: 'axis', planned: true, label: t('제9군', '9th Army'), points: [[52.7, 36], [51.9, 36.5]] }] }],
@@ -70,7 +71,12 @@ assert.deepEqual(brief.sides.map(side => side.label), ['갑', '을']);
 assert.deepEqual(brief.sides[0].commanders, [{ id: 'person-a', name: '갑 장군', relation: '전선군 사령관' }]);
 assert.equal(brief.sides[0].strength[0].scope, '예비대 제외');
 assert.equal(brief.hasLosses, true);
-assert.deepEqual(brief.orderOfBattle[0].formations[0], { name: '중부 전선군', commander: { id: 'person-a', name: '갑 장군', relation: '전선군 사령관' }, sector: '북면', units: ['제13군'] });
+assert.deepEqual(brief.orderOfBattle[0].formations[0], { name: '중부 전선군', commander: { id: 'person-a', name: '갑 장군', relation: '전선군 사령관' }, sector: '북면', front: 'north', units: ['제13군'] });
+// By front: who faced whom on one row; what has no front follows unlabelled.
+assert.deepEqual(brief.matchups.map(row => [row.label, row.sides.map(list => list.map(f => f.name))]),
+    [['북면', [['중부 전선군'], ['을군']]], ['', [['제9군'], []]]]);
+assert.match(problems(d => { d.orderOfBattle[0].formations[0].front = 'south'; }), /front must be one of the brief's fronts/);
+assert.match(problems(d => { d.fronts.push({ id: 'north', label: t('북', 'N') }); }), /duplicate id north/);
 assert.deepEqual(brief.orderOfBattle[0].formations[1].commander, { name: '아무개' });
 assert.equal(presentEventBrief(doc, { ...event, sides: [event.sides[0]] }, 'ko'), null);
 assert.equal(presentEventBrief(null, event, 'ko'), null);

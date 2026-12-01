@@ -8,8 +8,9 @@
 //       commanders: [personId, ...],          people linked to the event
 //       strength: [figure, ...], losses: [figure, ...] }],
 //     figuresNote?: {ko, en},                 scope or dispute of the numbers
+//     fronts?: [{ id, label: {ko, en} }, ...],   where the two sides met
 //     orderOfBattle?: [{ side, formations: [{ name: {ko, en},
-//       commander?: personId | {ko, en}, sector?: {ko, en},
+//       commander?: personId | {ko, en}, sector?: {ko, en}, front?: id,
 //       units?: [{ko, en}, ...] }] }],
 //     sections?: [{ at?: [y, m?, d?], kind?: 'memoir' }, ...],
 //     plates?: [{ id, at: [y, m?, d?], title: {ko, en}, caption?: {ko, en},
@@ -29,6 +30,10 @@
 // yet made). A standalone [[map:<id>]] paragraph of the event body places it;
 // event-map-svg.js renderPlateSvg draws it from the event's control phases,
 // so no image file is stored.
+//
+// `fronts` lays the forces out by where they fought: one row per front, each
+// side's formations with that `front` side by side, so a reader sees who
+// faced whom. Formations without a front follow in a last row.
 //
 // An event with a brief gets the war layout: narrative and map as two tabs on
 // a phone, side by side on a wide screen.
@@ -101,6 +106,17 @@ function eventBriefProblems(doc, key) {
                 ...figureProblems(figure, field === 'strength' ? STRENGTH_KINDS : LOSS_KINDS, `${at} ${field}[${j}]`)));
         });
     });
+    const frontIds = new Set();
+    if (doc.fronts !== undefined) {
+        if (!Array.isArray(doc.fronts) || !doc.fronts.length) problems.push(`${key}: fronts must be a non-empty list`);
+        else doc.fronts.forEach((front, i) => {
+            const at = `${key} fronts[${i}]`;
+            if (!front || typeof front.id !== 'string' || !ID.test(front.id)) { problems.push(`${at}: id missing or malformed`); return; }
+            if (frontIds.has(front.id)) problems.push(`${at}: duplicate id ${front.id}`);
+            frontIds.add(front.id);
+            if (!hasText(front.label)) problems.push(`${at}: label needs ko and en`);
+        });
+    }
     if (doc.orderOfBattle !== undefined) {
         if (!Array.isArray(doc.orderOfBattle) || !doc.orderOfBattle.length) problems.push(`${key}: orderOfBattle must be a non-empty list`);
         else doc.orderOfBattle.forEach((block, i) => {
@@ -115,6 +131,7 @@ function eventBriefProblems(doc, key) {
                     problems.push(`${fat}: commander is a person id or a ko/en name`);
                 }
                 if (formation.sector !== undefined && !hasText(formation.sector)) problems.push(`${fat}: sector needs ko and en`);
+                if (formation.front !== undefined && !frontIds.has(formation.front)) problems.push(`${fat}: front must be one of the brief's fronts`);
                 if (formation.units !== undefined && !(Array.isArray(formation.units) && formation.units.length && formation.units.every(hasText))) {
                     problems.push(`${fat}: units need ko and en`);
                 }
@@ -220,15 +237,27 @@ function presentEventBrief(doc, event, lang) {
                 name: localize(formation.name, lang),
                 commander,
                 sector: formation.sector ? localize(formation.sector, lang) : '',
+                front: formation.front || '',
                 units: (formation.units || []).map(unit => localize(unit, lang)),
             };
         }),
     }));
+    // The same forces by front: [{ label, sides: [[formation, ...] per side] }],
+    // the brief's sides in order; what has no front comes last, unlabelled.
+    const known = new Set((doc.fronts || []).map(front => front.id));
+    const cell = (sideId, test) => (orderOfBattle.find(block => block.id === sideId) || { formations: [] }).formations.filter(test);
+    const matchups = (doc.fronts || []).map(front => ({
+        label: localize(front.label, lang),
+        sides: sides.map(side => cell(side.id, formation => formation.front === front.id)),
+    })).filter(row => row.sides.some(list => list.length));
+    const rest = sides.map(side => cell(side.id, formation => !known.has(formation.front)));
+    if (matchups.length && rest.some(list => list.length)) matchups.push({ label: '', sides: rest });
     return {
         result: localize(doc.result, lang),
         sides,
         figuresNote: doc.figuresNote ? localize(doc.figuresNote, lang) : '',
         orderOfBattle,
+        matchups,
         hasStrength: sides.some(side => side.strength.length),
         hasLosses: sides.some(side => side.losses.length),
     };
