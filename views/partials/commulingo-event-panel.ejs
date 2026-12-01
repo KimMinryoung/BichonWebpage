@@ -38,13 +38,13 @@ var sections = p.event.bodySections || [];
                 <% } %>
                 <% if (relRows.length) { %>
                 <ol class="commu-event-relations-list">
-                    <% relRows.forEach(function(entry) { var relDepth = entry.depth ? ' style="--depth: ' + entry.depth + '"' : ''; %>
+                    <% relRows.forEach(function(entry) { var relDepth = entry.depth ? ' is-depth-' + Math.min(entry.depth, 4) : ''; %>
                     <% if (entry.kind === 'self') { %>
-                    <li class="is-current"<%- relDepth %> aria-current="page"><span class="commu-event-relations-title"><%= entry.title %></span><span class="commu-event-relations-tag"><%= en ? 'This page' : '현재 문서' %></span><span class="commu-event-relations-period"><%= entry.period %></span></li>
+                    <li class="is-current<%= relDepth %>" aria-current="page"><span class="commu-event-relations-title"><%= entry.title %></span><span class="commu-event-relations-tag"><%= en ? 'This page' : '현재 문서' %></span><span class="commu-event-relations-period"><%= entry.period %></span></li>
                     <% } else if (entry.kind === 'parent') { %>
-                    <li class="is-parent"<%- relDepth %>><a href="/commulingo/events/<%= encodeURIComponent(entry.id) %>"><span class="commu-event-relations-title"><%= entry.title %></span><span class="commu-event-relations-tag"><%= en ? 'Overview' : '상위 문서' %></span><span class="commu-event-relations-period"><%= entry.period %></span></a></li>
+                    <li class="is-parent<%= relDepth %>"><a href="/commulingo/events/<%= encodeURIComponent(entry.id) %>"><span class="commu-event-relations-title"><%= entry.title %></span><span class="commu-event-relations-tag"><%= en ? 'Overview' : '상위 문서' %></span><span class="commu-event-relations-period"><%= entry.period %></span></a></li>
                     <% } else { %>
-                    <li<%- relDepth %>><a href="/commulingo/events/<%= encodeURIComponent(entry.id) %>"><span class="commu-event-relations-title"><%= entry.title %></span><span class="commu-event-relations-period"><%= entry.period %></span></a></li>
+                    <li<% if (relDepth) { %> class="<%= relDepth.trim() %>"<% } %>><a href="/commulingo/events/<%= encodeURIComponent(entry.id) %>"><span class="commu-event-relations-title"><%= entry.title %></span><span class="commu-event-relations-period"><%= entry.period %></span></a></li>
                     <% } %>
                     <% }) %>
                 </ol>

@@ -431,6 +431,7 @@
   "is-map-pinned",
   "is-map-zoomed",
   "is-move",
+  "is-parent",
   "is-pause",
   "is-place-match",
   "is-planned",
