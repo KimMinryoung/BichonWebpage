@@ -823,3 +823,9 @@ h2 .commu-section-flags .commu-flag { height: 15px; width: auto; }
 .commu-event-relations-list [class*="is-depth-"].is-current { box-shadow: inset 4px 0 0 var(--accent-line); }
 .commu-event-relations-list .is-parent > a { font-weight: 700; }
 .commu-event-relations-list .is-parent .commu-event-relations-period { font-weight: 400; }
+/* Source markers after a sentence (event-citations.js): one superscript run
+   of bracketed numbers, link-coloured and without the dotted rule the body's
+   other links carry, so they read as references rather than words. */
+.commu-cite { font-size: .72em; line-height: 0; white-space: nowrap; margin-left: .05em; }
+.commu-cite-ref { color: var(--link); text-decoration: none; }
+.commu-cite-ref:hover { color: var(--link-hover); text-decoration: underline; }
