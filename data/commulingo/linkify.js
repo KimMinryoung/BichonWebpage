@@ -426,16 +426,47 @@ function createLinker(indexes, options = {}) {
             // treaty both link, each to its article.
             const key = kind + ':' + (kind === 'topic' ? entry.kind + ':' : '') + entry.id
                 + (entry.anchor ? '#' + entry.anchor : '');
-            if (seen.has(key)) return match;
-            seen.add(key);
+            // A list of people in a table (a cast, a roster) links every row:
+            // the table keeps its own first-mention set for people, so a name
+            // linked in the prose above still links in its row.
+            const rowSeen = kind === 'person' && context.table !== undefined && peopleTables && peopleTables.get(context.table);
+            if (rowSeen) {
+                if (rowSeen.has(key)) return match;
+                rowSeen.add(key);
+                seen.add(key);
+            } else {
+                if (seen.has(key)) return match;
+                seen.add(key);
+            }
             return '<a class="' + spec.className + '"'
                 + ' href="' + spec.href(entry)
                 + '" title="' + escapeHtml(spec.title(entry)) + '">' + match + '</a>';
         };
     }
 
+    // Tables a column of which is mostly people's names (each cell one name
+    // the person index knows): their person links ignore earlier mentions.
+    let peopleTables = null;
+    function findPeopleTables(html) {
+        const personPass = passes.find(pass => pass.kind === 'person');
+        if (!personPass || !html.includes('<table')) return null;
+        const knows = text => Boolean(personPass.byText && Object.hasOwn(personPass.byText, text))
+            || Boolean(personPass.index.byAlias && Object.hasOwn(personPass.index.byAlias, text) && personPass.index.byAlias[text]);
+        const found = new Map();
+        require('./html-fragments').tableCells(html).forEach((rows, number) => {
+            if (rows.length < 2) return;
+            const width = Math.max(...rows.map(row => row.length));
+            for (let col = 0; col < width; col++) {
+                const named = rows.filter(row => row[col] && knows(row[col])).length;
+                if (named >= 2 && named * 2 >= rows.length) { found.set(number, new Set()); return; }
+            }
+        });
+        return found.size ? found : null;
+    }
+
     function run(html, textOptions = {}) {
         let out = html;
+        peopleTables = findPeopleTables(html);
         passes.forEach(pass => {
             out = mapLinkableText(out, (text, context) => text.replace(pass.pattern || pass.index.pattern,
                 replacerFor(pass, context, textOptions.contextText && escapeHtml(textOptions.contextText))),
