@@ -40,8 +40,12 @@
 .emap-svg.is-zoomed-out .emap-frame-outline { display: inline; }
 .emap-svg.is-zoomed-far .emap-label,
 .emap-svg.is-zoomed-far .emap-geo-label.is-active { display: none; }
-.emap-lake { fill: var(--bg-surface); stroke: color-mix(in srgb, var(--border) 30%, transparent); stroke-width: .5; }
-.emap-river { fill: none; stroke: var(--bg-surface); stroke-width: 1.1; stroke-linecap: round; }
+.emap-svg { --emap-water: #3a8ad8; }
+.emap-lake { fill: color-mix(in srgb, var(--emap-water) 55%, var(--bg-surface)); stroke: var(--emap-water); stroke-width: .6; }
+.emap-river { fill: none; stroke: var(--emap-water); stroke-width: 1; stroke-linecap: round; stroke-linejoin: round; opacity: .75; }
+.emap-river.is-named { stroke-width: 2.2; opacity: 1; }
+.emap-label.is-water,
+.eplate-label.is-water { fill: color-mix(in srgb, var(--emap-water) 70%, var(--text-primary)); font-style: italic; font-weight: 700; }
 .commu-event-control,
 .commu-event-plate {
     --emap-blue: #2f6fb8; --emap-red: var(--clr-red); --emap-amber: #c7861c;

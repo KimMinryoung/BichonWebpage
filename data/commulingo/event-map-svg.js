@@ -10,6 +10,9 @@
 const { localize } = require('./localize');
 
 const BASEMAP = require('./event-basemap.json');
+// Named rivers (scripts/bake-event-rivers.js): drawn in water colour and
+// labelled, because a campaign is told by its rivers.
+const RIVERS = require('./event-rivers.json');
 
 const WIDTH = 720;
 const MIN_HEIGHT = 300;
@@ -178,6 +181,78 @@ function waterLayers(level, frame, project) {
     }
     if (riverCoords.length) parts.push(`<path class="emap-river" d="${riverCoords.join('')}"/>`);
     return parts.join('');
+}
+
+// The named rivers inside a frame: their lines as one path, and a name for
+// each river that runs far enough through the frame to be worth naming, set
+// at the middle of its longest stretch there (with two fallbacks along it for
+// a caller that finds the middle taken). Wide frames name only the great
+// rivers. minLength is in frame pixels.
+let riverBoxes = null;
+function namedRivers(frame, project, lang, minLength = 70) {
+    if (!riverBoxes) {
+        riverBoxes = RIVERS.map(river => {
+            let minX = Infinity, maxX = -Infinity, minY = Infinity, maxY = -Infinity;
+            const lines = river.lines.map(flat => {
+                const pts = [];
+                for (let i = 0; i < flat.length; i += 2) {
+                    pts.push([flat[i], flat[i + 1]]);
+                    minX = Math.min(minX, flat[i]); maxX = Math.max(maxX, flat[i]);
+                    minY = Math.min(minY, flat[i + 1]); maxY = Math.max(maxY, flat[i + 1]);
+                }
+                return pts;
+            });
+            return { river, lines, minX, maxX, minY, maxY };
+        });
+    }
+    const maxRank = frame.lonSpan > 90 ? 4 : frame.lonSpan > 40 ? 6 : 9;
+    let d = '';
+    const labels = [];
+    for (const { river, lines, minX, maxX, minY, maxY } of riverBoxes) {
+        if (river.rank > maxRank) continue;
+        if (minX > frame.x1 || maxX < frame.x0 || minY > frame.y1 || maxY < frame.y0) continue;
+        let best = null; // the longest unbroken stretch inside the frame
+        let total = 0;
+        for (const pts of lines) {
+            let run = null;
+            const close = () => {
+                if (run && (!best || run.length > best.length)) best = run;
+                run = null;
+            };
+            for (let i = 0; i < pts.length - 1; i++) {
+                const seg = clipSegment(pts[i], pts[i + 1], frame.x0, frame.x1, frame.y0, frame.y1);
+                if (!seg) { close(); continue; }
+                const a = project(seg[0][0], seg[0][1]);
+                const b = project(seg[1][0], seg[1][1]);
+                if (!run || Math.hypot(run.end[0] - a[0], run.end[1] - a[1]) > 0.5) {
+                    close();
+                    run = { points: [a], length: 0, end: a };
+                    d += `M${a[0].toFixed(1)} ${a[1].toFixed(1)}`;
+                }
+                d += `L${b[0].toFixed(1)} ${b[1].toFixed(1)}`;
+                const step = Math.hypot(b[0] - a[0], b[1] - a[1]);
+                run.length += step;
+                total += step;
+                run.points.push(b);
+                run.end = b;
+            }
+            close();
+        }
+        const text = localize({ ko: river.ko, en: river.en }, lang);
+        if (!best || total < minLength || !text) continue;
+        const at = share => {
+            let left = best.length * share;
+            for (let i = 1; i < best.points.length; i++) {
+                const a = best.points[i - 1], b = best.points[i];
+                const step = Math.hypot(b[0] - a[0], b[1] - a[1]);
+                if (left <= step) return [a[0] + (b[0] - a[0]) * (left / (step || 1)), a[1] + (b[1] - a[1]) * (left / (step || 1))];
+                left -= step;
+            }
+            return best.points[best.points.length - 1];
+        };
+        labels.push({ text, spots: [at(0.5), at(0.28), at(0.72)] });
+    }
+    return { path: d ? `<path class="emap-river is-named" d="${d}"/>` : '', labels };
 }
 
 function graticuleStep(lonSpan) {
@@ -808,7 +883,8 @@ function renderEventMapSvg(locations, lang, title, timeline, control) {
     } else {
         parts.push(`<path class="emap-land" fill-rule="evenodd" d="${land}"/>`);
     }
-    parts.push(waterLayers(level, frame, project), spots);
+    const rivers = level === 'high' ? namedRivers(frame, project, lang) : { path: '', labels: [] };
+    parts.push(waterLayers(level, frame, project), rivers.path, spots);
 
     // Faint graticule so scale reads at a glance.
     const step = graticuleStep(frame.lonSpan);
@@ -837,6 +913,19 @@ function renderEventMapSvg(locations, lang, title, timeline, control) {
         parts.push(`<text class="emap-label is-geo" x="${x.toFixed(1)}" y="${y.toFixed(1)}" text-anchor="middle">${esc(text)}</text>`);
         const w = text.length * 11.5;
         avoid.push({ x0: x - w / 2, x1: x + w / 2, y0: y - 11, y1: y + 4 });
+    }
+
+    // River names, beside the river at the middle of its run through the
+    // frame (or a third of the way along when that would sit on another).
+    for (const river of rivers.labels) {
+        const w = Array.from(river.text).reduce((sum, ch) => sum + (ch.charCodeAt(0) > 0x2e80 ? 13 : 7), 0);
+        const free = b => avoid.every(o => Math.min(o.x1, b.x1) <= Math.max(o.x0, b.x0) || Math.min(o.y1, b.y1) <= Math.max(o.y0, b.y0));
+        const boxes = river.spots.map(([x, y]) => ({ x, y, b: { x0: x + 5, x1: x + 5 + w, y0: y - 15, y1: y + 2 } }))
+            .filter(spot => spot.b.x0 > 2 && spot.b.x1 < frame.width - 2 && spot.b.y0 > 2 && spot.b.y1 < frame.height - 2);
+        const pick = boxes.find(spot => free(spot.b));
+        if (!pick) continue;
+        parts.push(`<text class="emap-label is-water" x="${(pick.x + 5).toFixed(1)}" y="${(pick.y - 3).toFixed(1)}">${esc(river.text)}</text>`);
+        avoid.push(pick.b);
     }
 
     // Markers, then their labels. Each label picks a spot on a ring round
@@ -1042,7 +1131,8 @@ function renderPlateSvg(locations, lang, control, plate, key) {
     } else {
         parts.push(`<path class="emap-land" fill-rule="evenodd" d="${land}"/>`);
     }
-    parts.push(waterLayers('high', frame, project));
+    const rivers = namedRivers(frame, project, lang, 50);
+    parts.push(waterLayers('high', frame, project), rivers.path);
     const textWidth = text => Array.from(text).reduce((sum, ch) => sum + (ch.charCodeAt(0) > 0x2e80 ? 14 : 7.5), 0);
     // Arrows under the place names, so a name is never cut by a shaft.
     const tags = [];
@@ -1101,6 +1191,16 @@ function renderPlateSvg(locations, lang, control, plate, key) {
         }
         boxes.push(pick.box);
         names.push(`<text class="eplate-label is-move" x="${pick.x.toFixed(1)}" y="${pick.y.toFixed(1)}" text-anchor="middle">${esc(tag.text)}</text>`);
+    }
+    // The rivers the decision turns on come before the lesser places.
+    for (const river of rivers.labels) {
+        const w = textWidth(river.text);
+        const pick = river.spots.map(([x, y]) => ({ x: x + 5, y: y - 3, box: { x0: x + 5, x1: x + 5 + w, y0: y - 16, y1: y + 1 } }))
+            .filter(spot => spot.box.x0 > 3 && spot.box.x1 < frame.width - 3 && spot.box.y0 > 3 && spot.box.y1 < frame.height - 3)
+            .find(spot => free(spot.box));
+        if (!pick) continue;
+        boxes.push(pick.box);
+        names.push(`<text class="eplate-label is-water" x="${pick.x.toFixed(1)}" y="${pick.y.toFixed(1)}">${esc(river.text)}</text>`);
     }
     places.filter(place => !place.main).forEach(namePlace);
     parts.push(...names);

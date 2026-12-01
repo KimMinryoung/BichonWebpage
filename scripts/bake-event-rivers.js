@@ -1,0 +1,103 @@
+#!/usr/bin/env node
+// Bake the named rivers of the event map.
+//
+// The base map (bake-event-basemap.js) carries the 50m river lines without
+// names. A campaign is told by its rivers (the Vistula, the Oder, the
+// Dnieper), so the rivers a reader meets in the prose are drawn in water
+// colour and named on the map. Lines come from Natural Earth's 10m river
+// centrelines (public domain) for the rivers listed in NAMES below; a few
+// rivers the war articles need and Natural Earth lacks are sketched by hand
+// in EXTRA (a handful of points each, good for a regional map only).
+//
+// Usage:
+//   node scripts/bake-event-rivers.js <ne_10m_rivers_lake_centerlines.geojson>
+// Source: https://raw.githubusercontent.com/nvkelso/natural-earth-vector/master/geojson/ne_10m_rivers_lake_centerlines.geojson
+//
+// Output data/commulingo/event-rivers.json (tracked in git):
+//   [{ "ko", "en", "rank", "lines": [[lng, lat, lng, lat, ...], ...] }]
+// rank is Natural Earth's scalerank (smaller = larger river; hand-drawn
+// rivers get 9); coordinates are rounded to 2 decimals.
+
+const fs = require('fs');
+const path = require('path');
+
+// Natural Earth name (name_en or name) → [Korean, English].
+const NAMES = {
+    Danube: ['도나우강', 'Danube'], Volga: ['볼가강', 'Volga'], Dnieper: ['드네프르강', 'Dnieper'], Dnepre: ['드네프르강', 'Dnieper'],
+    Oder: ['오데르강', 'Oder'], Elbe: ['엘베강', 'Elbe'], Vistula: ['비스와강', 'Vistula'], Neva: ['네바강', 'Neva'],
+    Svir: ['스비리강', 'Svir'], 'Svir’': ['스비리강', 'Svir'], 'Zapadnaya Dvina': ['서드비나강', 'Western Dvina'],
+    Dniester: ['드네스트르강', 'Dniester'], Don: ['돈강', 'Don'], Tisza: ['티서강', 'Tisza'], Tisa: ['티서강', 'Tisza'],
+    Narva: ['나르바강', 'Narva'], Pripyat: ['프리퍄티강', 'Pripyat'], Donets: ['도네츠강', 'Donets'], Oka: ['오카강', 'Oka'],
+    Desna: ['데스나강', 'Desna'], Prut: ['프루트강', 'Prut'], Kuban: ['쿠반강', 'Kuban'], Nemunas: ['네만강', 'Neman'],
+    'Southern Bug': ['남부크강', 'Southern Bug'], Warta: ['바르타강', 'Warta'], Bug: ['부크강', 'Bug'], Seym: ['세임강', 'Seim'],
+    Volkhov: ['볼호프강', 'Volkhov'], Khopr: ['호표르강', 'Khopyor'], Sava: ['사바강', 'Sava'], Drava: ['드라바강', 'Drava'],
+    Drau: ['드라바강', 'Drava'], Kama: ['카마강', 'Kama'], Morava: ['모라바강', 'Morava'], Vltava: ['블타바강', 'Vltava'],
+    Olt: ['올트강', 'Olt'], Mures: ['무레슈강', 'Mures'], Kura: ['쿠라강', 'Kura'], Velikaya: ['벨리카야강', 'Velikaya'],
+    Msta: ['므스타강', 'Msta'], Rhine: ['라인강', 'Rhine'], Seine: ['센강', 'Seine'], Loire: ['루아르강', 'Loire'],
+    Ebro: ['에브로강', 'Ebro'], Po: ['포강', 'Po'], Ural: ['우랄강', 'Ural'], Terek: ['테레크강', 'Terek'],
+    Amur: ['아무르강', 'Amur'], Yalu: ['압록강', 'Yalu'], Tumen: ['두만강', 'Tumen'], Yangtze: ['양쯔강', 'Yangtze'],
+    'Chang Jiang': ['양쯔강', 'Yangtze'], 'Huang He': ['황허강', 'Yellow River'], Mekong: ['메콩강', 'Mekong'],
+    Songhua: ['쑹화강', 'Songhua'], Irtysh: ['이르티시강', 'Irtysh'], Ob: ['오비강', 'Ob'], Yenisey: ['예니세이강', 'Yenisei'],
+    Lena: ['레나강', 'Lena'], Angara: ['안가라강', 'Angara'], Tigris: ['티그리스강', 'Tigris'], Euphrates: ['유프라테스강', 'Euphrates'],
+    Nile: ['나일강', 'Nile'],
+};
+
+// Rivers Natural Earth's 10m set lacks, sketched from their towns: [lat, lng].
+const EXTRA = [
+    { ko: '나이세강', en: 'Neisse', line: [[50.9, 14.82], [51.15, 14.99], [51.5, 14.73], [51.95, 14.72], [52.07, 14.76]] },
+    { ko: '필리차강', en: 'Pilica', line: [[50.7, 19.75], [51.1, 19.9], [51.4, 20.0], [51.62, 20.6], [51.86, 21.28]] },
+    { ko: '나레프강', en: 'Narew', line: [[53.1, 23.2], [53.18, 22.07], [52.9, 21.5], [52.6, 21.1], [52.44, 20.68]] },
+    { ko: '산강', en: 'San', line: [[49.45, 22.35], [49.78, 22.77], [50.1, 22.5], [50.4, 22.3], [50.73, 21.85]] },
+    { ko: '베레지나강', en: 'Berezina', line: [[54.9, 28.4], [54.23, 28.5], [53.6, 28.9], [53.15, 29.23], [52.55, 30.2]] },
+    { ko: '소시강', en: 'Sozh', line: [[54.2, 31.9], [53.7, 31.72], [53.1, 31.0], [52.43, 31.0], [51.95, 30.8]] },
+    { ko: '테레크강', en: 'Terek', line: [[42.7, 44.6], [43.03, 44.68], [43.74, 44.65], [43.65, 45.6], [43.6, 46.6], [43.8, 47.4]] },
+    { ko: '미우스강', en: 'Mius', line: [[48.1, 38.75], [47.75, 38.85], [47.4, 38.65], [47.2, 38.6]] },
+    { ko: '몰로치나야강', en: 'Molochnaya', line: [[47.35, 35.65], [47.1, 35.5], [46.85, 35.37], [46.55, 35.3]] },
+    { ko: '루가강', en: 'Luga', line: [[58.65, 30.6], [58.73, 29.85], [59.1, 29.2], [59.38, 28.6], [59.67, 28.3]] },
+];
+
+const [, , source] = process.argv;
+if (!source) {
+    console.error('usage: node scripts/bake-event-rivers.js <ne_10m_rivers_lake_centerlines.geojson>');
+    process.exit(1);
+}
+const round = n => Math.round(n * 100) / 100;
+const flatten = coords => {
+    const flat = [];
+    let px = null;
+    let py = null;
+    for (const [lng, lat] of coords) {
+        const x = round(lng);
+        const y = round(lat);
+        if (x === px && y === py) continue;
+        flat.push(x, y);
+        px = x; py = y;
+    }
+    return flat;
+};
+const byName = new Map();
+for (const feature of JSON.parse(fs.readFileSync(source, 'utf8')).features) {
+    const props = feature.properties || {};
+    const pair = NAMES[props.name_en] || NAMES[props.name];
+    if (!pair || !feature.geometry) continue;
+    const key = pair[1];
+    const river = byName.get(key) || { ko: pair[0], en: pair[1], rank: props.scalerank, lines: [] };
+    river.rank = Math.min(river.rank, props.scalerank);
+    const lines = feature.geometry.type === 'LineString' ? [feature.geometry.coordinates] : feature.geometry.coordinates;
+    for (const line of lines) {
+        const flat = flatten(line);
+        if (flat.length >= 4) river.lines.push(flat);
+    }
+    byName.set(key, river);
+}
+for (const extra of EXTRA) {
+    if (byName.has(extra.en)) continue;
+    byName.set(extra.en, { ko: extra.ko, en: extra.en, rank: 9, lines: [flatten(extra.line.map(([lat, lng]) => [lng, lat]))] });
+}
+const rivers = [...byName.values()].sort((a, b) => a.rank - b.rank || a.en.localeCompare(b.en));
+const out = path.join(__dirname, '..', 'data', 'commulingo', 'event-rivers.json');
+const tmp = `${out}.tmp`;
+fs.writeFileSync(tmp, JSON.stringify(rivers));
+fs.renameSync(tmp, out);
+console.log(`${rivers.length} rivers, ${rivers.reduce((n, r) => n + r.lines.length, 0)} lines, ${Math.round(fs.statSync(out).size / 1024)} KB`);
+console.log(rivers.map(r => r.ko).join(' '));

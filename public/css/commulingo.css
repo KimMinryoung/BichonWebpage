@@ -4838,8 +4838,15 @@ a.commu-person-role-tag:hover {
 .emap-frame-outline { display: none; fill: none; stroke: color-mix(in srgb, var(--text-muted) 70%, transparent); stroke-width: 1; stroke-dasharray: 4 3; vector-effect: non-scaling-stroke; }
 .emap-svg.is-zoomed-out .emap-frame-outline { display: inline; }
 .emap-svg.is-zoomed-far .emap-label, .emap-svg.is-zoomed-far .emap-geo-label.is-active { display: none; }
-.emap-lake { fill: var(--bg-surface); stroke: color-mix(in srgb, var(--border) 30%, transparent); stroke-width: .5; }
-.emap-river { fill: none; stroke: var(--bg-surface); stroke-width: 1.1; stroke-linecap: round; }
+/* Inland water in water colour: one blue that reads over either side's
+   tone in both themes. Named rivers (event-rivers.json) are drawn heavier
+   and carry their names. */
+.emap-svg { --emap-water: #3a8ad8; }
+.emap-lake { fill: color-mix(in srgb, var(--emap-water) 55%, var(--bg-surface)); stroke: var(--emap-water); stroke-width: .6; }
+.emap-river { fill: none; stroke: var(--emap-water); stroke-width: 1; stroke-linecap: round; stroke-linejoin: round; opacity: .75; }
+.emap-river.is-named { stroke-width: 2.2; opacity: 1; }
+.emap-label.is-water,
+.eplate-label.is-water { fill: color-mix(in srgb, var(--emap-water) 70%, var(--text-primary)); font-style: italic; font-weight: 700; }
 /* Territorial control (event-control.js): translucent side tones over the
    land, one dated layer shown at a time. The hues are map colours, not UI
    states; each event's legend below the map names what a tone means. */
