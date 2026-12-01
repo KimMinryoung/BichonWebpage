@@ -32,9 +32,9 @@ const FEATURE_FILES = {
     event: [
         // The term page carries the paired event's panel, so it loads this sheet too.
         /^views\/public\/commulingo-(?:event|term)\.ejs$/,
-        /^views\/partials\/commulingo-(?:event-panel|term-panel|pair-tabs|doc-excerpts)\.ejs$/,
-        /^public\/js\/commulingo-(?:event-map|event-timeline|doc-excerpts|pair-tabs)\.js$/,
-        /^data\/commulingo\/event-map-svg\.js$/,
+        /^views\/partials\/commulingo-(?:event-panel|event-narrative|event-mapdock|event-timeline-rows|event-war|event-brief|term-panel|pair-tabs|doc-excerpts)\.ejs$/,
+        /^public\/js\/commulingo-(?:event-map|event-war|event-timeline|doc-excerpts|pair-tabs)\.js$/,
+        /^data\/commulingo\/event-(?:map-svg|presentation)\.js$/,
     ],
     world: [
         /^views\/public\/commulingo-(?:map|country|internationalist)\.ejs$/,

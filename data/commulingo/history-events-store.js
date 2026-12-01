@@ -1,3 +1,4 @@
+const fs = require('fs');
 const path = require('path');
 const { readSnapshot } = require('./read-snapshot');
 const { personLinksOf } = require('./page-person-links');
@@ -138,8 +139,41 @@ const store = createDictionarySnapshotStore({
     emptyFallback: [],
 });
 
+// Drafts for the dev preview: with COMMULINGO_PREVIEW_DIR set, the fields of
+// <dir>/events/<event id>.json replace the stored ones, so a rewritten body
+// can be read on the page before it is written to the database (data
+// documents have the same under <dir>/documents, data-documents.js).
+// Production never sets the variable. Applied to what the store hands out,
+// never to the snapshot it saves (data/ is shared with production).
+let previewDrafts = null; // { events, stamp, result }: redone when the snapshot or a draft file changes
+function withPreviewDrafts(events) {
+    const dir = process.env.COMMULINGO_PREVIEW_DIR;
+    if (!dir || !Array.isArray(events)) return events;
+    let files = [];
+    try {
+        const folder = path.join(dir, 'events');
+        files = fs.readdirSync(folder).filter(name => name.endsWith('.json'))
+            .map(name => ({ id: name.slice(0, -5), file: path.join(folder, name) }));
+    } catch (err) {
+        return events;
+    }
+    const stamp = files.map(({ file }) => `${file}:${fs.statSync(file).mtimeMs}`).join('|');
+    if (!previewDrafts || previewDrafts.events !== events || previewDrafts.stamp !== stamp) {
+        const drafts = new Map();
+        files.forEach(({ id, file }) => {
+            try {
+                drafts.set(id, JSON.parse(fs.readFileSync(file, 'utf8')));
+            } catch (err) {
+                console.error('commulingo event preview draft:', id, err.message);
+            }
+        });
+        previewDrafts = { events, stamp, result: events.map(event => (drafts.has(event.id) ? { ...event, ...drafts.get(event.id) } : event)) };
+    }
+    return previewDrafts.result;
+}
+
 async function loadCommuLingoHistoryEvents(options = {}) {
-    return (await store.load(options)).data;
+    return withPreviewDrafts((await store.load(options)).data);
 }
 
 // Events are listed by date everywhere (the dictionary list, prev/next on an

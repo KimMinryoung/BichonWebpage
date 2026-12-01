@@ -2131,8 +2131,6 @@ a.commu-person-role-tag:hover {
     .commu-account { padding: .7rem 0 0; margin-top: .7rem; border-left: 0; border-top: 1px solid var(--border); }
     .commu-account:first-child { padding-top: 0; margin-top: 0; border-top: 0; }
 }
-.commu-section-flags { display: inline-flex; gap: .3rem; margin-right: .55rem; vertical-align: -2px; }
-h2 .commu-section-flags .commu-flag { height: 15px; width: auto; }
 .commu-person-event-links em { display: block; color: var(--link); font-style: normal; font-weight: 700; font-size: var(--text-base); }
 .commu-person-event-links { list-style: none; padding: 0; margin: 0; }
 .commu-person-event-links li + li { margin-top: .6rem; }

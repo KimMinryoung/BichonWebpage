@@ -6,7 +6,7 @@ const { getReportsForEvent } = require('../../services/report-mentions');
 const { getLinkIndexes, createLinker } = require('./linkify');
 const { createPersonPageResolver, pagePeriod } = require('./person-page-links');
 const { renderEventMapSvg, timelineGeos, numberedGeos, isCityScale } = require('./event-map-svg');
-const { loadEventControl, phaseIndexForPeriod, presentEventControl } = require('./event-control');
+const { loadEventControl, phaseIndexForPeriod, phaseIndexForPoint, presentEventControl } = require('./event-control');
 const { formatPeriod } = require('./career-period');
 const { expandIndicators, indicatorsRef } = require('./indicators');
 const { eventRelationsFor } = require('./event-relations');
@@ -17,6 +17,7 @@ const { renderMarkdown } = require('../../utils/markdown');
 const { genealogyLinksFor } = require('./genealogy-links');
 const { placeEventDocExcerpts } = require('./event-doc-excerpts');
 const { loadEventAccounts, placeEventAccounts } = require('./event-accounts');
+const { loadEventBrief, presentEventBrief, briefSections } = require('./event-brief');
 
 // Both scans below walk every glossary term; they are pure functions of the
 // terms snapshot, so cache per snapshot instead of re-scanning per request.
@@ -168,6 +169,34 @@ function presentEvent(raw, lang) {
     };
 }
 
+// The war layout's body: each `<h2 id="body-N">` part becomes a block of its
+// own. A part with a map date carries the phase and a 「지도」 button (the
+// client moves the map there, commulingo-event-war.js); a memoir part is a
+// folded <details> whose heading row opens it; a list straight under the
+// heading is the part's key points.
+function wrapWarSections(bodyHtml, sections, lang) {
+    const en = lang === 'en';
+    const chunks = bodyHtml.split(/(?=<h2 id="body-\d+">)/);
+    const lead = /^<h2 id="body-\d+">/.test(chunks[0]) ? '' : chunks.shift();
+    return lead + chunks.map((chunk, i) => {
+        const section = sections[i] || {};
+        const end = chunk.indexOf('</h2>') + '</h2>'.length;
+        const heading = chunk.slice(0, end);
+        const rest = chunk.slice(end).replace(/^\s*<ul>/, '<ul class="commu-event-sec-points">');
+        const phase = section.phase === undefined ? '' : ` data-control-phase="${section.phase}"`;
+        if (section.kind === 'memoir') {
+            const tag = `<span class="commu-event-sec-tag">${en ? 'Memoir' : '회고'}</span>`;
+            return `<details class="commu-event-sec is-memoir" data-sec="${section.id}"${phase}>`
+                + `<summary class="commu-event-sec-head">${heading}${tag}</summary>${rest}`
+                + `<button type="button" class="commu-event-sec-fold" data-sec-fold hidden>${en ? 'Fold' : '접기'}</button></details>`;
+        }
+        const button = phase
+            ? `<button type="button" class="commu-event-sec-map" data-sec-map hidden>${en ? 'Map' : '지도'}</button>` : '';
+        return `<section class="commu-event-sec" data-sec="${section.id}"${phase}>`
+            + `<div class="commu-event-sec-head">${heading}${button}</div>${rest}</section>`;
+    }).join('');
+}
+
 // Pure half of the event panel (presented event with linkified prose +
 // prev/next neighbors): a function of the events snapshot, the terms snapshot
 // (same-subject exclusion), the data documents (map phases) and the link
@@ -198,8 +227,9 @@ async function buildEventPanel(eventId, lang) {
     }
     const control = loadEventControl(eventId);
     const accounts = loadEventAccounts(eventId);
+    const brief = loadEventBrief(eventId);
     let pure = memo.byId.get(eventId);
-    if (pure && (pure.control !== control || pure.accounts !== accounts)) pure = null;
+    if (pure && (pure.control !== control || pure.accounts !== accounts || pure.brief !== brief)) pure = null;
     if (!pure) {
         const index = events.findIndex(event => event.id === eventId);
         if (index === -1) return null; // unknown ids stay uncached — crawler noise must not grow the map
@@ -307,12 +337,27 @@ async function buildEventPanel(eventId, lang) {
         event.mapSvg = map ? map.svg : '';
         event.control = map && control ? presentEventControl(control, lang) : null;
         event.hasCampaign = Boolean(event.mapSvg) && geoNums.size > 0;
+        // A battle brief (event-brief.js) heads the page with the sides'
+        // commanders and numbers, and with a map turns the page into the war
+        // layout: the body's parts know the map date they belong to, and a
+        // part retold from one memoir folds.
+        event.brief = presentEventBrief(brief, events[index], lang);
+        event.war = Boolean(event.brief && event.mapSvg && event.bodySections.length);
+        if (event.war) {
+            const parts = briefSections(brief, event.bodySections.length) || [];
+            event.bodySections = event.bodySections.map((section, i) => {
+                const part = parts[i] || {};
+                const phase = control && part.at ? phaseIndexForPoint(control.phases, part.at) : null;
+                return { ...section, kind: part.kind || '', ...(phase === null ? {} : { phase }) };
+            });
+            event.bodyHtml = wrapWarSections(event.bodyHtml, event.bodySections, lang);
+        }
         const neighbor = offset => {
             const item = events[index + offset];
             return item ? { id: item.id, period: item.period, title: localize(item.title, lang) } : null;
         };
         event.relatedEvents = eventRelationsFor(events, eventId, lang);
-        pure = { event, prevEvent: neighbor(-1), nextEvent: neighbor(1), control, accounts };
+        pure = { event, prevEvent: neighbor(-1), nextEvent: neighbor(1), control, accounts, brief };
         memo.byId.set(eventId, pure);
     }
     let relatedReports = [];

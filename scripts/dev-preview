@@ -14,6 +14,9 @@
 #   DEV_PREVIEW_TTL=4h
 #   DEV_TAILSCALE_IFACE=tailscale0
 #   DEV_CONTAINER_NAME=leninbot-frontend-dev
+#   COMMULINGO_PREVIEW_DIR=   (a path under /app with drafts shown only here:
+#                             events/<event id>.json and documents/<key>.json;
+#                             see data/commulingo/history-events-store.js)
 
 set -euo pipefail
 
@@ -80,6 +83,7 @@ start_container() {
         -e ASSET_VERSION=dev \
         -e REPORT_RENDER_CACHE_PATH=/app/data/cache/report-renders.dev.json \
         -e COMMULINGO_DRILLS_CACHE_PATH=/app/data/cache/drills.dev.json \
+        ${COMMULINGO_PREVIEW_DIR:+-e "COMMULINGO_PREVIEW_DIR=$COMMULINGO_PREVIEW_DIR"} \
         -v "$FRONTEND_DIR:/app" \
         --mount type=tmpfs,destination=/app/node_modules \
         "$IMAGE_NAME" \

@@ -69,6 +69,11 @@ const VALIDATORS = [
         const problems = require('./event-accounts').eventAccountsProblems(c, key);
         if (problems.length) throw badRequest(problems.slice(0, 20).join('\n'));
     }],
+    // Battle briefs behind the war layout of an event page (event-brief.js).
+    [/^event-brief\//, (c, key) => {
+        const problems = require('./event-brief').eventBriefProblems(c, key);
+        if (problems.length) throw badRequest(problems.slice(0, 20).join('\n'));
+    }],
     [/^genealogy\//, (c, key) => {
         if (c.id !== key.slice('genealogy/'.length)) throw badRequest(`${key}: chart id must match the key`);
         if (!Array.isArray(c.columns) || !c.columns.length || !Array.isArray(c.nodes) || !c.nodes.length
@@ -192,7 +197,34 @@ function documents() {
     return memory.size ? memory : loadSeed();
 }
 
+// Drafts for the dev preview: with COMMULINGO_PREVIEW_DIR set,
+// <dir>/documents/<key>.json stands in for the stored document (validated
+// like a write), so a new document can be seen on a page before it is in the
+// database. Production never sets the variable. The parsed draft is kept
+// until the file changes: callers compare documents by identity.
+const previewDocs = new Map(); // key -> { mtimeMs, content }
+function previewDocument(key) {
+    const dir = process.env.COMMULINGO_PREVIEW_DIR;
+    if (!dir || !KEY.test(key)) return undefined;
+    try {
+        const file = path.join(dir, 'documents', `${key}.json`);
+        if (!fs.existsSync(file)) return undefined;
+        const { mtimeMs } = fs.statSync(file);
+        const kept = previewDocs.get(key);
+        if (kept && kept.mtimeMs === mtimeMs) return kept.content;
+        const content = JSON.parse(fs.readFileSync(file, 'utf8'));
+        validateDataDocument(key, content);
+        previewDocs.set(key, { mtimeMs, content });
+        return content;
+    } catch (err) {
+        console.error('commulingo data document preview draft:', key, err.message);
+        return undefined;
+    }
+}
+
 function getDataDocument(key) {
+    const draft = previewDocument(key);
+    if (draft !== undefined) return draft;
     const entry = documents().get(key);
     return entry ? entry.content : null;
 }

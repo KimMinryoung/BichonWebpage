@@ -1,0 +1,125 @@
+// War layout of an event page (partials/commulingo-event-war.ejs): the
+// narrative and the map with its timeline.
+//
+// Phones show one at a time behind two tabs, each keeping its own scroll
+// position, and a part's 「지도」 button opens the map tab at that part's date.
+// Wide screens show both, the map pinned beside the text, and the map follows
+// the part being read. Memoir parts are folded <details>; a link to one opens it.
+(function () {
+    'use strict';
+    var war = document.querySelector('[data-war]');
+    if (!war) return;
+    var tabRow = war.querySelector('[data-war-tabs]');
+    var tabs = Array.prototype.slice.call(war.querySelectorAll('[data-war-tab]'));
+    var wide = window.matchMedia('(min-width: 1000px)');
+    var crumb = document.querySelector('.commu-crumb');
+    var current = 'text';
+    var kept = { text: null, map: null };
+
+    function crumbHeight() {
+        return crumb && getComputedStyle(crumb).position === 'sticky' ? crumb.getBoundingClientRect().height : 0;
+    }
+    function fitTop() { war.style.setProperty('--war-top', crumbHeight() + 'px'); }
+    fitTop();
+    window.addEventListener('resize', fitTop);
+
+    function top() { return war.getBoundingClientRect().top + window.scrollY - crumbHeight(); }
+
+    // `at` is where the page should stand afterwards: a number, or nothing for
+    // where the reader left that tab (its top on a first visit).
+    function select(name, at) {
+        if (name !== current) {
+            kept[current] = window.scrollY;
+            current = name;
+            war.setAttribute('data-tab', name);
+            tabs.forEach(function (tab) {
+                var on = tab.getAttribute('data-war-tab') === name;
+                tab.setAttribute('aria-selected', on ? 'true' : 'false');
+                tab.classList.toggle('is-active', on);
+            });
+            // The map was laid out while hidden; let it measure itself again.
+            window.dispatchEvent(new Event('resize'));
+        }
+        if (wide.matches) return;
+        if (at === undefined) at = kept[name] === null || kept[name] < top() ? top() : kept[name];
+        window.scrollTo(0, at);
+    }
+
+    war.setAttribute('data-tab', current);
+    tabRow.hidden = false;
+    tabs.forEach(function (tab) {
+        tab.addEventListener('click', function () { select(tab.getAttribute('data-war-tab')); });
+    });
+
+    function showPhase(index) {
+        document.dispatchEvent(new CustomEvent('commu-event-phase', { detail: { phase: index } }));
+    }
+    function phaseOf(part) {
+        var value = part.getAttribute('data-control-phase');
+        return value === null ? null : parseInt(value, 10);
+    }
+
+    var parts = Array.prototype.slice.call(war.querySelectorAll('.commu-event-sec'));
+    parts.forEach(function (part) {
+        var button = part.querySelector('[data-sec-map]');
+        if (button) {
+            button.hidden = false;
+            button.addEventListener('click', function () {
+                showPhase(phaseOf(part));
+                select('map', top());
+            });
+        }
+        var fold = part.querySelector('[data-sec-fold]');
+        if (fold) {
+            fold.hidden = false;
+            fold.addEventListener('click', function () {
+                part.open = false;
+                part.scrollIntoView({ block: 'start' });
+            });
+        }
+    });
+
+    // Wide screens: the map shows the date of the part under the reader's eye
+    // (the last one whose heading has passed the upper third). It moves only
+    // when that part changes, so the slider stays the reader's between parts.
+    var dated = parts.filter(function (part) { return phaseOf(part) !== null; });
+    var reading = null;
+    var queued = false;
+    function follow() {
+        queued = false;
+        if (!wide.matches || !dated.length) return;
+        var line = window.innerHeight / 3;
+        var found = null;
+        dated.forEach(function (part) {
+            if (part.getBoundingClientRect().top <= line) found = part;
+        });
+        if (found === reading) return;
+        reading = found;
+        if (found) showPhase(phaseOf(found));
+    }
+    window.addEventListener('scroll', function () {
+        if (queued) return;
+        queued = true;
+        requestAnimationFrame(follow);
+    }, { passive: true });
+    document.addEventListener('commu-event-map-ready', follow);
+
+    // A link into the page (contents list, shared URL): open the folded part
+    // that holds the target and bring its tab forward.
+    function reveal() {
+        var id = decodeURIComponent(location.hash.slice(1));
+        var target = id && document.getElementById(id);
+        if (!target || !war.contains(target)) return;
+        var folded = target.closest('details.commu-event-sec');
+        if (folded) folded.open = true;
+        var panel = target.closest('[data-war-panel]');
+        if (!panel) return;
+        var name = panel.getAttribute('data-war-panel');
+        if (name !== current) {
+            select(name, 0);
+        }
+        target.scrollIntoView({ block: 'start' });
+    }
+    window.addEventListener('hashchange', reveal);
+    if (location.hash) reveal();
+})();

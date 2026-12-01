@@ -43,7 +43,7 @@
 | 사건 진영(sides) | [진영 구조·배정 기준](commulingo-event-sides-20260929.md) |
 | 용어 편집·파이프라인 | [근거·revision·검토와 private RPC](commulingo-term-editorial.md) |
 | 자동 링크 중의성 | [데이터 수정·재발 방안](commulingo-link-ambiguity.md) |
-| 세계지도·국가 허브·사건 지도 세력 범위 | [지도·국가·사건 연결](commulingo-world-map.md) |
+| 세계지도·국가 허브·사건 지도 세력 범위·전쟁 사건 화면(전투 개요, 서술/지도 탭) | [지도·국가·사건 연결](commulingo-world-map.md) |
 | 참고 문헌 안 검색 | [구조·정규화 계약](commulingo-doc-search.md) |
 | 참고 문헌 서지 구조화 | [칸 정의·단계·남은 rights 정리](commulingo-doc-bibliography.md) |
 | 참고 문헌 저장·렌더링 개선 | [구조 검사·outline·남은 rights 정리](commulingo-docs-structure-todo.md) |

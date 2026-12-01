@@ -15,6 +15,8 @@
    one, the timeline IS the page and has to stay at the top. */
 var sections = p.event.bodySections || [];
 %>
+        <% var ep = strings.commuLingoViews.eventPanel; %>
+        <% if (p.event.brief) { %><%- include('commulingo-event-brief', { p: p, ep: ep }) %><% } %>
         <% if (p.event.relatedEvents && p.event.relatedEvents.length) {
             /* Parent, children and siblings share the event's period; hand-picked
                related ids may come from any era, so they get their own heading. */
@@ -58,92 +60,30 @@ var sections = p.event.bodySections || [];
         </nav>
         <% } %>
         <% } %>
-        <% if (sections.length >= 3) { %>
-        <nav class="commu-event-toc" aria-label="<%= strings.commuLingoViews.eventPanel.contents %>">
-            <details open>
-            <summary class="commu-event-toc-head"><%= strings.commuLingoViews.eventPanel.contents %> <span class="commu-event-toc-count"><%= sections.length + 3 %></span></summary>
-            <ol role="list">
-                <% sections.forEach(function(section) { %>
-                <li><a href="#<%= section.id %>"><span class="commu-event-toc-label"><%- section.flagsHtml || '' %><%= section.label %></span></a></li>
-                <% }) %>
-                <li><a href="#event-outcome"><span class="commu-event-toc-label"><%= strings.commuLingoViews.eventPanel.consequences %></span></a></li>
-                <li><a href="#event-timeline"><span class="commu-event-toc-label"><%= p.event.mapSvg ? (strings.commuLingoViews.eventPanel.timelineMap) : (strings.commuLingoViews.eventPanel.timeline) %></span></a></li>
-                <li><a href="#event-people"><span class="commu-event-toc-label"><%= strings.commuLingoViews.eventPanel.relatedPeople %></span></a></li>
-            </ol>
-            </details>
-        </nav>
-        <% } %>
-        <% if (p.event.bodyHtml) { %>
-        <section class="commu-person-detail-section commu-event-body" aria-label="<%= strings.commuLingoViews.eventPanel.inDepth %>">
-            <div class="commu-person-markdown">
-                <% if (p.event.docExcerptPlacement) { %>
-                <% p.event.docExcerptPlacement.parts.forEach(function(part) { %>
-                <% if (part.excerpt) { %>
-                <%- include('commulingo-doc-excerpts', { excerpts: [part.excerpt], idPrefix: 'event-excerpt', startIndex: part.index, inline: true }) %>
-                <% } else { %><%- part.html %><% } %>
-                <% }) %>
-                <% } else { %><%- p.event.bodyHtml %><% } %>
-            </div>
-        </section>
-        <section class="commu-person-detail-section commu-event-outcome" aria-labelledby="event-outcome"><h2 id="event-outcome"><%= strings.commuLingoViews.eventPanel.consequences %></h2><p><%- p.event.outcomeHtml %></p></section>
-        <% } %>
+        <% if (p.event.war) { %>
+        <%- include('commulingo-event-war', { p: p, sections: sections, ep: ep }) %>
+        <% } else { %>
+        <%- include('commulingo-event-narrative', { p: p, sections: sections }) %>
         <section class="commu-person-detail-section commu-section-wide commu-event-timeline<%= p.event.mapSvg ? ' has-mapdock' : '' %>" aria-labelledby="event-timeline">
             <div class="commu-event-timeline-header">
                 <h2 id="event-timeline"><%= p.event.mapSvg ? (strings.commuLingoViews.eventPanel.timelineMap) : (strings.commuLingoViews.eventPanel.timeline) %></h2>
             </div>
-            <% if (p.event.mapSvg) { var ep = strings.commuLingoViews.eventPanel; %>
+            <% if (p.event.mapSvg) { %>
             <%# The map stays in view beside (wide screens) or above (phones) the
                 timeline while the list scrolls, so a row a reader taps shows on
                 the map without scrolling back. commulingo-event-map.js wires the
                 fold button. %>
             <div class="commu-event-tl-body">
-            <div class="commu-event-mapdock" data-mapdock>
-                <%# Folding is for phones (hidden on wide screens): the button sits
-                    over the map's top-left corner, and once folded it is the slim
-                    bar that brings the map back. %>
-                <button type="button" class="commu-event-mapdock-fold" data-mapdock-fold aria-expanded="true" data-label-fold="<%= ep.mapFold %>" data-label-unfold="<%= ep.mapUnfold %>" hidden><%= ep.mapFold %></button>
-            <figure class="commu-event-map commu-event-timeline-map">
-                <%# The SVG comes on its own (routes/commulingo-events.js /:id/map),
-                    fetched by commulingo-event-map.js into these bars. The zoom
-                    buttons sit inside the map's frame, as on the world map. %>
-                <div class="commu-event-map-viewport" data-drag-scroll data-map-src="<%= (typeof urlLanguage !== 'undefined' && urlLanguage === 'en' ? '/en' : '') + '/commulingo/events/' + p.event.id + '/map' %>"><%- include('loading-bars', { count: 5, head: true, label: lang === 'en' ? 'Loading the map…' : '지도를 불러오는 중…' }) %></div>
-                <div class="commu-event-map-tools" hidden>
-                    <%- include('commulingo-world-map-controls', { copy: strings.commuLingoViews.worldMap }) %>
-                </div>
-            </figure>
-            <% if (p.event.control) { var ctl = p.event.control; %>
-            <div class="commu-event-control" data-event-control>
-                <div class="commu-event-control-bar" hidden>
-                    <button type="button" class="commu-event-control-play" data-control-play aria-pressed="false" aria-label="<%= ep.controlPlay %>" title="<%= ep.controlPlay %>"><svg class="is-play" viewBox="0 0 12 12" aria-hidden="true"><path d="M3 1.5v9l7.5-4.5z"/></svg><svg class="is-pause" viewBox="0 0 12 12" aria-hidden="true"><path d="M2.5 1.5h2.5v9H2.5zM7 1.5h2.5v9H7z"/></svg></button>
-                    <%# One tick per dated phase, placed where the thumb stops (drawn by commulingo-event-map.js). %>
-                    <div class="commu-event-control-track" data-control-track>
-                        <span class="commu-event-control-stops" aria-hidden="true" data-control-stops></span>
-                        <input type="range" class="commu-event-control-range" min="0" max="<%= ctl.phases.length - 1 %>" step="1" value="0" aria-label="<%= ep.controlPhase %>" aria-valuetext="<%= ctl.phases[0].date %> <%= ctl.phases[0].label %>" data-control-range>
-                    </div>
-                </div>
-                <p class="commu-event-control-caption" aria-live="polite" data-control-caption><strong><%= ctl.phases[0].date %></strong> <span><%= ctl.phases[0].label %></span><small aria-hidden="true" data-control-count>1/<%= ctl.phases.length %></small></p>
-                <ul class="commu-event-control-legend"><% ctl.sides.forEach(function(side) { %><li><i class="is-<%= side.tone %><%= side.overlay ? ' is-hatch' : '' %>" aria-hidden="true"></i><%= side.label %></li><% }) %></ul>
-                <script type="application/json" data-control-phases><%- JSON.stringify(ctl.phases).replace(/</g, '\\u003c') %></script>
-            </div>
-            <% } %>
-            </div>
+            <%- include('commulingo-event-mapdock', { p: p, ep: ep }) %>
             <div class="commu-event-tl-col">
             <% } %>
-            <% if (p.event.hasCountryFilter) { %>
-            <div class="commu-tl-filter" role="group" aria-label="<%= strings.commuLingoViews.eventPanel.byCountry %>" data-tl-filter>
-                <button type="button" class="commu-tl-chip is-active" data-country="" aria-pressed="true"><%= strings.commuLingoViews.eventPanel.allCountries %></button>
-                <% p.event.countryFilter.forEach(function(c) { %><button type="button" class="commu-tl-chip" data-country="<%= c.code %>" aria-pressed="false"><%- c.flagHtml %><%= c.label %></button><% }) %>
-            </div>
-            <% } %>
-            <ol class="commu-event-timeline-list"><% p.event.timeline.forEach(function(item) { %><li<% if (item.geoNum) { %> data-geo-num="<%= item.geoNum %>"<% } %><% if (item.controlPhase != null) { %> data-control-phase="<%= item.controlPhase %>"<% } %><% if (item.countries && item.countries.length) { %> data-countries="<%= item.countries.join(' ') %>"<% } %><% if (item.place) { %> data-place="<%= item.place %>"<% } %>><span><% if (item.geoNum) { %><i class="commu-tl-geo-badge"><%= item.geoNum %></i><% } %><span class="commu-tl-date"><% String(item.date).split('–').forEach(function(part, i) { %><% if (i) { %>–<wbr><% } %><span><%= part %></span><% }) %></span><% if (item.flagsHtml) { %><span class="commu-tl-flags"><%- item.flagsHtml %></span><% } %></span><div><strong><%= item.title %></strong><% if (item.place) { %><span class="commu-tl-place"><%= item.place %></span><% } %><p><%- item.bodyHtml %></p></div></li><% }) %></ol>
+            <%- include('commulingo-event-timeline-rows', { p: p }) %>
             <% if (p.event.mapSvg) { %>
-            <% if (p.event.control) { var ctlNote = p.event.control; %>
-            <p class="commu-event-control-note"><%= ctlNote.note %><% if (ctlNote.sources.length) { %> <%= strings.commuLingoViews.eventPanel.controlSources %>: <% ctlNote.sources.forEach(function(src, i) { %><a href="<%= src.url %>" rel="noopener"><%= src.label %></a><%= i < ctlNote.sources.length - 1 ? '; ' : '' %><% }) %><% } %></p>
-            <% } %>
             </div>
             </div>
             <% } %>
         </section>
+        <% } %>
         <% if (!p.event.bodyHtml) { %>
         <section class="commu-person-detail-section commu-event-outcome" aria-labelledby="event-outcome"><h2 id="event-outcome"><%= strings.commuLingoViews.eventPanel.consequences %></h2><p><%- p.event.outcomeHtml %></p></section>
         <% } %>

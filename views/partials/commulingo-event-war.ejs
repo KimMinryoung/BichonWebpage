@@ -1,0 +1,28 @@
+<%# War layout (an event with a battle brief and a map, event-brief.js): the
+    narrative and the map with its timeline are two tabs on a phone and sit
+    side by side on a wide screen, where the tab row is hidden. Without
+    JavaScript both follow each other down the page. commulingo-event-war.js
+    switches the tabs and moves the map to the part being read.
+    Locals: p, sections, ep. %>
+        <div class="commu-war" data-war>
+            <div class="ui-tabs commu-war-tabs" role="tablist" aria-label="<%= ep.warTabs %>" data-war-tabs hidden>
+                <button type="button" class="ui-tab commu-war-tab is-active" role="tab" id="war-tab-text" aria-controls="war-panel-text" aria-selected="true" data-war-tab="text"><%= ep.warTabText %></button>
+                <button type="button" class="ui-tab commu-war-tab" role="tab" id="war-tab-map" aria-controls="war-panel-map" aria-selected="false" data-war-tab="map"><%= ep.warTabMap %></button>
+            </div>
+            <div class="commu-war-map">
+            <%- include('commulingo-event-mapdock', { p: p, ep: ep }) %>
+            </div>
+            <div class="commu-war-main">
+                <div class="commu-war-panel" id="war-panel-text" data-war-panel="text">
+                <%- include('commulingo-event-narrative', { p: p, sections: sections }) %>
+                </div>
+                <section class="commu-person-detail-section commu-event-timeline commu-war-panel" id="war-panel-map" data-war-panel="map" aria-labelledby="event-timeline">
+                    <div class="commu-event-timeline-header">
+                        <h2 id="event-timeline"><%= ep.timelineMap %></h2>
+                    </div>
+                    <div class="commu-event-tl-col">
+                    <%- include('commulingo-event-timeline-rows', { p: p }) %>
+                    </div>
+                </section>
+            </div>
+        </div>

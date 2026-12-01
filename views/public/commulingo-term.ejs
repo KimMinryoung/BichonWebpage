@@ -39,6 +39,7 @@
     <% if ((excerpts && excerpts.length) || (paired && eventPanel.excerpts && eventPanel.excerpts.length)) { %><script src="/js/commulingo-doc-excerpts.js?v=<%= assetVersion %>" defer></script><% } %>
     <% if (paired) { %><script src="/js/commulingo-pair-tabs.js?v=<%= assetVersion %>" defer></script><% } %>
     <% if (paired && eventPanel.event.mapSvg) { %><script src="/js/commulingo-event-map.js?v=<%= assetVersion %>" defer></script><% } %>
+    <% if (paired && eventPanel.event.war) { %><script src="/js/commulingo-event-war.js?v=<%= assetVersion %>" defer></script><% } %>
     <% if (paired && eventPanel.event.hasCountryFilter) { %><script src="/js/commulingo-event-timeline.js?v=<%= assetVersion %>" defer></script><% } %>
     <%- include('../partials/footer') %>
 </body>

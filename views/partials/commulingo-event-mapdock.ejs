@@ -1,0 +1,32 @@
+<%# The event map with its phase slider: pinned beside (wide screens) or above
+    (phones) what the reader scrolls. Locals: p, ep (eventPanel strings). %>
+            <div class="commu-event-mapdock" data-mapdock>
+                <%# Folding is for phones (hidden on wide screens): the button sits
+                    over the map's top-left corner, and once folded it is the slim
+                    bar that brings the map back. %>
+                <button type="button" class="commu-event-mapdock-fold" data-mapdock-fold aria-expanded="true" data-label-fold="<%= ep.mapFold %>" data-label-unfold="<%= ep.mapUnfold %>" hidden><%= ep.mapFold %></button>
+            <figure class="commu-event-map commu-event-timeline-map">
+                <%# The SVG comes on its own (routes/commulingo-events.js /:id/map),
+                    fetched by commulingo-event-map.js into these bars. The zoom
+                    buttons sit inside the map's frame, as on the world map. %>
+                <div class="commu-event-map-viewport" data-drag-scroll data-map-src="<%= (typeof urlLanguage !== 'undefined' && urlLanguage === 'en' ? '/en' : '') + '/commulingo/events/' + p.event.id + '/map' %>"><%- include('loading-bars', { count: 5, head: true, label: lang === 'en' ? 'Loading the map…' : '지도를 불러오는 중…' }) %></div>
+                <div class="commu-event-map-tools" hidden>
+                    <%- include('commulingo-world-map-controls', { copy: strings.commuLingoViews.worldMap }) %>
+                </div>
+            </figure>
+            <% if (p.event.control) { var ctl = p.event.control; %>
+            <div class="commu-event-control" data-event-control>
+                <div class="commu-event-control-bar" hidden>
+                    <button type="button" class="commu-event-control-play" data-control-play aria-pressed="false" aria-label="<%= ep.controlPlay %>" title="<%= ep.controlPlay %>"><svg class="is-play" viewBox="0 0 12 12" aria-hidden="true"><path d="M3 1.5v9l7.5-4.5z"/></svg><svg class="is-pause" viewBox="0 0 12 12" aria-hidden="true"><path d="M2.5 1.5h2.5v9H2.5zM7 1.5h2.5v9H7z"/></svg></button>
+                    <%# One tick per dated phase, placed where the thumb stops (drawn by commulingo-event-map.js). %>
+                    <div class="commu-event-control-track" data-control-track>
+                        <span class="commu-event-control-stops" aria-hidden="true" data-control-stops></span>
+                        <input type="range" class="commu-event-control-range" min="0" max="<%= ctl.phases.length - 1 %>" step="1" value="0" aria-label="<%= ep.controlPhase %>" aria-valuetext="<%= ctl.phases[0].date %> <%= ctl.phases[0].label %>" data-control-range>
+                    </div>
+                </div>
+                <p class="commu-event-control-caption" aria-live="polite" data-control-caption><strong><%= ctl.phases[0].date %></strong> <span><%= ctl.phases[0].label %></span><small aria-hidden="true" data-control-count>1/<%= ctl.phases.length %></small></p>
+                <ul class="commu-event-control-legend"><% ctl.sides.forEach(function(side) { %><li><i class="is-<%= side.tone %><%= side.overlay ? ' is-hatch' : '' %>" aria-hidden="true"></i><%= side.label %></li><% }) %></ul>
+                <script type="application/json" data-control-phases><%- JSON.stringify(ctl.phases).replace(/</g, '\\u003c') %></script>
+            </div>
+            <% } %>
+            </div>

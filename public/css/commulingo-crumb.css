@@ -150,3 +150,34 @@ body.commulingo-page > .admin-bar {
         width: 38px;
     }
 }
+
+/* An entry page that keeps its title in the bar on a phone (.has-crumb-title
+   on the shell, as the document reader always does): the shelf segment is its
+   icon, the home icon sits at the bar's left edge, and the title takes what
+   room is left. A cut-off title opens in full in a strip under the bar when
+   tapped (commulingo-crumb-title.js); tapping the strip closes it. */
+@media (max-width: 560px) {
+    .has-crumb-title .commu-crumb { column-gap: 4px; }
+    .has-crumb-title .commu-crumb-item:nth-child(3) { display: flex; }
+    .has-crumb-title .commu-crumb-home { padding-left: 8px; padding-right: 4px; }
+    .has-crumb-title .commu-crumb-iconed { padding-inline: 4px; }
+}
+.commu-crumb-current.is-expandable { cursor: pointer; }
+.commu-crumb-current.is-expandable:hover,
+.commu-crumb-current[aria-expanded="true"] { background: var(--bg-surface-hover); }
+.commu-crumb-full {
+    position: absolute;
+    left: -1px;
+    right: -1px;
+    top: 100%;
+    z-index: 55;
+    padding: 0.5rem 0.75rem;
+    background: var(--bg-surface);
+    border: 1px solid var(--border);
+    color: var(--text-primary);
+    font-size: var(--text-base);
+    font-weight: 700;
+    line-height: 1.45;
+    overflow-wrap: anywhere;
+    cursor: pointer;
+}

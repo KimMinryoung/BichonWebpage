@@ -77,7 +77,7 @@
             var viewport = figure.querySelector('.commu-event-map-viewport');
             var svg = figure.querySelector('.emap-svg');
             var section = figure.closest('.commu-event-timeline');
-            var tools = section && section.querySelector('.commu-event-map-tools');
+            var tools = figure.querySelector('.commu-event-map-tools') || (section && section.querySelector('.commu-event-map-tools'));
             if (!viewport || !svg || !tools) return;
             // Read the attribute, not svg.viewBox: some clients (translation
             // proxies, bot engines) hand the page an element without the SVG DOM,
@@ -173,7 +173,7 @@
                 var action = button.getAttribute('data-map-action');
                 if (action === 'zoom-in') setScale(scale / 0.72);
                 else if (action === 'zoom-out') setScale(scale * 0.72);
-                else if (action === 'reset') setScale(1);
+                else if (action === 'reset') goHome();
             });
             // Ctrl/⌘ + wheel and a two-finger pinch zoom round the pointer; a
             // plain wheel or one finger keeps scrolling the page or the map.
@@ -200,8 +200,41 @@
             }, { passive: false });
             viewport.addEventListener('touchend', function () { pinch = null; });
             viewport.addEventListener('touchcancel', function () { pinch = null; });
-            window.addEventListener('resize', function () { setScale(scale); });
-            setScale(1);
+            // The war layout opens its map on the battlefield: the frame keeps
+            // a region round the markers, and a campaign that runs north to
+            // south fills only the middle of it. Home is the scale at which
+            // the markers and numbered moves fill the plate (at most 2.5x),
+            // centred on them; the reset button returns there. Measured once
+            // the map is on screen (a phone starts on the narrative tab).
+            var fitsMarkers = Boolean(figure.closest('[data-war]'));
+            var homed = false;
+            function goHome() {
+                setScale(1);
+                if (!fitsMarkers || !viewport.clientWidth) return;
+                var plate = svg.getBoundingClientRect();
+                var marks = svg.querySelectorAll('.emap-marker, .emap-badge');
+                if (!marks.length || !plate.width || !plate.height) return;
+                var x0 = 1, y0 = 1, x1 = 0, y1 = 0;
+                Array.prototype.forEach.call(marks, function (mark) {
+                    var r = mark.getBoundingClientRect();
+                    x0 = Math.min(x0, (r.left - plate.left) / plate.width);
+                    x1 = Math.max(x1, (r.right - plate.left) / plate.width);
+                    y0 = Math.min(y0, (r.top - plate.top) / plate.height);
+                    y1 = Math.max(y1, (r.bottom - plate.top) / plate.height);
+                });
+                homed = true;
+                var fit = clamp(Math.min(1 / ((x1 - x0) * 1.3), 1 / ((y1 - y0) * 1.3)), 1, 2.5);
+                if (fit < 1.1) return;
+                setScale(fit);
+                viewport.scrollLeft = (x0 + x1) / 2 * viewport.scrollWidth - viewport.clientWidth / 2;
+                viewport.scrollTop = (y0 + y1) / 2 * viewport.scrollHeight - viewport.clientHeight / 2;
+                showPosition();
+            }
+            window.addEventListener('resize', function () {
+                if (fitsMarkers && !homed) goHome();
+                else setScale(scale);
+            });
+            goHome();
         });
 
         // Territorial-control phases: a slider and a play button step through
@@ -283,6 +316,14 @@
             });
             setPhase(0);
             control.stopPlaying = stop;
+            // The war layout asks for the phase of the part being read
+            // (commulingo-event-war.js).
+            document.addEventListener('commu-event-phase', function (event) {
+                var index = event.detail && event.detail.phase;
+                if (typeof index !== 'number' || index === current) return;
+                stop();
+                setPhase(index);
+            });
         })();
 
         function followRow(num) {

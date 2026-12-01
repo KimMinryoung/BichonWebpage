@@ -1,0 +1,30 @@
+<%# Contents list, the article and its consequences. Locals: p, sections. %>
+        <% if (sections.length >= 3) { %>
+        <nav class="commu-event-toc" aria-label="<%= strings.commuLingoViews.eventPanel.contents %>">
+            <details open>
+            <summary class="commu-event-toc-head"><%= strings.commuLingoViews.eventPanel.contents %> <span class="commu-event-toc-count"><%= sections.length + 3 %></span></summary>
+            <ol role="list">
+                <% sections.forEach(function(section) { %>
+                <li><a href="#<%= section.id %>"><span class="commu-event-toc-label"><%- section.flagsHtml || '' %><%= section.label %><% if (section.kind === 'memoir') { %><span class="commu-event-toc-tag"><%= strings.commuLingoViews.eventPanel.memoir %></span><% } %></span></a></li>
+                <% }) %>
+                <li><a href="#event-outcome"><span class="commu-event-toc-label"><%= strings.commuLingoViews.eventPanel.consequences %></span></a></li>
+                <li><a href="#event-timeline"><span class="commu-event-toc-label"><%= p.event.mapSvg ? (strings.commuLingoViews.eventPanel.timelineMap) : (strings.commuLingoViews.eventPanel.timeline) %></span></a></li>
+                <li><a href="#event-people"><span class="commu-event-toc-label"><%= strings.commuLingoViews.eventPanel.relatedPeople %></span></a></li>
+            </ol>
+            </details>
+        </nav>
+        <% } %>
+        <% if (p.event.bodyHtml) { %>
+        <section class="commu-person-detail-section commu-event-body" aria-label="<%= strings.commuLingoViews.eventPanel.inDepth %>">
+            <div class="commu-person-markdown">
+                <% if (p.event.docExcerptPlacement) { %>
+                <% p.event.docExcerptPlacement.parts.forEach(function(part) { %>
+                <% if (part.excerpt) { %>
+                <%- include('commulingo-doc-excerpts', { excerpts: [part.excerpt], idPrefix: 'event-excerpt', startIndex: part.index, inline: true }) %>
+                <% } else { %><%- part.html %><% } %>
+                <% }) %>
+                <% } else { %><%- p.event.bodyHtml %><% } %>
+            </div>
+        </section>
+        <section class="commu-person-detail-section commu-event-outcome" aria-labelledby="event-outcome"><h2 id="event-outcome"><%= strings.commuLingoViews.eventPanel.consequences %></h2><p><%- p.event.outcomeHtml %></p></section>
+        <% } %>
