@@ -25,6 +25,7 @@ const { listCommuLingoDocs } = require('../data/commulingo/docs-store');
 const { createDocRefResolver } = require('../data/commulingo/docs-refs');
 const { presentedDocList } = require('../data/commulingo/doc-presentation');
 const { listGenealogyCharts } = require('../data/commulingo/genealogy-store');
+const { getLinkIndexes, createLinker } = require('../data/commulingo/linkify');
 
 const PER_SECTION = 5;
 // A section without a list page of its own (courses) opens in full on the
@@ -184,6 +185,37 @@ const SECTIONS = [
     { key: 'genealogy', menu: 'commulingo.genealogy', scope: 'commulingo', load: (lang, q, t) => genealogy(lang, t) },
 ];
 
+// The entry the site's keyword auto-link gives the whole query, when it does:
+// 주코프 or 발터 모델 typed alone links to that person in prose, so that hit
+// leads its section and the section leads the results (owner request,
+// 2026-12-01). The query must be one link from end to end; a partial link
+// (레닌주의 국가) or none (모델, 자본) leaves the fixed order. The path is
+// returned, compared with each hit's href.
+const EXACT_SECTION = { 'commu-person-link': 'people', 'commu-term-link': 'terms', 'commu-event-link': 'events', 'commu-doc-link': 'docs' };
+const hrefPath = href => {
+    try { return decodeURIComponent(String(href).split(/[?#]/)[0]); } catch { return String(href); }
+};
+async function exactLink(query, lang) {
+    const html = createLinker(await getLinkIndexes(lang), { surface: 'learning' }).plain(query);
+    const match = /^<a\b[^>]*\bclass="([^"]+)"[^>]*\bhref="([^"]+)"[^>]*>([^<]*)<\/a>$/.exec(html);
+    if (!match || !EXACT_SECTION[match[1]]) return null;
+    return { section: EXACT_SECTION[match[1]], path: hrefPath(match[2].replace(/&amp;/g, '&')) };
+}
+
+// Moves the exactly linked hit to the front of its section, and that section
+// to the front of the list. Nothing moves when the hit is not among the
+// section's own results.
+function promoteExact(sections, exact) {
+    if (!exact) return sections;
+    const at = sections.findIndex(section => section.key === exact.section);
+    if (at < 0) return sections;
+    const section = sections[at];
+    const hit = section.all.findIndex(item => hrefPath(item.href) === exact.path);
+    if (hit < 0) return sections;
+    section.all.unshift(...section.all.splice(hit, 1));
+    return [section, ...sections.slice(0, at), ...sections.slice(at + 1)];
+}
+
 function sectionsFor(scope, lang) {
     return SECTIONS.filter(section => (scope === 'all' || section.scope === 'commulingo')
         && (lang !== 'en' || menuHasEnglish(section.menu)));
@@ -199,8 +231,15 @@ async function siteSearch({ query, lang, scope, expand = '', selfPath = '/search
     const t = searchTerms(q);
     const wanted = sectionsFor(scope, lang);
     if (!t.length) return { query: q, terms: t, sections: [], failed: [] };
-    const settled = await Promise.allSettled(wanted.map(section => section.load(lang, q, t)));
-    const sections = [];
+    const commulingo = wanted.some(section => section.scope === 'commulingo');
+    const [settled, exact] = await Promise.all([
+        Promise.allSettled(wanted.map(section => section.load(lang, q, t))),
+        commulingo ? exactLink(q, lang).catch(error => {
+            console.error('site search exact link:', error && error.message);
+            return null;
+        }) : null,
+    ]);
+    const found = [];
     const failed = [];
     settled.forEach((result, i) => {
         const section = wanted[i];
@@ -211,17 +250,15 @@ async function siteSearch({ query, lang, scope, expand = '', selfPath = '/search
         }
         const value = Array.isArray(result.value) ? { total: result.value.length, items: result.value } : result.value;
         if (!value.total) return;
-        const expanded = !section.more && section.key === expand;
+        found.push({ key: section.key, section, total: value.total, all: value.items.slice() });
+    });
+    const sections = promoteExact(found, exact).map(({ key, section, total, all }) => {
+        const expanded = !section.more && key === expand;
         const shown = expanded ? EXPANDED : PER_SECTION;
-        const moreHref = section.more ? withQuery(section.more, q) : `${withQuery(selfPath, q)}&more=${section.key}#search-${section.key}`;
-        sections.push({
-            key: section.key,
-            total: value.total,
-            items: value.items.slice(0, shown),
-            moreHref: value.total > shown ? moreHref : '',
-        });
+        const moreHref = section.more ? withQuery(section.more, q) : `${withQuery(selfPath, q)}&more=${key}#search-${key}`;
+        return { key, total, items: all.slice(0, shown), moreHref: total > shown ? moreHref : '' };
     });
     return { query: q, terms: t, sections, failed };
 }
 
-module.exports = { siteSearch, sectionsFor };
+module.exports = { siteSearch, sectionsFor, promoteExact };

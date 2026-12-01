@@ -5,7 +5,7 @@
 const assert = require('node:assert');
 const { MENUS } = require('../../services/menu-views');
 const { MENU_ENGLISH } = require('../../config/menu-languages');
-const { sectionsFor } = require('../../services/site-search');
+const { sectionsFor, promoteExact } = require('../../services/site-search');
 const { highlightTerms, searchTerms } = require('../../utils/text-search');
 
 assert.deepStrictEqual(Object.keys(MENU_ENGLISH).sort(), MENUS.map(([menu]) => menu).sort(),
@@ -26,4 +26,15 @@ assert.strictEqual(highlightTerms('레닌주의와 레닌', searchTerms('레닌 
 assert.strictEqual(highlightTerms('a.b (c)', searchTerms('a.b (c)')), `${mark('a.b')} ${mark('(c)')}`);
 assert.strictEqual(highlightTerms('"x"', []), '&quot;x&quot;');
 assert.strictEqual(highlightTerms(null, ['x']), '');
+// An exactly auto-linked query: its hit leads its section, the section leads.
+const plan = () => [
+    { key: 'docs', all: [{ href: '/commulingo/docs/a' }] },
+    { key: 'people', all: [{ href: '/commulingo/people/x' }, { href: '/commulingo/people/zhukov' }] },
+];
+const promoted = promoteExact(plan(), { section: 'people', path: '/commulingo/people/zhukov' });
+assert.deepStrictEqual(promoted.map(s => s.key), ['people', 'docs']);
+assert.strictEqual(promoted[0].all[0].href, '/commulingo/people/zhukov');
+// A hit missing from its section, or no exact link, moves nothing.
+assert.deepStrictEqual(promoteExact(plan(), { section: 'people', path: '/commulingo/people/nobody' }).map(s => s.key), ['docs', 'people']);
+assert.deepStrictEqual(promoteExact(plan(), null).map(s => s.key), ['docs', 'people']);
 console.log('site search ok');
