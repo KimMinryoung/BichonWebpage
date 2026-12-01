@@ -27,7 +27,20 @@
     // Phones keep the map pinned above the timeline; the fold button lets a
     // reader take it away for plain reading (wide screens hide the button,
     // the map sits beside the list there).
-    document.querySelectorAll('[data-mapdock]').forEach(function (dock) {
+    // The dock sticks flush under the crumb bar, whose height is measured
+    // rather than assumed (it differs from --bar-height by a border or two).
+    var crumb = document.querySelector('.commu-crumb');
+    var docks = document.querySelectorAll('[data-mapdock]');
+    function fitDockTop() {
+        if (!crumb || getComputedStyle(crumb).position !== 'sticky') return;
+        var top = crumb.getBoundingClientRect().height;
+        Array.prototype.forEach.call(docks, function (dock) { dock.style.setProperty('--mapdock-top', top + 'px'); });
+    }
+    if (docks.length) {
+        fitDockTop();
+        window.addEventListener('resize', fitDockTop);
+    }
+    Array.prototype.forEach.call(docks, function (dock) {
         var fold = dock.querySelector('[data-mapdock-fold]');
         if (!fold) return;
         fold.hidden = false;

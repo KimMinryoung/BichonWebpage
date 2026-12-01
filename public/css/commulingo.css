@@ -4930,47 +4930,55 @@ a.commu-person-role-tag:hover {
    number's geometry — pure class toggles, no layout work. */
 .commu-event-timeline-map { margin: 0 0 1.1rem; }
 /* ── Map dock: the map stays in view while the timeline scrolls ──
-   Phones pin it under the site menu above the list (the fold button takes it
-   away); wide screens set it beside the list. The control note moves below
-   the list so the pinned block stays short. */
+   Phones pin it under the site menu above the list, edge to edge; wide
+   screens set it beside the list. Nothing sits above the map: the zoom
+   buttons are inside its frame (bottom right, as on the world map) and the
+   phone's fold button over its top-left corner. Below it, one row holds play,
+   slider and legend, the next the stage caption. The control note moves
+   below the list so the pinned block stays short. */
 .commu-section-wide > .commu-event-tl-body { margin-inline: var(--content-inset); }
 .commu-event-mapdock {
-    position: sticky; top: var(--bar-height); z-index: 20;
-    background: var(--bg-canvas); padding-block: .4rem .1rem;
+    position: sticky; top: var(--mapdock-top, var(--bar-height)); z-index: 20;
+    background: var(--bg-canvas); padding-block: 0 .1rem;
     border-bottom: 1px solid var(--border);
 }
-.commu-event-mapdock .commu-event-timeline-map { margin: 0; }
+.commu-event-mapdock .commu-event-timeline-map { margin: 0; position: relative; }
 .commu-event-mapdock .commu-event-map-viewport { max-height: 42svh; }
-.commu-event-mapdock .commu-event-control { margin-block: .4rem .3rem; }
-.commu-event-mapdock .commu-event-control-caption { margin-top: .3rem; font-size: var(--text-sm); line-height: var(--leading-snug); }
-.commu-event-mapdock .commu-event-control-legend { margin-top: .25rem; font-size: var(--text-meta); }
-@media (max-width: 999px) {
-    /* Full bleed: the map runs edge to edge, its buttons and captions keep the inset. */
-    .commu-event-mapdock { padding-top: .25rem; margin-inline: calc(-1 * var(--content-inset)); }
-    .commu-event-mapdock-bar, .commu-event-mapdock .commu-event-control { padding-inline: var(--content-inset); }
-    .commu-event-mapdock-bar { margin-bottom: .25rem; }
-    .commu-event-mapdock .commu-event-control { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 .8rem; margin-block: .3rem .2rem; }
-    .commu-event-mapdock .commu-event-control-bar { flex: 1 0 100%; }
-    .commu-event-mapdock .commu-event-control-caption { flex: 1 1 12rem; }
-    .commu-event-mapdock .commu-event-control-legend { flex: 0 0 auto; margin-top: .3rem; }
+.commu-event-mapdock .commu-event-map-tools { position: absolute; right: 6px; bottom: 6px; z-index: 2; }
+.commu-event-mapdock .commu-event-map-tools[hidden] { display: none; }
+.commu-event-mapdock .commu-world-map-controls button {
+    width: 30px; min-width: 30px; height: 30px; min-height: 30px; flex: 0 0 30px; font-size: var(--text-md);
 }
-.commu-event-mapdock-bar { display: flex; align-items: center; justify-content: flex-end; gap: .5rem; margin-bottom: .35rem; }
 .commu-event-mapdock-fold {
-    margin-right: auto; padding: .25rem .7rem; border: 1px solid var(--border); border-radius: 0;
-    background: transparent; color: var(--text-primary); font: inherit; font-size: var(--text-sm); cursor: pointer;
+    position: absolute; z-index: 3; top: 6px; left: 6px;
+    min-height: 30px; padding: 0 .6rem; border: 1px solid var(--border); border-radius: 0;
+    background: var(--btn-bg); color: var(--text-primary); font: inherit; font-size: var(--text-meta); cursor: pointer;
 }
-.commu-event-mapdock-fold:hover { border-color: var(--accent); }
+.commu-event-mapdock-fold:hover { background: var(--btn-hover); }
 .commu-event-mapdock-fold[hidden] { display: none; }
+.commu-event-mapdock.is-folded .commu-event-mapdock-fold { position: static; display: block; width: 100%; text-align: left; }
 .commu-event-mapdock.is-folded .commu-event-timeline-map,
-.commu-event-mapdock.is-folded .commu-event-control-legend,
-.commu-event-mapdock.is-folded .commu-event-map-tools { display: none; }
+.commu-event-mapdock.is-folded .commu-event-control-legend { display: none; }
+.commu-event-mapdock .commu-event-control {
+    display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: .15rem .8rem; margin-block: .35rem .25rem;
+}
+.commu-event-mapdock .commu-event-control-bar { grid-column: 1; grid-row: 1; gap: .5rem; }
+.commu-event-mapdock .commu-event-control-legend { grid-column: 2; grid-row: 1; margin: 0; gap: .15rem .7rem; font-size: var(--text-meta); }
+.commu-event-mapdock .commu-event-control-caption { grid-column: 1 / -1; grid-row: 2; margin: 0; font-size: var(--text-sm); line-height: var(--leading-snug); }
+.commu-event-mapdock .commu-event-control-play { min-width: 0; width: 30px; height: 30px; padding: 0; font-size: var(--text-xs); line-height: 1; }
+@media (max-width: 999px) {
+    /* Full bleed: the map runs edge to edge, the rows under it keep the inset. */
+    .commu-event-mapdock { margin-inline: calc(-1 * var(--content-inset)); }
+    .commu-event-mapdock .commu-event-control { padding-inline: var(--content-inset); }
+    .commu-event-mapdock.is-folded .commu-event-mapdock-fold { width: calc(100% - 2 * var(--content-inset)); margin: .3rem var(--content-inset) 0; }
+}
 .commu-event-tl-col > .commu-event-control-note { margin-top: 1rem; }
 .commu-event-tl-col .commu-event-timeline-list li { scroll-margin-top: calc(var(--bar-height) + 50svh); }
 @media (min-width: 1000px) {
     .commu-event-tl-body { display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); gap: 1.5rem; align-items: start; }
-    .commu-event-mapdock { top: calc(var(--bar-height) + .5rem); border-bottom: 0; padding-top: 0; }
-    .commu-event-mapdock .commu-event-map-viewport { max-height: calc(100svh - var(--bar-height) - 9rem); }
-    .commu-event-mapdock-fold { display: none; }
+    .commu-event-mapdock { border-bottom: 0; }
+    .commu-event-mapdock .commu-event-map-viewport { max-height: calc(100svh - var(--bar-height) - 7rem); }
+    .commu-event-mapdock-fold, .commu-event-mapdock-fold:not([hidden]) { display: none; }
     .commu-event-tl-col .commu-event-timeline-list li { grid-template-columns: 5.5rem 1fr; scroll-margin-top: calc(var(--bar-height) + 1rem); }
     .commu-event-tl-col .commu-event-timeline-list li:first-child { border-top: 0; padding-top: 0; }
 }
