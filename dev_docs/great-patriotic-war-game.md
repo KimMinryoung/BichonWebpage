@@ -1,6 +1,6 @@
 # 「조국 전선 1941–1945」 설계·구현
 
-갱신: 2026-11-30 (판 6: 키예프 전투, 전면 공세의 대가, 남은 그림 다섯) · 첫 판 2026-11-15 (전선 다섯·열두 시기·전투 일곱, 전투 엔진의 보급선과 포위)
+갱신: 2026-12-01 (효과음 18개: 시나리오 `ui.sounds`, 출처 `public/sounds/great-patriotic-war/CREDITS.md`) · 2026-11-30 (판 6: 키예프 전투, 전면 공세의 대가, 남은 그림 다섯) · 첫 판 2026-11-15 (전선 다섯·열두 시기·전투 일곱, 전투 엔진의 보급선과 포위)
 게임: https://cyber-lenin.com/games/great-patriotic-war/ (배포 전에는 dev preview)
 
 대조국전쟁을 최고사령부(스타프카)의 자리에서 치르는 역사 학습 게임이다. 「붉은 전선 1918–1920」과 같은 엔진([war-engine.md](war-engine.md)) 위의 둘째 시나리오이고, 화면·규칙의 일반 설명은 [civil-war-game.md](civil-war-game.md)에 있다. 이 문서는 이 전쟁만의 설계와 수치의 근거를 적는다. 수치의 최종 기준은 코드다.
@@ -13,6 +13,7 @@
 | [great-patriotic-war.ejs](../views/public/great-patriotic-war.ejs) | 시작 화면과 규칙 카드 |
 | [tests/unit/great-patriotic-war.js](../tests/unit/great-patriotic-war.js) | 역사의 길이 역사대로 흐르는지, 전선마다 군이 결과를 바꾸는지, 다른 길의 효과, 전투 일곱의 도달·편성 |
 | [tests/unit/war-supply.js](../tests/unit/war-supply.js) | 전투 엔진의 보급·증원·출격·여러 거점·새 한 수 |
+| [public/sounds/great-patriotic-war/](../public/sounds/great-patriotic-war/CREDITS.md) | 효과음(`<신호>-v1.mp3`)과 출처. Freesound CC0 녹음과 직접 합성을 소유자가 신호마다 골랐다(2026-12-01). 적 차례 시작(`turn`) 소리는 두지 않는다: 적의 이동·공격 소리가 바로 이어져서. 다시 만들기·음량은 `scripts/content/gpw-sounds/`(`synth.py`·`fanfare.py`·`final.py`, 파이썬 환경 `/home/grass/.venvs/sound`). 파일을 바꾸면 `-v2`로 |
 | `scripts/content/gpw-game/` (gitignored) | `sources.md`(시기별 실제 발언과 논쟁의 출처, 원문 대조), `commulingo-ids.md`(쓸 수 있는 인물·용어·사건·문헌 id), `calibrate.js`(적의 힘 맞추기) |
 
 등록: `services/war-map.js`의 `SCENARIOS`, `routes/redirects.js`의 `gameLocals`·경로 목록, `views/public/games.ejs` 카드, `public/js/games.js`의 `WARS`(저장 키), `scripts/deploy`의 `GAME_PATHS`.

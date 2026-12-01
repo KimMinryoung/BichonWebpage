@@ -1927,6 +1927,32 @@
         words: { strength: '우리 힘', pressure: '적의 힘', perDivision: '군 하나의 힘' },
         save: 'great-patriotic-war-v1-save',
         theme: 'axis', caps: { red: 'helmet', white: 'stahlhelm' },
+        // Sound effects (war/ui/sound.js): CC0 recordings and our own synthesis,
+        // sources in public/sounds/great-patriotic-war/CREDITS.md. No cue for the
+        // enemy's turn: its own marches and blows sound right after.
+        sounds: {
+            base: '/sounds/great-patriotic-war/',
+            cues: {
+                'attack.inf': 'attack.inf-v1.mp3',
+                attack: 'attack-v1.mp3',
+                'attack.art': 'attack.art-v1.mp3',
+                'attack.tank': 'attack.tank-v1.mp3',
+                'attack.at': 'attack.at-v1.mp3',
+                'feat.barrage': 'feat.barrage-v1.mp3',
+                fall: 'fall-v1.mp3',
+                'move.tank': 'move.tank-v1.mp3',
+                move: 'move-v1.mp3',
+                'move.cav': 'move.cav-v1.mp3',
+                air: 'air-v1.mp3',
+                cover: 'cover-v1.mp3',
+                arrive: 'arrive-v1.mp3',
+                won: 'won-v1.mp3',
+                lost: 'lost-v1.mp3',
+                settle: 'settle-v1.mp3',
+                weather: 'weather-v1.mp3',
+                water: 'water-v1.mp3',
+            },
+        },
         medal: {
             name: '모스크바의 축포', short: '축포',
             rule: '어느 전선도 역사보다 뒤처지지 않고 한 곳 이상 앞서면',
