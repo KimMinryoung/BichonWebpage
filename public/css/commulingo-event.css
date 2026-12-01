@@ -144,7 +144,7 @@
     .commu-event-mapdock .commu-event-map-viewport { max-height: calc(100svh - var(--bar-height) - 7rem); }
     .commu-event-mapdock-fold,
 .commu-event-mapdock-fold:not([hidden]) { display: none; }
-    .commu-event-tl-col .commu-event-timeline-list li { grid-template-columns: 5.5rem 1fr; scroll-margin-top: calc(var(--bar-height) + 1rem); }
+    .commu-event-tl-col .commu-event-timeline-list li { scroll-margin-top: calc(var(--bar-height) + 1rem); }
     .commu-event-tl-col .commu-event-timeline-list li:first-child { border-top: 0; padding-top: 0; }
 }
 .emap-arrow { fill: none; stroke-width: 2.6; stroke-linecap: round; }
@@ -310,14 +310,12 @@
 .commu-event-toc a:focus-visible { outline: 2px solid var(--text-primary); outline-offset: -2px; }
 
 .commu-event-timeline-list { list-style: none; padding: 0; margin: 0; }
-.commu-event-timeline-list li { display: grid; grid-template-columns: 7rem 1fr; gap: 1rem; padding: .8rem 0; border-top: 1px solid var(--border); }
+.commu-event-timeline-list li { display: grid; grid-template-columns: 9.5rem 1fr; gap: 1rem; padding: .7rem 0; border-top: 1px solid var(--border); }
 .commu-event-timeline-list li > span { color: var(--text-muted); font-weight: 700; font-size: var(--text-sm, .875rem); font-variant-numeric: tabular-nums; }
 .commu-tl-date > span { white-space: nowrap; }
-.commu-event-timeline-list li > span { display: grid; grid-template-columns: auto 1fr; align-content: start; align-items: start; }
-.commu-event-timeline-list:has(.commu-tl-geo-badge) li > span { grid-template-columns: 1.75rem 1fr; }
-.commu-tl-date,
-.commu-tl-flags { grid-column: 2; }
-.commu-tl-flags { display: flex; flex-wrap: wrap; gap: .25rem; margin-top: .35rem; }
+.commu-event-timeline-list li > span { display: flex; flex-wrap: wrap; align-items: center; align-content: start; gap: .2rem .45rem; }
+.commu-event-timeline-list li > span .commu-tl-geo-badge { margin-right: 0; }
+.commu-tl-flags { display: inline-flex; flex-wrap: wrap; gap: .25rem; }
 .commu-tl-flags .commu-flag { height: 13px; width: auto; }
 .commu-tl-filter { display: flex; flex-wrap: wrap; gap: .4rem; margin: 0 0 .8rem; }
 .commu-tl-chip {
@@ -333,10 +331,23 @@
 .commu-event-toc .commu-section-flags { margin-right: .45rem; vertical-align: -1px; }
 .commu-event-toc .commu-section-flags .commu-flag { height: 12px; width: auto; }
 .commu-event-timeline-list p { margin: .25rem 0 0; line-height: var(--leading-normal); }
-.commu-event-outcome p,
-.commu-event-timeline-list p {
+.commu-event-outcome p {
     font-size: var(--text-base);
     line-height: var(--leading-prose);
+}
+.commu-event-timeline-list p {
+    font-size: var(--text-sm);
+    line-height: var(--leading-normal);
+}
+@media (max-width: 560px) {
+    .commu-event-timeline-list li { display: flex; flex-wrap: wrap; align-items: baseline; gap: .15rem .55rem; }
+    .commu-event-timeline-list li > div { display: contents; }
+    .commu-event-timeline-list li > div > p { flex: 1 0 100%; }
+}
+@media (min-width: 1000px) {
+    .commu-event-tl-col .commu-event-timeline-list li { display: flex; flex-wrap: wrap; align-items: baseline; gap: .15rem .55rem; }
+    .commu-event-tl-col .commu-event-timeline-list li > div { display: contents; }
+    .commu-event-tl-col .commu-event-timeline-list li > div > p { flex: 1 0 100%; }
 }
 .commu-event-people-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: .8rem; }
 .commu-event-person-relation { display: block; color: var(--link); font-style: normal; font-weight: 700; font-size: var(--text-base); }
@@ -351,7 +362,6 @@
 }
 .commu-event-sources { padding-inline: var(--content-inset); font-size: var(--text-sm); opacity: .8; }
 .commu-event-sources a { margin-left: .45rem; }
-@media (max-width: 560px) { .commu-event-timeline-list li { grid-template-columns: 1fr; gap: .2rem; } }
 
 .commu-event-people-grid > a.is-executor { border-color: var(--role-executor); background: color-mix(in srgb, var(--role-executor) 14%, transparent); }
 .commu-event-people-grid > a.is-executor .commu-event-person-relation { color: var(--role-executor-bright); }

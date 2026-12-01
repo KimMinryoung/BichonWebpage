@@ -4979,7 +4979,7 @@ a.commu-person-role-tag:hover {
     .commu-event-mapdock { border-bottom: 0; }
     .commu-event-mapdock .commu-event-map-viewport { max-height: calc(100svh - var(--bar-height) - 7rem); }
     .commu-event-mapdock-fold, .commu-event-mapdock-fold:not([hidden]) { display: none; }
-    .commu-event-tl-col .commu-event-timeline-list li { grid-template-columns: 5.5rem 1fr; scroll-margin-top: calc(var(--bar-height) + 1rem); }
+    .commu-event-tl-col .commu-event-timeline-list li { scroll-margin-top: calc(var(--bar-height) + 1rem); }
     .commu-event-tl-col .commu-event-timeline-list li:first-child { border-top: 0; padding-top: 0; }
 }
 .emap-arrow { fill: none; stroke-width: 2.6; stroke-linecap: round; }
@@ -5202,18 +5202,16 @@ a.commu-person-role-tag:hover {
 .commu-event-toc a:focus-visible { outline: 2px solid var(--text-primary); outline-offset: -2px; }
 
 .commu-event-timeline-list { list-style: none; padding: 0; margin: 0; }
-.commu-event-timeline-list li { display: grid; grid-template-columns: 7rem 1fr; gap: 1rem; padding: .8rem 0; border-top: 1px solid var(--border); }
+.commu-event-timeline-list li { display: grid; grid-template-columns: 9.5rem 1fr; gap: 1rem; padding: .7rem 0; border-top: 1px solid var(--border); }
 .commu-event-timeline-list li > span { color: var(--text-muted); font-weight: 700; font-size: var(--text-sm, .875rem); font-variant-numeric: tabular-nums; }
 /* The date stays on the badge's line; a range breaks only after its dash. */
 .commu-tl-date > span { white-space: nowrap; }
-/* Badge in its own column, so a wrapped range and the flags line up under
-   the date; lists with any badge keep the column on unnumbered rows too. */
-.commu-event-timeline-list li > span { display: grid; grid-template-columns: auto 1fr; align-content: start; align-items: start; }
-.commu-event-timeline-list:has(.commu-tl-geo-badge) li > span { grid-template-columns: 1.75rem 1fr; }
-.commu-tl-date, .commu-tl-flags { grid-column: 2; }
-/* Country tags: flags on their own line under the date, and the chip row
-   above the list that filters it (commulingo-event-timeline.js). */
-.commu-tl-flags { display: flex; flex-wrap: wrap; gap: .25rem; margin-top: .35rem; }
+/* Badge, date and flags share one line (a long range or many flags wrap). */
+.commu-event-timeline-list li > span { display: flex; flex-wrap: wrap; align-items: center; align-content: start; gap: .2rem .45rem; }
+.commu-event-timeline-list li > span .commu-tl-geo-badge { margin-right: 0; }
+/* Country tags: flags beside the date, and the chip row above the list that
+   filters it (commulingo-event-timeline.js). */
+.commu-tl-flags { display: inline-flex; flex-wrap: wrap; gap: .25rem; }
 .commu-tl-flags .commu-flag { height: 13px; width: auto; }
 .commu-tl-filter { display: flex; flex-wrap: wrap; gap: .4rem; margin: 0 0 .8rem; }
 .commu-tl-chip {
@@ -5236,10 +5234,27 @@ h2 .commu-section-flags .commu-flag { height: 15px; width: auto; }
 /* 결과 and the timeline entries are read as continuous prose in the same column
    as the body, so they take the body's measure (.96rem/1.88 above); without it
    the outcome fell to the page default and a timeline entry sat at 1.6. */
-.commu-event-outcome p,
-.commu-event-timeline-list p {
+.commu-event-outcome p {
     font-size: var(--text-base);
     line-height: var(--leading-prose);
+}
+/* Timeline entries are short notes read beside the map: a step smaller and
+   tighter than the body prose (owner, 2026-12-01). */
+.commu-event-timeline-list p {
+    font-size: var(--text-sm);
+    line-height: var(--leading-normal);
+}
+/* Narrow lists (phones, and the column beside the pinned map) put badge,
+   date, flags and title on one line, the note under it. */
+@media (max-width: 560px) {
+    .commu-event-timeline-list li { display: flex; flex-wrap: wrap; align-items: baseline; gap: .15rem .55rem; }
+    .commu-event-timeline-list li > div { display: contents; }
+    .commu-event-timeline-list li > div > p { flex: 1 0 100%; }
+}
+@media (min-width: 1000px) {
+    .commu-event-tl-col .commu-event-timeline-list li { display: flex; flex-wrap: wrap; align-items: baseline; gap: .15rem .55rem; }
+    .commu-event-tl-col .commu-event-timeline-list li > div { display: contents; }
+    .commu-event-tl-col .commu-event-timeline-list li > div > p { flex: 1 0 100%; }
 }
 .commu-event-people-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: .8rem; }
 .commu-event-person-relation, .commu-person-event-links em { display: block; color: var(--link); font-style: normal; font-weight: 700; font-size: var(--text-base); }
@@ -5272,7 +5287,7 @@ h2 .commu-section-flags .commu-flag { height: 15px; width: auto; }
 .commu-person-history-events .commu-person-event-links a { align-content: start; grid-template-columns: 6.6rem minmax(0, 1fr); }
 .commu-person-history-events .commu-person-event-links a > span { grid-row: span 3; }
 .commu-person-event-from { display: block; }
-@media (max-width: 560px) { .commu-event-timeline-list li { grid-template-columns: 1fr; gap: .2rem; } .commu-person-event-links a { grid-template-columns: 1fr; } .commu-person-history-events .commu-person-event-links a { grid-template-columns: 1fr; } .commu-person-history-events .commu-person-event-links a > span { grid-row: auto; } .commu-person-event-from { display: inline; } .commu-person-event-links em, .commu-person-event-links small { grid-column: 1; } }
+@media (max-width: 560px) { .commu-person-event-links a { grid-template-columns: 1fr; } .commu-person-history-events .commu-person-event-links a { grid-template-columns: 1fr; } .commu-person-history-events .commu-person-event-links a > span { grid-row: auto; } .commu-person-event-from { display: inline; } .commu-person-event-links em, .commu-person-event-links small { grid-column: 1; } }
 
 .commu-event-people-grid > a.is-executor, .commu-person-event-links li.is-executor a { border-color: var(--role-executor); background: color-mix(in srgb, var(--role-executor) 14%, transparent); }
 .commu-event-people-grid > a.is-executor .commu-event-person-relation, .commu-person-event-links li.is-executor span, .commu-person-event-links li.is-executor em { color: var(--role-executor-bright); }
