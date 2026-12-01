@@ -3957,12 +3957,12 @@ a.commu-person-position:focus-visible {
     display: flex; gap: 4px; position: absolute; right: 18px; top: 18px; z-index: 2;
 }
 .commu-world-map-controls button {
-    align-items: center; background: var(--btn-bg); border: 1px solid var(--border);
+    align-items: center; background: var(--bg-canvas); border: 1px solid var(--border);
     color: var(--text-primary); cursor: pointer; display: flex; font: inherit; font-size: var(--text-lg);
     font-weight: 700; height: 34px; min-height: 34px; justify-content: center; line-height: var(--leading-none); padding: 0; width: 34px; min-width: 34px; flex: 0 0 34px;
 }
 .commu-world-map-controls button:hover,
-.commu-world-map-controls button:focus-visible { background: var(--btn-hover); }
+.commu-world-map-controls button:focus-visible { background: var(--bg-surface-hover); }
 .commu-world-map-controls button:disabled { cursor: default; opacity: .42; }
 .commu-world-map-legend { display: flex; flex-wrap: wrap; gap: 8px 18px; margin-top: 10px; }
 .commu-world-map-legend span { align-items: center; color: var(--text-secondary); display: inline-flex; font-size: var(--text-meta); gap: 7px; }
@@ -4984,10 +4984,7 @@ a.commu-person-role-tag:hover {
 .commu-event-mapdock .commu-event-map-tools[hidden] { display: none; }
 .commu-event-mapdock .commu-world-map-controls button {
     width: 30px; min-width: 30px; height: 30px; min-height: 30px; flex: 0 0 30px; font-size: var(--text-md);
-    background: var(--bg-canvas);
 }
-.commu-event-mapdock .commu-world-map-controls button:hover,
-.commu-event-mapdock .commu-world-map-controls button:focus-visible { background: var(--bg-surface-hover); }
 /* Two fingers zoom the map (commulingo-event-map.js), not the page. */
 .commu-event-mapdock .commu-event-map-viewport { touch-action: pan-x pan-y; }
 .commu-event-mapdock .emap-svg { margin-inline: auto; }

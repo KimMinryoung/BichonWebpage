@@ -140,10 +140,7 @@
 .commu-event-mapdock .commu-event-map-tools[hidden] { display: none; }
 .commu-event-mapdock .commu-world-map-controls button {
     width: 30px; min-width: 30px; height: 30px; min-height: 30px; flex: 0 0 30px; font-size: var(--text-md);
-    background: var(--bg-canvas);
 }
-.commu-event-mapdock .commu-world-map-controls button:hover,
-.commu-event-mapdock .commu-world-map-controls button:focus-visible { background: var(--bg-surface-hover); }
 .commu-event-mapdock .commu-event-map-viewport { touch-action: pan-x pan-y; }
 .commu-event-mapdock .emap-svg { margin-inline: auto; }
 .commu-event-mapdock-fold {
