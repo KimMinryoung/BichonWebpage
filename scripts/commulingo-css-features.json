@@ -396,6 +396,7 @@
   "is-geo",
   "is-main",
   "is-map-pinned",
+  "is-map-zoomed",
   "is-place-match",
   "is-sideless",
   "is-spot",

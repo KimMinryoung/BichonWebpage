@@ -142,6 +142,10 @@
     width: 30px; min-width: 30px; height: 30px; min-height: 30px; flex: 0 0 30px; font-size: var(--text-md);
 }
 .commu-event-mapdock .commu-event-map-viewport { touch-action: pan-x pan-y; }
+.commu-event-map-viewport { scrollbar-width: none; }
+.commu-event-map-viewport::-webkit-scrollbar { display: none; }
+.commu-event-map-viewport.is-map-zoomed { cursor: grab; }
+.commu-event-map-viewport.is-dragging { cursor: grabbing; }
 .commu-event-mapdock .emap-svg { margin-inline: auto; }
 .commu-event-mapdock-fold {
     position: absolute; z-index: 3; top: 6px; left: 6px;

@@ -4987,6 +4987,12 @@ a.commu-person-role-tag:hover {
 }
 /* Two fingers zoom the map (commulingo-event-map.js), not the page. */
 .commu-event-mapdock .commu-event-map-viewport { touch-action: pan-x pan-y; }
+/* A zoomed map is moved by dragging (mouse: data-drag-scroll, touch: native,
+   keys: arrows), so the scroll bars over the plate are not drawn. */
+.commu-event-map-viewport { scrollbar-width: none; }
+.commu-event-map-viewport::-webkit-scrollbar { display: none; }
+.commu-event-map-viewport.is-map-zoomed { cursor: grab; }
+.commu-event-map-viewport.is-dragging { cursor: grabbing; }
 .commu-event-mapdock .emap-svg { margin-inline: auto; }
 .commu-event-mapdock-fold {
     position: absolute; z-index: 3; top: 6px; left: 6px;

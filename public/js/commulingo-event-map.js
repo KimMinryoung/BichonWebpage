@@ -138,6 +138,7 @@
                 }
                 viewport.scrollLeft = x;
                 viewport.scrollTop = y;
+                viewport.classList.toggle('is-map-zoomed', scale > 1);
                 zoomIn.disabled = scale >= maxZoom;
                 zoomOut.disabled = scale <= minZoom + 1e-6;
             }
