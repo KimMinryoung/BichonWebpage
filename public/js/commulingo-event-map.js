@@ -105,6 +105,29 @@
 
             function clamp(value, low, high) { return Math.max(low, Math.min(high, value)); }
 
+            // No scroll bars over the plate: two thin lines on its bottom and
+            // right edges show which part of a zoomed map is in view (and
+            // that it can be dragged). They lie over the map and take no room.
+            var posX = document.createElement('i');
+            var posY = document.createElement('i');
+            posX.className = 'commu-event-map-pos is-x';
+            posY.className = 'commu-event-map-pos is-y';
+            posX.setAttribute('aria-hidden', 'true');
+            posY.setAttribute('aria-hidden', 'true');
+            figure.appendChild(posX);
+            figure.appendChild(posY);
+            function showPosition() {
+                var w = viewport.clientWidth, h = viewport.clientHeight;
+                var sw = viewport.scrollWidth, sh = viewport.scrollHeight;
+                posX.hidden = sw <= w + 1;
+                posY.hidden = sh <= h + 1;
+                posX.style.width = (w * w / sw) + 'px';
+                posX.style.left = (viewport.scrollLeft * w / sw) + 'px';
+                posY.style.height = (h * h / sh) + 'px';
+                posY.style.top = (viewport.scrollTop * h / sh) + 'px';
+            }
+            viewport.addEventListener('scroll', showPosition, { passive: true });
+
             // The viewport is capped in height (short phones, landscape); the
             // whole plate then shrinks to fit instead of scrolling at rest.
             function baseWidth() {
@@ -139,6 +162,7 @@
                 viewport.scrollLeft = x;
                 viewport.scrollTop = y;
                 viewport.classList.toggle('is-map-zoomed', scale > 1);
+                showPosition();
                 zoomIn.disabled = scale >= maxZoom;
                 zoomOut.disabled = scale <= minZoom + 1e-6;
             }

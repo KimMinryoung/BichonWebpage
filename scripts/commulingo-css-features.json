@@ -314,6 +314,7 @@
   "commu-event-control-track",
   "commu-event-head",
   "commu-event-map-failed",
+  "commu-event-map-pos",
   "commu-event-map-tools",
   "commu-event-map-viewport",
   "commu-event-mapdock",
@@ -400,6 +401,8 @@
   "is-place-match",
   "is-sideless",
   "is-spot",
+  "is-x",
+  "is-y",
   "is-zoomed-far",
   "is-zoomed-out"
  ],

@@ -4993,6 +4993,13 @@ a.commu-person-role-tag:hover {
 .commu-event-map-viewport::-webkit-scrollbar { display: none; }
 .commu-event-map-viewport.is-map-zoomed { cursor: grab; }
 .commu-event-map-viewport.is-dragging { cursor: grabbing; }
+.commu-event-map-pos {
+    position: absolute; z-index: 1; pointer-events: none; background: var(--text-primary);
+    box-shadow: 0 0 0 1px var(--bg-canvas);
+}
+.commu-event-map-pos[hidden] { display: none; }
+.commu-event-map-pos.is-x { bottom: 0; height: 2px; }
+.commu-event-map-pos.is-y { right: 0; width: 2px; }
 .commu-event-mapdock .emap-svg { margin-inline: auto; }
 .commu-event-mapdock-fold {
     position: absolute; z-index: 3; top: 6px; left: 6px;
