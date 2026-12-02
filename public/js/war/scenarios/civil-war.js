@@ -123,7 +123,7 @@
             name: '체코슬로바키아 군단', short: '체코 군단', kind: 'white', flag: ['#ffffff', '#d7141a'], link: T('czechoslovak-legion'),
             sign: 'rails',
             note: '오스트리아군에서 넘어온 체코·슬로바키아 포로로 만든 군단. 프랑스 전선으로 가려고 시베리아 횡단철도를 타고 있었다. 1918–1920년 체코슬로바키아 국기는 폴란드처럼 흰색·빨간색 두 줄이었고, 1920년 3월 파란 삼각형이 더해졌다.',
-            trait: { name: '철도 위의 군단', motion: 'rail', when: { not: { card: 'train' } }, by: 2, rule: '장갑열차가 이 전선에 없으면 적의 힘 +2', text: '군단은 열차를 집 삼아 시베리아 횡단철도를 따라 싸웠다. 철도를 쥔 쪽이 볼가를 쥐었다. 장갑열차로 철도를 되찾아야 한다.' },
+            trait: { name: '철도 위의 군단', motion: 'rail', when: { not: { card: 'train' } }, by: 2, rule: '장갑열차가 없으면 적의 힘 +2', text: '군단은 열차를 집 삼아 시베리아 횡단철도를 따라 싸웠다. 철도를 쥔 쪽이 볼가를 쥐었다. 장갑열차로 철도를 되찾아야 한다.' },
             cries: { beaten: '열차로 물러난다. 블라디보스토크는 멀다.', surging: '철도는 우리 것이다!' },
             spoils: '철도 위의 보급 열차',
         },
@@ -640,7 +640,7 @@
             threats: {
                 east: { pressure: 5, foes: ['kolchak'], text: '콜차크군이 우랄로 물러난다. 쫓을 때다.' },
                 south: { pressure: 9, foes: ['denikin'], traits: { denikin: { name: '모스크바 지령', motion: 'charge', when: { stat: ['cohesion', '<', 50] }, by: 2, rule: '당 결속이 50 아래면 적의 힘 +2', text: '7월 3일 데니킨은 차리친에서 「모스크바 지령」을 내리고 모든 군을 모스크바로 몰았다. 볼셰비키 정권이 안에서 무너지고 있다고 믿었다. 당이 흔들리면 그 계산이 맞아떨어진다.' } }, text: '데니킨의 의용군이 하리코프로 쳐들어온다.', who: ['안톤 데니킨', 'anton-denikin'] },
-                volga: { pressure: 3, foes: ['denikin'], as: { denikin: '브란겔' }, traits: { denikin: { name: '차리친 강습', motion: 'charge', when: { alloc: ['<', 2] }, by: 2, rule: '이 전선에 사단이 2개 아래면 적의 힘 +2', text: '브란겔의 캅카스군은 영국제 전차와 장갑열차를 앞세워 1919년 6월 30일 차리친에 들어갔다. 얇게 지킨 진지는 전차 앞에서 버티지 못했다.' } }, text: '브란겔의 캅카스군이 차리친을 공격한다.', who: ['표트르 브란겔', 'pyotr-wrangel'] },
+                volga: { pressure: 3, foes: ['denikin'], as: { denikin: '브란겔' }, traits: { denikin: { name: '차리친 강습', motion: 'charge', when: { alloc: ['<', 2] }, by: 2, rule: '사단이 2개 아래면 적의 힘 +2', text: '브란겔의 캅카스군은 영국제 전차와 장갑열차를 앞세워 1919년 6월 30일 차리친에 들어갔다. 얇게 지킨 진지는 전차 앞에서 버티지 못했다.' } }, text: '브란겔의 캅카스군이 차리친을 공격한다.', who: ['표트르 브란겔', 'pyotr-wrangel'] },
                 northwest: { pressure: 4, foes: ['yudenich'], text: '유데니치의 북서군이 얌부르크로 온다.', who: ['니콜라이 유데니치', 'nikolai-yudenich'] },
             },
             cards: ['train', 'requisition', 'relief', 'cheka', 'amnesty', 'propaganda'],
@@ -701,7 +701,7 @@
             threats: {
                 south: { pressure: 14, foes: ['denikin'], as: { denikin: '쿠테포프' }, text: '쿠테포프의 제1군단이 오룔로 진격한다. 오룔 다음은 툴라, 툴라 다음은 모스크바다.', who: ['알렉산드르 쿠테포프', 'alexander-kutepov'] },
                 northwest: { pressure: 6, foes: ['yudenich'], text: '유데니치의 백군이 가치나를 지나 페트로그라드 코앞의 언덕까지 온다.', who: ['니콜라이 유데니치', 'nikolai-yudenich'] },
-                volga: { pressure: 3, foes: ['denikin'], as: { denikin: '브란겔' }, traits: { denikin: { name: '차리친 강습', motion: 'charge', when: { alloc: ['<', 2] }, by: 2, rule: '이 전선에 사단이 2개 아래면 적의 힘 +2', text: '브란겔의 캅카스군은 영국제 전차와 장갑열차를 앞세워 1919년 6월 30일 차리친에 들어갔다. 얇게 지킨 진지는 전차 앞에서 버티지 못했다.' } }, text: '브란겔의 캅카스군은 볼가를 따라 북상하려 한다.', who: ['표트르 브란겔', 'pyotr-wrangel'] },
+                volga: { pressure: 3, foes: ['denikin'], as: { denikin: '브란겔' }, traits: { denikin: { name: '차리친 강습', motion: 'charge', when: { alloc: ['<', 2] }, by: 2, rule: '사단이 2개 아래면 적의 힘 +2', text: '브란겔의 캅카스군은 영국제 전차와 장갑열차를 앞세워 1919년 6월 30일 차리친에 들어갔다. 얇게 지킨 진지는 전차 앞에서 버티지 못했다.' } }, text: '브란겔의 캅카스군은 볼가를 따라 북상하려 한다.', who: ['표트르 브란겔', 'pyotr-wrangel'] },
                 west: { pressure: 3, foes: ['poland'], text: '폴란드군이 민스크로 진격한다.', who: ['유제프 피우수트스키', 'jozef-pilsudski'] },
             },
             cards: ['train', 'requisition', 'relief', 'cheka', 'amnesty', 'partyWeek'],

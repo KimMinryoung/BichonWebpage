@@ -1207,7 +1207,7 @@
 
 /* The dilemma */
 .cw-choice h3 { font-size: 1.05rem; margin: 2px 0 4px; }
-.cw-choice > p { font-size: .9rem; margin: 0; }
+.cw-choice > p, .cw-choice > [data-decision] > p { font-size: .9rem; margin: 0; }
 .cw-options { gap: 6px; margin-top: 8px; }
 .games-shell .cw-option { padding: 8px 10px; gap: 3px; font-size: .88rem; }
 .games-shell .cw-option[aria-pressed="true"] { padding: 7px 9px; }
@@ -1557,6 +1557,10 @@
 .cw-foe-rules { display: grid; gap: 4px; border-top: 1px solid var(--border); padding-top: 6px; }
 .cw-foe-rule { display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: center; gap: 6px; }
 .cw-foe-rule .cw-trait { font-size: .84rem !important; padding: 3px 6px; }
+/* A phone's row holds the attacker and its whole rule on one line. */
+.cw-foe-rule .cw-faction { font-size: .76rem; gap: 4px; padding: 1px 5px 1px 2px; white-space: nowrap; }
+.cw-foe-rule .cw-faction .cw-face { width: 1.35em; height: 1.35em; }
+@media (max-width: 720px) { .cw-foe-rule { gap: 4px; } .cw-foe-rule .cw-trait { font-size: .8rem !important; padding: 3px 0 3px 5px; gap: 2px 4px; } }
 .cw-foe-box .cw-foe-fold { border-top: 0; padding-top: 0; }
 .cw-foe-fold { display: grid; gap: 5px; border-top: 1px solid var(--border); padding-top: 4px; }
 .cw-foe-fold > summary { display: flex; align-items: center; gap: 6px; min-height: 30px; cursor: pointer; font-size: .82rem; color: var(--text-secondary); }
@@ -1933,17 +1937,6 @@
 .cw-scene-text { max-width: none; }
 .cw-scene-story p { margin: 0 0 8px; font-size: .95rem; line-height: 1.7; color: var(--text-secondary); }
 .cw-scene-story p:last-child { margin-bottom: 0; }
-.cw-scene-voices { display: grid; grid-template-columns: repeat(auto-fit, minmax(16rem, 1fr)); gap: 12px; width: 100%; }
-.cw-scene-side { padding: 8px 12px 10px; border-top: 6px solid var(--cw-red); background: var(--bg-surface); min-width: 0; }
-.cw-scene-side.is-theirs { border-top-color: var(--text-primary); }
-.cw-scene-side .games-kicker { margin: 0 0 6px; }
-.cw-scene-side ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; }
-.cw-scene-side li { display: grid; gap: 3px; font-size: .9rem; line-height: 1.55; }
-.cw-scene-side li + li { padding-top: 10px; border-top: 1px solid var(--border); }
-.cw-scene-voice-who { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 8px; margin: 0; }
-.cw-scene-voice-who > small { font-size: .78rem; color: var(--text-secondary); }
-.cw-scene-side q { quotes: '「' '」'; }
-.cw-scene-side .cw-voice-src { font-size: .76rem; color: var(--text-secondary); }
 @media (min-width: 900px) {
     .cw-scene:not(.cw-epilogue-scene) { grid-template-columns: minmax(0, 1fr) minmax(0, 1.7fr); gap: 22px; align-items: start; }
     .cw-scene:not(.cw-epilogue-scene) > .cw-scene-pictures { position: sticky; top: 56px; }
@@ -1962,7 +1955,7 @@
 
 /* One decision at a time, so its words can be read at full size. */
 .cw-shell.is-playing .cw-choice h3 { font-size: 1.3rem; margin: 6px 0 8px; }
-.cw-shell.is-playing .cw-choice > p { font-size: 1rem; line-height: 1.65; }
+.cw-shell.is-playing .cw-choice > p, .cw-shell.is-playing .cw-choice > [data-decision] > p { font-size: 1rem; line-height: 1.65; }
 .cw-shell.is-playing .cw-talk li { font-size: .98rem; }
 .cw-shell.is-playing .cw-options .cw-option { padding: 12px 14px; gap: 6px; font-size: .95rem; }
 .cw-option > strong { font-size: 1.02rem; }
@@ -1980,12 +1973,8 @@
     .cw-choice-picture img { width: 100%; max-height: none; }
     .cw-choice .cw-options { clear: both; }
 }
-.cw-decided { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 12px; }
-.cw-decided + .cw-decided { margin-top: 10px; padding-top: 10px; border-top: 1px solid var(--border); }
-.cw-decided .games-kicker { margin: 0; }
-.cw-decided p:not(.games-kicker) { margin: 0; flex: 1 1 16rem; min-width: 0; }
-.cw-choice.is-folded .cw-step-next { margin-top: 12px; }
-.cw-choice.is-folded:not(:has(.cw-decided)) { border: 0; background: none; padding: 0; }
+.cw-choice .cw-step-next { margin-top: 12px; }
+.cw-choice.is-folded { border: 0; background: none; padding: 0; }
 .cw-epilogue-scene { margin-block: 14px; }
 .cw-witness footer { margin: 0; padding: 0; border: 0; text-align: left; }
 .cw-witness footer::before { content: none; }
@@ -2042,12 +2031,10 @@
     .cw-rule-scale { grid-template-columns: 1fr; }
 }
 #cwScene { padding-inline: var(--content-inset); }
-.cw-scene-side .cw-voice-src { justify-self: start; }
 /* A faction's chip: its map shield beside its name (2026-10-29). */
 .cw-faction { cursor: default; }
 .cw-faction:hover { text-decoration: none; }
 .cw-foe-fold > summary .cw-faction { margin-left: 6px; font-size: .84rem; }
-.cw-scene-voice-who .cw-faction + .cw-faction, .cw-scene-voice-who .cw-speaker + .cw-faction { font-size: .8rem; }
 .cw-front-tab .cw-face { width: 1.5em; height: 1.5em; flex: none; }
 
 /* The season's plan taken whole (2026-11-02, game.js outlook): on the

@@ -412,7 +412,7 @@
         const planning = s.phase === 'plan';
         if (planning) unveiling = false;
         $('cwCampaign').classList.toggle('is-unveiling', unveiling);
-        if (planning && tabTurn !== s.turn) { campTab = G.turnData(s).scene ? 'scene' : 'state'; tabTurn = s.turn; decideOpen = null; }
+        if (planning && tabTurn !== s.turn) { campTab = G.turnData(s).scene ? 'scene' : 'state'; tabTurn = s.turn; }
         campTab = tabOf(campTab);
         markTab($('cwCampaign'), planning ? campTab : null);
         $('cwTabs').querySelector('[data-tab="scene"]').hidden = !G.turnData(s).scene;
@@ -626,8 +626,9 @@
     }
 
     // A season opens on its scene: a picture of the time (with a poster of
-    // it), a few lines on what happened, one voice of the time, and the way
-    // on to its decisions. The full brief folds under it.
+    // it), a few lines on what happened, one witness of the time, and the
+    // way on to its decisions. The season's voices are not here: the map
+    // speaks them on the operations step, and twice was once too many.
     function renderScene(planning) {
         const box = $('cwScene');
         const t = G.turnData(s);
@@ -645,24 +646,7 @@
                 el('p', { class: 'cw-scene-lead' }, ...glossed(sc.lead, seen)),
                 el('div', { class: 'cw-scene-story' }, ...t.brief.map(p => el('p', {}, ...glossed(p, seen)))),
                 sc.witness ? witness(sc.witness, seen) : null,
-                sceneVoices(operationsNow().concat(t.voices || [])),
                 el('button', { type: 'button', class: 'cw-primary cw-step-next', 'data-key': 'scene-next', onclick: () => stepTo('state') }, '무엇을 결정할까 →')));
-    }
-
-    // The season's voices face each other: the Reds' on one side, the
-    // enemy's on the other, each with the front it speaks from.
-    function sceneVoices(voices) {
-        if (!voices.length) return null;
-        const foe = v => Boolean(v.by);
-        const line = v => el('li', {},
-            el('p', { class: 'cw-scene-voice-who' }, v.who ? speaker(v.who) : v.by ? factionChip(v.by, speakerName(v)) : el('strong', { class: 'cw-talk-as' }, speakerName(v)),
-                v.by && v.who ? factionChip(v.by, foeAs(v.by, v.at).short) : null,
-                D.fronts[v.at] ? el('small', {}, D.fronts[v.at].short) : null),
-            el('q', {}, v.text), sourceOf(v));
-        const side = (list, label, cls) => list.length ? el('div', { class: 'cw-scene-side ' + cls }, el('p', { class: 'games-kicker' }, label), el('ul', {}, ...list.map(line))) : null;
-        return el('div', { class: 'cw-scene-voices', role: 'group', 'aria-label': '이 시기의 목소리' },
-            side(voices.filter(v => !foe(v)), D.ui.player, 'is-ours'),
-            side(voices.filter(foe), D.ui.enemyAll || D.ui.enemy, 'is-theirs'));
     }
 
     // On to a step of the season, from its top.
@@ -2103,11 +2087,13 @@
         }));
     }
 
+    // The mark is the number alone: the rule beside it already names the
+    // pressure, and a phone's row has no width for it twice.
     function traitRule(tr) {
         const state = !tr.counted ? null : tr.on ? (tr.by > 0 ? 'is-bites' : 'is-works') : (tr.by > 0 ? 'is-blunted' : null);
         const mark = state === 'is-blunted'
             ? el('b', { 'aria-label': `${W.pressure} ${signed(tr.by)} 막음` }, el('s', {}, signed(tr.by)))
-            : state ? el('b', {}, `${W.pressure} ${signed(tr.by)}`) : null;
+            : state ? el('b', { 'aria-label': `${W.pressure} ${signed(tr.by)} 적용` }, signed(tr.by)) : null;
         return el('p', { class: 'cw-trait ' + (state || 'is-idle') }, tr.rule, mark);
     }
 
@@ -2321,49 +2307,42 @@
     }
 
     // The season's decisions come one at a time: its incidents, then its
-    // fork. One decided folds to a line that can be opened again; one not
-    // reached yet waits hidden.
-    let decideOpen = null;          // a decided incident (its id) or the fork ('choice') opened again
+    // fork. One decided stays open as it was, its ways and what each does
+    // in sight with the one taken pressed (another press changes it); one
+    // not reached yet waits hidden.
     function decideNow() {
         const list = G.incidentsOf(s).map(inc => [inc.id, Boolean(G.responseOf(s, inc))]).concat([['choice', Boolean(s.plan.choice)]]);
-        if (decideOpen && list.some(([k]) => k === decideOpen)) return decideOpen;
         const next = list.find(([, done]) => !done);
         return next ? next[0] : null;
     }
 
-    function decided(kicker, title, key, label) {
-        return el('div', { class: 'cw-decided' },
-            el('p', { class: 'games-kicker' }, kicker),
-            el('p', {}, el('strong', {}, title), ' · ', label),
-            el('button', { type: 'button', 'data-key': `reopen-${key}`, onclick: () => { decideOpen = key; render(); } }, '다시 고르기'));
-    }
-
-    // Chosen: on to the next decision, from the top of the step.
+    // Chosen: on to the next decision still open, brought under the bar.
     function decidedNow() {
-        decideOpen = null;
         render();
-        toTop($('cwCampaign'));
+        const now = decideNow();
+        if (!now) return;
+        const next = now === 'choice' ? $('cwChoice') : $('cwIncident').querySelector(`[data-decision="${now}"]`);
+        if (!next) return;
+        const pin = crumb.classList.contains('has-status') ? crumb.getBoundingClientRect().bottom : 0;
+        window.scrollBy({ top: next.getBoundingClientRect().top - pin - 8 });
     }
 
     function renderChoice() {
         const c = G.turnData(s).choice;
         const now = decideNow();
-        const chosen = c.options.find(o => o.id === s.plan.choice);
         const box = $('cwChoice');
-        box.classList.toggle('is-folded', now !== 'choice');
-        if (now !== 'choice') {
-            // replaceChildren writes a null as the text "null".
-            box.replaceChildren(...[chosen ? decided('이 시기의 갈림길', c.title, 'choice', chosen.label) : null,
-                now === null ? el('button', { type: 'button', class: 'cw-primary cw-step-next', 'data-key': 'decide-next', onclick: () => stepTo('ops') }, '작전으로 →') : null].filter(Boolean));
-            return;
-        }
-        box.replaceChildren(
-            el('p', { class: 'games-kicker' }, '이 시기의 갈림길 · 반드시 하나를 고릅니다'),
+        const waits = now !== 'choice' && !s.plan.choice;
+        box.classList.toggle('is-folded', waits);
+        if (waits) return box.replaceChildren();
+        // replaceChildren writes a null as the text "null".
+        box.replaceChildren(...[
+            el('p', { class: 'games-kicker' }, s.plan.choice ? '이 시기의 갈림길' : '이 시기의 갈림길 · 반드시 하나를 고릅니다'),
             el('h3', { id: 'cwChoiceTitle' }, c.title),
             ...(c.picture ? [figure(c.picture, 'cw-choice-picture')] : []),
             ...setting(c),
             el('div', { class: 'cw-options', role: 'group', 'aria-label': c.title }, ...c.options.map(o => optionButton(o, `choice-${o.id}`, s.plan.choice === o.id,
-                () => { if (!act('choose', o.id)) { notice(tooMany()); return render(); } decidedNow(); }))));
+                () => { if (!act('choose', o.id)) { notice(tooMany()); return render(); } decidedNow(); }))),
+            now === null ? el('button', { type: 'button', class: 'cw-primary cw-step-next', 'data-key': 'decide-next', onclick: () => stepTo('ops') }, '작전으로 →') : null].filter(Boolean));
     }
 
     // The season's incidents: what happened, and the answers to each; a
@@ -2372,13 +2351,12 @@
         const list = G.incidentsOf(s);
         if (!list.length) return;
         const now = decideNow();
-        $('cwIncident').replaceChildren(...list.flatMap((inc, i) => {
-            const kicker = `돌발 사건${list.length > 1 ? ` ${i + 1}/${list.length}` : ''}`;
-            const answer = G.responseOf(s, inc);
-            if (now !== inc.id) return answer ? [decided(kicker, inc.title, inc.id, answer.label)] : [];
-            return [
-                el('p', { class: 'games-kicker' }, `${kicker} · 대응을 하나 고릅니다`),
-                el('h3', { id: 'cwIncidentTitle' }, inc.title),
+        const shown = list.filter(inc => now === inc.id || G.responseOf(s, inc));
+        $('cwIncident').replaceChildren(...shown.map((inc, i) => {
+            const kicker = `돌발 사건${list.length > 1 ? ` ${list.indexOf(inc) + 1}/${list.length}` : ''}`;
+            return el('div', { class: i ? 'cw-incident-next' : null, 'data-decision': inc.id },
+                el('p', { class: 'games-kicker' }, G.responseOf(s, inc) ? kicker : `${kicker} · 대응을 하나 고릅니다`),
+                el('h3', { id: i ? null : 'cwIncidentTitle' }, inc.title),
                 ...setting(inc),
                 el('div', { class: 'cw-options', role: 'group', 'aria-label': inc.title }, ...inc.options.map(o => optionButton(o, `respond-${o.id}`, s.plan.responses[inc.id] === o.id, () => {
                     if (!act('respond', o.id)) {
@@ -2387,7 +2365,7 @@
                         return render();
                     }
                     decidedNow();
-                })))];
+                }))));
         }));
     }
 
@@ -2660,7 +2638,10 @@
             else if (f.after) what = `${front.cities[f.after - 1][0]}에서 버텼다`;
             else what = `${josa(foe, '이', '가')} 전선을 쥐고 있다`;
             const d = f.after - f.history;
-            const hist = d > 0 ? `역사에서는 ${names(f.history, f.after)}까지 가지 못했다` : d < 0 ? `역사에서는 ${josa(names(f.after, f.history), '을', '를')} 쥐고 있었다` : '역사와 같다';
+            // Ahead of history: where history's enemy came further than ours did,
+            // it is the enemy that moved (it took those cities too); where the
+            // front went forward, history's own troops stopped short of them.
+            const hist = d > 0 ? (f.history < f.before ? `역사에서는 ${josa(foe, '이', '가')} ${front.cities[f.history][0]}까지 빼앗았다` : `역사에서는 ${names(f.history, f.after)}까지 가지 못했다`) : d < 0 ? `역사에서는 ${josa(names(f.after, f.history), '을', '를')} 쥐고 있었다` : '역사와 같다';
             return el('li', { class: d > 0 ? 'is-ahead' : d < 0 ? 'is-behind' : '' },
                 el('strong', {}, front.name), ' ', what, '. ', el('span', { class: 'cw-dispatch-hist' }, (d > 0 ? '▲ ' : d < 0 ? '▼ ' : '') + hist + '.'));
         });
@@ -2731,8 +2712,9 @@
             const crossed = marks.filter(([v]) => (a >= v) !== (b >= v));
             const inForce = crossed.length ? null : marks.slice().reverse().find(([v]) => b < v);
             const ahead = marks.find(([v]) => v <= b && !crossed.some(m => m[0] === v));
-            const edge = v => (v - lo) / (hi - lo) < 0.12 ? ' is-near-start' : (v - lo) / (hi - lo) > 0.88 ? ' is-near-end' : '';
-            const mark = ([v, label], cls) => el('i', { class: 'cw-gauge-mark ' + cls + edge(v), style: `left:${pct(v)}` }, el('span', {}, cls === 'is-rose' ? `${v} 회복` : cls === 'is-fell' ? `${v} 아래로 떨어짐: ${label}` : cls === 'is-in-force' ? `${v} 아래라 ${label}` : `${v} 아래로 떨어지면 ${label}`));
+            // A line's words run from it toward the gauge's wider side, so none leaves the screen.
+            const edge = v => (v - lo) / (hi - lo) < 0.5 ? ' is-near-start' : ' is-near-end';
+            const mark = ([v, label], cls) => el('i', { class: 'cw-gauge-mark ' + cls + edge(v), style: `left:${pct(v)}` }, el('span', {}, cls === 'is-rose' ? `${v} 회복` : cls === 'is-fell' ? `${v} 아래: ${label}` : cls === 'is-in-force' ? `${v} 아래라 ${label}` : `${v} 아래면 ${label}`));
             const causes = r.ledger.items.filter(x => x.d[h.stat]);
             return el('div', { class: 'cw-ledger-row' + (diff > 0 ? ' is-up' : diff < 0 ? ' is-down' : ''), style: `--k:${k}` },
                 el('p', { class: 'cw-ledger-head' }, el('strong', {}, h.label),
@@ -2771,7 +2753,7 @@
         const marks = [];
         for (const l of D.unrest.levels) if (below(l.when) !== null) marks.push([below(l.when), `봉기로 ${U.unit} ${l.n}개 묶임`]);
         for (const f of D.leaders.fewer || []) if (below(f.when) !== null) marks.push([below(f.when), `${U.leader} −${f.n}`]);
-        for (const u of D.economy.upkeep || []) if (below(u.when) !== null && u.label) marks.push([below(u.when), `${u.label}, 시기마다 ${Object.entries(u.each || {}).map(([k, v]) => `${U.cardStats[k]} ${signed(v)}`).join(', ')}`]);
+        for (const u of D.economy.upkeep || []) if (below(u.when) !== null && u.label) marks.push([below(u.when), `시기마다 ${Object.entries(u.each || {}).map(([k, v]) => `${U.cardStats[k]} ${signed(v)}`).join(', ')}`]);
         if (D.command.stat === stat) D.command.tiers.forEach(([v], i, all) => { if (v > 0 && all[i + 1]) marks.push([v, `지휘력 ${all[i + 1][1]}`]); });
         return marks.sort((x, y) => y[0] - x[0]);
     }
