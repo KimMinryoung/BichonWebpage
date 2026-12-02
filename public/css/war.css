@@ -2229,7 +2229,7 @@
     /* 「전장」: the board takes the height the screen leaves it, so its
        squares are as large as they can be (up to 62px a square, never
        under the 540px the scrolling board had); it scrolls sideways. */
-    .cw-battle[data-tab="field"] .cw-grid { width: max(540px, min(calc(var(--cw-cols, 11) * 62px), calc((100dvh - 340px) * var(--cw-board-ar, 1.3)))); min-width: 0; max-width: none; }
+    .cw-battle[data-tab="field"] .cw-grid { width: max(540px, min(calc(var(--cw-cols, 11) * 62px), calc((100dvh - 290px) * var(--cw-board-ar, 1.3)))); min-width: 0; max-width: none; }
     .cw-battle[data-tab="field"] .cw-grid-scroll { flex: 1 1 auto; }
 }
 .cw-map-legend .cw-key-word { font-weight: 800; color: var(--text-primary); }
@@ -2313,3 +2313,24 @@
     .cw-battle .cw-act-aimed, .cw-battle .cw-act-tile { flex: none; }
     .cw-battle-actions .cw-post-alarm, .cw-battle-actions .cw-pocket-hint { flex: none; padding-block: 1px; font-size: .78rem; line-height: 1.45; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 }
+/* A phone's battle rows kept low (2026-12-02): the tabs, the toggles, the orders and the rows over the board give their padding to the board. */
+@media (max-width: 720px) {
+    .cw-battle[data-tab="field"]:not([hidden]) { padding-top: 4px; }
+    .cw-battle[data-tab="field"] .cw-battle-layout { gap: 3px; }
+    .cw-battle[data-tab="field"] .cw-lesson { margin: 0 0 3px; padding-block: 2px; font-size: .8rem; line-height: 1.35; }
+    .games-shell .cw-battle[data-tab="field"] .cw-lesson button { min-height: 26px; }
+    .cw-field-bar { padding: 1px 6px; }
+    .games-shell .cw-field-help { min-height: 22px; padding: 0 8px; }
+    .cw-battle[data-tab="field"] .cw-sky { padding: 2px 6px; gap: 5px; }
+    .games-shell .cw-battle[data-tab="field"] .cw-sky-wing, .cw-battle[data-tab="field"] .cw-sky-foe { min-height: 26px; padding-block: 1px; }
+    .games-shell .cw-battle[data-tab="field"] .cw-roster-unit, .games-shell .cw-battle[data-tab="field"] .cw-roster-next { min-height: 26px; padding-block: 1px; }
+    .cw-battle .cw-battle-actions:not(.cw-battle-close) { gap: 3px; padding-block: 3px; }
+    .games-shell .cw-act-views .cw-tabs button { min-height: 26px; padding: 0 9px; border-bottom-width: 2px; font-size: .86rem; }
+    .games-shell .cw-battle-actions .cw-act-views > button { min-height: 24px; padding: 0 8px; }
+    .cw-battle .cw-act-views { padding-bottom: 2px; }
+    .games-shell .cw-battle-actions .cw-act-orders > button { min-height: 32px; padding: 3px 12px; }
+    .cw-battle .cw-act-unit:not(.cw-act-aimed):not(.cw-act-tile) { padding-bottom: 3px; }
+    .games-shell .cw-act-unit .cw-info-toggle, .games-shell .cw-act-unit .cw-feat-pill { min-height: 26px; padding-block: 0; }
+    .cw-battle-actions .cw-post-alarm { padding-block: 0; border-width: 1px; }
+}
+
