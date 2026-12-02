@@ -3819,7 +3819,8 @@
         const foeUnit = B.isEnemy(b, u);
         // Only what the board does not show: the bright tiles, the marked
         // targets and the roster's dashed chips say the rest.
-        const state = foeUnit ? (u.role ? roleNote(b, u) + (B.marching(b, u) ? ' 다음 턴에 움직인다.' : '') : null)
+        // An enemy's strip says only whether it moves next turn: how it moves is a sentence, and the card (「정보」) holds it.
+        const state = foeUnit ? (u.role && B.marching(b, u) ? '다음 턴에 움직인다' : null)
             : u.acted ? (B.canMove(b, u) ? '쳤다 · 아직 움직일 수 있다' : null)
             : featArmed === u.id ? (B.featAimed(u) ? '판에서 칠 적을 고른다' : '한 번 더 누르면 쓴다 · 빈 칸을 누르면 취소')
             // A feat that waits says why, where its button is.
@@ -4123,7 +4124,7 @@
             B.cutOff(b, u) ? el('p', { class: 'cw-note cw-note-cut' }, `포위됨: 보급 기지로 가는 길이 끊겼다. 공격 절반, 방어 −1, 턴마다 병력 −2.${B.isEnemy(b, u) ? ' 한 턴을 넘기고 병력이 절반 아래로 꺾이면 항복한다.' : ''}`) : null,
             B.isEnemy(b, u) && !B.cutOff(b, u) && b.def.supply && b.def.supply.enemy ? el('p', { class: 'cw-note cw-note-cut' }, `보급을 끊으면 공격 절반 · 방어 ${B.defenseOf(b, u) - B.cutRule(b).bare} · 턴마다 −${B.cutRule(b).hurt} · 병력 ${Math.ceil(u.maxHp / 2)} 아래면 항복`) : null,
             B.isPlayer(b, u) ? el('p', { class: 'cw-note cw-info-dup' }, u.acted ? (B.canMove(b, u) ? '쳤다. 아직 움직일 수 있다.' : '이번 턴의 행동을 마쳤다.') : u.moved ? '이동했다. 공격하거나 대기할 수 있다.' : '이동하거나 공격할 수 있다.') : null,
-            B.isEnemy(b, u) && u.role ? el('p', { class: 'cw-note cw-info-dup' }, roleNote(b, u) + (B.marching(b, u) ? ' 다음 턴에 움직인다.' : '')) : null);
+            B.isEnemy(b, u) && u.role ? el('p', { class: 'cw-note' }, roleNote(b, u) + (B.marching(b, u) ? ' 다음 턴에 움직인다.' : '')) : null);
     }
 
     // The arms a unit meets unequally (battle.js KINDS vs) and its
