@@ -78,7 +78,7 @@
       </section>
 
       <section class="cw-rule" data-help="front">
-        <h3>전선의 셈</h3>
+        <h3>전선의 승패</h3>
         <p class="cw-rule-formula"><b>우리 힘</b> = <span>사단 수 × 0.8</span> × <span>보급</span> + <span>정치위원 1.5</span> + <span>카드</span></p>
         <div class="cw-rule-scale" role="img" aria-label="우리 힘이 적의 힘보다 1 넘게 모자라면 도시를 더 잃고, 같은 언저리면 역사대로, 3 넘을 때마다 도시 하나를 더 쥔다">
           <span class="is-worse"><b>1 넘게 모자람</b>3 모자랄 때마다 도시 하나 더 잃음</span>
@@ -95,7 +95,7 @@
       </section>
 
       <section class="cw-rule" data-help="state">
-        <h3>공화국의 문턱</h3>
+        <h3>지지와 결속</h3>
         <div class="cw-rule-gauges">
           <div class="cw-rule-gauge"><p><b>당 결속</b> 다음 시기 지휘력</p>
             <div class="cw-rule-bar is-cohesion"><% sc.command.tiers.slice().reverse().forEach(([v, n]) => { %><span>지휘력 <%= n %><small><%= v %>–</small></span><% }) %></div>
@@ -136,7 +136,7 @@
           <li>부대를 누르면 갈 칸과 칠 적이 밝아진다. 한 턴에 한 번 움직이고 한 번 친다. 치기 전이면 이동을 되돌릴 수 있다.</li>
           <li><b>적 곁에서 멈춘다.</b> 적 곁(상하좌우)의 칸에 들어서면 이동이 끝난다(굵은 막대가 그어진 칸).</li>
           <li><b>피해</b> = 공격력(병력이 줄면 준다) + 협공 − 적의 방어 − 땅의 방어, 적어도 1. 곁에서 치면 반격을 받는다.</li>
-          <li>협공(치려는 적의 곁에 다른 우리 부대가 있는 공격)은 더 아프다. 꺾인 적은 셋이 곁에 서면 투항한다.</li>
+          <li>협공(치려는 적의 곁에 다른 우리 부대가 있는 공격)은 더 아프다. 병력이 절반 아래로 꺾인 적은 우리 부대 셋이 곁에 선 채 치면 투항한다. 포로는 다음 시기 사단이 된다.</li>
           <li>★ 결정적 한 수는 전투마다 한 번. 키보드는 Tab으로 옮기고 Enter로 고른다.</li>
           <% if (sc.ui.merits) { %><li>전공 별 셋: 승리, 정한 턴 안의 승리, <%= sc.ui.merits.whole %>. 현황 줄이 아직 얻을 수 있는 별을 보여 준다.</li><% } %>
         </ul>

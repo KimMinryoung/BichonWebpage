@@ -3739,7 +3739,16 @@
     let briefOpen = { b: null, open: false };
     function battleBrief(b) {
         if (briefOpen.b !== b) briefOpen = { b, open: PHONE.matches };
-        const fold = el('details', { class: 'cw-battle-brief', 'data-pane': 'guide', open: briefOpen.open }, el('summary', {}, '작전 지시', el('span', {}, ` · ${b.def.summary}`)), ...b.def.brief.map(p => el('p', {}, p)));
+        // What this board alone asks, a labelled line each (def.orders: [label, text or steps]);
+        // the rules every board shares are the help popup's. The story was the scene's: a
+        // battle without a scene tells it here. A board with no orders keeps its paragraphs.
+        const def = b.def;
+        const body = !def.orders ? def.brief.map(p => el('p', {}, p)) : [
+            def.scene ? null : el('p', {}, def.brief[0]),
+            el('dl', { class: 'cw-orders' }, ...def.orders.map(([label, text]) => el('div', {}, el('dt', {}, label),
+                el('dd', {}, Array.isArray(text) ? el('ol', {}, ...text.map(step => el('li', {}, step))) : text)))),
+        ];
+        const fold = el('details', { class: 'cw-battle-brief', 'data-pane': 'guide', open: briefOpen.open }, el('summary', {}, '작전 지시', el('span', {}, ` · ${def.summary}`)), ...body);
         fold.addEventListener('toggle', () => { briefOpen.open = fold.open; });
         return fold;
     }
@@ -3766,7 +3775,9 @@
         return el('p', { class: 'cw-field-bar', 'data-pane': 'field' },
             el('strong', { class: left <= 1 ? 'is-last' : null }, `턴 ${Math.min(b.turn, def.turnLimit)}/${def.turnLimit}`),
             goals.length ? el('span', {}, def.goalsAll ? '모두 점령: ' : '목표: ', ...goals.flatMap((g, i) => (i ? [def.goalsAll ? ' + ' : ' 또는 ', g] : [g]))) : null,
-            posts.length ? el('span', { class: empty.length ? 'is-alarm' : null }, `${def.outlast ? '끝까지 ' : ''}지킬 곳: ${posts.map(x => x.name + (empty.includes(x) ? '(비었음)' : '')).join('·')}`) : null);
+            posts.length ? el('span', { class: empty.length ? 'is-alarm' : null }, `${def.outlast ? '끝까지 ' : ''}지킬 곳: ${posts.map(x => x.name + (empty.includes(x) ? '(비었음)' : '')).join('·')}`) : null,
+            // A phone's 「전장」 covers the crumb bar and its 「?」: the help popup opens from here.
+            help ? el('button', { type: 'button', class: 'cw-field-help', 'aria-label': '도움말', onclick: () => openHelp('battle') }, '?') : null);
     }
 
     // A blow in its parts (battle.js hitParts), as a row of chips that add
