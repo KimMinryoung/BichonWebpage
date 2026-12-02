@@ -3624,20 +3624,25 @@
                     targets.length && !battleEnded ? el('div', { id: 'cwForecast', class: 'cw-forecast-box cw-wide-only', 'aria-hidden': 'true' }) : null,
                     unit || foe || wing || hint ? el('div', { id: 'cwUnitInfo', class: 'cw-unit-info' + ((unit || foe) && !unitInfoOpen ? ' is-shut' : ''), 'data-pane': unit || foe || wing ? 'field' : 'guide' }, wing ? wingInfo(b, wing) : unit ? unitInfo(unit) : foe ? unitInfo(foe) : hint) : null,
                     battleEnded ? battleClose(b) : el('div', { class: 'cw-battle-actions' },
-                        battleTabs(),
                         aimedBlow ? aimedStrip(b, aimedBlow, wingFlies ? wing : unit) : unit || foe ? pickedStrip(b, unit || foe) : tilePicked ? tileCard(b, tilePicked.r, tilePicked.c, 'cw-act-unit cw-act-tile') : null,
                         closers.length ? el('p', { class: 'cw-pocket-hint' }, `포위 가능: ${closers.map(u => u.tag).join('·')}`) : null,
-                        postOpen(b) ? el('p', { class: 'cw-post-alarm' }, `${josa(postOpen(b).name, '이', '가')} 비었다. ${josa(foeName(), '이', '가')} 다음 턴에 들어오면 이 전투에서 진다.`) : null,
+                        postOpen(b) ? el('p', { class: 'cw-post-alarm' },
+                            el('span', { class: 'cw-wide-only' }, `${josa(postOpen(b).name, '이', '가')} 비었다. ${josa(foeName(), '이', '가')} 다음 턴에 들어오면 이 전투에서 진다.`),
+                            el('span', { class: 'cw-narrow-only' }, `${postOpen(b).name} 비었다 · 다음 턴 ${josa(foeName(), '이', '가')} 들어오면 패배`)) : null,
+                        // A phone keeps two rows that never wrap (war.css): the tabs with the toggles, then the orders.
+                        el('div', { class: 'cw-act-views' },
+                            battleTabs(),
+                            el('button', { type: 'button', 'data-key': 'menace', class: 'cw-toggle', 'aria-pressed': String(menaceAll), 'aria-label': `${foeName()} 위협`, onclick: () => { menaceAll = !menaceAll; renderBattle(); } }, el('span', { class: 'cw-wide-only' }, `${foeName()} `), '위협'),
+                            // The battle's lines so far, said again from the first (the map's 「대사 다시」).
+                            (def.voices || []).length ? el('button', { type: 'button', 'data-key': 'voices-again', class: 'cw-toggle', 'aria-label': '대사 다시 보기', onclick: () => { bVoice.i = 0; bVoice.until = null; renderBattleVoice(); } }, '대사', el('span', { class: 'cw-wide-only' }, ' 다시')) : null,
+                            S.has ? el('button', { type: 'button', 'data-key': 'sound', class: 'cw-toggle', 'aria-pressed': String(S.isOn()), onclick: () => { S.toggle(); renderBattle(); } }, '소리') : null,
+                            def.supply ? el('button', { type: 'button', 'data-key': 'supply', class: 'cw-toggle', 'aria-pressed': String(supplyShown), onclick: () => { supplyShown = !supplyShown; renderBattle(); } }, '보급선') : null),
+                        el('div', { class: 'cw-act-orders' },
                         G.canTakeBack(s) ? el('button', { type: 'button', 'data-key': 'undo', title: 'Esc · 우클릭', onclick: takeBackOrder }, '취소') : null,
                         unit && !unit.acted ? el('button', { type: 'button', 'data-key': 'wait', onclick: () => { if (act('b:wait', unit.id)) afterBattleAct(`${unit.name} 대기`); } }, el('span', { class: 'cw-wide-only' }, '이 부대 '), '대기') : null,
                         ready && !(unit && !unit.acted && ready === 1) ? el('button', { type: 'button', class: 'cw-wide-only', 'data-key': 'next-unit', title: 'N', onclick: nextUnit }, '다음 부대') : null,
-                        el('button', { type: 'button', 'data-key': 'menace', class: 'cw-toggle', 'aria-pressed': String(menaceAll), 'aria-label': `${foeName()} 위협`, onclick: () => { menaceAll = !menaceAll; renderBattle(); } }, el('span', { class: 'cw-wide-only' }, `${foeName()} `), '위협'),
-                        // The battle's lines so far, said again from the first (the map's 「대사 다시」).
-                        (def.voices || []).length ? el('button', { type: 'button', 'data-key': 'voices-again', class: 'cw-toggle', 'aria-label': '대사 다시 보기', onclick: () => { bVoice.i = 0; bVoice.until = null; renderBattleVoice(); } }, '대사', el('span', { class: 'cw-wide-only' }, ' 다시')) : null,
-                        S.has ? el('button', { type: 'button', 'data-key': 'sound', class: 'cw-toggle', 'aria-pressed': String(S.isOn()), onclick: () => { S.toggle(); renderBattle(); } }, '소리') : null,
-                        def.supply ? el('button', { type: 'button', 'data-key': 'supply', class: 'cw-toggle', 'aria-pressed': String(supplyShown), onclick: () => { supplyShown = !supplyShown; renderBattle(); } }, '보급선') : null,
                         el('button', { type: 'button', class: 'cw-primary' + (endArmed ? ' is-armed' : ''), 'data-key': 'end', title: 'E', onclick: endTurn },
-                            replay ? `${foeName()}의 차례 · 건너뛰기` : endArmed ? (postOpen(b) ? `${josa(postOpen(b).name, "을", "를")} 비운 채 턴 종료` : '한 번 더 누르면 턴 종료') : ready || airReady ? ['턴 종료 ', el('span', { class: 'cw-wide-only' }, `(${[ready ? `${ready}부대` : null, airReady ? `항공 ${airReady}` : null].filter(Boolean).join(' · ')} 남음)`), el('span', { class: 'cw-narrow-only' }, `(${[ready ? String(ready) : null, airReady ? `✈${airReady}` : null].filter(Boolean).join(' · ')})`)] : '턴 종료 →')),
+                            replay ? `${foeName()}의 차례 · 건너뛰기` : endArmed ? (postOpen(b) ? `${josa(postOpen(b).name, "을", "를")} 비운 채 턴 종료` : '한 번 더 누르면 턴 종료') : ready || airReady ? ['턴 종료 ', el('span', { class: 'cw-wide-only' }, `(${[ready ? `${ready}부대` : null, airReady ? `항공 ${airReady}` : null].filter(Boolean).join(' · ')} 남음)`), el('span', { class: 'cw-narrow-only' }, `(${[ready ? String(ready) : null, airReady ? `✈${airReady}` : null].filter(Boolean).join(' · ')})`)] : '턴 종료 →'))),
                     b.events.length ? el('div', { class: 'cw-battle-events', 'data-pane': 'status' },
                         el('p', { class: 'games-kicker' }, whiteMoved ? `지난 ${foeName()}의 차례` : '방금 일어난 일'),
                         ...eventLog(b)) : null)));
@@ -3760,7 +3765,8 @@
         return el('p', { class: 'cw-field-bar', 'data-pane': 'field' },
             el('strong', { class: left <= 1 ? 'is-last' : null }, `턴 ${Math.min(b.turn, def.turnLimit)}/${def.turnLimit}`),
             goals.length ? el('span', {}, def.goalsAll ? '모두 점령: ' : '목표: ', ...goals.flatMap((g, i) => (i ? [def.goalsAll ? ' + ' : ' 또는 ', g] : [g]))) : null,
-            posts.length ? el('span', { class: empty.length ? 'is-alarm' : null }, `${def.outlast ? '끝까지 ' : ''}지킬 곳: ${posts.map(x => x.name + (empty.includes(x) ? '(비었음)' : '')).join('·')}`) : null,
+            // An empty post says 「(빔)」 in the alarm's colour (the line never wraps: war.css).
+            posts.length ? el('span', { class: 'cw-field-posts' }, '지킬 곳: ', ...posts.flatMap((x, i) => [i ? '·' : null, el('span', { class: empty.includes(x) ? 'is-alarm' : null }, x.name + (empty.includes(x) ? '(빔)' : ''))])) : null,
             // A phone's 「전장」 covers the crumb bar and its 「?」: the help popup opens from here.
             help ? el('button', { type: 'button', class: 'cw-field-help', 'aria-label': '도움말', onclick: () => openHelp('battle') }, '?') : null);
     }
@@ -3820,13 +3826,14 @@
             : featLeft(b, u) && B.featBlock(b, u) ? `★ ${featWait(b, u)}` : null;
         return el('div', { class: 'cw-act-unit' },
             el('p', {}, el('strong', {}, u.name),
-                // The counter carries its attack and defence; the strip adds what it cannot.
-                el('span', {}, `병력 ${u.hp}/${u.maxHp} · 이동 ${u.mv}${u.range > 1 ? ` · 사거리 ${B.rangeNow ? B.rangeNow(b, u) : u.range}` : ''}`),
+                // One row that scrolls sideways (war.css): the feat's button and what it waits for come first.
                 foeUnit ? null : featPill(b, u, 'feat-bar'),
                 !foeUnit && featLeft(b, u) && !battleEnded ? el('span', { class: 'cw-feat-brief' }, featBrief(u.feat)) : null,
-                // The unit's card (its leader, feat text, notes) folded over the board until asked for.
-                el('button', { type: 'button', class: 'cw-toggle cw-info-toggle', 'aria-pressed': String(unitInfoOpen), onclick: () => { unitInfoOpen = !unitInfoOpen; renderBattle(); } }, '정보')),
-            state ? el('p', { class: 'cw-act-state' }, state) : null);
+                state ? el('span', { class: 'cw-act-state' }, state) : null,
+                // The counter carries its attack and defence; the strip adds what it cannot.
+                el('span', {}, `병력 ${u.hp}/${u.maxHp} · 이동 ${u.mv}${u.range > 1 ? ` · 사거리 ${B.rangeNow ? B.rangeNow(b, u) : u.range}` : ''}`)),
+            // The unit's card (its leader, feat text, notes) folded over the board until asked for.
+            el('button', { type: 'button', class: 'cw-toggle cw-info-toggle', 'aria-pressed': String(unitInfoOpen), onclick: () => { unitInfoOpen = !unitInfoOpen; renderBattle(); } }, '정보'));
     }
 
     // A tile's ground: its swatch as in the key, its name, what it does to
