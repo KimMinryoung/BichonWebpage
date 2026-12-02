@@ -4120,11 +4120,11 @@
     }
 
     // The arms a unit meets unequally (battle.js KINDS vs) and its
-    // breakthrough, a trait of the arm and not a choice of the unit: 「전차에 피해 +3」, 「돌파(적이 곁에 서도 못 붙잡음)」.
+    // breakthrough, a trait of the arm and not a choice of the unit: 「전차에 피해 +3」, 「돌파(적 곁에서도 발이 묶이지 않음)」.
     function armsNote(u) {
         const vs = Object.entries(u.vs || {}).filter(([, n]) => n);
         const parts = vs.map(([k, n]) => `${UNIT_KIND[k] || k}에 피해 ${signed(n)}`);
-        if (u.breaks) parts.push('돌파(적이 곁에 서도 못 붙잡음)');
+        if (u.breaks) parts.push('돌파(적 곁에서도 발이 묶이지 않음)');
         return parts.length ? el('p', { class: 'cw-note' }, `병종: ${parts.join(' · ')}.`) : null;
     }
 
