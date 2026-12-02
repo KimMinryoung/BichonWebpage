@@ -2012,7 +2012,7 @@
         // Trotsky's train is sent to a front or moved to another (play.train).
         // No tanks, anti-tank guns or rocket launchers here; one air raid (a
         // biplane's pass); a feat sounds its kind's signal (a whistle, bolts, a
-        // volley, a cry, a charge call, a factory whistle, a steamer's), else a bugle.
+        // volley, a cry, a charge call, men's cheers for a muster, a steamer's), else a bugle.
         sounds: {
             base: '/sounds/',
             cues: {
