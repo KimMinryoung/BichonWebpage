@@ -903,6 +903,24 @@
 .cw-feat-state { margin-left: 8px; padding-left: 8px; border-left: 1px solid currentColor; font-size: .82em; font-weight: 700; }
 .games-shell button.cw-feat-pill:active { transform: translateY(2px); box-shadow: 0 1px 0 color-mix(in srgb, var(--cw-gold) 45%, #000); }
 .games-shell span.cw-feat-pill { border-style: dashed; background: transparent; color: var(--text-secondary); }
+/* A feat that waits is still a button (it says why); what a feat does, in a line beside its name. */
+.games-shell button.cw-feat-pill.is-blocked { border-style: dashed; background: transparent; color: var(--text-secondary); box-shadow: none; }
+.games-shell button.cw-feat-pill.is-blocked:active { transform: none; box-shadow: none; }
+.cw-feat-brief { font-size: .86em; font-weight: 700; }
+.games-shell button.cw-feat-pill.is-on small.cw-feat-state { color: var(--cw-gold); opacity: 1; }
+.cw-feat-wait { margin: 0 0 4px !important; }
+/* An armed feat on the board: gold on its targets, on the tiles its march would reach or its new unit would take. */
+.cw-unit.is-feat-target .cw-unit-pick { stroke: var(--cw-gold); stroke-width: 3.5; }
+.cw-badge.is-feat rect { fill: var(--cw-gold); stroke: #1d1606; stroke-width: 1; }
+.cw-badge.is-feat text { fill: #1d1606; }
+.cw-feat-tile { fill: var(--cw-gold); fill-opacity: .34; stroke: var(--cw-gold-rim); stroke-width: 1.5; stroke-dasharray: 5 3; pointer-events: none; }
+.cw-feat-tile-text { font-size: 10px; font-weight: 800; fill: #1d1606; paint-order: stroke; stroke: var(--cw-gold); stroke-width: 2.5px; pointer-events: none; }
+/* The star's own card (pressed or pointed at). */
+.cw-feat-ask { fill: transparent; cursor: help; }
+.cw-feat-peek { position: absolute; z-index: 4; display: grid; gap: 1px; width: max-content; max-width: 240px; padding: 6px 10px; border: 2px solid var(--cw-gold-rim); background: #1d1606; color: #fff; font-size: .8rem; line-height: 1.4; box-shadow: 0 3px 0 rgba(0, 0, 0, .35); cursor: pointer; }
+.cw-feat-peek strong { color: var(--cw-gold); }
+.cw-feat-peek small { font-size: .92em; opacity: .85; }
+
 /* A unit that surrendered keeps the pale band of the side it left. */
 /* The banner of a feat or a surrender across the board's top. An html
    element, so its fade is the html layer's; it plays once (--since). */

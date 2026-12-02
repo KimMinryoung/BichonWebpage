@@ -49,6 +49,7 @@
         won: 'the battle is won',
         lost: 'the battle is lost',
         settle: 'a season is sent',
+        aim: 'a feat is armed on the screen, before it is used (no event)',
         play: 'a card is played or moved to another front (.id of the card: play.train)',
     };
 

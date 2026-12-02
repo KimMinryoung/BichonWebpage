@@ -758,6 +758,17 @@
         },
     };
 
+    // Where a move feat (ride, ferry) would let the unit go this turn, for
+    // the screen's preview before it is used: reachable() as boost() would
+    // leave it, the unit put back as it was.
+    function featReach(b, u) {
+        const f = u.feat;
+        const flag = f && f.kind === 'ride' ? 'riding' : f && f.kind === 'ferry' ? 'ferrying' : null;
+        if (!flag || featBlock(b, u)) return [];
+        u[flag] = true; u.mv += f.mv || 0;
+        try { return reachable(b, u); } finally { u[flag] = false; u.mv -= f.mv || 0; }
+    }
+
     // The blow a feat strikes with, for preview and strike.
     function featMod(u) {
         const f = u.feat;
@@ -1319,7 +1330,7 @@
     const api = {
         start, unitsAsOf, defAsOf, tagOf, joins, act, reachable, fogged, rangeNow, skyOf, raidDue, wingOf, wingBlock, wingTargets, wingPreview, grounded, cutOff, wouldCut, cutRule, supplyMap, supplyRoad, supplyShut, postsOf, aimOf, enterCost, targets, preview, hitParts, halts, menace, marching, dangers, reserveSector, behind,
         terrain, groundOf, tileAt, weatherOf, raidsOf, raidTurns, kindOf, unitAt, byId, defenseOf, fordOpen, onRail, isPlayer, isEnemy, alone, preyOf,
-        canMove, featBlock, featTargets, featMod, featAimed, featPreview, yields, lost, YIELD_RING, FEATS, ROLES, KINDS,
+        canMove, featBlock, featTargets, featMod, featAimed, featPreview, featReach, musterSpot, yields, lost, YIELD_RING, FEATS, ROLES, KINDS,
     };
     if (typeof module === 'object' && module.exports) module.exports = api;
     else root.WarBattle = api;
