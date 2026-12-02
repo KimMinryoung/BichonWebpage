@@ -16,8 +16,8 @@ async function main() {
         await page.route('**/*', r => r.request().url().startsWith(origin) ? r.continue() : r.abort());
         await page.goto(origin + '/games/');
         const choices = page.locator('.game-cta');
-        assert.equal(await choices.count(), 3);
-        // With three games the list runs past one phone screen; the first
+        assert.equal(await choices.count(), 4);
+        // With four games the list runs past one phone screen; the first
         // screen only has to offer a game to start.
         const boxes = await Promise.all((await choices.all()).map(choice => choice.boundingBox()));
         assert.ok(boxes.some(box => box && box.y + box.height <= 844), 'a play choice fits the first mobile screen');

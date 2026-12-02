@@ -2276,10 +2276,41 @@
     }
     for (const [battle, lines] of Object.entries(OWN_VOICES)) battles[battle].voices.push(...lines);
 
+    // The enemy's commanders (edition 5): on a front a threat names as his
+    // (`lead`), his rule stands in for his army's trait. Each works another
+    // way (engine.js leadOf).
+    const commanders = {
+        kappel: { who: ['블라디미르 카펠', 'vladimir-kappel'], faction: 'komuch', trait: { name: '기동 방어', motion: 'march', kind: 'elastic',
+            rule: '역사보다 앞서려면 힘이 적보다 6 많아야 한다(보통은 3)',
+            text: '카펠의 의용 부대는 수가 적었지만 물러났다가 옆을 치는 데 능했다. 조금 앞선 힘으로는 그를 밀어내지 못한다. 확실히 모아서 친다.' } },
+        kolchak: { who: ['알렉산드르 콜차크', 'alexander-kolchak'], faction: 'kolchak', trait: { name: '시베리아의 넓이', motion: 'march', kind: 'overreach', by: 2,
+            rule: '역사보다 도시를 더 잃으면 다음 시기 적의 힘 −2',
+            text: '콜차크군의 보급은 철도 한 줄에 매달려 있었다. 볼가 쪽으로 나올수록 옴스크의 창고에서 멀어진다. 한 번 내주고 되받는 길이 있다.' } },
+        denikin: { who: ['안톤 데니킨', 'anton-denikin'], faction: 'denikin', trait: { name: '모스크바 지령', motion: 'charge', kind: 'snowball', up: 2, down: 4,
+            rule: '역사보다 도시를 더 잃으면 다음 시기 적의 힘 +2, 역사보다 앞서면 −4',
+            text: '1919년 7월 3일 데니킨은 차리친에서 모스크바로 가는 세 갈래 진격을 명령했다. 이기는 동안 그의 군은 불어났지만, 넓게 펼친 전선은 한 번 꺾이자 돈강까지 무너졌다.' } },
+        wrangel: { who: ['표트르 브란겔', 'pyotr-wrangel'], trait: { name: '전차와 장갑열차', motion: 'rail', when: { card: 'train' }, by: -3,
+            rule: '장갑열차를 이 전선에 보내면 적의 힘 −3',
+            text: '브란겔은 영국제 전차와 장갑열차를 앞세워 철도를 따라 싸웠다. 같은 무기로 철도를 막으면 그의 창끝이 무뎌진다.' } },
+        yudenich: { who: ['니콜라이 유데니치', 'nikolai-yudenich'], faction: 'yudenich', trait: { name: '페트로그라드 기습', motion: 'charge', kind: 'rout', extra: 1, when: { alloc: ['==', 0] },
+            rule: '이 전선에 사단을 하나도 보내지 않으면 도시를 하나 더 잃는다',
+            text: '유데니치의 군은 작았지만 에스토니아 국경에서 페트로그라드까지는 며칠 길이었다. 빈 전선은 한 번에 풀코보 고지까지 뚫린다. 하나라도 남겨 둔다.' } },
+        pilsudski: { who: ['유제프 피우수트스키', 'jozef-pilsudski'], faction: 'poland', trait: { name: '비스와의 반격', motion: 'march', kind: 'riposte', by: 4,
+            rule: '역사보다 앞서 나가면 이 전선의 다음 싸움에서 적의 힘 +4. 바르샤바는 바르샤바 전투에서 이겨야 들어간다',
+            text: '피우수트스키는 길게 늘어진 붉은 군대의 옆구리를 비스와강에서 쳤다. 서쪽으로 빨리 나아갈수록 반격이 세다.' } },
+    };
+    const leads = {
+        czech: { east: 'kappel' }, kazan: { east: 'kappel' }, volga: { east: 'kolchak' }, tsaritsyn: { east: 'kolchak' }, kolchak: { east: 'kolchak' },
+        directive: { south: 'denikin', volga: 'wrangel', northwest: 'yudenich' }, // (At Orel the south is Kutepov's corps: the officers' regiments, the army's own trait.)
+        orel: { volga: 'wrangel', northwest: 'yudenich', west: 'pilsudski' },
+        poland: { west: 'pilsudski', crimea: 'wrangel' }, perekop: { crimea: 'wrangel' },
+    };
+    texts.tollNote = '{front}: {name}. 식량 {n}.';
+
     const data = {
         id: 'civil-war', title: '붉은 전선 1918–1920', saveVersion: 1, edition: 5, factions, troops, fronts, frontOrder, startLines, cards, turns, battles, epilogue,
         map, ui, portraits, pictures, pictureDir: '/images/civil-war/', roles, glossary,
-        texts, economy, command, leaders, quality, mobilize, unrest, outcome, spoils, frontMoves, verdict, modifiers, extraThreats, scoring, rehearsal, promo,
+        commanders, commandersFrom: 5, leads, texts, economy, command, leaders, quality, mobilize, unrest, outcome, spoils, frontMoves, verdict, modifiers, extraThreats, scoring, rehearsal, promo,
     };
     if (typeof module === 'object' && module.exports) module.exports = data;
     else (root.WarScenarios = root.WarScenarios || {})[data.id] = data;

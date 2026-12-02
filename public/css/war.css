@@ -1561,6 +1561,11 @@
 .cw-foe-rules { display: grid; gap: 4px; border-top: 1px solid var(--border); padding-top: 6px; }
 .cw-foe-rule { display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: center; gap: 6px; }
 .cw-foe-rule .cw-trait { font-size: .84rem !important; padding: 3px 6px; }
+/* The enemy commander whose rule it is: his face and name, the rule's name beside, the rule under them. */
+.cw-foe-rule.is-lead { grid-template-columns: auto minmax(0, 1fr); row-gap: 4px; }
+.cw-foe-rule.is-lead > :first-child { justify-self: start; min-width: 0; }
+.cw-foe-rule.is-lead .cw-foe-rule-name { font-size: .9rem; white-space: nowrap; }
+.cw-foe-rule.is-lead .cw-trait { grid-column: 1 / -1; }
 /* A phone's row holds the attacker and its whole rule on one line. */
 .cw-foe-rule .cw-faction { font-size: .76rem; gap: 4px; padding: 1px 5px 1px 2px; white-space: nowrap; }
 .cw-foe-rule .cw-faction .cw-face { width: 1.35em; height: 1.35em; }

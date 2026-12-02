@@ -2198,10 +2198,51 @@
             { when: 'start', unit: ['bhq', 'b9t'], without: 'b65', who: opening.who, text: '주공은 로가초프 한 곳이다. 북쪽 집단이 참호를 돌아 다리 동쪽 끝으로 간다.' });
     }
 
+    // The enemy's commanders (edition 7): on a front a threat names as his
+    // (`lead`), his rule stands in for his army group's trait. Each works
+    // another way (engine.js leadOf): none is 「~이 없으면 적의 힘 +2」.
+    const commanders = {
+        guderian: { who: ['하인츠 구데리안', 'heinz-guderian'], faction: 'agc', trait: { name: '기갑 쐐기', motion: 'charge', kind: 'wedge', by: 2,
+            rule: '역사보다 도시를 더 잃으면, 잃은 도시마다 다음 시기 적의 힘 +2',
+            text: '구데리안의 제2기갑집단은 뚫은 자리에서 멈추지 않고 그대로 달렸다. 한 번 밀린 전선은 다음 시기에 더 세게 밀린다. 처음부터 밀리지 않아야 한다.' } },
+        leeb: { who: ['빌헬름 리터 폰 레프', 'wilhelm-ritter-von-leeb'], faction: 'agn', trait: { name: '봉쇄', motion: 'march', kind: 'siege', food: -2,
+            rule: '져도 도시는 하나만 잃는다. 대신 지면 보급 −2',
+            text: '레프의 북부 집단군은 레닌그라드에 들어가지 않고 도시를 둘러싸 굶기는 길을 골랐다. 땅은 천천히 잃지만 창고가 먼저 빈다.' } },
+        model: { who: ['발터 모델', 'walter-model'], faction: 'agc', trait: { name: '방어의 사자', motion: 'march', kind: 'stubborn',
+            rule: '크게 이겨도 추격이 없다(다음 시기 적의 힘이 줄지 않는다)',
+            text: '모델은 르제프 돌출부를 열넉 달 동안 지켰고, 물러날 때도 전선을 무너뜨리지 않았다. 이길 만큼만 보내고 남는 군은 다른 전선에 쓴다.' } },
+        paulus: { who: ['프리드리히 파울루스', 'friedrich-paulus'], faction: 'ags', trait: { name: '물러서지 않는 제6군', motion: 'march', kind: 'pocket', by: 3,
+            rule: '역사보다 앞서도록 이기면 포위: 다음 시기 적의 힘 −3',
+            text: '파울루스는 물러서라는 명령 없이는 물러서지 않았다. 옆구리가 뚫려도 제자리에 선 군대는 포위된다. 조금씩 이기지 말고 한 번에 크게 이긴다.' } },
+        manstein: { who: ['에리히 폰 만슈타인', 'erich-von-manstein'], faction: 'ags', trait: { name: '역습', motion: 'charge', kind: 'riposte', by: 3,
+            rule: '역사보다 앞서 나가면 다음 시기 적의 힘 +3',
+            text: '만슈타인은 길게 뻗은 선두를 기다렸다가 옆에서 잘랐다(1943년 3월 하리코프). 앞서 나간 다음 시기에는 반격이 온다. 받아 낼 힘을 남기고 나아간다.' } },
+        hoth: { who: ['헤르만 호트', 'hermann-hoth'], faction: 'ags', trait: { name: '엷은 곳을 친다', motion: 'charge', kind: 'shift', by: 3, fronts: ['south', 'southwest'],
+            rule: '남쪽 전선에 이 전선보다 군을 적게 보내면, 적의 힘 3이 그쪽으로 옮겨 간다',
+            text: '호트의 제4기갑군은 두 방면 사이를 오가며 엷은 쪽을 골라 쳤다. 두 전선을 고르게 세우거나, 한쪽을 미끼로 삼는다.' } },
+        antonescu: { who: ['이온 안토네스쿠', 'ion-antonescu'], faction: 'romania', trait: { name: '약한 옆구리', motion: 'march', kind: 'brittle', by: 2,
+            rule: '이 전선에 보낸 카드의 힘 +2',
+            text: '루마니아군은 대전차포와 전차가 모자랐다. 전차군과 예비군을 여기에 넣으면 다른 전선에서보다 멀리 뚫는다(1944년 8월 이아시·키시너우).' } },
+        heinrici: { who: ['고트하르트 하인리치', 'gotthard-heinrici'], faction: 'agc', trait: { name: '빈 참호', motion: 'march', kind: 'hollow',
+            rule: '이 전선에 보낸 카드의 힘이 절반',
+            text: '하인리치는 포격 직전에 첫 참호를 비우고 둘째 선에서 기다렸다(젤로 고지). 준비 포격과 첫 돌격이 빈 땅에 떨어진다. 카드보다 군의 수로 민다.' } },
+    };
+    const leads = {
+        barbarossa: { north: 'leeb', west: 'guderian' }, typhoon: { west: 'guderian', north: 'leeb' }, general: { west: 'model' },
+        blau: { southwest: 'hoth', south: 'paulus', caucasus: 'manstein' }, stalingrad: { south: 'paulus', west: 'model' },
+        uranus: { south: 'paulus', southwest: 'manstein' }, kursk: { southwest: 'hoth', west: 'model' }, dnieper: { southwest: 'manstein' },
+        korsun: { southwest: 'manstein' }, bagration: { west: 'model', south: 'antonescu' },
+        // Heinrici's emptied trench takes half of what the cards bring to the
+        // last offensive: his front's pressure is that much less (11 → 8),
+        // so the season still goes as history did under the rehearsal plan.
+        berlin: { west: { lead: 'heinrici', pressure: 8 } },
+    };
+    texts.tollNote = '{front}: {name}. 보급 {n}.';
+
     const data = {
         id: 'great-patriotic-war', title: '조국 전선 1941–1945', saveVersion: 1, edition: 7, factions, troops, fronts, frontOrder, startLines, cards, turns, battles, epilogue,
         map, ui, portraits, pictures, pictureDir: '/images/great-patriotic-war/', roles, glossary,
-        texts, economy, command, leaders, quality, mobilize, unrest, outcome, spoils, frontMoves, verdict, modifiers, extraThreats, scoring, rehearsal, promo,
+        commanders, commandersFrom: 7, leads, texts, economy, command, leaders, quality, mobilize, unrest, outcome, spoils, frontMoves, verdict, modifiers, extraThreats, scoring, rehearsal, promo,
     };
     if (typeof module === 'object' && module.exports) module.exports = data;
     else (root.WarScenarios = root.WarScenarios || {})[data.id] = data;

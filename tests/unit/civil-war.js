@@ -352,8 +352,9 @@ assert.ok(hist.stats.peasants < 60, 'requisition costs the countryside');
 // Wrangel's storm of Tsaritsyn needs a front held by fewer than two
 // divisions); in the winter of 1919 the two that help it hold: Mironov
 // pardoned draws the Cossacks away, the First Cavalry Army cuts off the
-// Caucasian Army.
-assert.deepEqual(hist.traitsMet, ['counter south denikin', 'counter volga denikin']);
+// Caucasian Army. (Edition 5: at Perekop the armoured train sent to the
+// Crimea blunts Wrangel's own, his commander's rule.)
+assert.deepEqual(hist.traitsMet, ['counter south denikin', 'counter volga denikin', 'perekop crimea wrangel']);
 // Arkhangelsk taken in the winter of 1920 pays once (rules 8): the stores
 // and the Northern Army's men.
 {
@@ -365,8 +366,8 @@ assert.deepEqual(hist.traitsMet, ['counter south denikin', 'counter volga deniki
 // Denikin's army fights each front with its commander's trait from rules 8;
 // a rules-7 save keeps the officers' regiments everywhere.
 {
-    const traitAt = (rules, turn, front) => {
-        const s = G.start(rules);
+    const traitAt = (rules, turn, front, edition = 4) => {
+        const s = G.start(rules, edition);
         while (G.turnData(s).id !== turn) {
             if (s.phase === 'battle') assert.ok(G.act(s, 'assume'));
             else if (s.phase === 'review') assert.ok(G.act(s, 'next'));
@@ -378,6 +379,10 @@ assert.deepEqual(hist.traitsMet, ['counter south denikin', 'counter volga deniki
     assert.equal(traitAt(8, 'directive', 'south').name, '모스크바 지령');
     assert.equal(traitAt(8, 'orel', 'south').name, D.factions.denikin.trait.name, "Kutepov's corps keeps the officers' regiments");
     assert.equal(traitAt(7, 'directive', 'volga').name, D.factions.denikin.trait.name);
+    // Edition 5: the front's commander has a rule of his own, which is not pressure under a condition.
+    assert.equal(traitAt(G.RULES, 'directive', 'volga', 5).name, D.commanders.wrangel.trait.name);
+    assert.equal(traitAt(G.RULES, 'directive', 'south', 5).kind, 'snowball');
+    assert.equal(traitAt(G.RULES, 'orel', 'south', 5).name, D.factions.denikin.trait.name);
 }
 
 // Traits: each faction's own, with the lever against it.
@@ -389,13 +394,13 @@ for (const t of D.turns) for (const th of Object.values(t.threats)) for (const f
 {
     // Denikin's officer regiments (at Tsaritsyn before rules 8): a front
     // without a commissar takes +2.
-    const s = G.start(7);
+    const s = G.start(7, 4);
     until(s, 'directive');
     const bare = G.forecast(s).fronts.volga.pressure;
     G.act(s, 'commissar', 'volga', true);
     assert.equal(G.forecast(s).fronts.volga.pressure, bare - 2, 'a commissar steadies the line before the officers');
     // Wrangel's storm (rules 8): Tsaritsyn held by fewer than two divisions takes +2.
-    const w = G.start();
+    const w = G.start(G.RULES, 4);
     until(w, 'directive');
     G.act(w, 'alloc', 'volga', 2);
     const held = G.forecast(w).fronts.volga.pressure;

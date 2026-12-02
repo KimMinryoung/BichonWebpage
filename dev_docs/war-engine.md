@@ -101,6 +101,30 @@ op: `< <= > >= == !=`. 모르는 키·연산자는 예외를 던지고, 검사�
 
 `name`, `short`, `kind`(지도 색: `white`·`interv`·`central`·`national`·`axis`(추축국의 야전 회색)), `flag`(가로 줄무늬 색 배열), `sign`(`SIGNS` 이름: rails·anchor·iron-cross·eagle·trident·charter·sabres·balkenkreuz(국방군의 곧은 십자)·fasces(이탈리아의 파스케스)·roundel(공군 원형 표지: 헝가리·루마니아·일본), 없으면 십자), `text`, `link`, `cries: { beaten, surging }`(결과 연출 대사), `spoils`(무너질 때 버리는 것), `trait: { name, motion, when, by, rule, text }` — `when` 조건이 이 세력이 치는 전선에서 성립하면 압력 `by`. `when`이 없으면 설명만(계산 안 함). `motion`: 지도 등장 방식 `march`·`charge`·`rail`·`sail`.
 
+**적장의 규칙 `commanders`·`leads`(2026-12-02, 소유자 지적: 「~이 없으면 적의 힘 +2」 꼴의 전선 효과가 겹쳐 지겹다).** 세력의 특성은 그대로 두고, 그 시기 그 전선의 적장이 따로 있으면 그의 규칙이 군의 특성을 대신한다.
+
+- `commanders[id] = { who: [이름, 초상 id], faction, trait }`. `faction`은 그의 군(그 전선의 공격 세력 가운데 이 세력의 특성을 대신함, 없으면 첫 세력). `trait`은 세력 특성과 같은 꼴(`name`·`motion`·`rule`·`text`)에 `kind`가 붙는다. `kind` 없이 `when`·`by`만 있으면 여느 특성처럼 센다(브란겔).
+- `leads = { 시기 id: { 전선 id: 'commander id' | { lead, pressure… } } }`. 객체로 쓰면 그 전선 위협의 다른 값도 함께 바꾼다(베를린 서부: 적의 힘 11 → 8). `commandersFrom`(판 번호)부터만 적용되므로 옛 판의 저장은 그대로다. 위협 객체에 직접 쓰지 않는 까닭: 옛 저장의 재생 기록(골든)이 위협을 통째로 해시한다.
+- 종류(`engine.js` `leadOf`·`fxOf`·`shiftsOf`·`outcomeAt`의 `fx`). 「역사보다」는 그 시기 역사의 움직임에 더한 보정(`bonus`)을 말한다.
+
+| `kind` | 하는 일 | 쓰는 적장 |
+|---|---|---|
+| `wedge` | 역사보다 더 잃은 도시마다 다음 싸움 적의 힘 +`by` | 구데리안 |
+| `siege` | 져도 역사보다 한 도시만 더 잃음, 대신 식량 `food` | 레프 |
+| `stubborn` | 추격 없음 | 모델 |
+| `pocket` | 역사보다 앞서면 다음 싸움 적의 힘 −`by` | 파울루스 |
+| `riposte` | 역사보다 앞서면 다음 싸움 적의 힘 +`by` | 만슈타인, 피우수트스키 |
+| `shift` | `fronts` 가운데 자기 전선보다 군을 적게 보낸 곳으로 적의 힘 `by`가 옮겨 감 | 호트 |
+| `brittle` | 이 전선에 보낸 카드의 힘 +`by` | 안토네스쿠 |
+| `hollow` | 이 전선에 보낸 카드의 힘 절반(올림) | 하인리치 |
+| `elastic` | 역사보다 앞서려면 여유가 두 배(6) | 카펠 |
+| `overreach` | 역사보다 더 잃으면 다음 싸움 적의 힘 −`by` | 콜차크 |
+| `snowball` | 더 잃으면 다음 +`up`, 앞서면 −`down` | 데니킨 |
+| `rout` | (`when`일 때) 지면 `extra` 도시 더 잃음 | 유데니치 |
+
+- 다음 싸움에 남기는 값은 기세·추격(`s.momentum`·`s.pursuit`)에 더해 실리고, 전선 카드의 막대 옆에 「(규칙 이름: 다음 시기 적의 힘 ±n)」으로 미리 보인다(`outcomeBands`의 `next`·`toll`). 전선 카드의 규칙 줄에는 세력 표지 대신 적장의 초상·이름과 규칙 이름이 선다.
+- 한 전쟁 안에서 두 적장이 같은 종류를 쓰지 않는다(`tests/unit/war-commanders.js`). 새 종류는 `fxOf`와 `outcomeAt`에 더한다.
+
 ### 4.4 카드 `cards[id]`
 
 `title`, `short`(좁은 자리의 이름), `advisor: [이름, 인물 id]`, `cost`(지휘력), `text`, `note`, `link`, 효과:

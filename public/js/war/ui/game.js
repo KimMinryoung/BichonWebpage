@@ -1901,7 +1901,11 @@
         // rule, and whether it bites now.
         const rules = (threat.foes || []).map(fid => {
             const tr = (f.traits || []).find(t => t.foe === fid && t.rule);
-            return tr ? el('div', { class: 'cw-foe-rule' }, factionChip(fid, foeAs(fid, id).short || foeAs(fid, id).name), traitRule(tr)) : null;
+            // The commander whose rule it is (a threat's lead) shows his face in the faction's place.
+            const lead = G.leadOf(s, threat);
+            const his = lead && G.traitOf(s, fid, threat) === lead.trait;
+            return tr ? el('div', { class: 'cw-foe-rule' + (his ? ' is-lead' : '') }, his ? person(lead.who) : factionChip(fid, foeAs(fid, id).short || foeAs(fid, id).name),
+                his ? el('strong', { class: 'cw-foe-rule-name' }, tr.name) : null, traitRule(tr)) : null;
         }).filter(Boolean);
         const fold = el('details', { class: 'cw-foe-fold', open },
             el('summary', {}, el('strong', {}, '적 정보'), ...(rules.length ? [] : foes), by && !rules.length ? el('b', { class: by > 0 ? 'is-bites' : 'is-works' }, `특성 ${W.pressure} ${signed(by)}`) : null),
@@ -2117,7 +2121,7 @@
     // falls in is the forecast (or, in the review, the result).
     function meter(id, f, line, turn, choice, now, note) {
         const hist = D.fronts[id].history[turn];
-        const bands = G.outcomeBands(id, line, turn, f.pressure, choice, G.capBattle(s, id, turn), s.rules).map(b => {
+        const bands = G.outcomeBands(id, line, turn, f.pressure, choice, G.capBattle(s, id, turn), s.rules, f.fx).map(b => {
             const after = line + b.change;
             return Object.assign(b, { after, tone: after < hist ? 'is-behind' : after > hist ? 'is-ahead' : 'is-even' });
         });
@@ -2144,7 +2148,10 @@
             // pursuit of one that broke.
             el('span', { class: 'cw-foe-count', style: `margin-left:calc(${at(f.pressure + pursued)} + 5px)` }, `${W.pressure} ${f.pressure}`,
                 current.overflow ? el('span', { class: 'cw-next is-momentum' }, `(막지 못한 적의 기세: 다음 시기 ${W.pressure} +${current.overflow * G.MOMENTUM})`) : null,
-                current.pursuit ? el('span', { class: 'cw-next is-pursuit' }, `(무너진 적을 추격: 다음 시기 ${W.pressure} −${current.pursuit * G.PURSUIT})`) : null));
+                current.pursuit ? el('span', { class: 'cw-next is-pursuit' }, `(무너진 적을 추격: 다음 시기 ${W.pressure} −${current.pursuit * G.PURSUIT})`) : null,
+                // What the enemy commander's rule leaves on the next fight here, or takes now.
+                current.next ? el('span', { class: 'cw-next ' + (current.next > 0 ? 'is-momentum' : 'is-pursuit') }, `(${f.fx.name}: 다음 시기 ${W.pressure} ${signed(current.next)})`) : null,
+                current.toll ? el('span', { class: 'cw-next is-momentum' }, `(${f.fx.name}: ${U.foodWord || '보급'} ${signed(current.toll.food)})`) : null));
         const bar = el('div', { class: 'cw-meter-bar', 'aria-hidden': 'true' },
             ...bands.map(b => el('span', { class: `cw-meter-band ${b.tone}`, style: span(b.from, b.to === null ? top : b.to) })),
             ...strengthSegments(f, span),

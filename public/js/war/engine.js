@@ -132,6 +132,14 @@
                 const gen = Object.keys(th.rules || {}).map(Number).filter(n => (s.rules || 1) >= n).sort((a, b) => b - a)[0];
                 if (gen) threats[id] = Object.assign({}, th, th.rules[gen]);
             }
+            // The enemy's commanders (from the edition `commandersFrom`): the
+            // scenario's `leads` names the one on a front that season
+            // ({ season: { front: 'id' | { lead: 'id', pressure… } } }, what
+            // else his being there changes beside it).
+            const leads = D.leads && (s.edition || 1) >= (D.commandersFrom || Infinity) ? D.leads[t.id] : null;
+            for (const [id, v] of Object.entries(leads || {})) {
+                if (threats[id]) threats[id] = Object.assign({}, threats[id], typeof v === 'string' ? { lead: v } : v);
+            }
             for (const x of D.extraThreats || []) {
                 if (x.pressure[t.id] && !threats[x.front] && when(s, x.when)) {
                     threats[x.front] = { pressure: x.pressure[t.id], foes: x.foes, text: x.text, who: x.who };
@@ -418,6 +426,7 @@
         function forecastWith(s, transfers, perDivision) {
             const threats = threatsOf(s);
             const out = {};
+            const shifts = shiftsOf(s, threats);
             for (const id of activeFronts(s)) {
                 const threat = threats[id];
                 const d = s.plan.alloc[id];
@@ -434,9 +443,13 @@
                 // Divisions moved by rail from another front bring a share.
                 if (tr0.moved) add('rail', fmt(X.moved, { n: tr0.moved }), -round1(tr0.moved * perDivision * (1 - O.transfer)));
                 if (s.plan.commissar[id]) add('commissar', X.leader, D.leaders.strength);
+                // The enemy commander's rule on this front (leadOf), where it
+                // is more than pressure: fx, what it does to the outcome.
+                const fx = fxOf(s, id, threat);
                 for (const c of s.plan.cards) {
                     const card = D.cards[c.id];
-                    if (card.bonus && c.target === id) add(c.id, card.title, card.bonus);
+                    // (An emptied first line, fx.hollow: a card's weight falls by half.)
+                    if (card.bonus && c.target === id) add(c.id, card.title, fx && fx.hollow ? Math.ceil(card.bonus / 2) : card.bonus + ((fx && fx.brittle) || 0));
                 }
                 let pressure = threat.pressure;
                 const pressureParts = [];
@@ -478,9 +491,15 @@
                     pressure += answer.pressure[id];
                     pressureParts.push(`${inc.title} ${signed(answer.pressure[id])}`);
                 }
+                // A commander who strikes the thinner of his fronts (shift): his weight comes here from there, or goes.
+                for (const sh of shifts.filter(x => x.from === id || x.to === id)) {
+                    const by = sh.to === id ? sh.by : -Math.min(pressure, sh.by);
+                    pressure += by;
+                    pressureParts.push(`${sh.name} ${signed(by)}`);
+                }
                 // The attackers' traits: what each brings, and what blunts it.
                 const traits = traitsOn(s, id, threat);
-                for (const tr of traits.filter(x => x.on)) {
+                for (const tr of traits.filter(x => x.on && !x.kind)) {
                     pressure += tr.by;
                     pressureParts.push(`${tr.short} ${signed(tr.by)}`);
                 }
@@ -493,12 +512,14 @@
                     pressureParts.push(`${D.cards[cid].title} −${by}`);
                 }
                 const margin = strength - pressure;
-                const result = outcomeOf(s, id, margin, pressure);
-                out[id] = {
+                const result = outcomeOf(s, id, margin, pressure, fx);
+                const more = result.more || {};
+                // (A front under a commander's rule carries it: fx, and what it takes now.)
+                out[id] = Object.assign(fx ? { fx, toll: more.toll || null, nextNote: more.note || null } : {}, {
                     divisions: d, stay: tr0.stay, fresh: tr0.fresh, moved: tr0.moved, perDivision: Math.round(perDivision * 1000) / 1000, bonuses, momentumIn: s.momentum[id] || 0, pursuitIn,
                     strength: round1(strength), pressure, margin: round1(margin), parts, pressureParts, traits,
-                    change: result.change, momentum: result.overflow * O.momentum, pursuit: result.pursuit * O.pursuit,
-                };
+                    change: result.change, momentum: result.overflow * O.momentum + (more.momentum || 0), pursuit: result.pursuit * O.pursuit + (more.pursuit || 0),
+                });
             }
             return out;
         }
@@ -510,8 +531,59 @@
         // there (`traits`: the army under that front's commander), named as
         // the threat's `as` names it (「데니킨군(브란겔)」).
         function traitOf(s, f, threat) {
+            const lead = leadOf(s, threat);
+            if (lead && leadFoe(lead, threat) === f) return lead.trait;
             const own = s.rules >= 8 && threat.traits && threat.traits[f];
             return own || D.factions[f].trait;
+        }
+
+        // The enemy commander on a front (the threat's `lead`, threatsOf: an
+        // id of the scenario's `commanders`): his
+        // trait stands in for his army's there (`faction`, else the
+        // threat's first attacker). A commander's trait may be more than
+        // pressure under a condition; its `kind`:
+        //   rout     a fight lost here loses `extra` more cities (`when`: only then)
+        //   siege    a fight lost loses one city at most, and costs `food`
+        //   stubborn no pursuit of him, however far he is beaten
+        //   elastic  a city beyond history's takes twice the margin
+        //   wedge    every city lost beyond history's: the next pressure here more `by`
+        //   overreach a fight lost: the next pressure here less `by` (his supply stretched)
+        //   brittle  a card sent here weighs `by` more
+        //   pocket   a city beyond history's won: the next fight's pressure here less `by`
+        //   riposte  a city beyond history's won: the next fight's pressure here more `by`
+        //   snowball a fight lost: the next pressure more `up`; a city beyond history's won: less `down`
+        //   shift    `by` of his pressure falls on whichever of `fronts` was sent fewer divisions than his own
+        //   hollow   the cards sent here weigh half
+        function leadOf(s, threat) {
+            const c = threat && threat.lead && D.commanders ? D.commanders[threat.lead] : null;
+            return c || null;
+        }
+        const leadFoe = (lead, threat) => (lead.faction && (threat.foes || []).includes(lead.faction) ? lead.faction : (threat.foes || [])[0]);
+
+        // What the commander's rule does to this front's outcome this season, or null.
+        function fxOf(s, id, threat) {
+            const lead = leadOf(s, threat);
+            const tr = lead && lead.trait;
+            if (!tr || !tr.kind || tr.kind === 'shift') return null;
+            if (tr.when && !when(s, tr.when, { front: id })) return null;
+            return Object.assign({ name: tr.name }, tr.kind === 'rout' ? { rout: tr.extra || 1 } : tr.kind === 'siege' ? { siege: true, food: tr.food || 0 }
+                : tr.kind === 'stubborn' ? { stubborn: true } : tr.kind === 'elastic' ? { elastic: true } : tr.kind === 'wedge' ? { wedge: tr.by }
+                    : tr.kind === 'overreach' ? { overreach: tr.by } : tr.kind === 'brittle' ? { brittle: tr.by } : tr.kind === 'pocket' ? { pocket: tr.by } : tr.kind === 'riposte' ? { riposte: tr.by }
+                    : tr.kind === 'snowball' ? { up: tr.up, down: tr.down } : tr.kind === 'hollow' ? { hollow: true } : {});
+        }
+
+        // The pressure a commander moves to the thinner of his fronts this season: [{ from, to, by, name }].
+        function shiftsOf(s, threats) {
+            const out = [];
+            for (const id of activeFronts(s)) {
+                const lead = leadOf(s, threats[id]);
+                const tr = lead && lead.trait;
+                if (!tr || tr.kind !== 'shift') continue;
+                const thin = (tr.fronts || []).filter(f => f !== id && threats[f] && s.plan.alloc[f] !== undefined && s.plan.alloc[f] < s.plan.alloc[id])
+                    .sort((a, b) => s.plan.alloc[a] - s.plan.alloc[b])[0];
+                if (thin) out.push({ from: id, to: thin, by: tr.by, name: tr.name });
+            }
+            return out;
         }
 
         function foeShort(f, threat) {
@@ -523,6 +595,12 @@
             return (threat.foes || []).filter(f => traitOf(s, f, threat)).map(f => {
                 const tr = traitOf(s, f, threat);
                 const on = Boolean(tr.when) && when(s, tr.when, { front: id });
+                // A commander's rule that is more than pressure is told, and counted where it works (fxOf, shiftsOf).
+                if (tr.kind === 'shift') {
+                    const sh = shiftsOf(s, threatsOf(s)).find(x => x.from === id);
+                    return { foe: f, short: foeShort(f, threat), name: tr.name, rule: tr.rule || null, by: -tr.by, counted: true, on: Boolean(sh), kind: tr.kind };
+                }
+                if (tr.kind) return { foe: f, short: s.rules >= 8 ? foeShort(f, threat) : D.factions[f].short, name: tr.name, rule: tr.rule || null, by: 0, counted: false, on: false, kind: tr.kind };
                 return { foe: f, short: s.rules >= 8 ? foeShort(f, threat) : D.factions[f].short, name: tr.name, rule: tr.rule || null, by: tr.by || 0, counted: Boolean(tr.when), on };
             });
         }
@@ -534,8 +612,8 @@
         // next fight as MOMENTUM pressure each. Every STEP beyond the one that
         // gains the city is pursuit (CHASE at most): the beaten enemy chased,
         // PURSUIT pressure off the front's next fight each.
-        function outcomeOf(s, id, margin, pressure) {
-            return outcomeAt(id, s.lines[id], s.turn, margin, s.plan.choice, capBattle(s, id), s.rules, pressure);
+        function outcomeOf(s, id, margin, pressure, fx) {
+            return outcomeAt(id, s.lines[id], s.turn, margin, s.plan.choice, capBattle(s, id), s.rules, pressure, fx);
         }
 
         // Rules 9: the pressure a front's distance from history's line adds
@@ -565,26 +643,43 @@
         // of it the strength makes of the pressure, and loses as before when
         // that is worse: no free advance, no cliff, and an empty front still
         // falls back. pressure: the fight's.
-        function outcomeAt(id, line, turn, margin, choice, won, rules, pressure) {
+        // fx: what the enemy commander's rule does here (fxOf); more: what it
+        // leaves for the front's next fight ({ momentum, pursuit } in pressure,
+        // toll: { food }, note).
+        function outcomeAt(id, line, turn, margin, choice, won, rules, pressure, fx) {
             const front = D.fronts[id];
             const max = front.cities.length;
             const historical = front.history[turn] - historyBefore(id, turn);
             const short = rules >= 9 && historical > 0 && margin < -O.slack && pressure > 0;
             const usual = margin >= 0 ? Math.min(1, Math.floor(margin / O.step)) : -Math.ceil((-margin - O.slack) / O.step);
-            const bonus = short ? Math.min(usual, Math.floor(historical * clamp((pressure + margin) / pressure, 0, 1) + 1e-9) - historical) : usual;
+            let bonus = short ? Math.min(usual, Math.floor(historical * clamp((pressure + margin) / pressure, 0, 1) + 1e-9) - historical) : usual;
+            let more = null;
+            if (fx) {
+                if (fx.elastic && bonus > 0 && margin < O.step * 2) bonus = 0;
+                if (fx.siege && bonus < -1) bonus = -1;
+                if (fx.rout && bonus < 0) bonus -= fx.rout;
+                more = {};
+                if (fx.siege && bonus < 0 && fx.food) { more.toll = { food: fx.food }; more.note = fx.name; }
+                if (fx.pocket && bonus > 0) { more.pursuit = fx.pocket; more.note = fx.name; }
+                if (fx.riposte && bonus > 0) { more.momentum = fx.riposte; more.note = fx.name; }
+                if (fx.up && bonus < 0) { more.momentum = fx.up; more.note = fx.name; }
+                if (fx.wedge && bonus < 0) { more.momentum = -bonus * fx.wedge; more.note = fx.name; }
+                if (fx.overreach && bonus < 0) { more.pursuit = fx.overreach; more.note = fx.name; }
+                if (fx.down && bonus > 0) { more.pursuit = fx.down; more.note = fx.name; }
+            }
             const raw = line + historical + bonus;
             const overflow = bonus < 0 ? Math.min(-bonus, Math.max(0, -raw)) : 0;
-            const pursuit = clamp(Math.floor(margin / O.step) - 1, 0, O.chase);
+            const pursuit = fx && fx.stubborn ? 0 : clamp(Math.floor(margin / O.step) - 1, 0, O.chase);
             // A front's last cities may be out of reach (cap.reach): only the
             // choice that unlocks them reaches them, with its margin or, from
             // rules 6, by winning its battle.
             const cap = front.cap;
             if (cap) {
                 const open = won === undefined ? choice === cap.unlock.choice && margin >= cap.unlock.margin : won;
-                if (open) return { change: max - line, overflow: 0, pursuit };
-                return { change: clamp(raw, 0, cap.reach) - line, overflow, pursuit };
+                if (open) return Object.assign({ change: max - line, overflow: 0, pursuit }, more ? { more } : {});
+                return Object.assign({ change: clamp(raw, 0, cap.reach) - line, overflow, pursuit }, more ? { more } : {});
             }
-            return { change: clamp(raw, 0, max) - line, overflow, pursuit };
+            return Object.assign({ change: clamp(raw, 0, max) - line, overflow, pursuit }, more ? { more } : {});
         }
 
         // Every strength at which a front's result changes, from 0 up: bands of
@@ -594,7 +689,7 @@
         // unlocking margin while a margin opens it), so the card's bar cannot
         // disagree with the settlement. won as for outcomeAt.
         const capMargins = [...new Set(Object.values(D.fronts).filter(f => f.cap).map(f => f.cap.unlock.margin))];
-        function outcomeBands(id, line, turn, pressure, choice, won, rules) {
+        function outcomeBands(id, line, turn, pressure, choice, won, rules, fx) {
             const cuts = (won === undefined ? capMargins : []).concat(-O.slack);
             for (let k = 1; k <= O.chase + 1; k++) cuts.push(O.step * k);
             for (let m = -O.slack - O.step; m > -pressure; m -= O.step) cuts.push(m);
@@ -606,11 +701,12 @@
             from.unshift(0);
             const bands = [];
             for (let i = 0; i < from.length; i++) {
-                const r = outcomeAt(id, line, turn, from[i] - pressure, choice, won, rules, pressure);
+                const r = outcomeAt(id, line, turn, from[i] - pressure, choice, won, rules, pressure, fx);
                 const last = bands[bands.length - 1];
-                if (last && last.change === r.change && last.overflow === r.overflow && last.pursuit === r.pursuit) continue;
+                const next = r.more ? (r.more.momentum || 0) - (r.more.pursuit || 0) : 0, toll = r.more && r.more.toll ? r.more.toll : null;
+                if (last && last.change === r.change && last.overflow === r.overflow && last.pursuit === r.pursuit && (last.next || 0) === next && Boolean(last.toll) === Boolean(toll)) continue;
                 if (last) last.to = from[i];
-                bands.push({ from: from[i], to: null, change: r.change, overflow: r.overflow, pursuit: r.pursuit });
+                bands.push(Object.assign({ from: from[i], to: null, change: r.change, overflow: r.overflow, pursuit: r.pursuit }, next ? { next } : {}, toll ? { toll } : {}));
             }
             return bands;
         }
@@ -728,6 +824,11 @@
                 s.pursuit[id] = f.pursuit;
                 if (f.momentum) notes.push(fmt(X.momentumNote, { front: D.fronts[id].name, n: f.momentum }));
                 if (f.pursuit) notes.push(fmt(X.pursuitNote, { front: D.fronts[id].name, n: f.pursuit }));
+                // The enemy commander's rule took its toll (a siege: the front's supply).
+                if (f.toll && f.toll.food) {
+                    s.food = Math.max(0, s.food + f.toll.food);
+                    notes.push(fmt(X.tollNote || '{front}: {name} {n}', { front: D.fronts[id].name, name: f.nextNote, n: signed(f.toll.food) }));
+                }
                 fronts[id] = Object.assign({}, f, { before: before[id], after: s.lines[id], history: D.fronts[id].history[s.turn] });
             }
 
@@ -1141,7 +1242,7 @@
         return {
             calendar, prevOf, DATA: D, VERSION: D.saveVersion, EDITION, saveOf, canTakeBack, takeBack, canRetryBattle, retryBattle, canRetrySeason, retrySeason, rehearse, rehearsalPlan, RULES, TRANSFER: O.transfer, MOMENTUM: O.momentum, PURSUIT: O.pursuit, SPOILS_FOOD: D.spoils.food, SPOILS_MAX: D.spoils.max,
             start, act, restore, serialize, forecast, activeFronts, turnData, when,
-            free, allocated, threatsOf, traitsOn, traitOf, prizeOf, battleOf, incidentsOf, responseOf, barred, musterOf, battleResult, cardDivisions, cardStat, commandOf, mobilizeSources, outcomeOf, outcomeBands, capBattle, commissarsUsed, canPlay, cardOffered, canSettle, quality, foodIncome,
+            free, allocated, threatsOf, traitsOn, traitOf, leadOf, fxOf, shiftsOf, prizeOf, battleOf, incidentsOf, responseOf, barred, musterOf, battleResult, cardDivisions, cardStat, commandOf, mobilizeSources, outcomeOf, outcomeBands, capBattle, commissarsUsed, canPlay, cardOffered, canSettle, quality, foodIncome,
         };
     }
 
