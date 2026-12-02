@@ -182,7 +182,8 @@
                 const hp = own ? Math.max(1, Math.round(u.hp * muster.fed)) : u.hp;
                 const lead = own && muster.commissar && u.lead;
                 const kind = kindOf(def, u.kind);
-                return {
+                // A named enemy's gift (u.gift, GIFTS) comes with the feats; the key only where there is one.
+                return Object.assign(heroics && u.gift ? { gift: u.gift } : {}, {
                     id: u.id, tag: tagOf(u), side: u.side, name: u.name, sub: u.sub || '', kind: u.kind,
                     role: u.role || null, line: u.line || null, wake: u.wake || 0,
                     person: u.person || null, look: u.look || null, pic: u.pic || null, r: u.at[0], c: u.at[1], hp, maxHp: u.hp,
@@ -195,7 +196,7 @@
                     // Where a garrison belongs (role guard) and how far it sallies;
                     // the tile a marching unit makes for instead of the post (aim).
                     post: [u.at[0], u.at[1]], reach: u.reach || 0, aim: u.aim || null, arrive: u.arrive || 0,
-                };
+                });
             });
         // Units that come late wait off the board (pending) for their turn.
         const units = all.filter(u => !(u.arrive > 1));
@@ -204,7 +205,7 @@
         for (const id of Object.keys(def.lines || {})) turned[id] = false;
         // The player's air wings (def.wings): off the board, flown once a turn.
         const wings = (def.wings || []).filter(w => joins(Object.assign({ side: sides.player }, w), flags, muster, def))
-            .map(w => ({ id: w.id, tag: w.tag || w.name, name: w.name, sub: w.sub || '', kind: w.kind, hp: w.hp, maxHp: w.hp, atk: w.atk || 0, person: w.person || null, flown: false, escorted: false }));
+            .map(w => Object.assign(heroics && w.ace ? { ace: w.ace } : {}, { id: w.id, tag: w.tag || w.name, name: w.name, sub: w.sub || '', kind: w.kind, hp: w.hp, maxHp: w.hp, atk: w.atk || 0, person: w.person || null, flown: false, escorted: false }));
         // The enemy's planes, shown beside the player's: a wing for each of
         // its raids (def.air; a plane for each turn it comes) and one for
         // its fighters (def.sky with def.skyWing: { name, tag, sub, hp }).
@@ -499,6 +500,52 @@
     // Whether a unit stands with no friend beside it.
     const alone = (b, u) => !alive(b).some(o => o !== u && o.side === u.side && dist(o, u) === 1);
 
+    // ── Gifts and aces ──
+    //
+    // A named enemy commander's unit has a gift (u.gift: { id, name, kind,
+    // who: [name, portrait], text, … }), the enemy's answer to the player's
+    // feats; a raid may have one (raid.ace), and a wing of the player's an
+    // ace (w.ace) the same way. Nothing in them is chance: a gift works
+    // always (passive) or when its stated condition holds (active, once).
+    //   fanatic     no surrender, and thinned ranks strike as whole ones
+    //   stand       no surrender
+    //   fortress    every blow on it is `cut` lighter
+    //   mutual      each of `units` beside another of them defends `def` better
+    //   fallback    struck and still standing, it steps back toward `to` (once a turn)
+    //   twice       on `turns` it acts twice
+    //   snipe       once: a player unit of `vs` within `range` is struck with no answer, `plus` harder
+    //   pick (raid) beside its listed targets the bombs fall on the weakest other unit of the player's
+    //   hunter (fighter wing)  its first cover brings bombers down: the raids of the `turns` turns after it are `cut` lighter
+    //   nine (fighter wing)    its first cover costs no plane and ends the enemy's raids
+    //   escort (strike wing)   its strikes are `plus` heavier
+    //   again (strike wing)    once, it flies a second time in the turn
+    const giftOf = (u, kind) => (u && u.gift && u.gift.kind === kind ? u.gift : null);
+    const usedGift = (b, id) => Boolean(b.gifts && b.gifts[id]);
+    const useGift = (b, id) => { b.gifts = Object.assign({}, b.gifts, { [id]: b.turn }); };
+    // What a gift adds to a unit's defence against a blow (mutual, fortress).
+    function shieldOf(b, d) {
+        let v = giftOf(d, 'fortress') ? d.gift.cut : 0;
+        const g = alive(b).find(o => o.side === d.side && giftOf(o, 'mutual') && o.gift.units.includes(d.id));
+        if (g && alive(b).some(o => o !== d && o.side === d.side && g.gift.units.includes(o.id) && dist(o, d) === 1)) v += g.gift.def;
+        return v;
+    }
+    // The units a raid falls on at the end of this turn.
+    function raidUnits(b, raid) {
+        const mine = raid.against === 'enemy';
+        const listed = raid.units.map(id => byId(b, id)).filter(u => u && (mine ? isEnemy(b, u) : isPlayer(b, u)));
+        const due = listed.filter(u => mine || !hugging(b, u));
+        if (mine || !b.heroics || !raid.ace || raid.ace.kind !== 'pick') return due;
+        const weakest = alive(b).filter(u => isPlayer(b, u) && u.hp > 1 && !hugging(b, u) && !due.includes(u)).sort((x, y) => x.hp - y.hp)[0];
+        return weakest ? due.concat(weakest) : due;
+    }
+    const raidDmg = (b, raid) => Math.max(0, raid.dmg - (raid.against !== 'enemy' && b.raidCut && b.turn <= b.raidCut.until ? b.raidCut.by : 0));
+    // The enemy's gifts that will work in the enemy turn now coming: [{ unit, gift }].
+    function giftsDue(b) {
+        return alive(b).filter(u => isEnemy(b, u) && u.gift).filter(u => (giftOf(u, 'twice') && u.gift.turns.includes(b.turn))
+            || (giftOf(u, 'snipe') && !usedGift(b, u.gift.id) && Boolean(snipePrey(b, u)))).map(u => ({ unit: u, gift: u.gift }));
+    }
+    const snipePrey = (b, u) => alive(b).filter(o => isPlayer(b, o) && u.gift.vs.includes(o.kind) && dist(o, u) <= u.gift.range).sort((x, y) => dist(x, u) - dist(y, u) || y.hp - x.hp)[0] || null;
+
     // mod, a feat's blow: plus damage, noGround (the fortification
     // ignored), noCounter. A flanker strikes a unit standing alone harder;
     // the order of the day (b.order, a feat) makes the blows of its side
@@ -511,7 +558,7 @@
     // what his ground adds or takes (ground, 0 when a feat ignores it) and
     // what a pocket takes from him (bare); total is the damage.
     function hitParts(b, a, d, mod) {
-        const share = 0.6 + 0.4 * a.hp / a.maxHp, weak = cutOff(b, a) ? cutRule(b).weak : 1;
+        const share = giftOf(a, 'fanatic') ? 1 : 0.6 + 0.4 * a.hp / a.maxHp, weak = cutOff(b, a) ? cutRule(b).weak : 1;
         // Weather that numbs one side (a span's numb: { side, atk }): its blows are that much lighter.
         const w = weatherOf(b);
         const numb = w && w.numb && w.numb.side === a.side ? w.numb.atk : 0;
@@ -527,11 +574,13 @@
         const twin = !mod && b.twin && b.twin.turn === b.turn && b.twin.left > 0 && a.side === b.twin.side ? b.twin.plus : 0;
         // A blow struck at arm's length (mod.halfDef) meets half the defender's own defence.
         const pierce = mod && mod.halfDef ? Math.floor(d.def / 2) : 0;
-        return {
+        // A gift of the defender's (shieldOf): the key only where one works.
+        const shield = d.gift || b.units.some(o => o.gift && o.gift.kind === 'mutual') ? shieldOf(b, d) : 0;
+        return Object.assign(shield ? { shield } : {}, {
             atk: a.atk, share, weak, numb, power, ring, flank, order, arms, plus, twin, pierce,
             def: d.def, ground: guard - d.def + bare, bare,
-            total: Math.max(1, Math.round(power + ring - guard + flank + order + arms + plus + twin + pierce)),
-        };
+            total: Math.max(1, Math.round(power + ring - guard + flank + order + arms + plus + twin + pierce - shield)),
+        });
     }
     const hit = (b, a, d, mod) => hitParts(b, a, d, mod).total;
 
@@ -545,6 +594,7 @@
     // half its strength with YIELD_RING player units beside it.
     function yields(b, d, hp) {
         if (!b.heroics || !isEnemy(b, d) || hp <= 0 || hp * 2 >= d.maxHp) return false;
+        if (giftOf(d, 'fanatic') || giftOf(d, 'stand')) return false;
         // Cut off since before this turn (the pocket has held through a
         // turn of the enemy's) and broken, a unit gives up with no ring about it.
         if (cutOff(b, d) && d.cutSince !== null && d.cutSince !== undefined && d.cutSince < b.turn) return true;
@@ -581,6 +631,19 @@
         if (d.hp <= 0) b.events.push({ type: 'fall', id: d.id });
         if (a.hp <= 0) b.events.push({ type: 'fall', id: a.id });
         if (surrender) giveUp(b, d);
+        // A unit that falls back as it fights (a gift): struck by the player and standing, a step toward its rear.
+        const fb = giftOf(d, 'fallback');
+        if (fb && d.hp > 0 && isEnemy(b, d) && isPlayer(b, a) && d.fellBack !== b.turn) {
+            const far = (r, c) => Math.abs(r - fb.to[0]) + Math.abs(c - fb.to[1]);
+            const step = [[-1, 0], [1, 0], [0, -1], [0, 1]].map(([dr, dc]) => ({ r: d.r + dr, c: d.c + dc }))
+                .filter(t => inside(b, t.r, t.c) && !unitAt(b, t.r, t.c) && Number.isFinite(enterCost(b, d, t.r, t.c)) && far(t.r, t.c) < far(d.r, d.c))
+                .sort((x, y) => (Math.abs(y.r - a.r) + Math.abs(y.c - a.c)) - (Math.abs(x.r - a.r) + Math.abs(x.c - a.c)))[0];
+            if (step) {
+                d.fellBack = b.turn;
+                b.events.push({ type: 'fallback', id: d.id, from: [d.r, d.c], r: step.r, c: step.c, gift: fb.id });
+                d.r = step.r; d.c = step.c;
+            }
+        }
         // A barrage falls on the target's neighbours too, at half weight.
         if (mod && mod.splash) {
             for (const o of alive(b).filter(o => o.side === d.side && o !== d && dist(o, d) === 1)) {
@@ -955,7 +1018,7 @@
     }
     // The enemy's raids due at the end of this turn, with the player's units they come for.
     const raidDue = b => raidsOf(b.def).filter(r => r.against !== 'enemy' && raidTurns(r).includes(b.turn))
-        .map(raid => ({ raid, units: raid.units.map(id => byId(b, id)).filter(u => u && u.hp > 1 && isPlayer(b, u) && !hugging(b, u)) }));
+        .map(raid => ({ raid, units: b.raidOff || !raidDmg(b, raid) ? [] : raidUnits(b, raid).filter(u => u.hp > 1) }));
     const wingOf = (b, id) => (b.wings || []).find(w => w.id === id) || null;
     const grounded = b => (b.def.grounded || []).includes(b.turn) || fogged(b);
     function wingBlock(b, w) {
@@ -972,7 +1035,7 @@
     function wingPreview(b, w, t) {
         const sky = skyOf(b);
         const bare = sky > 0 && !b.cover;
-        const weight = w.atk - Math.max(0, groundOf(b, t.r, t.c)) + (t.kind === 'tank' ? 1 : 0) - (bare ? sky : 0);
+        const weight = w.atk - Math.max(0, groundOf(b, t.r, t.c)) + (t.kind === 'tank' ? 1 : 0) - (bare ? sky : 0) + (w.ace && w.ace.kind === 'escort' ? w.ace.plus : 0);
         return { dmg: Math.min(t.hp - 1, Math.max(1, weight)), counter: 0, wears: false, surrender: false, loss: Math.min(w.hp, 1 + (bare ? sky : 0)), bare };
     }
     function sortie(b, id, targetId) {
@@ -984,14 +1047,22 @@
         t.hp -= p.dmg;
         w.hp -= p.loss; w.flown = true;
         b.events.push({ type: 'air', id: t.id, dmg: p.dmg, mine: true, by: w.name, wing: w.id, loss: p.loss });
+        // An ace's wing flies once more this turn, once a battle.
+        if (w.ace && w.ace.kind === 'again' && !usedGift(b, w.ace.id) && w.hp > 0) {
+            useGift(b, w.ace.id); w.flown = false;
+            b.events.push({ type: 'ace', wing: w.id, ace: w.ace.id });
+        }
         return true;
     }
     function cover(b, id) {
         const w = wingOf(b, id);
         if (!w || w.kind !== 'fighter' || wingBlock(b, w)) return false;
         b.events = [];
-        w.hp -= 1; w.flown = true; b.cover = true;
+        const ace = w.ace && !usedGift(b, w.ace.id) ? w.ace : null;
+        w.hp -= ace && ace.kind === 'nine' ? 0 : 1; w.flown = true; b.cover = true;
         b.events.push({ type: 'cover', wing: w.id, by: w.name });
+        if (ace && ace.kind === 'nine') { useGift(b, ace.id); b.raidOff = true; b.events.push({ type: 'ace', wing: w.id, ace: ace.id }); }
+        if (ace && ace.kind === 'hunter') { useGift(b, ace.id); b.raidCut = { by: ace.cut, until: b.turn + ace.turns }; b.events.push({ type: 'ace', wing: w.id, ace: ace.id }); }
         // The fighters meet: the enemy's lose a plane too.
         const foe = (b.foeWings || []).find(x => x.kind === 'fighter' && x.hp > 0);
         if (foe) { foe.hp -= 1; b.events.push({ type: 'dogfight', foe: foe.name, left: foe.hp }); }
@@ -1300,13 +1371,26 @@
                 if (t) strike(b, u, t);
                 continue;
             }
-            const role = ROLES[u.role];
-            if (role && role.act && role.act(b, u, turn) === 'end') return;
-            if (sprung(b, u)) continue;
-            // A hunter strikes its prey when it can reach it.
-            const prey = u.prey && byId(b, u.prey);
-            const t = prey && isPlayer(b, prey) && targets(b, u).includes(prey) ? prey : bestTarget(b, u);
-            if (t) strike(b, u, t);
+            // A marksman's gift: once, a unit of the arm he hunts within his reach is struck, with no answer.
+            if (giftOf(u, 'snipe') && !usedGift(b, u.gift.id) && snipePrey(b, u)) {
+                const t = snipePrey(b, u);
+                useGift(b, u.gift.id);
+                b.events.push({ type: 'gift', id: u.id, gift: u.gift.id, to: t.id });
+                strike(b, u, t, { id: u.gift.id, plus: u.gift.plus || 0, noCounter: true });
+                continue;
+            }
+            // (A battle group's gift: on its turns the unit acts twice.)
+            const times = giftOf(u, 'twice') && u.gift.turns.includes(b.turn) ? 2 : 1;
+            for (let n = 0; n < times && u.hp > 0 && isEnemy(b, u) && !b.result; n++) {
+                if (n) b.events.push({ type: 'gift', id: u.id, gift: u.gift.id });
+                const role = ROLES[u.role];
+                if (role && role.act && role.act(b, u, turn) === 'end') return;
+                if (sprung(b, u)) break;
+                // A hunter strikes its prey when it can reach it.
+                const prey = u.prey && byId(b, u.prey);
+                const t = prey && isPlayer(b, prey) && targets(b, u).includes(prey) ? prey : bestTarget(b, u);
+                if (t) strike(b, u, t);
+            }
         }
         // The air raids: the planes find their targets at the end of the
         // enemy turns they come on; the enemy's hit the player's units, a
@@ -1319,12 +1403,9 @@
             const wing = mine ? null : (b.foeWings || []).find(w => w.raid === n);
             if (wing) wing.hp = Math.max(0, wing.hp - 1);
             // The player's fighters over the field: the enemy's raid is driven off.
-            if (!mine && b.cover) { b.events.push(Object.assign({ type: 'air-off' }, raid.name ? { by: raid.name } : {})); continue; }
-            for (const id of raid.units) {
-                const u = byId(b, id);
-                if (!u || !(mine ? isEnemy(b, u) : isPlayer(b, u))) continue;
-                if (!mine && hugging(b, u)) continue;
-                const dmg = Math.min(u.hp - 1, raid.dmg);
+            if (!mine && (b.cover || b.raidOff)) { b.events.push(Object.assign({ type: 'air-off' }, raid.name ? { by: raid.name } : {})); continue; }
+            for (const u of raidUnits(b, raid)) {
+                const dmg = Math.min(u.hp - 1, raidDmg(b, raid));
                 if (dmg <= 0) continue;
                 u.hp -= dmg;
                 b.events.push(Object.assign({ type: 'air', id: u.id, dmg }, mine ? { mine: true } : {}, raid.name ? { by: raid.name } : {}));
@@ -1452,7 +1533,7 @@
     const api = {
         start, unitsAsOf, defAsOf, tagOf, joins, act, reachable, fogged, rangeNow, skyOf, raidDue, wingOf, wingBlock, wingTargets, wingPreview, grounded, cutOff, wouldCut, cutRule, supplyMap, supplyRoad, supplyShut, postsOf, aimOf, enterCost, targets, preview, hitParts, halts, menace, marching, dangers, reserveSector, behind,
         terrain, groundOf, tileAt, weatherOf, raidsOf, raidTurns, kindOf, unitAt, byId, defenseOf, fordOpen, onRail, isPlayer, isEnemy, alone, preyOf,
-        canMove, hugging, featBlock, featTargets, featMod, featAimed, featPreview, featReach, musterSpot, yields, lost, YIELD_RING, FEATS, ROLES, KINDS,
+        canMove, hugging, giftsDue, raidUnits, raidDmg, shieldOf, featBlock, featTargets, featMod, featAimed, featPreview, featReach, musterSpot, yields, lost, YIELD_RING, FEATS, ROLES, KINDS,
     };
     if (typeof module === 'object' && module.exports) module.exports = api;
     else root.WarBattle = api;

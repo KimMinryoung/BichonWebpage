@@ -281,7 +281,8 @@ for (const [id, def] of Object.entries(D.battles)) {
     B.act(k, 'end');
     assert.equal(raided(), 0);
     assert.ok(k.events.some(e => e.type === 'air-off'));
-    if (!k.result) { B.act(k, 'end'); assert.ok(raided() > 0, 'uncovered, the raid comes'); }
+    // (Edition 8: the wing is Gorovets', whose first cover ends the raids; an uncovered raid comes in tests/unit/war-gifts.js.)
+    if (!k.result) { B.act(k, 'end'); assert.equal(raided(), 0, 'after the nine, no raid'); assert.ok(k.events.some(e => e.type === 'air-off')); }
 }
 
 // ── The data speaks the screen's plain words ──

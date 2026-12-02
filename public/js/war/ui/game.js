@@ -3218,7 +3218,8 @@
         const wingFlies = wing && !B.wingBlock(b, wing);
         const moves = unit && !armed && B.canMove(b, unit) ? B.reachable(b, unit) : [];
         const unitEls = new Map();
-        const bombed = new Map(battleEnded ? [] : B.raidDue(b).flatMap(x => x.units.map(u => [u.id, Math.min(u.hp - 1, x.raid.dmg)])));
+        const giftsNow = new Set(battleEnded ? [] : B.giftsDue(b).map(x => x.unit.id));
+        const bombed = new Map(battleEnded ? [] : B.raidDue(b).flatMap(x => x.units.map(u => [u.id, Math.min(u.hp - 1, B.raidDmg(b, x.raid))])));
         const targets = wingFlies ? B.wingTargets(b, wing) : armed ? B.featTargets(b, unit) : unit && !unit.acted ? B.targets(b, unit) : [];
         // A blow foretold on a phone (the first press on a target) is
         // forgotten once its target is no longer one.
@@ -3481,6 +3482,8 @@
             }
             // A unit lying in wait, and one the enemy's guns and planes spare this turn.
             if (!ghost && !battleEnded && B.isPlayer(b, u) && (u.ambush || B.hugging(b, u))) g.append(badge(x + CELL + 2, y - 17, u.ambush ? '매복 중' : '포격 면함', 'is-feat'));
+            // An enemy's gift that will work in the enemy turn now coming: told on its counter beforehand.
+            if (!ghost && !battleEnded && giftsNow.has(u.id)) g.append(badge(x + CELL + 2, y - 17, `◆ ${GIFT_SOON[u.gift.kind] || u.gift.name}`, 'is-foe-gift'));
             if (ghost && ghost.kind === 'brace' && u.id === unit.id) g.append(badge(x + CELL + 2, y - 17, `방어 ${B.defenseOf(b, u)}→${B.defenseOf(b, u) + (ghost.def || 0)}`, 'is-feat'));
             const pick = () => {
                 if (battleEnded) return;
@@ -3986,8 +3989,8 @@
             el('strong', { class: 'cw-sky-label' }, '하늘'),
             ...wings.map(w => el('button', {
                 type: 'button', class: 'cw-sky-wing' + (B.wingBlock(b, w) ? ' is-done' : '') + (w.flown ? ' is-up' : '') + (B.wingBlock(b, w) === 'grounded' ? ' is-fogged' : ''), 'data-key': `wing-${w.id}`, 'aria-pressed': String(w.id === wingArmed),
-                'aria-label': `${w.name}, 기체 ${w.hp}/${w.maxHp}, ${wingState(b, w)}`, onclick: () => press(w),
-            }, el('span', { 'aria-hidden': 'true' }, '✈'), w.tag,
+                'aria-label': `${w.name}${w.ace ? `, ${w.ace.who[0]}: ${w.ace.text}` : ''}, 기체 ${w.hp}/${w.maxHp}, ${wingState(b, w)}`, onclick: () => press(w),
+            }, el('span', { 'aria-hidden': 'true' }, '✈'), w.ace ? `◆ ${w.ace.who[0].split(' ').pop()}` : w.tag,
             el('span', { class: 'cw-sky-pips', 'aria-hidden': 'true' }, ...Array.from({ length: w.maxHp }, (_, i) => el('i', { class: i < w.hp ? 'is-on' : null }))),
             w.flown ? el('small', {}, w.kind === 'fighter' ? '엄호 중' : '출격함') : null,
             B.wingBlock(b, w) === 'grounded' ? el('span', { class: 'cw-sky-off', 'aria-hidden': 'true' }, '⊘') : null)),
@@ -4000,7 +4003,8 @@
                     const raid = w.kind === 'strike' ? B.raidsOf(b.def)[w.raid] : null;
                     const held = w.kind === 'fighter' && b.cover && w.hp >= 0;
                     return el('span', {
-                        class: 'cw-sky-foe' + (w.hp <= 0 ? ' is-done' : '') + (held ? ' is-held' : ''), title: [w.name, w.sub].filter(Boolean).join(' · '),
+                        class: 'cw-sky-foe' + (w.hp <= 0 ? ' is-done' : '') + (held ? ' is-held' : ''), title: [w.name, w.sub, raid && raid.ace ? `${raid.ace.who[0]}: ${raid.ace.text}` : null].filter(Boolean).join(' · '),
+                        onclick: raid && raid.ace ? () => notice(`◆ ${raid.ace.name} (${raid.ace.who[0]}): ${raid.ace.text}`) : null,
                         'aria-label': `${w.name}, 기체 ${w.hp}/${w.maxHp}` + (raid ? `, 공습 ${B.raidTurns(raid).join('·')}턴 끝` : ''),
                     }, el('span', { 'aria-hidden': 'true' }, '✈'), w.tag,
                     el('span', { class: 'cw-sky-pips', 'aria-hidden': 'true' }, ...Array.from({ length: w.maxHp }, (_, i) => el('i', { class: i < w.hp ? 'is-on' : null }))),
@@ -4019,11 +4023,24 @@
             el('p', {}, strike
                 ? `판 밖 비행장에서 떠서 판 위의 적 하나를 친다. 무게 ${w.atk}에서 적이 선 땅의 방어를 빼고, 전차에는 +1. 마지막 병력은 남는다. 뜰 때마다 기체 1을 잃는다.`
                 : '이번 턴의 하늘을 맡는다. 턴 끝에 오는 적의 공습을 쫓아내고, 적 전투기가 있는 하늘에서 습격기가 온전히 치게 한다. 뜰 때마다 기체 1을 잃는다.'),
+            w.ace ? giftInfo(w.ace, b.gifts && b.gifts[w.ace.id] && w.ace.kind !== 'escort' ? '(이미 썼다)' : null) : null,
             strike && B.skyOf(b) && !b.cover && !why ? el('p', { class: 'cw-note cw-note-cut' }, `엄호 없음: ${foeName()} 전투기 아래에서 피해 −${b.def.sky}, 기체 ${b.def.sky} 더 잃음.`) : null,
             strike && B.skyOf(b) && !b.cover && !why && escort ? el('div', { class: 'cw-coach-actions' }, el('button', { type: 'button', class: 'cw-primary', 'data-key': 'escort', onclick: () => { if (act('b:cover', escort.id)) afterBattleAct(`${escort.name}: 엄호에 나섰다`); } }, '전투기를 먼저 띄운다 (엄호)')) : null,
             why ? el('p', { class: 'cw-note' }, josa(wingState(b, w), '', '') + '.') : strike ? el('p', { class: 'cw-note' }, '판에서 칠 적을 고른다. 숫자는 이 출격의 피해다.') : null,
             !strike && !why ? el('div', { class: 'cw-coach-actions' }, el('button', { type: 'button', class: 'cw-primary', 'data-key': 'cover', onclick: () => { const id = w.id; wingArmed = null; if (act('b:cover', id)) afterBattleAct(`${w.name}: 이번 턴의 하늘을 맡았다`); } }, '이번 턴의 하늘을 맡는다')) : null);
     }
+
+    // A named enemy's gift, or an ace's (battle.js 「Gifts and aces」): its
+    // name, whose it is with his face, what it does, and where it comes from.
+    const GIFT_SOON = { twice: '이번 턴 두 번 행동', snipe: '먼저 쏜다' };
+    function giftInfo(g, note) {
+        return el('div', { class: 'cw-gift' },
+            el('p', { class: 'cw-gift-head' }, el('strong', {}, `◆ ${g.name}`), ' ', g.who ? person(g.who) : null),
+            el('p', {}, g.text, note ? ` ${note}` : null),
+            g.history ? el('p', { class: 'cw-note' }, g.history) : null);
+    }
+    // The gifts that bear on a unit: its own, and a corps' that names it.
+    const giftsOf = (b, u) => (u.gift ? [u.gift] : []).concat(b.units.filter(o => o !== u && o.hp > 0 && o.side === u.side && o.gift && o.gift.kind === 'mutual' && o.gift.units.includes(u.id)).map(o => o.gift));
 
     // Whether a unit still carries a feat unused this battle.
     const featLeft = (b, u) => Boolean(u.feat && b.heroics && !b.feats[u.feat.id]);
@@ -4032,20 +4049,22 @@
     // once (fallAt keeps when its event was first drawn).
     const MOMENT_MS = 2400;
     function momentBanner(b) {
-        const e = b.events.find(x => x.type === 'feat' || x.type === 'surrender' || x.type === 'ambush');
+        const e = b.events.find(x => x.type === 'feat' || x.type === 'surrender' || x.type === 'ambush' || x.type === 'gift');
         if (!e || stillMotion()) return null;
         if (!fallAt.has(e)) fallAt.set(e, performance.now());
         const since = performance.now() - fallAt.get(e);
         if (since >= MOMENT_MS) return null;
         const u = b.units.find(x => x.id === e.id);
-        const [title, sub] = e.type !== 'surrender'
+        // (An enemy's gift: its name, and the man it is named for.)
+        const who = e.type === 'gift' ? u.gift.who : u.person;
+        const [title, sub] = e.type === 'gift' ? [`◆ ${u.gift.name}`, `${who[0]} · ${u.name}`] : e.type !== 'surrender'
             ? [`★ ${u.feat.name}`, u.person ? `${u.person[0]} · ${u.name}` : u.name]
             : ['투항', `${josa(u.name, '이', '가')} 총을 내려놓고 넘어왔다`];
         // A named commander's feat is his: his face beside its name.
-        const face = e.type !== 'surrender' && u.person && D.portraits[u.person[1]] ? el('span', { class: 'cw-moment-face' }, picture(A.portrait(u.person[1]))) : null;
+        const face = e.type !== 'surrender' && who && D.portraits[who[1]] ? el('span', { class: 'cw-moment-face' }, picture(A.portrait(who[1]))) : null;
         // A row over the board's visible part, beside the unit (placeMoment), the banner at its middle.
         return el('div', { class: 'cw-moment-row', 'aria-hidden': 'true', 'data-r': String(u.r), 'data-fresh': since < 200 ? '1' : null },
-            el('div', { class: 'cw-moment' + (e.type === 'surrender' ? ' is-surrender' : '') + (face ? ' has-face' : ''), style: `--since:${Math.round(since)}ms` },
+            el('div', { class: 'cw-moment' + (e.type === 'surrender' ? ' is-surrender' : '') + (e.type === 'gift' ? ' is-foe' : '') + (face ? ' has-face' : ''), style: `--since:${Math.round(since)}ms` },
                 face, el('strong', {}, title), el('span', {}, sub)));
     }
 
@@ -4149,6 +4168,7 @@
             // What the commander is like (scenario ui.characters), the trait his feat comes from.
             u.person && (U.characters || {})[u.person[1]] ? el('p', { class: 'cw-note cw-character' }, U.characters[u.person[1]]) : null,
             featInfo(b, u),
+            ...giftsOf(b, u).map(g => giftInfo(g, g.kind === 'snipe' && b.gifts && b.gifts[g.id] ? '(이미 썼다)' : null)),
             // The civil war's cavalry fights from its machine-gun carts; a scenario
             // names its own skirmishers otherwise (ui.skirmish).
             u.skirmish ? el('p', { class: 'cw-note' }, `${U.skirmish || '타찬카(기관총 수레)'}: 움직이기 전에 치면, 친 뒤에도 움직일 수 있다.`) : null,
@@ -4358,6 +4378,9 @@
             if (e.type === 'feat') return `결정적 한 수: ${name(e.id)}의 「${b.units.find(u => u.id === e.id).feat.name}」.`;
             if (e.type === 'driven') return `${josa(name(e.id), '이', '가')} 재행동한다 (병력 ${e.dmg} 희생).`;
             if (e.type === 'rally') return `${name(e.id)}: 흩어진 병사들이 돌아왔다. 병력 +${e.heal}`;
+            if (e.type === 'gift') return `◆ ${name(e.id)}의 「${b.units.find(u => u.id === e.id).gift.name}」${e.to ? `: ${josa(name(e.to), '을', '를')} 먼저 쏜다` : ': 한 번 더 움직인다'}.`;
+            if (e.type === 'fallback') return `${josa(name(e.id), '이', '가')} 싸우며 한 칸 물러났다.`;
+            if (e.type === 'ace') { const w = (b.wings || []).find(x => x.id === e.wing); return `◆ ${w.ace.who[0]}: 「${w.ace.name}」.`; }
             if (e.type === 'ambush') return `매복: ${josa(name(e.id), '이', '가')} 다가온 ${josa(name(e.to), '을', '를')} 먼저 쳤다.`;
             if (e.type === 'surrender') return e.gone ? `${josa(name(e.id), '이', '가')} 총을 내려놓았다. 포로가 뒤로 간다.` : `${josa(name(e.id), '이', '가')} 총을 내려놓고 ${josa(U.player, '으로', '로')} 넘어왔다.`;
             if (e.type === 'cut') return `${josa(name(e.id), '이', '가')} 포위되었다. 보급이 끊겼다.`;

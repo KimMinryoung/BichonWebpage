@@ -920,6 +920,8 @@
 .cw-unit.is-feat-target .cw-hp-delta.is-loss { fill: var(--cw-gold); stroke: #1d1606; }
 .cw-unit.is-feat-target .cw-hp-loss:not(.is-counter) { fill: var(--cw-gold); }
 .cw-badge.is-feat rect { fill: var(--cw-gold); stroke: #1d1606; stroke-width: 1; }
+.cw-badge.is-foe-gift rect { fill: #2b2b2b; stroke: #fff; stroke-width: 1; }
+.cw-badge.is-foe-gift text { fill: #fff; }
 .cw-badge.is-feat text { fill: #1d1606; }
 .cw-feat-tile { fill: var(--cw-gold); fill-opacity: .34; stroke: var(--cw-gold-rim); stroke-width: 1.5; stroke-dasharray: 5 3; pointer-events: none; }
 .cw-feat-tile-text { font-size: 10px; font-weight: 800; fill: #1d1606; paint-order: stroke; stroke: var(--cw-gold); stroke-width: 2.5px; pointer-events: none; }
@@ -942,6 +944,11 @@
 .cw-moment strong { font-size: 1.35rem; letter-spacing: -.03em; }
 .cw-moment span { font-size: .85rem; }
 /* A named commander's feat: his face left of the feat's name and his own. */
+/* A named enemy's gift, or an ace's: a ruled block in the card; on the board a dark badge and banner. */
+.cw-gift { border-left: 3px solid var(--text); padding: 2px 0 2px 8px; margin: 6px 0; display: grid; gap: 3px; }
+.cw-gift p { margin: 0; }
+.cw-gift-head { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+.cw-moment.is-foe { background: #2b2b2b; color: #fff; }
 .cw-moment.has-face { grid-template-columns: auto 1fr; justify-items: start; column-gap: 12px; align-items: center; padding-left: 10px; }
 .cw-moment-face { grid-row: 1 / span 2; display: block; width: 56px; height: 56px; border: 2px solid var(--cw-gold); background: #fff; }
 .cw-moment-face > * { display: block; width: 100%; height: 100%; }

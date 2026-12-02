@@ -138,7 +138,11 @@
             // else his being there changes beside it).
             const leads = D.leads && (s.edition || 1) >= (D.commandersFrom || Infinity) ? D.leads[t.id] : null;
             for (const [id, v] of Object.entries(leads || {})) {
-                if (threats[id]) threats[id] = Object.assign({}, threats[id], typeof v === 'string' ? { lead: v } : v);
+                if (!threats[id]) continue;
+                // (An entry's own `editions: { n: { pressure… } }`: what a later edition changed beside him.)
+                const { editions, ...own } = typeof v === 'string' ? { lead: v } : v;
+                const later = Object.keys(editions || {}).map(Number).filter(n => (s.edition || 1) >= n).sort((x, y) => x - y).map(n => editions[n]);
+                threats[id] = Object.assign({}, threats[id], own, ...later);
             }
             for (const x of D.extraThreats || []) {
                 if (x.pressure[t.id] && !threats[x.front] && when(s, x.when)) {

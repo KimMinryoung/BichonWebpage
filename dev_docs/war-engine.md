@@ -240,6 +240,24 @@ op: `< <= > >= == !=`. 모르는 키·연산자는 예외를 던지고, 검사�
 
 새 행동이 필요하면 `ROLES`에 `{ marches(b, u), act(b, u, turn) }`, 새 한 수는 `FEATS`에 `{ blow | use, targets, beforeMove, block }`을 더한다. 대사의 `with`·`without`(부대 id 하나나 목록): 그 부대들이 출전했을 때만·하지 않았을 때만 말한다(갈림길이 판에서 뺀 부대를 가리키는 대사). 한 수의 `flag`: 그 선택이 없으면 그 부대에 한 수가 없다. 대사 `when`: `start`·`goal`·`flood`·`reserve`·`surrender`·`air`·`turn:N`·`turned:<line>`·`feat:<id>`.
 
+- **적 인물의 기술과 에이스(2026-12-02, 소유자 요청: 적군 인기 인물의 스킬과 소련 공군 에이스의 기술, 액티브·패시브 모두).** 적 부대의 `gift`, 공습의 `ace`, 아군 비행대의 `ace`: `{ id, name, kind, who: [이름, 초상 id], text, history, … }`. 무작위 없음: 늘 작동하거나(패시브), 적힌 조건이 차면 한 번 작동한다(액티브). 한 수와 함께 켜진다(`heroics`). 상태는 있을 때만 생긴다(`b.gifts`, `b.raidCut`, `b.raidOff`, `u.fellBack`): 옛 판의 재생 기록이 그대로여야 하므로.
+
+  | `kind` | 붙는 곳 | 하는 일 |
+  |---|---|---|
+  | `fanatic` | 적 부대 | 항복 없음, 병력이 줄어도 공격력 그대로 |
+  | `stand` | 적 부대 | 항복 없음 |
+  | `fortress` | 적 부대 | 받는 피해 −`cut` |
+  | `mutual` | 적 부대(군단) | `units` 가운데 서로 붙은 부대는 방어 +`def`, 기술을 가진 부대가 무너지면 사라짐 |
+  | `fallback` | 적 부대 | 맞고 버티면 `to` 쪽으로 한 칸 물러남(턴에 한 번) |
+  | `twice` | 적 부대 | `turns`의 턴에 두 번 행동 |
+  | `snipe` | 적 부대 | 한 번: `range` 안의 `vs` 병종을 반격 없이 먼저 침(+`plus`), 그 턴은 움직이지 않음 |
+  | `pick` | 공습 | 정해진 목표에 더해 가장 약한 다른 부대 하나 |
+  | `hunter` | 전투기 비행대 | 첫 엄호 뒤 `turns` 턴의 폭격 피해 −`cut` |
+  | `nine` | 전투기 비행대 | 첫 엄호는 기체를 잃지 않고 그 뒤 적 공습이 없음 |
+  | `escort` | 습격기 비행대 | 폭격 피해 +`plus` |
+  | `again` | 습격기 비행대 | 한 번: 출격한 턴에 한 번 더 출격 |
+
+  다가오는 적 차례에 작동할 `twice`·`snipe`는 `giftsDue(b)`가 알려 주고 판의 부대 위에 검은 배지(「◆ 이번 턴 두 번 행동」)로 미리 뜬다. 부대 카드·비행대 카드에 이름·인물·설명·근거가 서고, 작동하면 검은 배너와 기록 줄이 나온다. 테스트는 `tests/unit/war-gifts.js`.
 ### 4.10 게임 밖으로 알리기 `promo`
 
 `{ pitch, picture, events: [사건 id], battles: { [전투 id]: { pitch, picture, terms?: [용어 id], events?: [사건 id] } } }` — 사이트의 다른 곳에서 이 게임으로 들어오는 길. [services/war-promos.js](../services/war-promos.js)가 서버에서 한 번 읽는다.

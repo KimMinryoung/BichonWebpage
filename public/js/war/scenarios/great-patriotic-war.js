@@ -2198,6 +2198,91 @@
             { when: 'start', unit: ['bhq', 'b9t'], without: 'b65', who: opening.who, text: '주공은 로가초프 한 곳이다. 북쪽 집단이 참호를 돌아 다리 동쪽 끝으로 간다.' });
     }
 
+    // Edition 8: the enemy's named men and the Red air force's aces
+    // (battle.js 「Gifts and aces」). A gift is the enemy's answer to a
+    // feat: always at work, or once when its stated condition holds; no
+    // chance in it. Each is a man who was at that battle, doing that.
+    const GIFTS = {
+        moscow: { p6: { person: ['에르하르트 라우스', 'erhard-raus'], gift: { id: 'kampfgruppe', name: '라우스 전투단', kind: 'twice', turns: [4], who: ['에르하르트 라우스', 'erhard-raus'],
+            text: '4턴에 두 번 행동한다(움직이고 치고, 다시 움직이고 친다).',
+            history: '라우스는 전차·보병·포병을 한 지휘관 밑에 묶은 전투단으로 싸웠다. 1941년 11월 말 그의 제6기갑사단은 클린 남쪽에서 모스크바–볼가 운하 쪽으로 밀고 나갔다.' } } },
+        uranus: { r6: { person: ['미하일 라스커르', 'mihail-lascar'], gift: { id: 'lascar', name: '라스커르 집단', kind: 'stand', who: ['미하일 라스커르', 'mihail-lascar'],
+            text: '에워싸여도, 병력이 줄어도 항복하지 않는다. 쳐서 없애야 한다.',
+            history: '11월 22일 포위된 루마니아 제5·제6·제15사단의 지휘를 맡은 라스커르는 소련군의 항복 권고를 거절했다. 탄약이 떨어진 집단은 사흘 뒤 무너졌고 그는 포로가 되었다.' } } },
+        kursk: {
+            lah: { gift: { id: 'tiger', name: '비트만의 티거', kind: 'snipe', range: 2, vs: ['tank'], plus: 2, who: ['미하엘 비트만', 'michael-wittmann'],
+                text: '전투에 한 번: 두 칸 안에 붉은 전차 부대가 들어오면 먼저 쏜다(피해 +2, 반격 없음). 그 턴에는 움직이지 않는다.',
+                history: '경호대 사단 제13중대의 티거 소대장 비트만은 7월 5일 하루에 전차 여덟 대와 대전차포 일곱 문을 부쉈다고 보고했다. 티거의 88밀리 포는 T-34가 닿지 못하는 거리에서 맞혔다.' } },
+            dr: { gift: { id: 'ss-corps', name: '제2친위기갑군단', kind: 'mutual', units: ['lah', 'dr', 'tk'], def: 1, who: ['파울 하우서', 'paul-hausser'],
+                text: '친위 사단 셋(경호대·다스 라이히·토텐코프)은 서로 붙어 있는 동안 방어 +1. 떼어 놓으면 사라진다.',
+                history: '군단장 하우서는 세 사단을 어깨를 맞댄 쐐기로 몰았다. 프로호롭카 앞에서 쐐기의 옆구리를 맡은 토텐코프가 프숄강 북쪽에 묶이자 쐐기가 벌어졌다.' } },
+        },
+        bagration: { bgar: { person: ['아돌프 하만', 'adolf-hamann'], gift: { id: 'fester-platz', name: '「요새」 보브루이스크', kind: 'fortress', cut: 1, who: ['아돌프 하만', 'adolf-hamann'],
+            text: '이 부대가 받는 피해는 늘 1 적다.',
+            history: '히틀러는 보브루이스크를 「요새」로 정해 끝까지 지키라고 명령했고, 도시 사령관 하만이 그 명령을 맡았다. 6월 29일 도시가 떨어졌다. 하만은 점령지 주민 학살의 책임으로 1945년 12월 브랸스크에서 교수형을 받았다.' } } },
+        berlin: {
+            zpz: { gift: { id: 'weidling', name: '물러나며 싸운다', kind: 'fallback', to: [2, 3], who: ['헬무트 바이들링', 'helmuth-weidling'],
+                text: '공격받고도 버티면 시가 안쪽으로 한 칸 물러난다(한 턴에 한 번). 에워싸서 길을 막아야 붙잡는다.',
+                history: '젤로 고지를 잃은 제56기갑군단은 흩어지지 않고 싸우며 베를린 시내로 물러났다. 4월 23일 히틀러는 바이들링을 베를린 방어 사령관에 앉혔다.' } },
+            zmk: { person: ['빌헬름 몽케', 'wilhelm-mohnke'], gift: { id: 'mohnke', name: '관청가의 마지막 전투단', kind: 'fanatic', who: ['빌헬름 몽케', 'wilhelm-mohnke'],
+                text: '항복하지 않고, 병력이 줄어도 공격력이 줄지 않는다.',
+                history: '친위대 소장 몽케는 총통 관저와 관청가를 지키는 전투단을 맡아 5월 1일 밤까지 싸웠다. 1940년 보름하우트에서 영국군 포로 학살을 지휘한 혐의를 받았으나 재판에 서지 않았다.' } },
+        },
+    };
+    const RICHTHOFEN = { id: 'richthofen', name: '제8항공군단의 급강하 폭격', kind: 'pick', who: ['볼프람 폰 리히트호펜', 'wolfram-von-richthofen'],
+        text: '폭격기가 정해진 목표에 더해, 가장 약해진 다른 붉은 부대 하나를 골라 친다.',
+        history: '리히트호펜의 제4항공함대는 9월 한 달 스탈린그라드 위로 하루 천 번 넘게 출격했다. 관측 장교가 보병과 함께 다니며 무너지는 곳을 짚었다.' };
+    const ACES = {
+        stalingrad: { add: { id: 'w8f', tag: '전투기', name: '제8항공군 전투기', sub: '흐류킨, 제437전투비행연대', kind: 'fighter', hp: 1, ace: { id: 'litvyak', name: '리트뱌크의 첫 격추', kind: 'hunter', cut: 1, turns: 2, who: ['리디야 리트뱌크', 'lydia-litvyak'],
+            text: '이 비행대가 엄호를 띄운 턴에 폭격기를 떨어뜨린다: 다음 두 턴의 폭격 피해 −1.',
+            history: '9월 13일 스탈린그라드 상공, 스무 살의 리트뱌크는 두 번째 출격에서 Ju 88 한 대와 Bf 109 한 대를 떨어뜨렸다. 여성 조종사의 첫 단독 격추로 꼽힌다.' } } },
+        kursk: { w2f: { id: 'gorovets', name: '고로베츠의 아홉 대', kind: 'nine', who: ['알렉산드르 고로베츠', 'alexander-gorovets'],
+            text: '이 비행대의 첫 엄호는 비행기를 잃지 않고, 그 뒤로 적의 폭격이 오지 않는다.',
+            history: '7월 6일 제88근위전투비행연대의 고로베츠는 블라디미롭카 상공에서 혼자 Ju 87 편대에 뛰어들어 아홉 대를 떨어뜨렸다고 기록되었다. 돌아오는 길에 Bf 109 넉 대에 걸려 전사했다.' } },
+        berlin: {
+            w16b: { id: 'kozhedub', name: '코제두프의 두 번째 출격', kind: 'again', who: ['이반 코제두프', 'ivan-kozhedub'],
+                text: '전투에 한 번: 이 비행대가 출격한 턴에 한 번 더 출격한다.',
+                history: '제176근위전투비행연대의 코제두프는 4월 17일 저녁 베를린 상공에서 Fw 190 마흔 대 무리에 달려들어 두 대를 떨어뜨렸다. 예순두 번째, 그의 마지막 격추였다.' },
+            w2b: { id: 'pokryshkin', name: '포크리시킨의 엄호', kind: 'escort', plus: 1, who: ['알렉산드르 포크리시킨', 'alexander-pokryshkin'],
+                text: '이 비행대의 폭격 피해 +1.',
+                history: '포크리시킨의 제9근위전투비행사단은 아우토반을 활주로 삼아 베를린 상공을 덮었다. 그의 공식 「높이·속도·기동·사격」대로 위에서 지키는 동안 습격기가 낮게 들어갔다.' },
+        },
+    };
+    // The board's field as the edition before had it (its own, or an earlier edition's change of it).
+    const fieldOf = (def, key) => Object.keys(def.editions || {}).map(Number).sort((a, z) => z - a).map(n => def.editions[n][key]).find(v => v !== undefined) || def[key];
+    for (const [battle, units] of Object.entries(GIFTS)) {
+        for (const [id, change] of Object.entries(units)) {
+            const u = battles[battle].units.find(x => x.id === id);
+            u.editions = Object.assign({}, u.editions, { 8: Object.assign({}, u.editions && u.editions[8], change) });
+        }
+    }
+    for (const [battle, wings] of Object.entries(ACES)) {
+        const def = battles[battle];
+        const now = (fieldOf(def, 'wings') || []).map(w => (wings[w.id] ? Object.assign({}, w, { ace: wings[w.id] }) : w)).concat(wings.add || []);
+        def.editions = Object.assign({}, def.editions, { 8: Object.assign({}, def.editions && def.editions[8], { wings: now }) });
+    }
+    battles.stalingrad.editions[8].air = Object.assign({}, fieldOf(battles.stalingrad, 'air'), { ace: RICHTHOFEN });
+    Object.assign(portraits, {
+        'erhard-raus': { side: 'axis', cap: 'peaked', glasses: 'round', face: 'long', dress: 'feldgrau' },
+        'mihail-lascar': { side: 'axis', cap: 'peaked', moustache: true, grey: true, dress: 'feldgrau' },
+        'michael-wittmann': { side: 'axis', cap: 'peaked', dress: 'feldgrau' },
+        'paul-hausser': { side: 'axis', cap: 'peaked', grey: true, face: 'long', dress: 'feldgrau' },
+        'adolf-hamann': { side: 'axis', cap: 'peaked', face: 'square', brows: 'heavy', dress: 'feldgrau' },
+        'wilhelm-mohnke': { side: 'axis', cap: 'stahlhelm', face: 'long', dress: 'feldgrau' },
+        'wolfram-von-richthofen': { side: 'axis', cap: 'peaked', face: 'square', grey: true, dress: 'feldgrau' },
+        'lydia-litvyak': { side: 'red', cap: 'pilotka', dress: 'leather' },
+        'alexander-gorovets': { side: 'red', cap: 'pilotka', brows: 'heavy', dress: 'tunic' },
+        'ivan-kozhedub': { side: 'red', hair: 'swept', face: 'square', dress: 'tunic' },
+        'alexander-pokryshkin': { side: 'red', cap: 'peaked', brows: 'heavy', dress: 'tunic' },
+    });
+    Object.assign(ui.characters, {
+        'erhard-raus': '오스트리아 출신 기갑 지휘관. 병과를 섞은 전투단으로 빠르게 친다.',
+        'mihail-lascar': '루마니아 장군. 포위되고도 항복 권고를 거절했다.',
+        'adolf-hamann': '보브루이스크 「요새」 사령관. 점령지 학살로 1945년 처형되었다.',
+        'helmuth-weidling': '제56기갑군단장, 베를린의 마지막 방어 사령관. 5월 2일 항복 문서에 서명했다.',
+        'wilhelm-mohnke': '친위대 소장. 관청가의 마지막 전투단을 맡았다.',
+    });
+
     // The enemy's commanders (edition 7): on a front a threat names as his
     // (`lead`), his rule stands in for his army group's trait. Each works
     // another way (engine.js leadOf): none is 「~이 없으면 적의 힘 +2」.
@@ -2230,8 +2315,12 @@
     const leads = {
         barbarossa: { north: 'leeb', west: 'guderian' }, typhoon: { west: 'guderian', north: 'leeb' }, general: { west: 'model' },
         blau: { southwest: 'hoth', south: 'paulus', caucasus: 'manstein' }, stalingrad: { south: 'paulus', west: 'model' },
-        uranus: { south: 'paulus', southwest: 'manstein' }, kursk: { southwest: 'hoth', west: 'model' }, dnieper: { southwest: 'manstein' },
-        korsun: { southwest: 'manstein' }, bagration: { west: 'model', south: 'antonescu' },
+        // (Edition 8: with the army groups' old traits gone the rehearsal plan
+        // mustered these battles' fronts with more, or less, to spare than
+        // the boards were measured for; the pressure puts the margin back.)
+        uranus: { south: { lead: 'paulus', editions: { 8: { pressure: 7 } } }, southwest: 'manstein' },
+        kursk: { southwest: { lead: 'hoth', editions: { 8: { pressure: 9 } } }, west: 'model' }, dnieper: { southwest: 'manstein' },
+        korsun: { southwest: 'manstein' }, bagration: { west: { lead: 'model', editions: { 8: { pressure: 9 } } }, south: 'antonescu' },
         // Heinrici's emptied trench takes half of what the cards bring to the
         // last offensive: his front's pressure is that much less (11 → 8),
         // so the season still goes as history did under the rehearsal plan.
@@ -2240,7 +2329,7 @@
     texts.tollNote = '{front}: {name}. 보급 {n}.';
 
     const data = {
-        id: 'great-patriotic-war', title: '조국 전선 1941–1945', saveVersion: 1, edition: 7, factions, troops, fronts, frontOrder, startLines, cards, turns, battles, epilogue,
+        id: 'great-patriotic-war', title: '조국 전선 1941–1945', saveVersion: 1, edition: 8, factions, troops, fronts, frontOrder, startLines, cards, turns, battles, epilogue,
         map, ui, portraits, pictures, pictureDir: '/images/great-patriotic-war/', roles, glossary,
         commanders, commandersFrom: 7, leads, texts, economy, command, leaders, quality, mobilize, unrest, outcome, spoils, frontMoves, verdict, modifiers, extraThreats, scoring, rehearsal, promo,
     };
