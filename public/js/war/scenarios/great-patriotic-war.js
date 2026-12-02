@@ -1969,6 +1969,14 @@
                 'feat.brace': 'feat.brace-v1.mp3',
                 'feat.sortie': 'feat.sortie-v1.mp3',
                 'feat.ride': 'feat.ride-v1.mp3',
+                // Edition 7's kinds share the signals nearest them (an order's
+                // whistle, bolts drawn for a wait, an engine for a march, a cry for closing in).
+                'feat.drive': 'feat.order-v1.mp3',
+                'feat.twin': 'feat.order-v1.mp3',
+                'feat.hug': 'feat.brace-v1.mp3',
+                'feat.ambush': 'feat.brace-v1.mp3',
+                'feat.regroup': 'feat.ride-v1.mp3',
+                'feat.close': 'feat.assault-v1.mp3',
                 aim: 'aim-v1.mp3',
                 fall: 'fall-v1.mp3',
                 'move.tank': 'move.tank-v1.mp3',
@@ -2121,8 +2129,77 @@
     };
 
     const rehearsal = { lead: ['reserve'], skip: ['militia', 'pause', 'labour'], guard: { stat: 'manpower', min: 30 }, spread: true };
+    // ── Edition 7: a named commander's feat is his own ──
+    // Until edition 6 Zhukov, Chuikov and Vatutin all gave the same order of
+    // the day (flanking blows +2) and Katukov and Rotmistrov the same blow
+    // (+3, no counter). From edition 7 each has a rule of his own, drawn
+    // from what he did (dev_docs/great-patriotic-war-game.md, 「인물의 한 수」).
+    // What is not named here (the feat's id, its history) stays as it was;
+    // a feat that marks another moment has a new id, and its own voice.
+    const HQ_RESTS = '사령부는 이번 턴 다른 행동을 하지 않는다.';
+    const AMBUSH = '숨어서 기다린다. 적의 차례에 사거리 안으로 들어온 첫 적 부대를 그 부대가 치기 전에 먼저 친다(피해 +3, 반격 없음). 쓴 턴에는 다른 행동을 하지 않고, 매복은 적이 걸릴 때까지 이어진다.';
+    const DRIVE = '이미 행동을 마친 붉은 부대 하나가 이번 턴에 다시 행동한다(병력 1 희생). ' + HQ_RESTS;
+    const OWN_FEATS = {
+        yelnya: { yhq: { name: '다시 쳐라', kind: 'drive', cost: 1, text: DRIVE } },
+        berlin: { ehq: { kind: 'drive', cost: 1, text: DRIVE } },
+        stalingrad: { shq: { kind: 'hug', text: '다음 내 차례까지, 적 곁에 붙어 있는 붉은 부대는 포격(떨어진 곳에서 쏘는 공격)과 폭격을 받지 않는다. ' + HQ_RESTS } },
+        moscow: { mkt: { kind: 'ambush', plus: 3, text: AMBUSH } },
+        kursk: {
+            k1t: { kind: 'ambush', plus: 3, text: AMBUSH },
+            k5t: { kind: 'close', plus: 2, text: '바짝 붙어 친다. 적의 방어를 절반만 셈하고 피해 +2. 반격은 그대로 받는다.' },
+        },
+        bagration: { bhq: {
+            // His only where the two blows were chosen (the fork of the season): with one main blow the staff has no feat.
+            id: 'two-blows', flag: 'twoBlows', name: '두 개의 주공', kind: 'twin', plus: 3, blows: 2, text: '이번 턴 붉은 부대의 첫 두 공격에 피해 +3. ' + HQ_RESTS,
+            history: '로코솝스키의 회고에 따르면 1944년 5월 스타프카 회의에서 그는 보브루이스크를 로가초프와 파리치 두 곳에서 함께 치자고 했다. 스탈린은 그를 두 번 옆방으로 내보내 다시 생각하게 했고, 그는 두 번 다 같은 답을 가지고 돌아왔다.',
+        } },
+        kiev: { khq2: { name: '밤의 재배치', kind: 'regroup', mv: 2, text: '이번 턴 아직 움직이지 않은 모든 붉은 부대의 이동 +2. ' + HQ_RESTS } },
+    };
+    // The commanders' words at their feats (adapted, like the other voices).
+    const OWN_VOICES = {
+        yelnya: [{ when: 'feat:night-attack', unit: 'yhq', who: ['게오르기 주코프', 'zhukov'], text: '멈추지 마라. 같은 자리를 한 번 더 친다.' }],
+        moscow: [{ when: 'feat:ambush', unit: 'mkt', who: ['미하일 카투코프', 'mikhail-katukov'], text: '쏘지 마라. 옆구리가 보일 때까지 기다린다.' }],
+        stalingrad: [{ when: 'feat:hugging', unit: 'shq', who: ['바실리 추이코프', 'chuikov'], text: '놈들의 참호에 바짝 붙어라. 붙어 있으면 폭격기는 우리를 치지 못한다.' }],
+        kursk: [
+            { when: 'feat:dug-in', unit: 'k1t', who: ['미하일 카투코프', 'mikhail-katukov'], text: '전차를 땅에 묻어라. 놈들이 코앞에 올 때까지 기다린다.' },
+            { when: 'feat:shturmovik', unit: 'khq', who: ['니콜라이 바투틴', 'nikolai-vatutin'], text: '습격기를 불러라. 전차 대열 위에 폭탄을 쏟는다.' },
+        ],
+        bagration: [{ when: 'feat:two-blows', unit: 'bhq', who: ['콘스탄틴 로코솝스키', 'konstantin-rokossovsky'], text: '주공은 둘이다. 로가초프와 파리치, 양쪽에서 함께 친다.' }],
+        kiev: [{ when: 'feat:regroup', unit: 'khq2', who: ['니콜라이 바투틴', 'nikolai-vatutin'], text: '밤에만 움직인다. 날이 밝으면 류테시에 있어야 한다.' }],
+        berlin: [
+            { when: 'feat:tank-armies-in', unit: 'ehq', who: ['게오르기 주코프', 'zhukov'], text: '보병이 못 넘으면 전차가 넘는다. 전차군을 앞으로!' },
+            { when: 'feat:storm-groups', unit: 'e8g', who: ['바실리 추이코프', 'chuikov'], text: '스탈린그라드에서 하던 대로다. 돌격조, 건물 하나씩!' },
+        ],
+    };
+    // What a commander is like, in a line under his name on his unit's card:
+    // the trait his feat is drawn from.
+    ui.characters = {
+        zhukov: '밀어붙이는 사람. 막힌 자리를 손실을 치르고라도 한 번 더 친다.',
+        chuikov: '시가전의 사령관. 적에게 바짝 붙어 싸운다.',
+        'mikhail-katukov': '매복의 명수. 전차를 숨기고 기다린다.',
+        'nikolai-vatutin': '참모 출신 사령관. 군을 몰래 옮겨 뜻밖의 곳에서 친다.',
+        'pavel-rotmistrov': '전차군 사령관. 거리를 없애려고 전속으로 달려든다.',
+        'konstantin-rokossovsky': '뜻을 굽히지 않는 사람. 주공을 둘로 나눠 친다.',
+    };
+    for (const [battle, units] of Object.entries(OWN_FEATS)) {
+        for (const [id, change] of Object.entries(units)) {
+            const u = battles[battle].units.find(x => x.id === id);
+            u.editions = Object.assign({}, u.editions, { 7: Object.assign({}, u.editions && u.editions[7], { feat: Object.assign({}, u.feat, change) }) });
+        }
+    }
+    for (const [battle, lines] of Object.entries(OWN_VOICES)) battles[battle].voices.push(...lines);
+    // Bagration with one main blow (the fork's other answer): the southern
+    // group is not on the board, so Rokossovsky does not send it through
+    // the marsh (the owner, 2026-12-02: he said the same line either way).
+    {
+        const opening = battles.bagration.voices.find(v => v.when === 'start' && v.who && v.who[1] === 'konstantin-rokossovsky');
+        opening.with = 'b65';
+        battles.bagration.voices.splice(battles.bagration.voices.indexOf(opening) + 1, 0,
+            { when: 'start', unit: ['bhq', 'b9t'], without: 'b65', who: opening.who, text: '주공은 로가초프 한 곳이다. 북쪽 집단이 참호를 돌아 다리 동쪽 끝으로 간다.' });
+    }
+
     const data = {
-        id: 'great-patriotic-war', title: '조국 전선 1941–1945', saveVersion: 1, edition: 6, factions, troops, fronts, frontOrder, startLines, cards, turns, battles, epilogue,
+        id: 'great-patriotic-war', title: '조국 전선 1941–1945', saveVersion: 1, edition: 7, factions, troops, fronts, frontOrder, startLines, cards, turns, battles, epilogue,
         map, ui, portraits, pictures, pictureDir: '/images/great-patriotic-war/', roles, glossary,
         texts, economy, command, leaders, quality, mobilize, unrest, outcome, spoils, frontMoves, verdict, modifiers, extraThreats, scoring, rehearsal, promo,
     };

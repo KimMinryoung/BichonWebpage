@@ -37,6 +37,7 @@
     let lessonParts = { own: false, basics: false }; // battle: which lessons that board shows (its own, the basics)
     const lessonAck = new Set();    // battle: the lesson's steps the player has answered        // battle: the supply roads drawn bold with the tiles that shut them (screen state)
     let wingArmed = null;           // battle: the air wing picked (def.wings; screen state)
+    let featWhy = null;             // battle: the unit whose waiting feat was pressed, so the reason shows (screen state)
     let featArmed = null;           // battle: the unit whose feat is armed (screen state; an aimed one waits for its target, any other for a second press)
     let menaceAll = false;          // battle: every White unit's reach shown at once
     let aimed = null;               // battle: the enemy whose blow is foretold before it is struck (a phone's first press on a target)
@@ -985,6 +986,9 @@
             if (bVoice.played.has(k) || !battleMoment(b, v.when)) return;
             bVoice.played.add(k);
             if (!speakerOf(b, v)) return;
+            // A line about units that a choice may keep off the board (v.with: ids that must have taken the field, v.without: that must not).
+            const fielded = id => b.units.some(u => u.id === id) || (b.pending || []).some(u => u.id === id);
+            if (![].concat(v.with || []).every(fielded) || [].concat(v.without || []).some(fielded)) return;
             // A feat, a surrender or the planes speak at once, ahead of lines still waiting.
             if (v.when === 'surrender' || v.when === 'air' || v.when === 'cut' || v.when === 'arrive' || v.when.startsWith('feat:')) { bVoice.queue.splice(urgent++, 0, v); bVoice.until = null; } else bVoice.queue.push(v);
         });
@@ -2595,7 +2599,8 @@
 
     // The feats used and the units that surrendered in a fought battle.
     function battleFeats(def, r) {
-        const names = (r.feats || []).map(id => (def.units.find(u => u.feat && u.feat.id === id) || {}).feat).filter(Boolean).map(f => `★ ${f.name}`);
+        const all = B.unitsAsOf(def, {}).concat(def.units).map(u => u.feat).filter(Boolean);
+        const names = (r.feats || []).map(id => all.find(f => f.id === id)).filter(Boolean).map(f => `★ ${f.name}`);
         return [names.length ? ` · ${names.join(', ')}` : '', r.captured ? ` · 투항한 적 ${r.captured}부대` : ''].join('');
     }
 
@@ -3197,6 +3202,8 @@
         // blow, and no moves; switching it off or picking another unit
         // costs nothing.
         if (featArmed && (!unit || featArmed !== unit.id || B.featBlock(b, unit))) featArmed = null;
+        // Why a feat waits is shown for the unit whose waiting button was pressed, while it stays picked and still waits.
+        if (featWhy && (!unit || featWhy !== unit.id || !B.featBlock(b, unit))) featWhy = null;
         const armed = Boolean(featArmed);
         // An air wing picked: no unit is, and the board offers the wing's targets.
         if (wingArmed && (selected || inspected || battleEnded || !B.wingOf(b, wingArmed))) wingArmed = null;
@@ -3286,6 +3293,7 @@
                 if (text) board.append(svg('text', Object.assign({ x: c * CELL + CELL / 2, y: r * CELL + CELL / 2 + 4, 'text-anchor': 'middle', class: 'cw-feat-tile-text', 'aria-hidden': 'true' }, text.length > 4 ? { textLength: CELL - 12, lengthAdjust: 'spacingAndGlyphs' } : {}), text));
             };
             for (const m of B.featReach(b, unit)) mark(m.r, m.c, null);
+            if (ghost.kind === 'rally') for (const o of b.units) if (o.hp > 0 && o !== unit && B.isPlayer(b, o) && Math.abs(o.r - unit.r) + Math.abs(o.c - unit.c) <= (ghost.reach || 2)) mark(o.r, o.c, null);
             const spot = ghost.kind === 'muster' && B.musterSpot(b, unit);
             if (spot) mark(spot.r, spot.c, ghost.unit.tag || ghost.unit.name);
         }
@@ -3453,6 +3461,19 @@
             if (note) g.append(badge(x + CELL + 2, y - 17, note, isTarget && armed ? 'is-feat' : 'is-preview'));
             // An order's weight on the enemies a flanking blow can reach; a stand's on the unit itself.
             if (ghost && ghost.kind === 'order' && B.isEnemy(b, u) && b.units.some(o => o.hp > 0 && B.isPlayer(b, o) && beside(u, o))) g.append(badge(x + CELL + 2, y - 17, `협공 +${ghost.plus}`, 'is-feat'));
+            if (ghost && B.isPlayer(b, u)) {
+                const near = b.units.some(o => o.hp > 0 && B.isEnemy(b, o) && beside(u, o));
+                const text = ghost.kind === 'hug' ? (near ? '포격·폭격 면함' : null)
+                    : ghost.kind === 'regroup' ? (u.id !== unit.id && !u.moved ? `이동 ${u.mv}→${u.mv + (ghost.mv || 0)}` : null)
+                    : ghost.kind === 'rally' ? (u.id !== unit.id && u.hp < u.maxHp && Math.abs(u.r - unit.r) + Math.abs(u.c - unit.c) <= (ghost.reach || 2) ? `병력 +${Math.min(ghost.heal || 0, u.maxHp - u.hp)}` : null)
+                    : u.id !== unit.id ? null
+                    : ghost.kind === 'ambush' ? `매복 +${ghost.plus}`
+                    : ghost.kind === 'twin' ? `첫 ${ghost.blows || 2}공격 +${ghost.plus}`
+                    : ghost.kind === 'again' ? '재행동' : null;
+                if (text) g.append(badge(x + CELL + 2, y - 17, text, 'is-feat'));
+            }
+            // A unit lying in wait, and one the enemy's guns and planes spare this turn.
+            if (!ghost && !battleEnded && B.isPlayer(b, u) && (u.ambush || B.hugging(b, u))) g.append(badge(x + CELL + 2, y - 17, u.ambush ? '매복 중' : '포격 면함', 'is-feat'));
             if (ghost && ghost.kind === 'brace' && u.id === unit.id) g.append(badge(x + CELL + 2, y - 17, `방어 ${B.defenseOf(b, u)}→${B.defenseOf(b, u) + (ghost.def || 0)}`, 'is-feat'));
             const pick = () => {
                 if (battleEnded) return;
@@ -3466,7 +3487,7 @@
                     if (act('b:sortie', wing.id, u.id)) afterBattleAct(`${wing.name} 출격: ${u.name}에 피해 ${p.dmg}, 기체 ${p.loss} 잃음`);
                 } else if (isTarget && armed) {
                     featArmed = null;
-                    if (act('b:feat', unit.id, u.id)) afterBattleAct(`${unit.name}의 ${unit.feat.name}: ${u.name}에 피해 ${p.dmg}`);
+                    if (act('b:feat', unit.id, u.id)) afterBattleAct(p.own ? `${unit.name}의 ${unit.feat.name}: ${josa(u.name, '이', '가')} 재행동 (병력 ${p.dmg} 희생)` : `${unit.name}의 ${unit.feat.name}: ${u.name}에 피해 ${p.dmg}`);
                 } else if (isTarget) {
                     if (act('b:attack', unit.id, u.id)) afterBattleAct(`${josa(unit.name, '이', '가')} ${josa(u.name, '을', '를')} 공격: 피해 ${p.dmg}` + (p.counter ? `, 반격 ${p.counter}` : ''));
                 } else if (B.isPlayer(b, u)) {
@@ -3550,7 +3571,7 @@
         const moment = momentBanner(b);
         // A Red order leaves only its blow, falls and the flank in the
         // events; anything else came from the White turn.
-        const whiteMoved = b.events.some(e => e.type === 'attack' ? B.isEnemy(b, b.units.find(u => u.id === e.from)) : e.type === 'air' ? !e.wing : !['fall', 'turned', 'wear', 'feat', 'surrender', 'raised', 'cut', 'relieved', 'splash', 'cover', 'dogfight'].includes(e.type));
+        const whiteMoved = b.events.some(e => e.type === 'attack' ? B.isEnemy(b, b.units.find(u => u.id === e.from)) : e.type === 'air' ? !e.wing : !['fall', 'turned', 'wear', 'feat', 'surrender', 'raised', 'cut', 'relieved', 'splash', 'cover', 'dogfight', 'driven', 'rally'].includes(e.type));
         const reds = b.units.filter(u => B.isPlayer(b, u) && u.hp > 0);
         const ready = reds.filter(u => hasWork(b, u)).length;
         const airReady = battleEnded ? 0 : (b.wings || []).filter(w => !B.wingBlock(b, w)).length;
@@ -3790,6 +3811,8 @@
             if (k.order) chips.push(chip(`명령 +${k.order}`, 'is-plus'));
             if (k.arms) chips.push(chip(`${UNIT_KIND[d.kind] || '병종'} 상대 ${signed(k.arms)}`, k.arms > 0 ? 'is-plus' : 'is-minus'));
             if (k.plus) chips.push(chip(`${a.feat ? a.feat.name : '한 수'} +${k.plus}`, 'is-plus'));
+            if (k.twin) chips.push(chip(`주공 +${k.twin}`, 'is-plus'));
+            if (k.pierce) chips.push(chip(`바짝 붙어 방어 절반 +${k.pierce}`, 'is-plus'));
             chips.push(chip(`방어 −${k.def}`, 'is-minus'));
             if (k.ground) chips.push(chip(`${B.terrain(b, d.r, d.c).name} ${signed(-k.ground)}`, k.ground > 0 ? 'is-minus' : 'is-plus'));
             if (k.bare) chips.push(chip(`포위된 적 +${k.bare}`, 'is-plus'));
@@ -3821,10 +3844,10 @@
         // targets and the roster's dashed chips say the rest.
         // An enemy's strip says only whether it moves next turn: how it moves is a sentence, and the card (「정보」) holds it.
         const state = foeUnit ? (u.role && B.marching(b, u) ? '다음 턴에 움직인다' : null)
+            : featArmed === u.id ? (B.featAimed(u) ? aimWord(u) : '한 번 더 누르면 쓴다 · 빈 칸을 누르면 취소')
             : u.acted ? (B.canMove(b, u) ? '쳤다 · 아직 움직일 수 있다' : null)
-            : featArmed === u.id ? (B.featAimed(u) ? '판에서 칠 적을 고른다' : '한 번 더 누르면 쓴다 · 빈 칸을 누르면 취소')
             // A feat that waits says why, where its button is.
-            : featLeft(b, u) && B.featBlock(b, u) ? `★ ${featWait(b, u)}` : null;
+            : featWhy === u.id && featLeft(b, u) && B.featBlock(b, u) ? `★ ${featWait(b, u)}` : null;
         return el('div', { class: 'cw-act-unit' },
             el('p', {}, el('strong', {}, u.name),
                 // One row that scrolls sideways (war.css): the feat's button and what it waits for come first.
@@ -4002,19 +4025,21 @@
     // once (fallAt keeps when its event was first drawn).
     const MOMENT_MS = 2400;
     function momentBanner(b) {
-        const e = b.events.find(x => x.type === 'feat' || x.type === 'surrender');
+        const e = b.events.find(x => x.type === 'feat' || x.type === 'surrender' || x.type === 'ambush');
         if (!e || stillMotion()) return null;
         if (!fallAt.has(e)) fallAt.set(e, performance.now());
         const since = performance.now() - fallAt.get(e);
         if (since >= MOMENT_MS) return null;
         const u = b.units.find(x => x.id === e.id);
-        const [title, sub] = e.type === 'feat'
-            ? [`★ ${u.feat.name}`, u.name]
+        const [title, sub] = e.type !== 'surrender'
+            ? [`★ ${u.feat.name}`, u.person ? `${u.person[0]} · ${u.name}` : u.name]
             : ['투항', `${josa(u.name, '이', '가')} 총을 내려놓고 넘어왔다`];
+        // A named commander's feat is his: his face beside its name.
+        const face = e.type !== 'surrender' && u.person && D.portraits[u.person[1]] ? el('span', { class: 'cw-moment-face' }, picture(A.portrait(u.person[1]))) : null;
         // A row over the board's visible part, beside the unit (placeMoment), the banner at its middle.
         return el('div', { class: 'cw-moment-row', 'aria-hidden': 'true', 'data-r': String(u.r), 'data-fresh': since < 200 ? '1' : null },
-            el('div', { class: 'cw-moment' + (e.type === 'surrender' ? ' is-surrender' : ''), style: `--since:${Math.round(since)}ms` },
-                el('strong', {}, title), el('span', {}, sub)));
+            el('div', { class: 'cw-moment' + (e.type === 'surrender' ? ' is-surrender' : '') + (face ? ' has-face' : ''), style: `--since:${Math.round(since)}ms` },
+                face, el('strong', {}, title), el('span', {}, sub)));
     }
 
     // A board wider than the screen scrolls: the banner keeps to what shows.
@@ -4114,6 +4139,8 @@
             el('p', { class: 'cw-info-dup' }, `공격 ${u.atk} · 방어 ${B.defenseOf(b, u)}${parts.length > 1 ? ` (${parts.join(', ')})` : ''} · 이동 ${u.mv}${u.rail ? ' (철길로만)' : ''}${u.range > 1 ? (B.fogged(b) ? ` · 사거리 ${u.range}→1 (안개)` : ` · 사거리 ${u.range}`) : ''}`),
             more.length ? el('p', { class: 'cw-info-more' }, more.join(' · ')) : null,
             u.person ? el('p', {}, '지휘: ', person(u.person)) : null,
+            // What the commander is like (scenario ui.characters), the trait his feat comes from.
+            u.person && (U.characters || {})[u.person[1]] ? el('p', { class: 'cw-note cw-character' }, U.characters[u.person[1]]) : null,
             featInfo(b, u),
             // The civil war's cavalry fights from its machine-gun carts; a scenario
             // names its own skirmishers otherwise (ui.skirmish).
@@ -4151,9 +4178,13 @@
     const FEAT_WAIT = {
         used: '이 전투에서 이미 썼다.', acted: '이번 턴의 행동을 마쳐 다음 턴에 쓸 수 있다.', moved: '움직이기 전에 써야 한다. 다음 턴에 쓸 수 있다.',
         crowded: '곁에 빈 칸이 없다.', 'no-target': '닿는 적이 없다.',
+        still: '움직인 뒤에 쓴다.', fresh: '이 부대가 행동을 마친 뒤에 쓴다.', 'no-wounded': '곁에 병력을 잃은 부대가 없다.',
     };
+    // Whom an aimed feat is aimed at, said where it waits for its target.
+    const aimWord = u => (u.feat.kind === 'drive' ? '판에서 재행동할 부대를 고른다' : '판에서 칠 적을 고른다');
     const featWait = (b, u) => {
         const why = B.featBlock(b, u);
+        if (why === 'no-target' && u.feat.kind === 'drive') return '행동을 마친 부대가 아직 없다.';
         return why === 'early' ? `진지 위의 적을 ${josa(U.playerUnits, '이', '가')} 두 번 쳐야 쓸 수 있다 (${b.fortBlows}/${u.feat.after}).` : FEAT_WAIT[why];
     };
     // What a feat does in a line, from its kind and its numbers: beside
@@ -4169,6 +4200,16 @@
         ferry: f => `이동 +${f.mv} · 강을 건넘`,
         order: f => `이번 턴 협공 피해 +${f.plus}`,
         brace: f => `방어 +${f.def} · 반드시 반격`,
+        drive: f => `아군 하나 재행동 (병력 ${f.cost || 1} 희생)`,
+        again: () => '행동 뒤 재행동',
+        hug: () => '적 곁의 우리 부대는 포격·폭격 면함',
+        ambush: f => `다가온 첫 적을 먼저 침 · 피해 +${f.plus}`,
+        regroup: f => `이번 턴 모든 부대 이동 +${f.mv}`,
+        twin: f => `이번 턴 첫 ${f.blows || 2}공격 피해 +${f.plus}`,
+        rally: f => `${f.reach || 2}칸 안의 부대 병력 +${f.heal}`,
+        raid: f => `이동 +${f.mv} · ${(D.glossary || []).some(g => g.term === '돌파') ? '돌파' : '적 곁에서 멈추지 않음'} · 홀로 선 적에 +${f.flank}`,
+        charge: f => `달린 칸마다 피해 +1 (최대 +${f.plus})`,
+        close: f => `적 방어 절반 · 피해 +${f.plus}`,
     };
     const featBrief = f => (FEAT_BRIEF[f.kind] ? FEAT_BRIEF[f.kind](f) : '');
     // A feat still to use, as its button. The first press arms it and the
@@ -4178,13 +4219,19 @@
     function featPill(b, u, key) {
         if (!featLeft(b, u) || battleEnded) return null;
         const f = u.feat;
-        if (B.featBlock(b, u)) return el('button', { type: 'button', class: 'cw-feat-pill is-blocked', 'data-key': key, 'aria-disabled': 'true', onclick: () => announce(`${f.name}: ${featWait(b, u)}`) }, `★ ${f.name}`);
+        // One that waits: pressed, it says why (and pressed again, hides it). Not said until asked (2026-12-02, the owner).
+        if (B.featBlock(b, u)) {
+            return el('button', {
+                type: 'button', class: 'cw-feat-pill is-blocked', 'data-key': key, 'aria-disabled': 'true', 'aria-expanded': String(featWhy === u.id),
+                onclick: () => { featWhy = featWhy === u.id ? null : u.id; renderBattle(); if (featWhy) announce(`${f.name}: ${featWait(b, u)}`); },
+            }, `★ ${f.name}`);
+        }
         const on = featArmed === u.id;
         const aims = B.featAimed(u);
         return el('button', {
             type: 'button', class: 'cw-feat-pill' + (on ? ' is-on' : ''), 'data-key': key, 'aria-pressed': String(on),
             onclick: () => {
-                if (!on) { featArmed = u.id; aimed = null; S.play('aim'); renderBattle(); announce(`${f.name}: ${featBrief(f)}. ${aims ? '판에서 칠 적을 고른다' : '한 번 더 누르면 쓴다'}`); return; }
+                if (!on) { featArmed = u.id; aimed = null; S.play('aim'); renderBattle(); announce(`${f.name}: ${featBrief(f)}. ${aims ? aimWord(u) : '한 번 더 누르면 쓴다'}`); return; }
                 featArmed = null;
                 if (aims) { renderBattle(); announce(`${f.name} 취소`); return; }
                 if (act('b:feat', u.id)) afterBattleAct(`${u.name}의 ${f.name}`);
@@ -4238,12 +4285,16 @@
         // An aimed feat (a blow) is switched on and off; while on, its
         // targets are picked on the board. Any other is used at a press.
         const on = featArmed === u.id;
-        const name = featPill(b, u, 'feat') || el('span', { class: 'cw-feat-pill' }, `★ ${f.name}`);
+        // A feat already used keeps its name as a button that says so when pressed, like any that waits.
+        const name = featPill(b, u, 'feat') || (battleEnded ? el('span', { class: 'cw-feat-pill' }, `★ ${f.name}`) : el('button', {
+            type: 'button', class: 'cw-feat-pill is-blocked', 'aria-disabled': 'true', 'aria-expanded': String(featWhy === u.id),
+            onclick: () => { featWhy = featWhy === u.id ? null : u.id; renderBattle(); if (featWhy) announce(`${f.name}: ${wait}`); },
+        }, `★ ${f.name}`));
         const brief = el('span', { class: 'cw-feat-brief' }, featBrief(f));
-        const aims = !ready ? [] : aimed ? [on ? el('strong', {}, ' 판에서 칠 적을 고른다.') : ' 누르면 판에서 칠 적을 고른다. 고르지 않고 취소하면 소진되지 않는다.']
+        const aims = !ready ? [] : aimed ? [on ? el('strong', {}, ` ${aimWord(u)}.`) : ` 누르면 ${aimWord(u)}. 고르지 않고 취소하면 소진되지 않는다.`]
             : [on ? el('strong', {}, ' 한 번 더 누르면 쓴다.') : ' 누르면 판에 결과를 미리 보이고, 한 번 더 누르면 쓴다.'];
         // Why it waits shows without opening the text.
-        const waits = !ready && wait && !battleEnded ? el('p', { class: 'cw-note cw-feat-wait' }, wait) : null;
+        const waits = !ready && wait && !battleEnded && featWhy === u.id ? el('p', { class: 'cw-note cw-feat-wait' }, wait) : null;
         // The whole block opens and folds at a press (its use button and
         // 「역사에서는」 do their own); 「설명」 and 「접기」 show the way.
         const toggle = e => {
@@ -4298,6 +4349,9 @@
             if (e.type === 'reserve') return `${b.def.reserveName}이 ${b.def.sectors[e.sector].name} 쪽으로 향한다.`;
             if (e.type === 'tide') return `바람이 바뀌었다. ${b.def.ford}에 물이 다시 차오른다.`;
             if (e.type === 'feat') return `결정적 한 수: ${name(e.id)}의 「${b.units.find(u => u.id === e.id).feat.name}」.`;
+            if (e.type === 'driven') return `${josa(name(e.id), '이', '가')} 재행동한다 (병력 ${e.dmg} 희생).`;
+            if (e.type === 'rally') return `${name(e.id)}: 흩어진 병사들이 돌아왔다. 병력 +${e.heal}`;
+            if (e.type === 'ambush') return `매복: ${josa(name(e.id), '이', '가')} 다가온 ${josa(name(e.to), '을', '를')} 먼저 쳤다.`;
             if (e.type === 'surrender') return e.gone ? `${josa(name(e.id), '이', '가')} 총을 내려놓았다. 포로가 뒤로 간다.` : `${josa(name(e.id), '이', '가')} 총을 내려놓고 ${josa(U.player, '으로', '로')} 넘어왔다.`;
             if (e.type === 'cut') return `${josa(name(e.id), '이', '가')} 포위되었다. 보급이 끊겼다.`;
             if (e.type === 'relieved') return `${name(e.id)}의 보급선이 다시 이어졌다.`;

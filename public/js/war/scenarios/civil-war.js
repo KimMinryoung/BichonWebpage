@@ -2037,6 +2037,13 @@
                 'feat.ride': 'great-patriotic-war/feat.ride-v1.mp3',
                 'feat.muster': 'civil-war/feat.muster-v1.mp3',
                 'feat.ferry': 'civil-war/feat.ferry-v1.mp3',
+                // Edition 5's kinds share the signals nearest them: a cry for a
+                // unit sent in again and a rally, a volley for the barrage, a charge call.
+                'feat.again': 'great-patriotic-war/feat.assault-v1.mp3',
+                'feat.rally': 'civil-war/feat.muster-v1.mp3',
+                'feat.barrage': 'great-patriotic-war/feat.barrage-v1.mp3',
+                'feat.raid': 'great-patriotic-war/feat.ride-v1.mp3',
+                'feat.charge': 'great-patriotic-war/feat.ride-v1.mp3',
                 aim: 'great-patriotic-war/aim-v1.mp3',
                 arrive: 'great-patriotic-war/arrive-v1.mp3',
                 air: 'great-patriotic-war/cover-v1.mp3',
@@ -2223,8 +2230,54 @@
     // train to the heaviest front, no requisition, the party's cohesion
     // kept at 40.
     const rehearsal = { lead: ['train'], skip: ['requisition'], guard: { stat: 'cohesion', min: 40 } };
+    // ── Edition 5: a named commander's feat is his own ──
+    // Until edition 4 three commanders raised a detachment, three struck the
+    // same blow (+3, no counter) and two rode the same ride. From edition 5
+    // each has a rule of his own (dev_docs/civil-war-game.md 4.7). What is
+    // not named here (the feat's id, its history) stays as it was; a feat
+    // that marks another moment has a new id, and its own voice.
+    const OWN_FEATS = {
+        simbirsk: { sgai: {
+            id: 'iron-division', name: '철의 사단', kind: 'again', unit: undefined, text: '행동을 마친 뒤에 쓴다. 사단이 이번 턴에 다시 행동한다.',
+            history: '7월 22일 심비르스크가 떨어진 뒤 포위된 가이의 부대는 볼가를 따라 약 100베르스타를 뚫고 나와 심비르스크 사단이 되었다. 9월 12일 도시를 되찾은 이 사단은 뒤에 「철의 사단」이라는 이름을 얻었다.',
+        } },
+        kazan: { ktr: {
+            id: 'sviyazhsk', name: '스비야시스크의 명령', kind: 'rally', heal: 2, reach: 2, unit: undefined, text: '열차에서 두 칸 안에 있는 붉은 부대들이 잃은 병력을 2씩 되찾는다. 열차는 이번 턴 다른 행동을 하지 않는다.',
+            history: '트로츠키의 회고에 따르면 8월 카잔 앞의 군대는 까닭 없이 물러나는 분견대들이었다. 그는 멋대로 물러나는 부대는 정치위원부터, 다음으로 지휘관을 총살한다는 명령을 열차의 인쇄소에서 찍어 모든 부대에 읽혔고, 페트로그라드와 모스크바의 노동자 당원이 부대에 들어갔다. 한 달 사이 분견대들은 연대가 되었다.',
+        } },
+        tsaritsyn: { tku: { kind: 'barrage', plus: 3, text: '방어 띠에 모은 포가 한 목표에 쏟아진다. 이번 공격 피해 +3, 반격 없음. 맞은 부대 곁의 적도 절반의 피해를 입는다.' } },
+        orel: { opr: { kind: 'raid', mv: 3, flank: 3, text: '이번 턴 이동 +3, 적 곁에서 멈추지 않고 지나간다. 이번 턴에 곁에 같은 편이 없는 적을 치면 피해 +3. 움직이기 전에 쓴다.' } },
+        warsaw: { r1c: { kind: 'charge', plus: 4, text: '달려와서 친다. 이번 턴에 출발한 칸에서 멀어진 한 칸마다 피해 +1(최대 +4). 반격은 그대로 받는다. 움직인 뒤에 쓴다.' } },
+    };
+    const OWN_VOICES = {
+        simbirsk: [{ when: 'feat:iron-division', unit: 'sgai', who: ['가이크 브지시캰', 'hayk-bzhishkyan'], text: '쉬지 마라! 한 번 더 친다. 심비르스크까지!' }],
+        kazan: [{ when: 'feat:sviyazhsk', unit: 'ktr', who: ['레프 트로츠키', 'trotsky'], text: '물러설 곳은 볼가강뿐이다. 떠난 자리로 돌아가라!' }],
+    };
+    // What a commander is like, in a line under his name on his unit's card:
+    // the trait his feat is drawn from.
+    ui.characters = {
+        tukhachevsky: '젊은 군사령관. 힘을 한곳에 모아 친다.',
+        'hayk-bzhishkyan': '「철의 사단」의 가이. 쉬지 않고 한 번 더 친다.',
+        'fyodor-raskolnikov': '소함대 사령관. 밤에 강으로 들어가 친다.',
+        trotsky: '전쟁인민위원. 열차로 달려와 무너진 부대를 다시 세운다.',
+        voroshilov: '루간스크의 금속 노동자. 노동자 분견대를 데리고 온다.',
+        'grigory-kulik': '포병 지휘관. 포를 한데 모아 쏟는다.',
+        'dmitry-zhloba': '「강철 사단」의 사단장. 먼 길을 달려 적의 등 뒤로 나온다.',
+        'ivan-kutyakov': '차파예프의 여단장. 밤에 강을 건넌다.',
+        'vitaly-primakov': '붉은 카자크의 지휘관. 적의 후방을 휘젓는다.',
+        'semyon-budyonny': '기병군 사령관. 멀리서 달려올수록 세게 친다.',
+        'vasily-blyukher': '제51사단장. 두 번 막혀도 세 번째에 넘는다.',
+    };
+    for (const [battle, units] of Object.entries(OWN_FEATS)) {
+        for (const [id, change] of Object.entries(units)) {
+            const u = battles[battle].units.find(x => x.id === id);
+            u.editions = Object.assign({}, u.editions, { 5: Object.assign({}, u.editions && u.editions[5], { feat: Object.assign({}, u.feat, change) }) });
+        }
+    }
+    for (const [battle, lines] of Object.entries(OWN_VOICES)) battles[battle].voices.push(...lines);
+
     const data = {
-        id: 'civil-war', title: '붉은 전선 1918–1920', saveVersion: 1, edition: 4, factions, troops, fronts, frontOrder, startLines, cards, turns, battles, epilogue,
+        id: 'civil-war', title: '붉은 전선 1918–1920', saveVersion: 1, edition: 5, factions, troops, fronts, frontOrder, startLines, cards, turns, battles, epilogue,
         map, ui, portraits, pictures, pictureDir: '/images/civil-war/', roles, glossary,
         texts, economy, command, leaders, quality, mobilize, unrest, outcome, spoils, frontMoves, verdict, modifiers, extraThreats, scoring, rehearsal, promo,
     };

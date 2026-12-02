@@ -63,7 +63,9 @@
 
    Under rules 3 (heroics) a battle has its decisive moments: a player unit
    may carry a feat, used once a battle (FEATS: strike, assault, muster,
-   ride, ferry, order, brace); a skirmisher may still move after it strikes; and an enemy
+   ride, ferry, order, brace, and those that are one commander's own:
+   drive, again, hug, ambush, regroup, twin, rally, raid, charge, close);
+   a skirmisher may still move after it strikes; and an enemy
    unit beaten below half its men, with three player units beside it, lays
    down its arms and joins the player (surrender). */
 (function (root) {
@@ -187,7 +189,8 @@
                     atk: u.atk, def: u.def + (lead ? 1 : 0), mv: express && u.railMv ? u.railMv : u.mv, range: u.range || 1, commissar: Boolean(lead), naval: Boolean(u.naval), rail: Boolean(u.rail), flank: u.flank || 0,
                     counter: u.counter === undefined ? kind.counter : u.counter, wears: u.wears === undefined ? kind.wears : u.wears,
                     vs: Object.assign({}, kind.vs, u.vs), breaks: u.breaks === undefined ? kind.breaks : u.breaks,
-                    feat: heroics && u.feat ? u.feat : null, skirmish: heroics && Boolean(u.skirmish),
+                    // A feat may hang on a choice of the campaign (feat.flag): without it the unit has none.
+                    feat: heroics && u.feat && (!u.feat.flag || (flags && flags[u.feat.flag])) ? u.feat : null, skirmish: heroics && Boolean(u.skirmish),
                     moved: false, acted: false, prev: null,
                     // Where a garrison belongs (role guard) and how far it sallies;
                     // the tile a marching unit makes for instead of the post (aim).
@@ -480,8 +483,12 @@
     // Fog on this turn; and how far a unit strikes now (in fog, only beside it).
     const fogged = b => (b.fog || []).includes(b.turn);
     const rangeNow = (b, u) => (fogged(b) ? 1 : u.range);
+    // Hugging the enemy (a feat, b.hug): until its side's next turn a unit
+    // of that side with an enemy beside it is not shelled from afar nor
+    // bombed: the guns and the planes would hit their own.
+    const hugging = (b, o) => Boolean(b.hug) && b.hug.turn === b.turn && o.side === b.hug.side && enemiesAdjacent(b, o, o.r, o.c);
     function targets(b, u) {
-        return alive(b).filter(o => o.side !== u.side && dist(u, o) >= 1 && dist(u, o) <= rangeNow(b, u));
+        return alive(b).filter(o => o.side !== u.side && dist(u, o) >= 1 && dist(u, o) <= rangeNow(b, u) && !(dist(u, o) > 1 && hugging(b, o)));
     }
 
     function surround(b, attacker, target) {
@@ -516,10 +523,14 @@
         const arms = (a.vs && a.vs[d.kind]) || 0;
         const plus = (mod && mod.plus) || 0;
         const bare = cutOff(b, d) ? cutRule(b).bare : 0;
+        // Two main blows (b.twin, a feat): the side's first plain blows of the turn strike harder.
+        const twin = !mod && b.twin && b.twin.turn === b.turn && b.twin.left > 0 && a.side === b.twin.side ? b.twin.plus : 0;
+        // A blow struck at arm's length (mod.halfDef) meets half the defender's own defence.
+        const pierce = mod && mod.halfDef ? Math.floor(d.def / 2) : 0;
         return {
-            atk: a.atk, share, weak, numb, power, ring, flank, order, arms, plus,
+            atk: a.atk, share, weak, numb, power, ring, flank, order, arms, plus, twin, pierce,
             def: d.def, ground: guard - d.def + bare, bare,
-            total: Math.max(1, Math.round(power + ring - guard + flank + order + arms + plus)),
+            total: Math.max(1, Math.round(power + ring - guard + flank + order + arms + plus + twin + pierce)),
         };
     }
     const hit = (b, a, d, mod) => hitParts(b, a, d, mod).total;
@@ -657,7 +668,9 @@
         if (b.result || !u || !t || !isPlayer(b, u) || u.acted || t.side === u.side) return false;
         if (!targets(b, u).includes(t)) return false;
         b.events = [];
+        const twin = b.twin && b.twin.turn === b.turn && b.twin.left > 0 && b.twin.side === u.side;
         strike(b, u, t);
+        if (twin) b.twin.left -= 1;
         settleBlow(u);
         tellSupply(b);
         checkResult(b);
@@ -690,6 +703,9 @@
     function boost(flag) {
         return (b, u, f) => { u[flag] = true; u.mv += f.mv || 0; };
     }
+
+    // Whom a rally reaches: the side's thinned units within its reach.
+    const rallied = (b, u, f) => alive(b).filter(o => o !== u && o.side === u.side && o.hp < o.maxHp && dist(o, u) <= (f.reach || 2));
 
     // Feat kinds. blow: the feat is a strike at a target, with these
     // modifiers (plus damage comes from the feat). targets: whom it may
@@ -737,6 +753,91 @@
         },
         ride: { beforeMove: true, use: boost('riding') },
         ferry: { beforeMove: true, use: boost('ferrying') },
+        // A raid into the rear: a ride, and this turn the rider strikes a
+        // unit standing alone feat.flank harder.
+        raid: {
+            beforeMove: true,
+            use(b, u, f) { boost('riding')(b, u, f); u.raiding = f.flank || 0; u.flank += u.raiding; },
+        },
+        // A charge: the blow is harder by the tiles ridden this turn (up
+        // to feat.plus), and is answered like any blow.
+        charge: {
+            blow: { plus: (u, f) => Math.min(f.plus || 0, u.prev ? dist(u.prev, u) : 0) },
+            targets: (b, u) => targets(b, u),
+            block: (b, u) => (u.prev ? null : 'still'),
+        },
+        // Closing to arm's length: the blow meets half the target's own
+        // defence, and is answered like any blow.
+        close: { blow: { halfDef: true }, targets: (b, u) => targets(b, u) },
+        // Driving a unit on: one of the side's units that has acted loses
+        // feat.cost men and acts again this turn. The unit giving the
+        // order does nothing else.
+        drive: {
+            targets: (b, u, f) => alive(b).filter(o => o !== u && o.side === u.side && o.acted && o.hp > (f.cost || 1)),
+            preview: (b, u, f) => ({ dmg: f.cost || 1, counter: 0, wears: false, surrender: false, own: true }),
+            use(b, u, f, t) {
+                const cost = f.cost || 1;
+                t.hp -= cost;
+                t.acted = false; t.moved = false; t.struck = false; t.prev = null;
+                b.events.push({ type: 'driven', id: t.id, dmg: cost });
+                u.acted = true; u.moved = true; u.prev = null;
+            },
+        },
+        // The unit itself acts again, used once it has acted.
+        again: {
+            afterAct: true,
+            block: (b, u) => (u.acted ? null : 'fresh'),
+            use(b, u) { u.acted = false; u.moved = false; u.struck = false; u.prev = null; },
+        },
+        // Hugging the enemy (targets(), the raids): until the side's next
+        // turn its units beside an enemy are neither shelled nor bombed.
+        hug: {
+            use(b, u) {
+                b.hug = { turn: b.turn, side: u.side };
+                u.acted = true; u.moved = true; u.prev = null;
+            },
+        },
+        // An ambush: the unit lies in wait; the first enemy unit that comes
+        // within its reach in the enemy's turn is struck before it strikes
+        // (feat.plus harder, no counter). It waits until sprung.
+        ambush: {
+            use(b, u, f) {
+                u.ambush = { plus: f.plus || 0, id: f.id };
+                u.acted = true; u.moved = true; u.prev = null;
+            },
+        },
+        // A regrouping by night: this turn every unit of the side that has
+        // not moved yet moves feat.mv further.
+        regroup: {
+            use(b, u, f) {
+                for (const o of alive(b)) {
+                    if (o === u || o.side !== u.side || o.moved) continue;
+                    o.regroup = f.mv || 0; o.mv += o.regroup;
+                }
+                u.acted = true; u.moved = true; u.prev = null;
+            },
+        },
+        // Two main blows: the side's first feat.blows (2) plain blows of
+        // this turn strike feat.plus harder (hitParts).
+        twin: {
+            use(b, u, f) {
+                b.twin = { turn: b.turn, side: u.side, plus: f.plus || 0, left: f.blows || 2 };
+                u.acted = true; u.moved = true; u.prev = null;
+            },
+        },
+        // A rally: the side's units within feat.reach (2) tiles get back up
+        // to feat.heal of the men they have lost.
+        rally: {
+            block: (b, u, f) => (rallied(b, u, f).length ? null : 'no-wounded'),
+            use(b, u, f) {
+                for (const o of rallied(b, u, f)) {
+                    const heal = Math.min(f.heal || 0, o.maxHp - o.hp);
+                    o.hp += heal;
+                    b.events.push({ type: 'rally', id: o.id, heal });
+                }
+                u.acted = true; u.moved = true; u.prev = null;
+            },
+        },
         // The order of the day: this turn every blow of the side at a target
         // another of its units stands beside strikes feat.plus harder. The
         // unit giving it does nothing else this turn.
@@ -763,7 +864,7 @@
     // leave it, the unit put back as it was.
     function featReach(b, u) {
         const f = u.feat;
-        const flag = f && f.kind === 'ride' ? 'riding' : f && f.kind === 'ferry' ? 'ferrying' : null;
+        const flag = f && (f.kind === 'ride' || f.kind === 'raid') ? 'riding' : f && f.kind === 'ferry' ? 'ferrying' : null;
         if (!flag || featBlock(b, u)) return [];
         u[flag] = true; u.mv += f.mv || 0;
         try { return reachable(b, u); } finally { u[flag] = false; u.mv -= f.mv || 0; }
@@ -774,7 +875,8 @@
         const f = u.feat;
         const kind = f && FEATS[f.kind];
         if (!kind || !kind.blow) return null;
-        return { id: f.id, plus: f.plus || 0, noCounter: Boolean(kind.blow.noCounter), noGround: Boolean(kind.blow.noGround), splash: Boolean(kind.blow.splash) };
+        const plus = typeof kind.blow.plus === 'function' ? kind.blow.plus(u, f) : f.plus || 0;
+        return { id: f.id, plus, noCounter: Boolean(kind.blow.noCounter), noGround: Boolean(kind.blow.noGround), splash: Boolean(kind.blow.splash), halfDef: Boolean(kind.blow.halfDef) };
     }
 
     // Whether a feat is aimed at a target, and what it would do to one: a
@@ -783,6 +885,7 @@
     function featPreview(b, u, t) {
         const kind = FEATS[u.feat.kind];
         if (kind.blow) return preview(b, u, t, featMod(u));
+        if (kind.preview) return kind.preview(b, u, u.feat, t);
         return { dmg: Math.min(t.hp - 1, u.feat.dmg || 0), counter: 0, wears: false, surrender: false };
     }
 
@@ -792,7 +895,7 @@
         const kind = f && FEATS[f.kind];
         if (!kind) return 'none';
         if (b.feats[f.id]) return 'used';
-        if (b.result || !isPlayer(b, u) || u.acted) return 'acted';
+        if (b.result || !isPlayer(b, u) || (u.acted && !kind.afterAct)) return 'acted';
         if (kind.beforeMove && u.moved) return 'moved';
         const more = kind.block && kind.block(b, u, f);
         if (more) return more;
@@ -803,7 +906,7 @@
     // Whom a blow feat can hit.
     function featTargets(b, u) {
         const kind = u.feat && FEATS[u.feat.kind];
-        return kind && kind.targets ? kind.targets(b, u) : [];
+        return kind && kind.targets ? kind.targets(b, u, u.feat) : [];
     }
 
     function feat(b, id, targetId) {
@@ -852,7 +955,7 @@
     }
     // The enemy's raids due at the end of this turn, with the player's units they come for.
     const raidDue = b => raidsOf(b.def).filter(r => r.against !== 'enemy' && raidTurns(r).includes(b.turn))
-        .map(raid => ({ raid, units: raid.units.map(id => byId(b, id)).filter(u => u && u.hp > 1 && isPlayer(b, u)) }));
+        .map(raid => ({ raid, units: raid.units.map(id => byId(b, id)).filter(u => u && u.hp > 1 && isPlayer(b, u) && !hugging(b, u)) }));
     const wingOf = (b, id) => (b.wings || []).find(w => w.id === id) || null;
     const grounded = b => (b.def.grounded || []).includes(b.turn) || fogged(b);
     function wingBlock(b, w) {
@@ -1168,6 +1271,19 @@
         if (best && best.d < here) march(b, u, best.t);
     }
 
+    // An ambush sprung on an enemy unit about to strike: the first of the
+    // player's units lying in wait with it in reach strikes it first.
+    // True when the unit can no longer strike (fallen, or given up).
+    function sprung(b, u) {
+        const a = alive(b).find(o => isPlayer(b, o) && o.ambush && dist(o, u) >= 1 && dist(o, u) <= rangeNow(b, o));
+        if (!a) return false;
+        const mod = { id: a.ambush.id, plus: a.ambush.plus, noCounter: true };
+        a.ambush = null;
+        b.events.push({ type: 'ambush', id: a.id, to: u.id });
+        strike(b, a, u, mod);
+        return u.hp <= 0 || !isEnemy(b, u);
+    }
+
     function enemyTurn(b) {
         const sector = reserveSector(b);
         if (sector !== b.reserve) {
@@ -1179,12 +1295,14 @@
             if (u.hp <= 0 || b.result) continue;
             // Before its hour a counterattack only strikes what comes near.
             if (u.wake && b.turn < u.wake) {
+                if (sprung(b, u)) continue;
                 const t = bestTarget(b, u);
                 if (t) strike(b, u, t);
                 continue;
             }
             const role = ROLES[u.role];
             if (role && role.act && role.act(b, u, turn) === 'end') return;
+            if (sprung(b, u)) continue;
             // A hunter strikes its prey when it can reach it.
             const prey = u.prey && byId(b, u.prey);
             const t = prey && isPlayer(b, prey) && targets(b, u).includes(prey) ? prey : bestTarget(b, u);
@@ -1205,6 +1323,7 @@
             for (const id of raid.units) {
                 const u = byId(b, id);
                 if (!u || !(mine ? isEnemy(b, u) : isPlayer(b, u))) continue;
+                if (!mine && hugging(b, u)) continue;
                 const dmg = Math.min(u.hp - 1, raid.dmg);
                 if (dmg <= 0) continue;
                 u.hp -= dmg;
@@ -1226,6 +1345,7 @@
     function end(b) {
         if (b.result) return false;
         b.events = [];
+        if (b.twin) b.twin.left = 0;
         enemyTurn(b);
         if (!b.result) starve(b);
         checkResult(b);
@@ -1244,6 +1364,8 @@
             // A ride lasts the turn it was made; a unit stood to, through
             // the enemy's turn.
             if (u.riding || u.ferrying) { u.riding = false; u.ferrying = false; u.mv -= u.feat.mv || 0; }
+            if (u.raiding) { u.flank -= u.raiding; u.raiding = 0; }
+            if (u.regroup) { u.mv -= u.regroup; u.regroup = 0; }
             if (u.braced) { u.def -= u.braced.def; u.counter = u.braced.counter; u.braced = null; }
         }
         return true;
@@ -1330,7 +1452,7 @@
     const api = {
         start, unitsAsOf, defAsOf, tagOf, joins, act, reachable, fogged, rangeNow, skyOf, raidDue, wingOf, wingBlock, wingTargets, wingPreview, grounded, cutOff, wouldCut, cutRule, supplyMap, supplyRoad, supplyShut, postsOf, aimOf, enterCost, targets, preview, hitParts, halts, menace, marching, dangers, reserveSector, behind,
         terrain, groundOf, tileAt, weatherOf, raidsOf, raidTurns, kindOf, unitAt, byId, defenseOf, fordOpen, onRail, isPlayer, isEnemy, alone, preyOf,
-        canMove, featBlock, featTargets, featMod, featAimed, featPreview, featReach, musterSpot, yields, lost, YIELD_RING, FEATS, ROLES, KINDS,
+        canMove, hugging, featBlock, featTargets, featMod, featAimed, featPreview, featReach, musterSpot, yields, lost, YIELD_RING, FEATS, ROLES, KINDS,
     };
     if (typeof module === 'object' && module.exports) module.exports = api;
     else root.WarBattle = api;

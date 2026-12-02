@@ -308,19 +308,43 @@ function ordinaryTurn(b, slip = SLIP) {
         const best = B.wingTargets(b, w).map(e => ({ e, v: B.wingPreview(b, w, e).dmg * 3 + (at(goals, e) ? 6 : 0) - (goals.length ? near(e, goals) : 0) * .5 + rand() })).sort((x, y) => y.v - x.v)[0];
         if (best && B.wingPreview(b, w, best.e).dmg >= 2) play(b, 'sortie', w.id, best.e.id);
     }
-    const order = reds(b).map(u => ({ id: u.id, k: (u.feat && u.feat.kind === 'order' ? 0 : u.range > 1 ? 1 : 2) + rand() * .5 })).sort((x, y) => x.k - y.k).map(x => x.id);
-    for (const id of order) {
-        if (b.result) break;
+    // The staffs whose word weighs on the turn's blows go first; the one
+    // that drives a unit on (drive) waits for the others to have acted.
+    const FIRST = ['order', 'twin', 'regroup', 'hug', 'rally'];
+    const order = reds(b).map(u => ({ id: u.id, k: (u.feat && FIRST.includes(u.feat.kind) && !B.featBlock(b, u) ? 0 : u.feat && u.feat.kind === 'drive' && !b.feats[u.feat.id] ? 3 : u.range > 1 ? 1 : 2) + rand() * .5 })).sort((x, y) => x.k - y.k).map(x => x.id);
+    const beside = o => foes(b).some(e => Math.abs(e.r - o.r) + Math.abs(e.c - o.c) === 1);
+    const turnOf = id => {
+        if (b.result) return;
         let u = B.byId(b, id);
-        if (!u || u.acted) continue;
+        if (!u || u.acted) return;
         const them = foes(b);
+        const usable = u.feat && !B.featBlock(b, u) ? u.feat.kind : null;
+        // A staff's word where it plainly pays: the turn's first blows made
+        // harder with two units in touch, the units hugged when shells or
+        // bombs are due on them, a regrouping while most have yet to move,
+        // a rally of three men or more, a unit driven on that can strike again.
+        const others = reds(b).filter(o => o.id !== id);
+        if (usable === 'twin' && others.filter(o => !o.acted && B.targets(b, o).length).length >= 2) { play(b, 'feat', id); return; }
+        if (usable === 'hug' && others.filter(beside).length >= 2 && (B.raidDue(b).some(x => x.units.some(beside)) || them.some(e => e.range > 1 && B.targets(b, e).some(beside)))) { play(b, 'feat', id); return; }
+        if (usable === 'regroup' && goals.length && others.filter(o => !o.moved).length >= 3 && !others.some(o => B.targets(b, o).length)) { play(b, 'feat', id); return; }
+        if (usable === 'rally' && others.reduce((n, o) => n + (Math.abs(o.r - u.r) + Math.abs(o.c - u.c) <= (u.feat.reach || 2) ? Math.min(u.feat.heal, o.maxHp - o.hp) : 0), 0) >= 3) { play(b, 'feat', id); return; }
+        if (usable === 'drive') {
+            const best = B.featTargets(b, u).map(o => {
+                const was = o.acted;
+                o.acted = false;
+                const dmg = Math.max(0, ...B.targets(b, o).map(e => { const p = B.preview(b, o, e); return p.dmg >= e.hp ? 20 + p.dmg : p.dmg - p.counter; }));
+                o.acted = was;
+                return { o, dmg };
+            }).sort((x, y) => y.dmg - x.dmg)[0];
+            if (best && best.dmg >= 4) { play(b, 'feat', id, best.o.id); turnOf(best.o.id); return; }
+        }
         // A feat used before moving (a ride, a ferry) when it brings the goal within reach.
         if (u.feat && !B.featBlock(b, u) && B.FEATS[u.feat.kind].beforeMove && goals.length) {
             const x = clone(b);
             if (play(x, 'feat', id) && B.reachable(x, B.byId(x, id)).some(t => at(goals, t)) && !B.reachable(b, u).some(t => at(goals, t))) { play(b, 'feat', id); u = B.byId(b, id); }
         }
         // The order of the day, when two or more units stand beside an enemy.
-        if (u.feat && u.feat.kind === 'order' && !B.featBlock(b, u) && reds(b).filter(o => o.id !== id && them.some(e => Math.abs(e.r - o.r) + Math.abs(e.c - o.c) === 1)).length >= 2) { play(b, 'feat', id); continue; }
+        if (u.feat && u.feat.kind === 'order' && !B.featBlock(b, u) && reds(b).filter(o => o.id !== id && them.some(e => Math.abs(e.r - o.r) + Math.abs(e.c - o.c) === 1)).length >= 2) { play(b, 'feat', id); return; }
         const danger = new Map();
         for (const e of them) for (const t of B.menace(b, e)) danger.set(t.r * 100 + t.c, (danger.get(t.r * 100 + t.c) || 0) + 1);
         const cutBefore = them.filter(e => B.cutOff(b, e)).length;
@@ -329,7 +353,10 @@ function ordinaryTurn(b, slip = SLIP) {
         // 4. A post within the enemy's reach is not left.
         const pinned = at(posts, here) && danger.has(here.r * 100 + here.c);
         const tiles = [here].concat(!pinned && B.canMove(b, u) ? B.reachable(b, u) : []);
-        const blowFeat = u.feat && !B.featBlock(b, u) && B.FEATS[u.feat.kind].targets ? u.feat : null;
+        // A feat that is a blow (a charge counts from where the unit sets out).
+        const charge = u.feat && u.feat.kind === 'charge' && B.featBlock(b, u) === 'still';
+        const blowFeat = u.feat && (!B.featBlock(b, u) || charge) && B.FEATS[u.feat.kind].blow ? u.feat : u.feat && usable === 'sortie' ? u.feat : null;
+        const prev0 = u.prev;
         const choices = [];
         for (const t of tiles) {
             u.r = t.r; u.c = t.c;
@@ -348,7 +375,8 @@ function ordinaryTurn(b, slip = SLIP) {
                 const v = p.dmg >= e.hp || p.surrender ? 120 + prize + e.maxHp : p.dmg > p.counter ? (p.dmg - p.counter) * 5 + prize + (1 - e.hp / e.maxHp) * 10 : -20;
                 choices.push({ t, v: ground + v, act: ['attack', e.id] });
             }
-            if (blowFeat) {
+            if (blowFeat && charge) u.prev = t.r === here.r && t.c === here.c ? null : { r: here.r, c: here.c };
+            if (blowFeat && !(charge && !u.prev)) {
                 for (const e of B.featTargets(b, u)) {
                     const p = B.featPreview(b, u, e), plain = B.targets(b, u).includes(e) ? B.preview(b, u, e) : null;
                     // The feat where it finishes what a plain blow would not, or on the goal's holder.
@@ -357,17 +385,24 @@ function ordinaryTurn(b, slip = SLIP) {
                 }
             }
         }
-        u.r = here.r; u.c = here.c;
+        u.r = here.r; u.c = here.c; u.prev = prev0;
         choices.sort((x, y) => y.v - x.v);
         const pick = choices[rand() < slip && choices.length > 1 ? Math.min(choices.length - 1, 1 + Math.floor(rand() * 2)) : 0];
         if (pick.t.r !== here.r || pick.t.c !== here.c) play(b, 'move', id, pick.t.r, pick.t.c);
-        if (b.result) break;
-        if (pick.act) { if (!play(b, pick.act[0], id, pick.act[1])) play(b, 'wait', id); continue; }
+        if (b.result) return;
+        if (pick.act) {
+            if (!play(b, pick.act[0], id, pick.act[1])) play(b, 'wait', id);
+            // A unit that may act again does, while an enemy is near.
+            u = B.byId(b, id);
+            if (u && u.feat && u.feat.kind === 'again' && !B.featBlock(b, u) && foes(b).some(e => Math.abs(e.r - u.r) + Math.abs(e.c - u.c) <= u.mv) && play(b, 'feat', id)) turnOf(id);
+            return;
+        }
         u = B.byId(b, id);
-        // No blow: stand to where enemies press, raise a unit where one can be raised, else halt.
-        if (u && u.feat && !B.featBlock(b, u) && ['brace', 'muster'].includes(u.feat.kind) && them.some(e => Math.abs(e.r - u.r) + Math.abs(e.c - u.c) <= 2)) play(b, 'feat', id);
+        // No blow: stand to where enemies press, raise a unit where one can be raised, lie in wait where they will come, else halt.
+        if (u && u.feat && !B.featBlock(b, u) && ['brace', 'muster', 'ambush'].includes(u.feat.kind) && them.some(e => Math.abs(e.r - u.r) + Math.abs(e.c - u.c) <= (u.feat.kind === 'ambush' ? 3 : 2))) play(b, 'feat', id);
         else if (u && !u.acted) play(b, 'wait', id);
-    }
+    };
+    for (const id of order) turnOf(id);
     if (!b.result) play(b, 'end');
 }
 

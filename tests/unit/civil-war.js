@@ -19,7 +19,11 @@ const G = (engine => Object.assign({}, engine, {
     rehearse: (id, rules = LEGACY) => engine.rehearse(id, rules),
     RULES: LEGACY,
 }))(Engine.create(D));
-const B = Object.assign({}, Battle, { start: (def, flags, muster, opts) => Battle.start(def, flags, muster, opts || { rules: LEGACY }) });
+// Likewise the feats: the scripts use edition 4's (Gai's volunteers, the
+// train's crew, the blows of +3), so a board started here without an
+// edition is edition 4's. Edition 5's (each named commander a rule of his
+// own) are tested in war-feats.js.
+const B = Object.assign({}, Battle, { start: (def, flags, muster, opts) => Battle.start(def, flags, muster, Object.assign({ edition: 4 }, opts || { rules: LEGACY })) });
 const A = require('../../public/js/war/art.js').create(D);
 const { checkScenario } = require('../lib/war-scenario-check');
 

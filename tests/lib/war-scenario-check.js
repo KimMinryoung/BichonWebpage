@@ -323,7 +323,10 @@ function checkScenario(D) {
         // The arms: a vs is a number for each kind it names.
         for (const u of def.units) for (const [k, n] of Object.entries(Object.assign({}, Battle.kindOf(def, u.kind).vs, u.vs))) need(Number.isInteger(n), `${at}: ${u.id} vs ${k}`);
         const speakers = new Set([...ids].concat(def.units.filter(u => u.feat && u.feat.unit).map(u => u.feat.unit.id)));
-        const feats = new Set(def.units.filter(u => u.feat).map(u => u.feat.id));
+        // A feat as any edition has it (a unit's editions may give it another).
+        const featsOf = u => [u.feat].concat(Object.values(u.editions || {}).map(e => e.feat)).filter(Boolean);
+        for (const u of def.units) for (const f of featsOf(u)) need(Battle.FEATS[f.kind], `${at}: ${u.id} feat kind ${f.kind}`);
+        const feats = new Set(def.units.flatMap(featsOf).map(f => f.id));
         for (const v of def.voices || []) {
             need([].concat(v.unit).every(u => speakers.has(u)), `${at}: speaker of ${v.text}`);
             need(VOICE_WHEN.test(v.when), `${at}: voice when ${v.when}`);
