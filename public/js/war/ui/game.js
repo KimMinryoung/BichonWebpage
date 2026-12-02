@@ -3626,7 +3626,7 @@
                     battleEnded ? battleClose(b) : el('div', { class: 'cw-battle-actions' },
                         battleTabs(),
                         aimedBlow ? aimedStrip(b, aimedBlow, wingFlies ? wing : unit) : unit || foe ? pickedStrip(b, unit || foe) : tilePicked ? tileCard(b, tilePicked.r, tilePicked.c, 'cw-act-unit cw-act-tile') : null,
-                        closers.length ? el('p', { class: 'cw-pocket-hint' }, `보급을 끊을 수 있다: ${closers.map(u => u.tag).join('·')} (「포위」 표가 붙은 칸)`) : null,
+                        closers.length ? el('p', { class: 'cw-pocket-hint' }, `포위 가능: ${closers.map(u => u.tag).join('·')}`) : null,
                         postOpen(b) ? el('p', { class: 'cw-post-alarm' }, `${josa(postOpen(b).name, '이', '가')} 비었다. ${josa(foeName(), '이', '가')} 다음 턴에 들어오면 이 전투에서 진다.`) : null,
                         G.canTakeBack(s) ? el('button', { type: 'button', 'data-key': 'undo', title: 'Esc · 우클릭', onclick: takeBackOrder }, '취소') : null,
                         unit && !unit.acted ? el('button', { type: 'button', 'data-key': 'wait', onclick: () => { if (act('b:wait', unit.id)) afterBattleAct(`${unit.name} 대기`); } }, el('span', { class: 'cw-wide-only' }, '이 부대 '), '대기') : null,
@@ -4156,7 +4156,8 @@
         sortie: f => `적 하나에 피해 ${f.dmg}`,
         assault: f => `진지 방어 무시 · 피해 +${f.plus}`,
         muster: f => `곁에 ${f.unit.name} 합류`,
-        ride: f => `이동 +${f.mv} · 적 곁에서 멈추지 않음`,
+        // 「돌파」 where the scenario has the word (its glossary), the plain words where it has not.
+        ride: f => `이동 +${f.mv} · ${(D.glossary || []).some(g => g.term === '돌파') ? '돌파' : '적 곁에서 멈추지 않음'}`,
         ferry: f => `이동 +${f.mv} · 강을 건넘`,
         order: f => `이번 턴 협공 피해 +${f.plus}`,
         brace: f => `방어 +${f.def} · 반드시 반격`,

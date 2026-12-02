@@ -1250,7 +1250,7 @@
             { id: 'uart', tag: '포병', side: 'red', name: '돌파 포병 사단', sub: '11월 19일 아침', kind: 'art', at: [1, 3], hp: 7, atk: 6, def: 1, mv: 2, range: 2,
                 feat: { id: 'artillery-day', name: '포병의 날', kind: 'barrage', plus: 3, text: '이번 공격 피해 +3, 반격 없음. 맞은 부대 곁의 적도 절반의 피해를 입는다.', history: '11월 19일 07시 30분 포 3,500문이 80분 동안 루마니아 제3군 진지를 쏘았다. 이날은 뒤에 포병의 날이 되었다.' } },
             { id: 'u26', tag: '26전차', side: 'red', name: '제26전차군단', sub: '제5전차군, 로딘', kind: 'tank', at: [1, 4], hp: 10, atk: 6, def: 3, mv: 4, flag: 'uranusReady',
-                feat: { id: 'headlights', name: '전조등을 켜고', kind: 'ride', mv: 3, text: '이번 턴 이동 +3, 적 곁을 멈추지 않고 지나간다. 움직이기 전에 쓴다.', history: '11월 22일 새벽 필리포프 중령의 선견대가 전조등을 켠 채 줄지어 달렸다. 독일 경비대는 노획 전차로 훈련하는 제 편인 줄 알았고, 칼라치의 다리는 폭파되지 않은 채 넘어왔다.' } },
+                feat: { id: 'headlights', name: '전조등을 켜고', kind: 'ride', mv: 3, text: '이번 턴 이동 +3에 돌파(적이 곁에 서도 못 붙잡는다). 움직이기 전에 쓴다.', history: '11월 22일 새벽 필리포프 중령의 선견대가 전조등을 켠 채 줄지어 달렸다. 독일 경비대는 노획 전차로 훈련하는 제 편인 줄 알았고, 칼라치의 다리는 폭파되지 않은 채 넘어왔다.' } },
             { id: 'u65', tag: '65군', side: 'red', name: '제65군 소총사단', sub: '바토프', kind: 'inf', at: [1, 5], hp: 10, atk: 5, def: 3, mv: 3, editions: { 3: { at: [1, 6] } } },
             { id: 'u3c', tag: '3기병', side: 'red', name: '제3근위기병군단', sub: '플리예프', kind: 'cav', at: [1, 6], hp: 8, atk: 5, def: 2, mv: 5, skirmish: true, need: 2, editions: { 3: { flank: 2, at: [2, 6], sub: '제21군, 플리예프' } } },
             { id: 'u2g', tag: '예비', side: 'red', name: '스타프카 예비 소총사단', sub: '스타프카 예비군', kind: 'inf', at: [1, 0], hp: 10, atk: 5, def: 3, mv: 3, card: 'reserve' },
@@ -1919,7 +1919,7 @@
         { term: '포위망', gloss: '적을 사방에서 둘러싸 보급과 퇴로를 끊은 것. 이 전쟁의 큰 싸움은 대부분 포위로 결판났다.', href: null },
         { term: '돌출부', gloss: '전선이 적 쪽으로 불룩 튀어나온 곳. 양쪽 밑동을 치면 통째로 잘린다.', href: null },
         // A rule's word (rule: true): in the help's 말뜻, never underlined in a story.
-        { term: '돌파', gloss: '전차의 병종 특성. 적이 곁에 서도 붙잡지 못한다. 다른 부대는 적 곁의 칸에 들어서면 멈추지만 전차는 계속 간다.', href: null, rule: true },
+        { term: '돌파', gloss: '적이 곁에 서도 붙잡지 못한다. 다른 부대는 적 곁의 칸에 들어서면 멈추지만 돌파가 있으면 계속 간다. 전차의 병종 특성이고, 한 수로 한 턴 얻는 부대도 있다.', href: null, rule: true },
         { term: '교두보', gloss: '강 건너편에 미리 잡아 둔 발판.', href: null },
         { term: '소개 위원회', gloss: '공장과 사람을 동쪽으로 옮기는 일을 맡은 기관. 1941년 6월 24일 섰다.', href: T('soviet-evacuation-1941') },
         { term: '차단분견대', gloss: '전선 바로 뒤에서 허가 없이 물러나는 병사를 붙잡은 부대.', href: T('blocking-detachments') },
