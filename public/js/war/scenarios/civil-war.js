@@ -2011,7 +2011,8 @@
         // CREDITS.md). The train sounds on the rails in battle and when
         // Trotsky's train is sent to a front or moved to another (play.train).
         // No tanks, anti-tank guns or rocket launchers here; one air raid (a
-        // biplane's pass); feats sound a bugle.
+        // biplane's pass); a feat sounds its kind's signal (a whistle, bolts, a
+        // volley, a cry, a charge call, a factory whistle, a steamer's), else a bugle.
         sounds: {
             base: '/sounds/',
             cues: {
@@ -2025,6 +2026,14 @@
                 'move.rail': 'civil-war/move.rail-v1.mp3',
                 'play.train': 'civil-war/move.rail-v1.mp3',
                 feat: 'great-patriotic-war/arrive-v1.mp3',
+                'feat.strike': 'great-patriotic-war/feat.strike-v1.mp3',
+                'feat.assault': 'great-patriotic-war/feat.assault-v1.mp3',
+                'feat.order': 'great-patriotic-war/feat.order-v1.mp3',
+                'feat.brace': 'great-patriotic-war/feat.brace-v1.mp3',
+                'feat.ride': 'great-patriotic-war/feat.ride-v1.mp3',
+                'feat.muster': 'civil-war/feat.muster-v1.mp3',
+                'feat.ferry': 'civil-war/feat.ferry-v1.mp3',
+                aim: 'great-patriotic-war/aim-v1.mp3',
                 arrive: 'great-patriotic-war/arrive-v1.mp3',
                 air: 'great-patriotic-war/cover-v1.mp3',
                 won: 'great-patriotic-war/won-v1.mp3',

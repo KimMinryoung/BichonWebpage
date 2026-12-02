@@ -1,6 +1,6 @@
 # 「조국 전선」 효과음의 출처
 
-녹음은 Freesound의 CC0(퍼블릭 도메인 헌정) 자료를 앞뒤를 잘라 소리 크기를 맞춘 것이고, 나머지는 직접 합성했다. 작업 폴더 `scripts/content/gpw-sounds/`(gitignored): 검색 `search_freesound.py`, 다듬기 `process.py`, 합성 `synth.py`·`fanfare.py`, 최종 음량 `final.py`. 2026-12-01 소유자가 신호마다 골랐다.
+녹음은 Freesound의 CC0(퍼블릭 도메인 헌정) 자료를 앞뒤를 잘라 소리 크기를 맞춘 것이고, 나머지는 직접 합성했다. 작업 폴더 `scripts/content/gpw-sounds/`(gitignored): 검색 `search_freesound.py`, 다듬기 `process.py`, 합성 `synth.py`·`fanfare.py`, 최종 음량 `final.py`. 2026-12-01 소유자가 신호마다 골랐다. 결정적 한 수의 종류별 소리(`feat.strike`·`feat.assault`·`feat.order`·`feat.brace`·`feat.sortie`·`feat.ride`)와 `aim`은 2026-12-02 제목과 수치로 먼저 골라 넣은 것이다(합성 `synth_feat.py`).
 
 | 파일 | 원본 | 올린 사람 | 라이선스 |
 | --- | --- | --- | --- |
@@ -22,3 +22,10 @@
 | `settle-v1.mp3` | [Typewriter Bell.wav](https://freesound.org/people/ramsamba/sounds/318687/) | ramsamba | CC0 |
 | `weather-v1.mp3` | 직접 합성 (`scripts/content/gpw-sounds/synth.py`) | — | 저작권 없음 |
 | `water-v1.mp3` | [Ice cracking](https://freesound.org/people/timbreknight/sounds/342546/) | timbreknight | CC0 |
+| `feat.order-v1.mp3` | [Referee whistle blow, gymnasium.wav](https://freesound.org/people/SpliceSound/sounds/218318/) | SpliceSound | CC0 |
+| `feat.brace-v1.mp3` | [Mosin Nagant Bolt (fast).wav](https://freesound.org/people/rammbostein/sounds/267895/) | rammbostein | CC0 |
+| `feat.strike-v1.mp3` | [Volley Rifle Fire 5](https://freesound.org/people/qubodup/sounds/854206/) | qubodup | CC0 |
+| `feat.assault-v1.mp3` | [People screaming in agony when charging into battle](https://freesound.org/people/florianreichelt/sounds/563011/) | florianreichelt | CC0 |
+| `feat.sortie-v1.mp3` | [OLD ARMY RADIO STATIC.WAV](https://freesound.org/people/metrostock99/sounds/203255/) | metrostock99 | CC0 |
+| `feat.ride-v1.mp3` | [Charge in G.wav](https://freesound.org/people/GeraRamirez/sounds/539587/) | GeraRamirez | CC0 |
+| `aim-v1.mp3` | [22 Bolt.wav](https://freesound.org/people/Danwardvs/sounds/204204/) | Danwardvs | CC0 |
