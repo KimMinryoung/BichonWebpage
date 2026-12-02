@@ -1950,6 +1950,8 @@
                 fall: 'fall-v1.mp3',
                 'move.tank': 'move.tank-v1.mp3',
                 move: 'move-v1.mp3',
+                // Infantry marches or runs, in turn (the most heard cue of all).
+                'move.inf': ['move-v1.mp3', 'move.inf-v1.mp3'],
                 'move.cav': 'move.cav-v1.mp3',
                 air: 'air-v1.mp3',
                 cover: 'cover-v1.mp3',

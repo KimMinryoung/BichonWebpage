@@ -13,6 +13,7 @@
 | `fall-v1.mp3` | 직접 합성 (`scripts/content/gpw-sounds/synth.py`) | — | 저작권 없음 |
 | `move.tank-v1.mp3` | [t26_moving_01.wav](https://freesound.org/people/greatmganga/sounds/329800/) | greatmganga | CC0 |
 | `move-v1.mp3` | [squad march.wav](https://freesound.org/people/martian/sounds/333907/) | martian | CC0 |
+| `move.inf-v1.mp3` (보병 이동, `move-v1.mp3`와 번갈아) | [Group running on dirt.mp3](https://freesound.org/people/dlanders/sounds/508410/) | dlanders | CC0 |
 | `move.cav-v1.mp3` | [Horse Galloping.wav](https://freesound.org/people/Max_Headroom/sounds/175356/) | Max_Headroom | CC0 |
 | `air-v1.mp3` | 직접 합성 (`scripts/content/gpw-sounds/synth.py`) | — | 저작권 없음 |
 | `cover-v1.mp3` | 직접 합성 (`scripts/content/gpw-sounds/synth.py`) | — | 저작권 없음 |

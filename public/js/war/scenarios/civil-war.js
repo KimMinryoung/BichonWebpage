@@ -2022,6 +2022,8 @@
                 'attack.cav': 'civil-war/attack.cav-v1.mp3',
                 fall: 'great-patriotic-war/fall-v1.mp3',
                 move: 'great-patriotic-war/move-v1.mp3',
+                // Infantry marches or runs, in turn (the most heard cue of all).
+                'move.inf': ['great-patriotic-war/move-v1.mp3', 'great-patriotic-war/move.inf-v1.mp3'],
                 'move.cav': 'great-patriotic-war/move.cav-v1.mp3',
                 'move.rail': 'civil-war/move.rail-v1.mp3',
                 'play.train': 'civil-war/move.rail-v1.mp3',
