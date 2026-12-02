@@ -3466,9 +3466,8 @@
             }
             // What the number cannot say: a surrender, a fortification worn.
             const note = p && [p.surrender ? '투항' : null, p.wears ? '포격' : null].filter(Boolean).join(' ');
-            // An armed feat's blow is gold on its targets: what it takes, over each.
-            if (isTarget && armed) g.append(badge(x + CELL + 2, y - 17, [`−${p.dmg}`, note].filter(Boolean).join(' '), 'is-feat'));
-            else if (note) g.append(badge(x + CELL + 2, y - 17, note, 'is-preview'));
+            // (An armed feat's blow shows where any blow does, on the strength and its bar, in gold: .is-feat-target.)
+            if (note) g.append(badge(x + CELL + 2, y - 17, note, isTarget && armed ? 'is-feat' : 'is-preview'));
             // An order's weight on the enemies a flanking blow can reach; a stand's on the unit itself.
             if (ghost && ghost.kind === 'order' && B.isEnemy(b, u) && b.units.some(o => o.hp > 0 && B.isPlayer(b, o) && beside(u, o))) g.append(badge(x + CELL + 2, y - 17, `협공 +${ghost.plus}`, 'is-feat'));
             if (ghost && ghost.kind === 'brace' && u.id === unit.id) g.append(badge(x + CELL + 2, y - 17, `방어 ${B.defenseOf(b, u)}→${B.defenseOf(b, u) + (ghost.def || 0)}`, 'is-feat'));

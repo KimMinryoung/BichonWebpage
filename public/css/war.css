@@ -911,6 +911,8 @@
 .cw-feat-wait { margin: 0 0 4px !important; }
 /* An armed feat on the board: gold on its targets, on the tiles its march would reach or its new unit would take. */
 .cw-unit.is-feat-target .cw-unit-pick { stroke: var(--cw-gold); stroke-width: 3.5; }
+.cw-unit.is-feat-target .cw-hp-delta.is-loss { fill: var(--cw-gold); stroke: #1d1606; }
+.cw-unit.is-feat-target .cw-hp-loss:not(.is-counter) { fill: var(--cw-gold); }
 .cw-badge.is-feat rect { fill: var(--cw-gold); stroke: #1d1606; stroke-width: 1; }
 .cw-badge.is-feat text { fill: #1d1606; }
 .cw-feat-tile { fill: var(--cw-gold); fill-opacity: .34; stroke: var(--cw-gold-rim); stroke-width: 1.5; stroke-dasharray: 5 3; pointer-events: none; }
