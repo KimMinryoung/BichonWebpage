@@ -155,7 +155,8 @@
     // The scenario's glossary on a story's words: the first time a term
     // shows in one block it is a button that unfolds a line on it (a
     // title alone never shows on a phone). Longest terms match first.
-    const glossary = (D.glossary || []).slice().sort((a, b) => b.term.length - a.term.length);
+    // A rule's word (rule: true) stays out of the stories: there the word is only a word.
+    const glossary = (D.glossary || []).filter(g => !g.rule).sort((a, b) => b.term.length - a.term.length);
     const glossRe = glossary.length ? new RegExp(glossary.map(g => g.term.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')).join('|'), 'g') : null;
     const glossOpen = new Set();
     let reviewGlossed = new Set();   // the review's terms already glossed
@@ -4119,11 +4120,11 @@
     }
 
     // The arms a unit meets unequally (battle.js KINDS vs) and its
-    // breakthrough: 「전차에 피해 +3」, 「적 곁에서 멈추지 않고 지나감」.
+    // breakthrough, a trait of the arm and not a choice of the unit: 「전차에 피해 +3」, 「돌파(적이 곁에 서도 못 붙잡음)」.
     function armsNote(u) {
         const vs = Object.entries(u.vs || {}).filter(([, n]) => n);
         const parts = vs.map(([k, n]) => `${UNIT_KIND[k] || k}에 피해 ${signed(n)}`);
-        if (u.breaks) parts.push('적 곁에서 멈추지 않고 지나감');
+        if (u.breaks) parts.push('돌파(적이 곁에 서도 못 붙잡음)');
         return parts.length ? el('p', { class: 'cw-note' }, `병종: ${parts.join(' · ')}.`) : null;
     }
 
