@@ -10,7 +10,7 @@
 | 파일 | 책임 |
 | --- | --- |
 | [scenarios/great-patriotic-war.js](../public/js/war/scenarios/great-patriotic-war.js) | 시나리오 전부(전선·세력·카드·열두 시기·전투 일곱·지도·초상·규칙 절) |
-| [great-patriotic-war.ejs](../views/public/great-patriotic-war.ejs) | 시작 화면과 규칙 카드 |
+| [great-patriotic-war.ejs](../views/public/great-patriotic-war.ejs) | 시작 화면과 도움말 팝업의 규칙 주제 |
 | [tests/unit/great-patriotic-war.js](../tests/unit/great-patriotic-war.js) | 역사의 길이 역사대로 흐르는지, 전선마다 군이 결과를 바꾸는지, 다른 길의 효과, 전투 일곱의 도달·편성 |
 | [tests/unit/war-supply.js](../tests/unit/war-supply.js) | 전투 엔진의 보급·증원·출격·여러 거점·새 한 수 |
 | [public/sounds/great-patriotic-war/](../public/sounds/great-patriotic-war/CREDITS.md) | 효과음(`<신호>-v1.mp3`)과 출처. Freesound CC0 녹음과 직접 합성을 소유자가 신호마다 골랐다(2026-12-01). 적 차례 시작(`turn`) 소리는 두지 않는다: 적의 이동·공격 소리가 바로 이어져서. 다시 만들기·음량은 `scripts/content/gpw-sounds/`(`synth.py`·`fanfare.py`·`final.py`, 파이썬 환경 `/home/grass/.venvs/sound`). 파일을 바꾸면 `-v2`로 |

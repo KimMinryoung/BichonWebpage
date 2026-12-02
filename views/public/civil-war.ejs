@@ -59,12 +59,13 @@
 
     <%- include('war/play', { war }) %>
 
-    <%# The rules as a reference card (2026-10-29): the season's steps, the
+    <%# The help popup (game.js builds its menu and adds the glossary): one topic at a time. The season's steps, the
         front's sum as a scale, the thresholds on gauges. Each battle's own
         rules come with the battle (its 「작전 지시」); here only the list. %>
     <% const sc = war.scenario; %>
-    <details class="cw-rules"><summary>게임 규칙</summary>
-      <section class="cw-rule">
+    <button type="button" class="cw-help-row" data-help-open>도움말 · 게임 규칙</button>
+    <dialog id="cwHelp" class="cw-help" aria-labelledby="cwHelpTitle">
+      <section class="cw-rule" data-help="season">
         <h3>한 시기</h3>
         <ol class="cw-rule-flow">
           <li><strong>장면</strong><span>그때 무슨 일이 났나</span></li>
@@ -76,7 +77,7 @@
         <p class="cw-rule-note">1918년 6월부터 1920년 11월까지 아홉 시기. 싸우지 않는 전선은 역사대로 움직인다.</p>
       </section>
 
-      <section class="cw-rule">
+      <section class="cw-rule" data-help="front">
         <h3>전선의 셈</h3>
         <p class="cw-rule-formula"><b>우리 힘</b> = <span>사단 수 × 0.8</span> × <span>보급</span> + <span>정치위원 1.5</span> + <span>카드</span></p>
         <div class="cw-rule-scale" role="img" aria-label="우리 힘이 적의 힘보다 1 넘게 모자라면 도시를 더 잃고, 같은 언저리면 역사대로, 3 넘을 때마다 도시 하나를 더 쥔다">
@@ -93,7 +94,7 @@
         </ul>
       </section>
 
-      <section class="cw-rule">
+      <section class="cw-rule" data-help="state">
         <h3>공화국의 문턱</h3>
         <div class="cw-rule-gauges">
           <div class="cw-rule-gauge"><p><b>당 결속</b> 다음 시기 지휘력</p>
@@ -108,23 +109,26 @@
         </div>
       </section>
 
-      <section class="cw-rule cw-rule-pair">
-        <div><h3>곡물</h3>
-          <ul class="cw-rule-list">
-            <li>사단 하나가 한 시기에 1을 먹는다. 예비 사단은 절반.</li>
-            <li>모자라면 우리 힘이 준다(곡물이 없으면 절반). 필요의 3/4 아래면 다음 시기 탈영.</li>
-            <li>남은 곡물은 다음 시기로 넘어간다.</li>
-          </ul></div>
-        <div><h3>평가</h3>
-          <ul class="cw-rule-stars">
-            <li>★ 페레코프 돌파</li>
-            <li>★ 시기마다 쥔 도시의 합계가 역사 이상</li>
-            <li>★ 농민 지지 40 이상으로 종전</li>
-          </ul>
-          <% if (sc.ui.medal) { %><p class="cw-rule-note"><b><%= sc.ui.medal.name %></b>: 한 시기에 <%= sc.ui.medal.rule %> 받는다. 작전 화면 아래 「예상」이 지금 계획으로 받을 수 있는지 알려 준다.</p><% } %></div>
+      <section class="cw-rule" data-help="food">
+        <h3>곡물</h3>
+        <ul class="cw-rule-list">
+          <li>사단 하나가 한 시기에 1을 먹는다. 예비 사단은 절반.</li>
+          <li>모자라면 우리 힘이 준다(곡물이 없으면 절반). 필요의 3/4 아래면 다음 시기 탈영.</li>
+          <li>남은 곡물은 다음 시기로 넘어간다.</li>
+        </ul>
       </section>
 
-      <section class="cw-rule">
+      <section class="cw-rule" data-help="score">
+        <h3>평가</h3>
+        <ul class="cw-rule-stars">
+          <li>★ 페레코프 돌파</li>
+          <li>★ 시기마다 쥔 도시의 합계가 역사 이상</li>
+          <li>★ 농민 지지 40 이상으로 종전</li>
+        </ul>
+        <% if (sc.ui.medal) { %><p class="cw-rule-note"><b><%= sc.ui.medal.name %></b>: 한 시기에 <%= sc.ui.medal.rule %> 받는다. 작전 화면 아래 「예상」이 지금 계획으로 받을 수 있는지 알려 준다.</p><% } %>
+      </section>
+
+      <section class="cw-rule" data-help="battle">
         <h3>전투</h3>
         <p class="cw-rule-note">전투가 걸린 시기를 보내면 정산에 앞서 칸 위에서 싸운다. 그 전선에 보낸 계획이 나올 부대를 정한다. 승리 조건과 그 판만의 규칙은 전투가 열릴 때 「작전 지시」에 나온다.</p>
         <ol class="cw-rule-battles"><% Object.values(sc.battles).forEach(b => { %><li><strong><%= b.title %></strong><span><%= b.date %></span></li><% }) %></ol>
@@ -137,7 +141,7 @@
           <% if (sc.ui.merits) { %><li>전공 별 셋: 승리, 정한 턴 안의 승리, <%= sc.ui.merits.whole %>. 현황 줄이 아직 얻을 수 있는 별을 보여 준다.</li><% } %>
         </ul>
       </section>
-    </details>
+    </dialog>
     <%- include('war/portrait-credits', { sc }) %>
     <section class="cw-reading"><h2>전장에서 다시, 읽기로</h2><div class="ui-link-group"><a class="btn" href="/commulingo/events/civil-war" target="_blank" rel="noopener">러시아 내전 ↗</a><a class="btn" href="/commulingo/events/soviet-polish-war" target="_blank" rel="noopener">소비에트-폴란드 전쟁 ↗</a><a class="btn" href="/commulingo/terms/war-communism" target="_blank" rel="noopener">전시 공산주의 ↗</a></div></section>
   </main>

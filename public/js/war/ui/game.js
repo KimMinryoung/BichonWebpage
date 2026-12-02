@@ -3621,7 +3621,7 @@
         let howtoShut = true;
         try { howtoShut = localStorage.getItem(KEY + '-howto') !== 'open'; } catch (_) { howtoShut = true; }
         const hint = howto ? el('details', { class: 'cw-howto-fold', open: !howtoShut }, el('summary', {}, '하는 법'), howto,
-            document.querySelector('details.cw-rules') ? el('p', { class: 'cw-howto-more' }, el('button', { type: 'button', 'data-key': 'rules', onclick: openRules }, '게임 규칙 전체 보기 ↓')) : null) : null;
+            help ? el('p', { class: 'cw-howto-more' }, el('button', { type: 'button', 'data-key': 'rules', onclick: () => openHelp('battle') }, '도움말에서 전투 규칙 보기')) : null) : null;
         if (hint) hint.addEventListener('toggle', () => { try { localStorage.setItem(KEY + '-howto', hint.open ? 'open' : 'shut'); } catch (_) { /* opens again next time */ } });
         // The board is built anew on each press; a board scrolled sideways
         // stays where the player left it while the battle lasts.
@@ -3684,14 +3684,46 @@
         return true;
     }
 
-    // The page's rules card (folded under the game), opened and brought
-    // into view; from a phone's full-screen 「전장」 by way of 「지시」.
-    function openRules() {
-        const card = document.querySelector('details.cw-rules');
-        if (!card) return;
-        card.open = true;
-        if (s && s.phase === 'battle' && battleTab === 'field' && PHONE.matches) { battleTab = 'guide'; renderBattle(); }
-        card.scrollIntoView({ block: 'start' });
+    // The help popup (the page's <dialog id="cwHelp">): the rules by topic,
+    // written in the view, and the scenario's glossary as its last topic.
+    // A menu picks the one topic shown; the popup opens on the one last
+    // read, or on the topic its opener names (data-help-open="battle").
+    const help = $('cwHelp');
+    let helpTopic = null;
+    function helpShow(id) {
+        const topics = [...help.querySelectorAll('section[data-help]')];
+        helpTopic = topics.some(t => t.dataset.help === id) ? id : topics[0].dataset.help;
+        topics.forEach(t => { t.hidden = t.dataset.help !== helpTopic; });
+        help.querySelectorAll('.cw-help-menu button').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.topic === helpTopic)));
+        help.querySelector('.cw-help-body').scrollTop = 0;
+    }
+    function openHelp(topic) {
+        if (!help) return;
+        helpShow(topic || helpTopic);
+        if (!help.open) help.showModal();
+    }
+    if (help) {
+        const words = D.glossary || [];
+        if (words.length) {
+            const rows = words.map(g => el('div', {}, el('dt', {}, g.term), el('dd', {}, g.gloss, g.href ? el('a', Object.assign({ href: g.href }, NEW_TAB), '더 읽기 ↗') : null)));
+            const none = el('p', { class: 'cw-rule-note', hidden: true }, '찾는 말이 없습니다.');
+            const find = el('input', { type: 'search', class: 'cw-help-find', placeholder: '말 찾기', 'aria-label': '말 찾기', oninput: e => {
+                const q = e.target.value.trim();
+                rows.forEach((row, i) => { row.hidden = Boolean(q) && !(words[i].term.includes(q) || words[i].gloss.includes(q)); });
+                none.hidden = rows.some(row => !row.hidden);
+            } });
+            help.append(el('section', { class: 'cw-rule', 'data-help': 'words' }, el('h3', {}, '말뜻'), find, el('dl', { class: 'cw-help-words' }, ...rows), none));
+        }
+        const topics = [...help.querySelectorAll('section[data-help]')];
+        help.replaceChildren(
+            el('header', { class: 'cw-help-head' }, el('h2', { id: 'cwHelpTitle' }, '도움말'), el('button', { type: 'button', onclick: () => help.close() }, '닫기')),
+            el('div', { class: 'cw-help-menu', role: 'group', 'aria-label': '도움말 차례' }, ...topics.map(t => el('button', { type: 'button', 'data-topic': t.dataset.help, onclick: () => helpShow(t.dataset.help) }, t.querySelector('h3').textContent))),
+            el('div', { class: 'cw-help-body' }, ...topics));
+        // A press outside the box (the backdrop is the dialog itself) closes it.
+        help.addEventListener('click', e => { if (e.target === help) help.close(); });
+        // Its way in from any screen: the end of the page's crumb bar (a phone has room for a mark only).
+        crumb.append(el('button', { type: 'button', class: 'cw-help-open', 'aria-label': '도움말', 'data-help-open': true }, el('span', {}, '도움말'), el('b', { 'aria-hidden': 'true' }, '?')));
+        document.querySelectorAll('[data-help-open]').forEach(b => b.addEventListener('click', () => openHelp(b.dataset.helpOpen || null)));
     }
 
     // The battle's tabs on a phone, over its pinned actions. 「전장」 fills
@@ -4627,7 +4659,7 @@
     // Battle keys: N picks the next unit to act, E ends the turn, Esc lets
     // the picked unit go or takes the last order back.
     document.addEventListener('keydown', e => {
-        if (!s || s.phase !== 'battle' || battleEnded || $('cwBattle').hidden || e.altKey || e.ctrlKey || e.metaKey) return;
+        if (!s || s.phase !== 'battle' || battleEnded || $('cwBattle').hidden || e.altKey || e.ctrlKey || e.metaKey || (help && help.open)) return;
         if (e.target.closest && e.target.closest('input, textarea, select, summary')) return;
         if (e.key === 'Escape') { e.preventDefault(); cancel(); }
         else if (e.code === 'KeyN') { e.preventDefault(); nextUnit(); }
@@ -4648,7 +4680,7 @@
         const layer = document.querySelector('#cwBattle .cw-voices');
         if (layer) layer.replaceChildren();
     }, true);
-    document.addEventListener('keydown', e => { if (replay && !e.metaKey && !e.ctrlKey && e.key !== 'Tab') { e.stopPropagation(); e.preventDefault(); skipReplay(); } }, true);
+    document.addEventListener('keydown', e => { if (replay && !(help && help.open) && !e.metaKey && !e.ctrlKey && e.key !== 'Tab') { e.stopPropagation(); e.preventDefault(); skipReplay(); } }, true);
     $('cwBattle').addEventListener('contextmenu', e => {
         if (!s || s.phase !== 'battle' || battleEnded || !e.target.closest('.cw-grid-scroll')) return;
         e.preventDefault();

@@ -2027,7 +2027,6 @@
 .cw-rule-bar span.is-bad { background: var(--cw-red); color: var(--cw-paper-ink); }
 .cw-rule-bar span.is-warn { background: color-mix(in srgb, var(--cw-red) 45%, transparent); }
 .cw-rule-bar small { position: absolute; left: 6px; bottom: 1px; font-size: .68rem; font-weight: 400; opacity: .8; }
-.cw-rule-pair { display: grid; grid-template-columns: repeat(auto-fit, minmax(16rem, 1fr)); gap: 18px; }
 .cw-rule-stars { list-style: none; margin: 0; padding: 0; display: grid; gap: 4px; font-size: .92rem; font-weight: 700; }
 .cw-rule-battles { list-style: none; margin: 10px 0; padding: 0; display: flex; flex-wrap: wrap; gap: 6px; }
 .cw-rule-battles li { display: grid; padding: 4px 10px; border-left: 4px solid var(--cw-red); background: var(--bg-surface); font-size: .84rem; }
@@ -2173,6 +2172,47 @@
 .cw-forecast-box { min-height: 62px; }
 .cw-forecast-box:empty::before { content: '적에 포인터를 올리면 피해의 셈'; font-size: .8rem; color: var(--text-secondary); }
 .cw-howto-more { margin: 8px 0 0; }
+
+/* The help popup (game.js openHelp): a menu of topics beside the one topic
+   shown. A phone gives it the whole screen, the menu as a wrapped row. */
+.games-shell .cw-help-row { display: block; width: 100%; margin: 18px 0; border: var(--cw-rule-w) solid var(--text-primary); background: var(--bg-surface); font-weight: 700; text-align: center; }
+.games-shell .cw-help-row:hover { background: color-mix(in srgb, var(--text-primary) 10%, var(--bg-surface)); }
+.games-shell .cw-help-open { flex: 0 0 auto; min-height: 26px; margin-left: auto; padding: 1px 10px; font-size: .8rem; font-weight: 700; }
+.games-crumb.has-status .cw-help-open { margin-left: 12px; }
+.cw-help-open b { display: none; }
+@media (max-width: 560px) {
+    .games-crumb.has-status .cw-help-open { margin-left: 8px; padding: 1px 8px; }
+    .cw-help-open span { display: none; }
+    .cw-help-open b { display: inline; }
+}
+.cw-help { width: min(900px, calc(100% - 24px)); height: min(680px, calc(100dvh - 32px)); max-width: none; max-height: none; margin: auto; padding: 0; border: var(--cw-rule-w) solid var(--text-primary); border-top: 8px solid var(--cw-red); background: var(--bg-canvas); color: var(--text-primary); overflow: hidden; }
+.cw-help[open] { display: grid; grid-template-columns: 11rem minmax(0, 1fr); grid-template-rows: auto minmax(0, 1fr); }
+.cw-help::backdrop { background: #000a; }
+.cw-help-head { grid-column: 1 / -1; display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 8px 14px; border-bottom: var(--cw-rule-w) solid var(--text-primary); }
+.cw-help-head h2 { margin: 0; font-size: 1.1rem; }
+.games-shell .cw-help-head button { min-height: 34px; padding: 4px 14px; }
+.cw-help-menu { display: flex; flex-direction: column; overflow-y: auto; border-right: var(--cw-rule-w) solid var(--text-primary); background: var(--bg-surface); }
+.games-shell .cw-help-menu button { min-height: 44px; padding: 8px 14px; border: 0; border-bottom: 1px solid var(--border); background: none; text-align: left; font-weight: 700; }
+.games-shell .cw-help-menu button:hover { background: color-mix(in srgb, var(--text-primary) 10%, transparent); }
+.games-shell .cw-help-menu button[aria-pressed="true"] { background: var(--cw-red); color: var(--cw-paper-ink); }
+.cw-help-body { overflow-y: auto; overscroll-behavior: contain; padding: 14px 18px 20px; }
+.cw-help-body .cw-rule { margin: 0; }
+.cw-help-body .cw-rule h3 { margin-bottom: 12px; font-size: 1.15rem; }
+.cw-help-find { width: 100%; min-height: 40px; margin-bottom: 10px; padding: 6px 10px; border: 1px solid var(--text-primary); background: var(--bg-canvas); color: var(--text-primary); font: inherit; }
+.cw-help-words { margin: 0; display: grid; }
+.cw-help-words > div { display: grid; grid-template-columns: 9rem minmax(0, 1fr); gap: 4px 14px; padding: 8px 0; border-top: 1px solid var(--border); font-size: .9rem; line-height: 1.6; }
+.cw-help-words dt { font-weight: 700; }
+.cw-help-words dd { margin: 0; }
+.cw-help-words a { display: inline-block; margin-left: 8px; padding: 0 8px; border: 1px solid var(--border); color: var(--text-primary); font-size: .82rem; text-decoration: none; white-space: nowrap; }
+.cw-help-words a:hover { background: var(--bg-surface); }
+@media (max-width: 720px) {
+    .cw-help { width: 100%; height: 100dvh; border-width: 0; border-top-width: 8px; }
+    .cw-help[open] { grid-template-columns: minmax(0, 1fr); grid-template-rows: auto auto minmax(0, 1fr); }
+    .cw-help-menu { flex-direction: row; flex-wrap: wrap; overflow: visible; border-right: 0; border-bottom: var(--cw-rule-w) solid var(--text-primary); }
+    .games-shell .cw-help-menu button { flex: 1 1 25%; min-height: 40px; padding: 6px 8px; border-right: 1px solid var(--border); text-align: center; font-size: .86rem; white-space: nowrap; }
+    .cw-help-body { padding: 12px var(--content-inset) 20px; }
+    .cw-help-words > div { grid-template-columns: minmax(0, 1fr); }
+}
 .cw-forecast { margin: 0; display: flex; flex-wrap: wrap; align-items: center; gap: 4px 8px; font-size: .84rem; line-height: 1.4; }
 .cw-forecast-back { font-weight: 800; color: var(--cw-loss); }
 .cw-forecast-safe { color: var(--text-secondary); }
