@@ -302,14 +302,22 @@
     // on a phone the back key is the hand's undo): it closes the help, lets
     // an armed wing or feat or a picked unit go, takes the last order back,
     // and never leaves the game. Leaving is the crumb bar's 「나가기」.
+    // Back must never leave, even pressed fast many times. A browser skips
+    // a history entry the page pushed without a press on it, so an entry
+    // pushed from popstate would be skipped and the next back would leave.
+    // Instead every press in the game adds one entry (up to GUARD_MAX) and
+    // a back only spends one: the stack refills as the player plays.
+    const GUARD_MAX = 40;
+    const guardDepth = () => (history.state && Number(history.state.cwGuard)) || 0;
     function guardBack() {
-        if (history.state && history.state.cwGuard) return;
-        try { history.pushState({ cwGuard: true }, ''); } catch (_) { /* no guard */ }
+        const d = guardDepth();
+        if (d >= GUARD_MAX) return;
+        try { history.pushState({ cwGuard: d + 1 }, ''); } catch (_) { /* no guard */ }
     }
     window.addEventListener('popstate', () => {
         const playing = s && !(s.phase === 'done' || (practice && battleEnded));
-        if (!playing) return;
-        guardBack();
+        // Off the game (the setup or a finished game) the guards are spent at once: back leaves.
+        if (!playing) { const d = guardDepth(); if (d > 0) history.go(-d - 1); return; }
         backCancel();
     });
     function backCancel() {
@@ -337,7 +345,9 @@
     crumb.append(exitButton);
 
     // Pushed on a press in the game: a browser skips an entry pushed without one.
-    $('cwPlay').addEventListener('pointerdown', () => { if (s && !(history.state && history.state.cwGuard)) guardBack(); }, true);
+    // On click, not pointerdown: a touch gives the page its activation only when the finger lifts.
+    $('cwPlay').addEventListener('click', () => { if (s) guardBack(); }, true);
+    $('cwPlay').addEventListener('keydown', () => { if (s) guardBack(); }, true);
 
     function startGame(state, seen) {
         s = state;
