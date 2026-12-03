@@ -213,11 +213,16 @@ const ROUTES = { simbirsk: SIMBIRSK, kazan: KAZAN, tsaritsyn: TSARITSYN, ufa: UF
 const ORDERS = { orel: OREL_HISTORY, tsaritsyn: TSARITSYN_HISTORY };
 const Balance = require('../../scripts/war-balance.js');
 
-function playOut(s) {
+function playOut(s, asHistory) {
     let best = null;
-    for (let seed = 1; seed <= 12 && !(best && best.result === 'won'); seed++) {
+    // asHistory: a board whose history's orders no longer fit (Orel, edition 8)
+    // is won as history won it, not within the quick turns, where a seed does.
+    const slow = r => !asHistory || !s.battle.def.reward || !s.battle.def.reward.quick || r.turns > s.battle.def.reward.quick;
+    for (let seed = 1; seed <= 24 && !(best && best.result === 'won' && slow(best)); seed++) {
         Balance.reseed(seed);
-        best = Balance.ordinaryBattle(s.battle);
+        const r = Balance.ordinaryBattle(s.battle);
+        if (!best || best.result !== 'won' || (r.result === 'won' && slow(r))) best = r;
+        if (!asHistory && best.result === 'won') break;
     }
     for (const order of best.orders) if (s.phase !== 'battle' || !G.act(s, 'b:' + order[0], ...order.slice(1))) break;
 }
@@ -231,7 +236,7 @@ function send(s) {
         const trial = orders && Balance.clone(s.battle);
         if (orders && orders.every(order => B.act(trial, ...order)) && trial.result === 'won') {
             for (const order of orders) G.act(s, 'b:' + order[0], ...order.slice(1));
-        } else if (orders) playOut(s);
+        } else if (orders) playOut(s, true);
         // Kazan's route was written before Kappel rode round to Sviyazhsk
         // (edition 6): where it no longer takes the Kremlin, the ordinary player fights it.
         if (s.phase === 'battle' && s.battle.def.id === 'kazan') {

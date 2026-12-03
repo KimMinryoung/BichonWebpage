@@ -1100,6 +1100,12 @@
         rails: [[6, 0], [6, 1], [6, 2], [6, 3], [6, 4], [6, 5], [6, 6], [6, 7], [5, 7], [5, 8]],
         towns: [['테튜시스코예', 2, 2], ['오트라다', 4, 3], ['오호트니치야', 6, 2]],
         places: [['인자 방면', 7.4, 0.6], ['스뱌가강', 8, 6.05], ['볼가강', 8, 11], ['심비르스크', 0.9, 8.5], ['베네츠', 2.1, 10]],
+        // Edition 8 (war-oob/simbirsk.md): the Inza line did not end at the
+        // station but ran on to the Volga bridge of 1916.
+        editions: { 8: {
+            rails: [[6, 0], [6, 1], [6, 2], [6, 3], [6, 4], [6, 5], [6, 6], [6, 7], [5, 7], [5, 8], [5, 9], [5, 10]],
+            places: [['인자 방면', 7.4, 0.6], ['스뱌가강', 8, 6.05], ['볼가강', 8, 11], ['심비르스크', 0.9, 8.5], ['베네츠', 2.1, 10], ['볼가 철교', 6, 10.1]],
+        } },
         turnLimit: 7,
         par: 5,
         lines: {},
@@ -1212,7 +1218,7 @@
             { when: 'start', unit: ['ktr', 'k5l'], who: ['레프 트로츠키', 'trotsky'], text: '이제 너희 차례다, 제5군 병사들이여! 제2군과 함께 카잔의 반혁명의 숨통을 끊어라.', src: ['트로츠키의 명령 「카잔은 반드시 되찾아야 한다!」, 1918년 8월 24일', TR(710)] },
             { when: 'start', unit: 'kfl', who: ['표도르 라스콜니코프', 'fyodor-raskolnikov'], text: '소함대는 부두 밑으로 들어간다. 포대부터 잠재운다.' },
             { when: 'start', unit: 'wkp', who: ['블라디미르 카펠', 'vladimir-kappel'], by: 'komuch', text: '스비야시스크만 차지하면 트로츠키의 열차도 끝이다.' },
-            { when: 'start', unit: 'wk2', by: 'czech', text: '철교 북쪽은 군단이 지킨다. 건너오는 놈은 다리 위에서 쓰러진다.' },
+            { when: 'start', unit: 'wk2', by: 'czech', text: '철길을 따라 오는 놈은 여기서 쓰러진다. 카잔으로는 한 발짝도 못 들어온다.' },
             { when: 'goal', unit: ['k5l', 'k2a', 'k5c', 'ksl'], face: 'red-soldier', text: '크렘린이 비었다! 들어가라!' },
             { when: 'turn:6', unit: ['wk1', 'wk3', 'wk2'], by: 'komuch', text: '버텨라, 사마라에서 원군이 온다!' },
             { when: 'feat:night-raid', unit: 'kfl', who: ['표도르 라스콜니코프', 'fyodor-raskolnikov'], text: '불을 끄고 부두로 들어간다. 포대와 바지선부터 태워라!' },
@@ -1226,6 +1232,35 @@
         towns: [['스비야시스크', 5, 1]],
         places: [['카잔', 0, 6.2], ['볼가강', 4, 4], ['철교', 4, 2.05], ['부두', 3, 9], ['아르스크 길', 0, 9.6], ['오른쪽 둑', 7, 6]],
         turnLimit: 8,
+        // Edition 8 (war-oob/kazan.md): the bridge's north end was the Red
+        // left-bank group's, the Czechs stood further up the railway, and
+        // the Verkhny Uslon heights across from the city were a White post
+        // until 9 September.
+        editions: { 8: {
+            map: [
+                'ff..........',
+                'f.....KKK...',
+                '......KkK...',
+                '......PPP...',
+                '~~B~~~~~~~~~',
+                '.S....HHH...',
+                '.....ff.....',
+                '............',
+            ],
+            legend: [['steppe', '들판'], ['forest', '숲 (방어 +1, 이동 2)'], ['river', '볼가강 (소함대만)'], ['bridge', '스비야시스크 철교'], ['town', '스비야시스크 (방어 +1)'], ['heights', '베르흐니 우슬론 고지 (방어 +2, 이동 2)'], ['city', '카잔 시가 (방어 +1)'], ['kremlin', '카잔 크렘린 (방어 +2, 이동 2)'], ['docks', '부두']],
+            places: [['카잔', 0, 6.2], ['볼가강', 4, 4], ['철교', 4, 2.05], ['부두', 3, 9], ['아르스크 길', 0, 9.6], ['베르흐니 우슬론', 6, 7], ['오른쪽 둑', 7, 6]],
+            terrain: {
+                '.': { name: '들판', cost: 1, def: 0, cls: 'steppe' },
+                f: { name: '숲', cost: 2, def: 1, cls: 'forest' },
+                '~': { name: '볼가강', cost: 99, def: 0, water: true, cls: 'river' },
+                B: { name: '스비야시스크 철교', cost: 1, def: 0, span: true, cls: 'bridge' },
+                S: { name: '스비야시스크', cost: 1, def: 1, cls: 'town' },
+                H: { name: '베르흐니 우슬론 고지', cost: 2, def: 2, cls: 'heights' },
+                K: { name: '카잔 시가', cost: 1, def: 1, cls: 'city' },
+                k: { name: '카잔 크렘린', cost: 2, def: 2, fort: 'kremlin', cls: 'kremlin' },
+                P: { name: '부두', cost: 1, def: 0, cls: 'docks' },
+            },
+        } },
         lines: {},
         sectors: {},
         terrain: {
@@ -1240,7 +1275,8 @@
         },
         units: [
             { id: 'k5l', tag: '라트비아', side: 'red', name: '라트비아 소총연대', sub: '제5군', kind: 'inf', at: [5, 3], hp: 10, atk: 5, def: 3, mv: 3, lead: true },
-            { id: 'k5c', tag: '5군', side: 'red', name: '제5군 소총연대', sub: '징집병', kind: 'inf', at: [6, 2], hp: 10, atk: 4, def: 3, mv: 3 },
+            { id: 'k5c', tag: '5군', side: 'red', name: '제5군 소총연대', sub: '징집병', kind: 'inf', at: [6, 2], hp: 10, atk: 4, def: 3, mv: 3,
+                editions: { 8: { at: [3, 2], tag: '좌안', name: '제5군 좌안 집단', sub: '철교 북쪽 끝' } } },
             { id: 'k5g', tag: '5군포', side: 'red', name: '제5군 포병', kind: 'art', at: [6, 1], hp: 7, atk: 5, def: 1, mv: 2, range: 2 },
             { id: 'kfl', tag: '소함대', side: 'red', name: '볼가 소함대', sub: '라스콜니코프', kind: 'art', naval: true, at: [4, 3], hp: 8, atk: 4, def: 2, mv: 4, range: 2, person: ['표도르 라스콜니코프', 'fyodor-raskolnikov'],
                 feat: { id: 'night-raid', name: '야간 기습', kind: 'strike', plus: 3, text: '불을 끈 배들이 어둠을 타고 부두 밑까지 들어가 쏜다. 이번 공격 피해 +3, 반격 없음.', history: '8월 30일 밤 라스콜니코프의 수뢰정과 무장 기선이 트로츠키를 태우고 카잔 부두로 들어가 백군 포대와 함정·바지선을 불태우고 빠져나왔다.' } },
@@ -1255,9 +1291,12 @@
                     history: '8월 28일 카펠과 사빈코프의 기습대가 스비야시스크 뒤쪽 튜를레마 역까지 들어왔다. 트로츠키는 열차의 승무원과 참모, 사령부의 모든 사람을 무장시켜 내보냈고, 기습대는 물러났다.',
                 } },
             { id: 'wk1', tag: '코무치군', side: 'white', name: '코무치군', sub: '크렘린 수비', kind: 'inf', at: [2, 7], hp: 10, atk: 4, def: 2, mv: 3, role: 'hold', rules: { 12: { role: 'field', reach: 0 } } },
-            { id: 'wk2', tag: '체코', side: 'white', name: '체코슬로바키아 군단', sub: '철교 북쪽', kind: 'inf', at: [3, 2], hp: 13, atk: 4, def: 3, mv: 3, role: 'hold', rules: { 12: { role: 'field', reach: 2 } } },
+            { id: 'wk2', tag: '체코', side: 'white', name: '체코슬로바키아 군단', sub: '철교 북쪽', kind: 'inf', at: [3, 2], hp: 13, atk: 4, def: 3, mv: 3, role: 'hold', rules: { 12: { role: 'field', reach: 2 } },
+                editions: { 8: { at: [2, 3], name: '체코슬로바키아 대대', sub: '포로호바야 정착촌', role: 'hold' } } },
             { id: 'wk3', tag: '코무치군', side: 'white', name: '코무치군', sub: '시가 동쪽', kind: 'inf', at: [2, 8], hp: 8, atk: 3, def: 2, mv: 3, role: 'hold', rules: { 12: { role: 'field', reach: 2 } } },
             { id: 'wk4', tag: '포대', side: 'white', name: '부두 포대', kind: 'art', at: [3, 7], hp: 8, atk: 4, def: 1, mv: 2, range: 2, role: 'hold', rules: { 12: { role: 'field', reach: 1 } } },
+            // Edition 8: the right bank across from Kazan, taken on 9 September.
+            { id: 'wku', tag: '코무치군', side: 'white', name: '코무치군', sub: '베르흐니 우슬론', kind: 'inf', at: [5, 7], hp: 8, atk: 4, def: 2, mv: 3, role: 'hold', rules: { 12: { role: 'field', reach: 1 } }, fromEdition: 8 },
             { id: 'wkp', tag: '카펠', side: 'white', name: '카펠 부대', sub: '기동대', kind: 'cav', at: [7, 10], hp: 13, atk: 6, def: 2, mv: 4, role: 'raid', person: ['블라디미르 카펠', 'vladimir-kappel'] },
         ],
         summary: '크렘린에 서면 승리 · 8턴 · 스비야시스크를 비우지 말 것',
@@ -1321,8 +1360,8 @@
         ],
         voices: [
             { when: 'start', unit: ['tvr', 'tkh'], who: ['이오시프 스탈린', 'stalin'], text: '붉은 깃발을 높이 들고 두려움 없이 앞으로 나아가라. 사회주의 러시아는 무너지지 않는다는 것을 온 세계에 보여 주라.', src: ['레닌·스탈린이 차리친 전선 사령관 보로실로프에게 보낸 전보, 1918년 9월 19일', ST('telegram_voroshilov')] },
-            { when: 'start', unit: 'wd1', who: ['표트르 크라스노프', 'pyotr-krasnov'], by: 'don', text: '보로포노보에 모여 단숨에 친다. 역을 차지하면 볼가는 우리 것이다.' },
-            { when: 'start', unit: 'wmm', who: ['콘스탄틴 마몬토프', 'konstantin-mamontov'], by: 'don', text: '북쪽 철길을 따라 역으로 달린다. 놈들의 장갑열차가 서기 전에.' },
+            { when: 'start', unit: 'wd1', who: ['콘스탄틴 마몬토프', 'konstantin-mamontov'], by: 'don', text: '보로포노보에 모여 단숨에 친다. 역을 차지하면 볼가는 우리 것이다.' },
+            { when: 'start', unit: 'wmm', by: 'don', text: '북쪽 철길을 따라 역으로 달린다. 놈들의 장갑열차가 서기 전에.' },
             { when: 'start', unit: 'tzh', who: ['드미트리 즐로바', 'dmitry-zhloba'], text: '네빈노미스스카야에서 800킬로미터를 걸어왔다. 크라스노프의 등 뒤를 친다!' },
             { when: 'turn:3', unit: ['wd1', 'wd2'], by: 'don', text: '방어 띠만 넘으면 도시다! 앞으로!' },
             { when: 'goal', unit: ['tzh', 'tdm', 'tlr', 'tkp'], face: 'red-soldier', text: '사렙타가 비었다! 들어가라!' },
@@ -1468,9 +1507,10 @@
             M: { name: '므첸스크', cost: 1, def: 1, cls: 'town' },
         },
         units: [
-            { id: 'ol1', tag: '라트비아', side: 'red', name: '라트비아 소총사단', sub: '충격군', kind: 'inf', at: [3, 1], hp: 10, atk: 5, def: 3, mv: 3, lead: true },
+            // Edition 8 (war-oob/orel.md): the shock group gathered north-west of Kromy, not west of the city.
+            { id: 'ol1', tag: '라트비아', side: 'red', name: '라트비아 소총사단', sub: '충격군', kind: 'inf', at: [3, 1], hp: 10, atk: 5, def: 3, mv: 3, lead: true, editions: { 8: { at: [4, 1] } } },
             { id: 'oes', tag: '파블로프', side: 'red', name: '파블로프 소총여단', sub: '충격군', kind: 'inf', at: [5, 1], hp: 9, atk: 5, def: 3, mv: 3 },
-            { id: 'opr', tag: '붉은카자크', look: 'cossack', side: 'red', name: '붉은 카자크 여단', sub: '프리마코프', kind: 'cav', at: [2, 2], hp: 8, atk: 5, def: 2, mv: 5, person: ['비탈리 프리마코프', 'vitaly-primakov'],
+            { id: 'opr', tag: '붉은카자크', look: 'cossack', side: 'red', name: '붉은 카자크 여단', sub: '프리마코프', kind: 'cav', at: [2, 2], hp: 8, atk: 5, def: 2, mv: 5, person: ['비탈리 프리마코프', 'vitaly-primakov'], editions: { 8: { at: [5, 0] } },
                 feat: { id: 'deep-raid', name: '후방 습격', kind: 'ride', mv: 3, text: '이번 턴 이동 +3, 적 곁에서 멈추지 않고 지나간다. 움직이기 전에 쓴다. 다 달린 뒤 칠 수 있다.', history: '프리마코프의 붉은 카자크는 백군 전선의 틈으로 빠져나가 뒤쪽의 철도와 짐마차, 포대를 휘저었다. 오룔-크로미 작전 동안 의용군의 퇴로를 끊는 일을 맡았다.' } },
             { id: 'o13a', tag: '9사단', side: 'red', name: '제9소총사단', sub: '제13군', kind: 'inf', at: [1, 6], hp: 10, atk: 4, def: 3, mv: 3 },
             { id: 'o13b', tag: '13군', side: 'red', name: '제13군 소총사단', sub: '므첸스크 수비', kind: 'inf', at: [0, 10], hp: 9, atk: 4, def: 3, mv: 3 },
@@ -1484,6 +1524,8 @@
             { id: 'wo3', tag: '코르닐', look: 'officer', side: 'white', name: '코르닐로프 제2충격연대', sub: '오룔 서쪽', kind: 'inf', at: [4, 5], hp: 10, atk: 4, def: 3, mv: 3, role: 'hold', rules: { 12: { hp: 9, role: 'field', reach: 2 } } },
             { id: 'wo4', tag: '알렉세', look: 'officer', side: 'white', name: '알렉세예프 연대', sub: '오룔 동쪽', kind: 'inf', at: [4, 7], hp: 10, atk: 4, def: 3, mv: 3, role: 'hold', rules: { 12: { hp: 9, role: 'field', reach: 2 } } },
             { id: 'wob', tag: '포대', side: 'white', name: '오룔 포대', kind: 'art', at: [3, 7], hp: 6, atk: 4, def: 1, mv: 2, range: 2, role: 'hold', rules: { 12: { hp: 5, role: 'field', reach: 1 } } },
+            // Edition 8 (war-oob/orel.md): the Kornilov regiments took Orel on 13 October behind armoured trains, up the Kursk line.
+            { id: 'wbt', tag: '열차', side: 'white', name: '백군 장갑열차', sub: '쿠르스크 선', kind: 'art', rail: true, at: [6, 6], hp: 7, atk: 4, def: 3, mv: 2, railMv: 4, range: 2, role: 'hold', rules: { 12: { role: 'field', reach: 1 } }, fromEdition: 8 },
             { id: 'wok', tag: '충격', look: 'officer', side: 'white', name: '코르닐로프 제1충격연대', sub: '므첸스크로', kind: 'inf', at: [3, 9], hp: 9, atk: 5, def: 2, mv: 4, role: 'raid', rules: { 12: { hp: 8 } } },
             { id: 'wd1', tag: '드로즈', look: 'officer', side: 'white', name: '드로즈돕스키 연대', sub: '크로미 길', kind: 'inf', at: [5, 3], hp: 10, atk: 4, def: 3, mv: 3, role: 'hold', rules: { 12: { hp: 9, role: 'field', reach: 2 } } },
             { id: 'wd2', tag: '드로즈', look: 'officer', side: 'white', name: '드로즈돕스키 연대', sub: '크로미', kind: 'inf', at: [6, 1], hp: 8, atk: 4, def: 3, mv: 3, role: 'hold', rules: { 12: { hp: 7, role: 'field', reach: 2 } } },
@@ -1517,7 +1559,7 @@
         title: '우파 도하', date: '1919년 6월 7–9일',
         settle: '우파로 →', board: '우파 전장',
         strikeNote: '',
-        raidNote: '9일의 반격대. 3턴까지는 자리에서 닿는 붉은 부대만 치고, 4턴부터 크라스니야르로 곧장 온다. 붉은 부대 곁을 지나치고, 길이 막혀야 친다.',
+        raidNote: '9일의 반격대. 3턴까지는 자리에서 닿는 붉은 부대만 치고, 4턴부터 크라스니야르 맞은편 교두보로 곧장 온다. 붉은 부대 곁을 지나치고, 길이 막혀야 친다.',
         legend: [['steppe', '들판'], ['forest', '숲 (방어 +1, 이동 2)'], ['river', '벨라야강'], ['crossing', '크라스니야르 나루 (방어 −1, 이동 3)'], ['pontoon', '부교 (방어 −1, 이동 2)'], ['blown', '폭파된 철교'], ['trench', '강변 진지 (방어 +2, 포격으로 깎임)'], ['town', '마을 (방어 +1)'], ['city', '우파 시가 (방어 +1)']],
         reward: { quick: 6, quickBy: 3, lostBy: -6 },
         map: [
@@ -1549,9 +1591,9 @@
         goals: [{ at: [6, 9], name: '우파 역' }],
         // The Samara–Zlatoust line comes to the blown bridge on the west bank.
         rails: [[6, 0], [6, 1], [6, 2], [6, 3]],
-        protect: { at: [1, 5], name: '크라스니야르' },
-        towns: [['크라스니야르', 1, 5]],
-        places: [['벨라야강', 8, 3.75], ['나루', 0, 4.05], ['부교', 2, 4.05], ['철교', 6, 3.2], ['우파', 4, 8.2], ['사마라 방면', 8, 0.1], ['첼랴빈스크 방면', 8, 9.4]],
+        protect: { at: [1, 5], name: '교두보' },
+        towns: [['교두보', 1, 5]],
+        places: [['크라스니야르', 1, 2.4], ['벨라야강', 8, 3.75], ['나루', 0, 4.05], ['부교', 2, 4.05], ['철교', 6, 3.2], ['우파', 4, 8.2], ['사마라 방면', 8, 0.1], ['첼랴빈스크 방면', 8, 9.4]],
         turnLimit: 8,
         lines: {},
         sectors: {},
@@ -1563,7 +1605,7 @@
             p: { name: '부교', cost: 2, def: -1, cls: 'pontoon' },
             b: { name: '폭파된 철교', cost: 99, def: 0, cls: 'blown' },
             T: { name: '강변 진지', cost: 2, def: 2, fort: 'belaya', cls: 'trench' },
-            t: { name: '크라스니야르', cost: 1, def: 1, cls: 'town' },
+            t: { name: '교두보 마을', cost: 1, def: 1, cls: 'town' },
             U: { name: '우파 시가', cost: 1, def: 1, cls: 'city' },
         },
         units: [
@@ -1571,7 +1613,7 @@
                 feat: {
                     id: 'steamers', name: '기선 두 척', kind: 'ferry', mv: 2,
                     text: '이번 턴 이동 +2, 벨라야강 위를 한 칸에 이동 1로 건너 건너편 땅에 내린다. 움직이기 전에 쓴다.',
-                    history: '6월 2–3일 붉은 기병이 기선 두 척과 바지선을 빼앗았다. 6–7일 밤 이 배들이 쿠탸코프의 제73여단 선두를 크라스니야르로 실어 날랐고, 공병은 보병을 위해 부교를 놓았다.',
+                    history: '6월 2–3일 붉은 기병이 기선 두 척과 바지선을 빼앗았다. 6–7일 밤 이 배들이 쿠탸코프의 제73여단 선두를 크라스니야르에서 맞은편 반도로 실어 날랐다.',
                 } },
             { id: 'u217', tag: '217', side: 'red', name: '제217연대', sub: '제25사단', kind: 'inf', at: [1, 1], hp: 10, atk: 4, def: 3, mv: 3 },
             { id: 'u220', tag: '220', side: 'red', name: '제220연대', sub: '제25사단', kind: 'inf', at: [0, 2], hp: 10, atk: 5, def: 3, mv: 3, need: 0,
@@ -1585,7 +1627,7 @@
             { id: 'u31', tag: '31', side: 'red', name: '제31사단', sub: '8일 왼쪽으로 옮김', kind: 'inf', at: [2, 1], hp: 10, atk: 4, def: 3, mv: 3, need: 6 },
             { id: 'u24', tag: '24', side: 'red', name: '제24사단', sub: '철교 정면', kind: 'inf', at: [7, 2], hp: 10, atk: 4, def: 3, mv: 3, need: 3 },
             { id: 'utr', tag: '열차', side: 'red', name: '장갑열차', sub: '트로츠키의 열차', kind: 'art', rail: true, at: [6, 1], hp: 6, atk: 4, def: 2, mv: 2, railMv: 6, range: 2, card: 'train' },
-            { id: 'wpost', tag: '경계', side: 'white', name: '경계 부대', sub: '크라스니야르', kind: 'inf', at: [1, 6], hp: 5, atk: 3, def: 2, mv: 3, role: 'hold', rules: { 12: { hp: 4, role: 'field', reach: 2 } } },
+            { id: 'wpost', tag: '경계', side: 'white', name: '경계 부대', sub: '맞은편 반도', kind: 'inf', at: [1, 6], hp: 5, atk: 3, def: 2, mv: 3, role: 'hold', rules: { 12: { hp: 4, role: 'field', reach: 2 } } },
             { id: 'wf1', tag: '4사단', side: 'white', name: '제4사단', sub: '강변 진지', kind: 'inf', at: [5, 5], hp: 10, atk: 4, def: 3, mv: 3, role: 'hold', rules: { 12: { hp: 9, role: 'field', reach: 2 } } },
             { id: 'wf2', tag: '4사단', side: 'white', name: '제4사단', sub: '강변 진지', kind: 'inf', at: [7, 5], hp: 9, atk: 4, def: 3, mv: 3, role: 'hold', rules: { 12: { hp: 8, role: 'field', reach: 2 } } },
             { id: 'wbat', tag: '포대', side: 'white', name: '우파 포대', kind: 'art', at: [5, 8], hp: 6, atk: 4, def: 1, mv: 2, range: 2, role: 'hold', rules: { 12: { hp: 5, role: 'field', reach: 1 } } },
@@ -1594,7 +1636,7 @@
             { id: 'w8b', tag: '8사단', side: 'white', name: '제8사단 연대', sub: '반격', kind: 'inf', at: [3, 10], hp: 9, atk: 3, def: 2, mv: 3, role: 'raid', wake: 4, rules: { 12: { hp: 8 } } },
             { id: 'wcos', tag: '카자크', look: 'cossack', side: 'white', name: '시베리아 카자크', sub: '반격', kind: 'cav', at: [0, 11], hp: 8, atk: 4, def: 2, mv: 4, role: 'raid', wake: 4, rules: { 12: { hp: 7 } } },
         ],
-        summary: '우파 역에 서면 승리 · 8턴 · 크라스니야르를 비우지 말 것 · 4턴에 백군이 반격한다',
+        summary: '우파 역에 서면 승리 · 8턴 · 교두보를 비우지 말 것 · 4턴에 백군이 반격한다',
         brief: [
             '6월 9일 아침까지 벨라야강을 건너 우파를 되찾아야 한다. 우파 정면은 철교가 폭파되었고 건너편 강변에 진지(방어 +2)가 늘어서 있다. 차파예프의 제25사단은 그 북쪽 크라스니야르 나루에서 배와 뗏목으로(이동 3), 그 남쪽은 공병이 놓은 부교로(이동 2) 건넌다. 물 위에서는 방어 −1이다.',
             '우파 역에 붉은 군대 부대를 세우면 이긴다. 8턴이 주어진다. 6턴 안에 되찾으면 동부전선이 한 도시 더 나아가고, 되찾지 못하면 이 시기 동부전선의 우리 힘이 6 준다.',
@@ -1603,9 +1645,9 @@
             ['보상', '6턴 안에 이기면 동부전선이 한 도시 더 나아간다. 지면 이 시기 동부전선의 우리 힘 −6.'],
             ['도하', '북쪽 크라스니야르 나루는 배와 뗏목(이동 3), 남쪽은 부교(이동 2). 물 위에서는 방어 −1. 건너편 강변은 진지(방어 +2)다.'],
             ['2턴 끝', '백군 비행기가 교두보를 덮쳐 기병대대와 제73여단이 피해를 입는다(쓰러지지는 않는다).'],
-            ['4턴부터', '백군 반격대가 크라스니야르로 곧장 온다. 백군이 들어서면 지니 건넌 뒤에도 그 칸을 지킨다.'],
+            ['4턴부터', '백군 반격대가 크라스니야르 맞은편 교두보로 곧장 온다. 백군이 들어서면 지니 건넌 뒤에도 그 칸을 지킨다.'],
         ],
-        history: '6월 6–7일 밤 제25사단의 제73여단 선두가 빼앗은 기선으로 크라스니야르에서 벨라야를 건넜고, 제217·220연대가 강가 마을들을 차지했다. 8일 교두보에 건너간 프룬제는 비행기의 폭탄에 타박상을 입었고, 차파예프는 기관총탄에 머리를 맞고도 지휘를 놓지 않았다. 9일 백군 제4·8사단과 시베리아 카자크의 반격을 물리친 제25사단이 그날 저녁 우파에 들어갔다. 영화 「차파예프」(1934)의 「심리 공격」, 검은 제복의 장교 연대가 북소리에 맞춰 총검을 앞세우고 줄지어 걸어오는 장면이 이 싸움을 그렸다.',
+        history: '6월 6–7일 밤 제25사단의 제73여단 선두가 빼앗은 기선으로 크라스니야르에서 벨라야를 건너 맞은편 반도에 교두보를 잡았고, 제217·220연대가 강가 마을들을 차지했다. 공병이 놓은 부교로 건너려던 제3여단은 새벽에 기관총 사격에 막혔다. 8일 교두보에 건너간 프룬제는 비행기의 폭탄에 타박상을 입었고, 차파예프는 기관총탄에 머리를 맞고도 지휘를 놓지 않았다. 9일 백군 제4·8사단과 시베리아 카자크의 반격을 물리친 제25사단이 그날 저녁 우파에 들어갔다. 영화 「차파예프」(1934)의 「심리 공격」, 검은 제복의 장교 연대가 북소리에 맞춰 총검을 앞세우고 줄지어 걸어오는 장면이 이 싸움을 그렸다.',
     };
 
     // Warsaw, 13–17 August 1920 (rules 6, the march on Warsaw): the 16th
@@ -1690,7 +1732,7 @@
             { id: 'rhg', tag: '중포', side: 'red', name: '서부전선 중포병', kind: 'art', at: [5, 8], hp: 7, atk: 5, def: 1, mv: 2, range: 2, need: 3 },
             { id: 'r8', tag: '8', side: 'red', name: '제8사단', sub: '제16군', kind: 'inf', at: [3, 8], hp: 10, atk: 4, def: 3, mv: 3, need: 6 },
             { id: 'rtr', tag: '열차', side: 'red', name: '장갑열차', sub: '트로츠키의 열차', kind: 'art', rail: true, at: [4, 8], hp: 6, atk: 4, def: 2, mv: 2, railMv: 6, range: 2, card: 'train' },
-            { id: 'r57', tag: '모지르', side: 'red', name: '모지르 집단', sub: '제57사단', kind: 'inf', at: [9, 5], hp: 4, atk: 3, def: 2, mv: 3 },
+            { id: 'r57', tag: '모지르', side: 'red', name: '모지르 집단', sub: '제57사단 · 젤레후프', kind: 'inf', at: [9, 5], hp: 4, atk: 3, def: 2, mv: 3 },
             { id: 'r1c', tag: '1기병', side: 'red', name: '제1기병군', sub: '부됸니', kind: 'cav', at: [8, 12], hp: 16, atk: 7, def: 3, mv: 5, card: 'konarmia', person: ['세묜 부됸니', 'semyon-budyonny'],
                 feat: {
                     id: 'konarmia-charge', name: '기병군의 돌격', kind: 'strike', plus: 3,
@@ -1717,7 +1759,7 @@
             ['다리', '프라가 교두보(방어 +1)는 포격으로 깎인다. 바르샤바로 가는 다리는 한 칸뿐이라 어귀의 수비대를 꺾어야 건넌다.'],
             ['병력', '서부전선에 보낸 우리 힘이 모자라면 다리까지 갈 부대가 나오지 않는다.'],
         ],
-        history: '8월 13일 붉은 군대 제21·27사단이 라지민을 차지해 프라가 교두보 코앞까지 갔다. 14일 시코르스키의 제5군이 북쪽 브크라강에서 반격했고, 15일 폴란드군이 라지민을 되찾았다. 16일 피우수트스키가 비에프시강에 모은 타격 집단이 북쪽으로 치고 올라가 모지르 집단을 뚫고 서부전선의 등 뒤로 들어갔다. 제1기병군은 리비우에 매달려 있었다. 투하쳅스키의 군대는 동프로이센과 벨라루스 쪽으로 무너졌고, 폴란드는 이 승리를 「비스와강의 기적」이라 불렀다.',
+        history: '8월 13일 붉은 군대 제21·27사단이 라지민을 차지해 프라가 교두보 코앞까지 갔다. 14일 시코르스키의 제5군이 북쪽 브크라강에서 반격했고, 15일 폴란드군이 라지민을 되찾았다. 16일 피우수트스키가 비에프시강에 모은 타격 집단이 북쪽으로 치고 올라가 젤레후프와 브워다바에 흩어져 있던 모지르 집단을 뚫고 서부전선의 등 뒤로 들어갔다. 제1기병군은 리비우에 매달려 있었다. 투하쳅스키의 군대는 동프로이센과 벨라루스 쪽으로 무너졌고, 폴란드는 이 승리를 「비스와강의 기적」이라 불렀다.',
     };
 
     // The main railway lines of 1918 on the map, as [lat, lng] stations
@@ -2472,7 +2514,7 @@
 
 
     const data = {
-        id: 'civil-war', title: '붉은 전선 1918–1920', saveVersion: 1, edition: 7, factions, troops, fronts, frontOrder, startLines, cards, turns, battles, epilogue,
+        id: 'civil-war', title: '붉은 전선 1918–1920', saveVersion: 1, edition: 8, factions, troops, fronts, frontOrder, startLines, cards, turns, battles, epilogue,
         map, ui, portraits, pictures, pictureDir: '/images/civil-war/', roles, glossary,
         commanders, commandersFrom: 5, leads, texts, economy, command, leaders, quality, mobilize, unrest, outcome, spoils, frontMoves, verdict, modifiers, extraThreats, scoring, rehearsal, promo,
     };
