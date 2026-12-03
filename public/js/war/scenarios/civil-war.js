@@ -990,8 +990,10 @@
             { id: 'r15', tag: '15', side: 'red', name: '제15사단', sub: '시바시 도하', kind: 'inf', at: [1, 5], hp: 10, atk: 4, def: 3, mv: 3, lead: true },
             { id: 'rmk', tag: '마흐노', look: 'tachanka', side: 'red', name: '마흐노 부대', sub: '카레트니크', kind: 'cav', at: [1, 6], hp: 8, atk: 5, def: 2, mv: 5, flag: 'makhno', person: ['세묜 카레트니크', 'semyon-karetnik'], skirmish: true },
             { id: 'r52', tag: '52', side: 'red', name: '제52사단', sub: '시바시 도하', kind: 'inf', at: [1, 7], hp: 10, atk: 4, def: 3, mv: 3 },
-            { id: 'r1c', tag: '1기병', side: 'red', name: '제1기병군', sub: '부됸니', kind: 'cav', at: [0, 8], hp: 12, atk: 6, def: 2, mv: 5, need: 0, person: ['세묜 부됸니', 'semyon-budyonny'] },
-            { id: 'r2c', tag: '2기병', look: 'cossack', side: 'red', name: '제2기병군', sub: '미로노프', kind: 'cav', at: [0, 9], hp: 10, atk: 5, def: 2, mv: 5, card: 'mironov', person: ['필리프 미로노프', 'filipp-mironov'] },
+            { id: 'r1c', tag: '1기병', side: 'red', name: '제1기병군', sub: '부됸니', kind: 'cav', at: [0, 8], hp: 12, atk: 6, def: 2, mv: 5, need: 0, person: ['세묜 부됸니', 'semyon-budyonny'],
+                editions: { 9: { at: [0, 12], sub: '부됸니 · 촌가르 쪽' } } },
+            { id: 'r2c', tag: '2기병', look: 'cossack', side: 'red', name: '제2기병군', sub: '미로노프', kind: 'cav', at: [0, 9], hp: 10, atk: 5, def: 2, mv: 5, card: 'mironov', person: ['필리프 미로노프', 'filipp-mironov'],
+                editions: { 9: { at: [0, 1], arrive: 7, sub: '미로노프 · 페레코프 쪽' } } },
             { id: 'r30', tag: '30', side: 'red', name: '제30사단', sub: '제4군', kind: 'inf', at: [1, 11], hp: 10, atk: 4, def: 3, mv: 3 },
             { id: 'r30b', tag: '30여단', side: 'red', name: '제30사단 여단', sub: '제4군', kind: 'inf', at: [1, 12], hp: 10, atk: 4, def: 3, mv: 3, need: 3 },
             { id: 'rtr', tag: '열차', side: 'red', name: '장갑열차', sub: '트로츠키의 열차', kind: 'art', rail: true, at: [0, 10], hp: 6, atk: 4, def: 2, mv: 2, railMv: 6, range: 2, card: 'train' },
@@ -1032,6 +1034,17 @@
         turnLimit: 10,
         summary: perekop.summary.replace('9턴', '10턴'),
         brief: [perekop.brief[0].replace('9턴이 주어진다', '10턴이 주어진다')].concat(perekop.brief.slice(1)),
+    },
+    // Edition 9 (2026-12-03): the cavalry armies where the sources put them. The 1st stands
+    // by Salkovo on the Chongar road (its road down the Arabat spit was shut by the fleet's
+    // guns); the 2nd comes in by Perekop on turn 7 (about 10 November) to meet Barbovich before
+    // Yushun (RU-WP). Measured in civil-war-game.md 4.8.4.
+    9: {
+        orders: perekop.orders.concat([['기병군', '제1기병군은 촌가르 쪽에서 시작한다. 제2기병군(카드)은 7턴에 페레코프 쪽으로 온다.']]),
+        voices: perekop.voices.concat([
+            { when: 'arrive', unit: 'r2c', who: ['필리프 미로노프', 'filipp-mironov'], text: '제2기병군, 페레코프로 들어간다. 유슌 앞에서 바르보비치를 맞는다!' },
+            { when: 'start', unit: 'r1c', who: ['세묜 부됸니', 'semyon-budyonny'], text: '아라바트 사주는 함대 포에 막혔다. 기병군은 촌가르로 간다!' },
+        ]),
     } };
 
     // The war's afterword: the first text whose condition holds.
@@ -2514,7 +2527,7 @@
 
 
     const data = {
-        id: 'civil-war', title: '붉은 전선 1918–1920', saveVersion: 1, edition: 8, factions, troops, fronts, frontOrder, startLines, cards, turns, battles, epilogue,
+        id: 'civil-war', title: '붉은 전선 1918–1920', saveVersion: 1, edition: 9, factions, troops, fronts, frontOrder, startLines, cards, turns, battles, epilogue,
         map, ui, portraits, pictures, pictureDir: '/images/civil-war/', roles, glossary,
         commanders, commandersFrom: 5, leads, texts, economy, command, leaders, quality, mobilize, unrest, outcome, spoils, frontMoves, verdict, modifiers, extraThreats, scoring, rehearsal, promo,
     };

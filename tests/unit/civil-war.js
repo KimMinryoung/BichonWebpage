@@ -796,6 +796,20 @@ function fight(routes, flags = { makhno: true }, muster, def = D.battles.perekop
         assert.ok(now.summary.includes('10턴') && now.brief[0].includes('10턴이 주어진다') && old.summary.includes('9턴') && old.brief[0].includes('9턴이 주어진다'));
         assert.equal(now.brief.length, old.brief.length);
     }
+    // Edition 9: the 1st Cavalry Army stands on the Chongar road, the 2nd comes by Perekop on
+    // turn 7; edition 8 keeps them side by side in the north.
+    {
+        const where = edition => {
+            const b = B.start(D.battles.perekop, { makhno: true }, muster(6, { cards: ['mironov'] }), { edition });
+            const late = (b.pending || []).find(u => u.id === 'r2c');
+            return [B.byId(b, 'r1c').r, B.byId(b, 'r1c').c, late ? late.arrive : 0];
+        };
+        assert.deepEqual([where(8), where(9)], [[0, 8, 0], [0, 12, 7]]);
+        const b = B.start(D.battles.perekop, {}, muster(6, { cards: ['mironov'] }), { edition: 9 });
+        for (let t = 1; t < 7; t++) B.act(b, 'end');
+        const r2c = B.byId(b, 'r2c');
+        assert.ok(r2c && r2c.r <= 1 && r2c.c <= 2, 'the 2nd Cavalry Army comes in by Perekop (beside a unit standing on its tile)');
+    }
     assert.equal(fight({ 'r30,r30b,r4g': chongar }).result, 'lost', 'the 4th Army alone does not force Chongar against the reserve');
     assert.equal(fight({}).result, 'lost', 'guns alone do not take Crimea');
     assert.equal(fight({ 'r51a,r51b,r51g,r6g': wall }, {}, muster(3)).result, 'lost', 'the Wall wants more than the western group');
