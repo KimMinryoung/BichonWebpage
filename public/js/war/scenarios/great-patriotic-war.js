@@ -2306,19 +2306,19 @@
             { id: 'w16g', tag: '전투기', name: '제16근위전투비행연대', sub: '제4항공군, 에어라코브라', kind: 'fighter', hp: 4, ace: { id: 'kuban-stairs', name: '쿠반 계단', kind: 'stairs', who: ['알렉산드르 포크리시킨', 'alexander-pokryshkin'],
                 text: '이 비행대가 엄호를 띄우면 적 전투기가 기체를 둘 잃는다(보통은 하나). 적 전투기가 바닥나면 하늘이 열린다.',
                 history: '포크리시킨은 쿠반에서 편대를 높이가 다른 여러 층으로 쌓아 위층이 아래층을 덮게 했다. 「높이·속도·기동·사격」이라는 그의 공식이 여기서 나왔고, 그는 이 봄에 스무 대 넘게 떨어뜨렸다.' } },
-            { id: 'w230', tag: '습격기', name: '제230습격항공사단', sub: '제4항공군, Il-2', kind: 'strike', hp: 4, atk: 4 },
+            { id: 'w230', tag: '습격기', name: '제4항공군 습격기', sub: 'Il-2', kind: 'strike', hp: 4, atk: 4 },
             { id: 'w46', tag: '야간폭격', name: '제46근위야간폭격연대', sub: '베르샨스카야, Po-2', kind: 'strike', hp: 5, atk: 3, ace: { id: 'night-witches', name: '밤의 마녀들', kind: 'night', who: ['예브도키야 베르샨스카야', 'yevdokiya-bershanskaya'],
                 text: '밤에 뜬다: 적 전투기가 하늘을 쥐고 있어도 피해가 줄지 않고 기체를 더 잃지 않는다.',
-                history: '여성만으로 이루어진 이 연대는 나무와 천으로 만든 Po-2 복엽기로 밤마다 「푸른 선」을 폭격했다. 엔진을 끄고 활공해 들어왔기 때문에 독일군은 이들을 「밤의 마녀」라 불렀다. 1943년 봄 쿠반에서 근위 칭호를 받았다.' } },
+                history: '여성만으로 이루어진 이 연대는 나무와 천으로 만든 Po-2 복엽기로 밤마다 「푸른 선」을 폭격했다. 엔진을 끄고 활공해 들어왔기 때문에 독일군은 이들을 「밤의 마녀」라 불렀다. 1943년 2월 근위 칭호를 받았고, 봄부터 가을까지 쿠반에서 싸웠다.' } },
         ],
         units: [
             { id: 'q55', tag: '55근위', side: 'red', name: '제55근위소총사단', sub: '제56군', kind: 'inf', at: [1, 6], hp: 10, atk: 5, def: 3, mv: 3, lead: true, look: 'helmet' },
             { id: 'q383', tag: '383소총', side: 'red', name: '제383소총사단', sub: '제56군, 돈바스 광부 사단', kind: 'inf', at: [2, 6], hp: 10, atk: 5, def: 2, mv: 3, look: 'helmet' },
             { id: 'q61', tag: '61소총', side: 'red', name: '제61소총사단', sub: '제56군', kind: 'inf', at: [3, 6], hp: 9, atk: 5, def: 2, mv: 3, look: 'helmet' },
-            { id: 'q2g', tag: '2근위', side: 'red', name: '제2근위소총사단', sub: '제56군', kind: 'inf', at: [4, 7], hp: 10, atk: 5, def: 3, mv: 3, look: 'helmet' },
-            { id: 'qtk', tag: '전차', side: 'red', name: '전차 여단', sub: '제56군의 전차', kind: 'tank', at: [3, 7], hp: 9, atk: 6, def: 3, mv: 4 },
+            { id: 'q2g', tag: '2근위', side: 'red', name: '제2근위소총사단', sub: '제56군, 제11근위소총군단', kind: 'inf', at: [4, 7], hp: 10, atk: 5, def: 3, mv: 3, look: 'helmet' },
+            { id: 'qtk', tag: '전차', side: 'red', name: '제56군 전차 부대', sub: '남쪽 쐐기의 전차 스무 대', kind: 'tank', at: [3, 7], hp: 9, atk: 6, def: 3, mv: 4 },
             { id: 'qart', tag: '포병', side: 'red', name: '제56군 포병', sub: '그레치코', kind: 'art', at: [2, 8], hp: 7, atk: 5, def: 1, mv: 2, range: 3 },
-            { id: 'j101', tag: '101엽병', side: 'axis', name: '제101엽병사단', sub: '제44군단, 크림스카야 앞', kind: 'inf', at: [1, 2], hp: 10, atk: 5, def: 3, mv: 3, role: 'field', reach: 1 },
+            { id: 'j101', tag: '101엽병', side: 'axis', name: '제101엽병사단', sub: '제44군단', kind: 'inf', at: [1, 2], hp: 10, atk: 5, def: 3, mv: 3, role: 'field', reach: 1 },
             { id: 'j97a', tag: '97엽병', side: 'axis', name: '제97엽병사단', sub: '제44군단', kind: 'inf', at: [2, 2], hp: 10, atk: 5, def: 3, mv: 3, role: 'field', reach: 1 },
             { id: 'j97b', tag: '97엽병', side: 'axis', name: '제97엽병사단', sub: '제44군단, 남쪽', kind: 'inf', at: [3, 2], hp: 9, atk: 5, def: 3, mv: 3, role: 'field', reach: 1 },
             { id: 'jro', tag: '루마니아', side: 'axis', name: '루마니아 제19보병사단', sub: '「푸른 선」 남쪽', kind: 'inf', at: [4, 2], hp: 8, atk: 4, def: 2, mv: 3, role: 'field', reach: 1 },
@@ -2342,7 +2342,7 @@
             ['포크리시킨', '그의 연대가 엄호하면 적 전투기가 기체를 둘씩 잃는다. 두 번이면 하늘이 열린다.'],
             ['밤의 마녀들', '야간폭격 연대는 적 전투기와 상관없이 뜬다. 피해는 작지만 매 턴 참호를 두드린다.'],
         ],
-        history: '4월 29일 제56군이 크림스카야를 쳤고 5월 4일 역을 차지했다. 그 위에서는 4월 중순부터 6월 초까지 양쪽 합쳐 이천 대가 넘는 비행기가 폭 30킬로미터 남짓한 하늘에서 싸웠다. 소련 공군은 이 싸움에서 처음으로 독일 공군과 대등하게 맞섰고, 여기서 다듬은 편대 전술을 쿠르스크로 가져갔다. 「푸른 선」 자체는 9월에야 뚫렸다.',
+        history: '4월 29일 제56군이 크림스카야를 쳤고 독일군은 5월 3일 밤 크림스카야를 버렸고 4일 소련군이 들어갔다. 그 위에서는 4월 중순부터 6월 초까지 양쪽 합쳐 이천 대가 넘는 비행기가 폭 30킬로미터 남짓한 하늘에서 싸웠다. 소련 공군은 이 싸움에서 처음으로 독일 공군과 대등하게 맞섰고, 여기서 다듬은 편대 전술을 쿠르스크로 가져갔다. 「푸른 선」 자체는 9월에야 뚫렸다.',
     };
     turns.find(t => t.id === 'kursk').prelude = 'kuban';
     {
