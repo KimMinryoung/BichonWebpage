@@ -18,6 +18,7 @@
 | `epilogue-v1.webp` | photo | 알 수 없음 | after 6 March 1921 | Public domain | [Commons](https://commons.wikimedia.org/wiki/File:192103-kronstadt-2.jpg) |
 | `battle-ufa-v1.webp` | photo | 알 수 없음 | 1919-06-30 | Public domain | [Commons](https://commons.wikimedia.org/wiki/File:%D0%9F%D0%BE%D1%81%D0%BB%D0%B5_%D0%B2%D0%B7%D1%8F%D1%82%D0%B8%D1%8F_%D0%A3%D1%84%D1%8B.jpg) |
 | `battle-warsaw-v1.webp` | photo | 알 수 없음 | 1920 | Public domain | [Commons](https://commons.wikimedia.org/wiki/File:1st_Cavalry_Army.jpg) |
+| `battle-yegorlyk-v1.webp` | painting | Mitrofan Grekov (1882–1934) | 1928–1929 | Public domain | [Commons](https://commons.wikimedia.org/wiki/File:Mitrophan_Grekov_10.jpg) |
 | `battle-kazan-v1.webp` | photo | 알 수 없음 | between August 1918 and September 1920 | Public domain | [Commons](https://commons.wikimedia.org/wiki/File:Leon_Trotsky%27s_Armored_Train.jpg) |
 | `battle-tsaritsyn-v1.webp` | photo | 알 수 없음 | 1918 | Public domain | [Commons](https://commons.wikimedia.org/wiki/File:Valeriy_Mezhlauk_and_Kliment_Voroshilov_in_Tsaritsyn_(1918).jpg) |
 | `battle-perekop-v1.webp` | photo | 알 수 없음 | 1920 | Public domain | [Commons](https://commons.wikimedia.org/wiki/File:%D0%A0%D1%83%D0%B8%D0%BD%D1%8B_%D0%9F%D0%B5%D1%80%D0%BA%D0%BE%D0%BF%D0%B0.jpg) |

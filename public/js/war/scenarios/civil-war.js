@@ -1773,6 +1773,7 @@
         'battle-kazan': { w: 600, h: 740, caption: '트로츠키의 장갑열차', credit: ['사진가 미상', C("Leon_Trotsky's_Armored_Train.jpg")] },
         'battle-tsaritsyn': { w: 892, h: 640, sm: true, caption: '차리친의 제10군 지휘관들, 1918년. 맨 왼쪽이 보로실로프', credit: ['사진가 미상', C('Valeriy_Mezhlauk_and_Kliment_Voroshilov_in_Tsaritsyn_(1918).jpg')] },
         'battle-ufa': { w: 1182, h: 626, sm: true, caption: '우파를 되찾은 뒤 지휘관들과 함께한 차파예프, 1919년 6월', credit: ['사진가 미상', C('После_взятия_Уфы.jpg')] },
+        'battle-yegorlyk': { w: 800, h: 579, caption: '미트로판 그레코프, 「예고를릭스카야 전투」, 1928–1929년', credit: ['미트로판 그레코프', C('Mitrophan_Grekov_10.jpg')] },
         'battle-warsaw': { w: 1027, h: 780, sm: true, caption: '제1기병군의 기병들', credit: ['사진가 미상', C('1st_Cavalry_Army.jpg')] },
         'battle-perekop': { w: 708, h: 471, caption: '폐허가 된 페레코프 시가, 1920년', credit: ['사진가 미상', C('Руины_Перкопа.jpg')] },
         requisition: { w: 1280, h: 923, sm: true, caption: '이반 블라디미로프, 「프스코프 근교의 식량 징발」, 1922년', credit: ['이반 블라디미로프', C('Ivan_Vladimirov_requisitioning.jpg!HD.jpg')] },
@@ -2350,8 +2351,127 @@
     };
     texts.tollNote = '{front}: {name}. 식량 {n}.';
 
+    // ── Edition 7: Yegorlykskaya, 25 February – 2 March 1920 ──
+    // The season of the counter-offensive had no battle. The 1st Cavalry
+    // Army meets Pavlov's Don cavalry in the open on a frosty morning (the
+    // 25th, south of Sredny Yegorlyk), the thaw comes that evening, and on
+    // 1 March the army with Velikanov's 20th Rifle Division storms the
+    // stanitsa the Whites called the 「Yegorlyk fortress」, its armoured
+    // trains on the Bataysk–Salsk line. Sources and confidence:
+    // scripts/content/war-oob/yegorlyk.md (Budyonny's 「Пройденный путь」 I
+    // ch. 14, Kakurin–Vatsetis ch. 12, Denikin's 「Очерки」 V ch. 29, the
+    // Russian Wikipedia articles). Rows run north (Mechetinskaya, the
+    // railway) to south (the road to Belaya Glina). Terrain: . the snowed
+    // steppe (mud from the thaw), b a hollow (balka), E the stanitsa, A
+    // Ataman station, S Sredny Yegorlyk, I the Ilovaysky farms.
+    battles.yegorlyk = {
+        id: 'yegorlyk', sides: SIDES, ground: 'steppe', front: 'south', final: false, when: { edition: ['>=', 7] },
+        scene: { picture: 'battle-yegorlyk' },
+        title: '예고를릭스카야 전투', date: '1920년 2월 25일–3월 2일',
+        settle: '예고를릭스카야로 →', board: '예고를릭스카야 전장', weatherCalm: '언 땅',
+        weather: [{ from: 3, name: '해빙', note: '들판이 진창: 이동 2', tiles: { '.': 'm' } }],
+        strikeNote: '',
+        pushNote: '파블로프의 돈 기병. 벨라야글리나 길로 내려온다. 붉은 부대 곁에서는 멈춰 싸운다.',
+        huntNote: '가장 외떨어진 붉은 부대(같으면 가까운 쪽)를 찾아가 친다. 붉은 부대 곁에서는 멈춘다.',
+        legend: [['snow', '눈 덮인 초원 (3턴부터 진창: 이동 2)'], ['ravine', '골짜기(발카) (방어 +1, 이동 2)'], ['city', '예고를릭스카야 (방어 +3, 포격으로 깎임)'], ['town', '역·마을 (방어 +1)']],
+        reward: { quick: 6, quickBy: 3, lostBy: -6 },
+        map: [
+            '............',
+            '.....A......',
+            '...EE.......',
+            'I..EE.......',
+            '............',
+            '.b......b...',
+            '.b..b....b..',
+            '....b..S....',
+            '......b.....',
+            '............',
+            '............',
+        ],
+        voices: [
+            { when: 'start', unit: ['r4c', 'r6c'], who: ['세묜 부됸니', 'semyon-budyonny'], text: '파블로프가 기병을 다 모아 벨라야글리나로 온다. 들판에서 만나 친다.' },
+            { when: 'start', unit: ['w4d', 'w2d'], by: 'denikin', as: '파블로프 장군', text: '여기서는 버텨야 한다.', src: ['포로가 된 백군 참모의 말, 부됸니 『지나온 길』 1권 14장', 'https://militera.lib.ru/memo/russian/budenny_sm/1_14.html'] },
+            { when: 'start', unit: 'r6c', who: ['세묜 티모셴코', 'timoshenko'], text: '사단은 골짜기에 숨는다. 놈들이 정찰도 없이 대열로 걸어온다.' },
+            { when: 'weather', unit: ['r20', 'r50', 'rha'], face: 'red-soldier', text: '저녁에 남풍이 불더니 눈이 녹는다. 포와 수레가 바퀴까지 빠진다.' },
+            { when: 'turn:4', unit: ['wtk', 'wpl'], by: 'denikin', text: '「예고를릭 요새」는 내주지 않는다. 열차와 플라스툰이 지킨다.' },
+            { when: 'feat:tachanka', unit: 'r4c', who: ['오카 고로도비코프', 'oka-gorodovikov'], text: '들여보내라! 쏘지 말고 기다려라… 지금이다, 모든 기관총!' },
+            { when: 'arrive', unit: ['rgai', 'rbl'], who: ['가이크 브지시캰', 'hayk-bzhishkyan'], text: '캅카스 기병사단이 왔다. 아타만역 쪽을 친다.' },
+            { when: 'goal', unit: ['r20', 'r50', 'r4c', 'r6c', 'r11c', 'rgai'], face: 'red-soldier', text: '수레와 쟁기로 쌓은 바리케이드를 넘었다! 예고를릭스카야다!' },
+            { when: 'surrender', unit: ['r20', 'r50', 'r4c', 'r6c'], face: 'red-soldier', text: '카자크들이 말에서 내린다. 쏘지 마라, 이제 집으로 간다고 한다.' },
+        ],
+        goals: [{ at: [2, 3], name: '예고를릭스카야' }],
+        // The Bataysk–Salsk railway through Ataman station, Bataysk to the west, Tselina and Torgovaya to the east.
+        rails: [[1, 0], [1, 1], [1, 2], [1, 3], [1, 4], [1, 5], [1, 6], [1, 7], [1, 8], [1, 9], [1, 10], [1, 11]],
+        protect: { at: [10, 5], name: '벨라야글리나 길' },
+        towns: [['아타만역', 1, 5], ['스레드니예고를릭', 7, 7], ['일로바이스키', 3, 0]],
+        places: [['메체틴스카야 방면', 0, 4.6], ['바타이스크 방면', 1, 0.1], ['첼리나 방면', 1, 10.4], ['벨라야글리나 방면', 10, 3]],
+        supply: { player: [[10, 2], [10, 9]], enemy: [[0, 2], [1, 0], [0, 8]] },
+        turnLimit: 8,
+        lines: {},
+        sectors: {},
+        terrain: {
+            '.': { name: '눈 덮인 초원', cost: 1, def: 0, cls: 'snow' },
+            m: { name: '진창', cost: 2, def: 0, cls: 'mud' },
+            b: { name: '골짜기(발카)', cost: 2, def: 1, cls: 'ravine' },
+            E: { name: '예고를릭스카야', cost: 1, def: 3, fort: 'yegorlyk', cls: 'city' },
+            A: { name: '아타만역', cost: 1, def: 1, cls: 'town' },
+            S: { name: '스레드니예고를릭', cost: 1, def: 1, cls: 'town' },
+            I: { name: '일로바이스키', cost: 1, def: 1, cls: 'town' },
+        },
+        units: [
+            { id: 'r6c', tag: '6기병', side: 'red', name: '제6기병사단', sub: '티모셴코', kind: 'cav', at: [7, 1], hp: 10, atk: 5, def: 2, mv: 5, person: ['세묜 티모셴코', 'timoshenko'] },
+            { id: 'r4c', tag: '4기병', side: 'red', name: '제4기병사단', sub: '고로도비코프', kind: 'cav', at: [9, 4], hp: 10, atk: 5, def: 2, mv: 5, lead: true, person: ['오카 고로도비코프', 'oka-gorodovikov'],
+                feat: { id: 'tachanka', name: '타찬카의 덫', kind: 'ambush', plus: 3,
+                    text: '기관총 수레와 기마포가 숨어 기다린다. 적의 차례에 두 칸 안에 들어온 첫 적을 그 적이 치기 전에 먼저 친다(피해 +3). 걸릴 때까지 이어진다.',
+                    history: '3월 1일 장교 연대를 앞세운 백군 기병이 제19기병연대를 뚫고 들어오자, 고로도비코프는 장교 연대를 지나 보내고 뒤따르는 본대에 모든 기관총과 기마포병대를 가까이서 쏟았다. 2월 25일에도 그의 타찬카들은 전속력으로 측면에 나가 300–400미터에서 돈군단을 쏘았다.' } },
+            { id: 'rha', tag: '기마포', side: 'red', name: '기마포병대', sub: '제1기병군', kind: 'art', at: [9, 5], hp: 6, atk: 5, def: 1, mv: 3, range: 2 },
+            { id: 'r20', tag: '20', side: 'red', name: '제20소총사단', sub: '벨리카노프 집단', kind: 'inf', at: [8, 8], hp: 10, atk: 4, def: 3, mv: 3 },
+            { id: 'r11c', tag: '11기병', side: 'red', name: '제11기병사단', sub: '제1기병군', kind: 'cav', at: [8, 10], hp: 9, atk: 5, def: 2, mv: 5, card: 'cavalry' },
+            { id: 'r50', tag: '50', side: 'red', name: '제50소총사단', sub: '코브튜흐', kind: 'inf', at: [10, 8], hp: 9, atk: 4, def: 3, mv: 3, need: 3 },
+            { id: 'rgai', tag: '1캅카스', side: 'red', name: '제1캅카스기병사단', sub: '가이', kind: 'cav', at: [3, 8], hp: 8, atk: 5, def: 2, mv: 5, arrive: 4, person: ['가이크 브지시캰', 'hayk-bzhishkyan'],
+                feat: { id: 'gai-again', name: '쉬지 않는 가이', kind: 'again',
+                    text: '행동을 마친 뒤에 쓴다. 사단이 이번 턴에 다시 행동한다.',
+                    history: '2월 17일 파블로프의 기병에게 밀려났던 가이의 제1캅카스기병사단은 3월 1일 저녁 블리노프 사단과 함께 예고를릭스카야에 닿아, 제20소총사단과 아타만역과 스타니차의 북동쪽 끝을 빼앗았다.' } },
+            { id: 'rbl', tag: '블리노프', side: 'red', name: '제2스타브로폴기병사단', sub: '블리노프 사단', kind: 'cav', at: [4, 9], hp: 8, atk: 4, def: 2, mv: 5, arrive: 4, need: 3 },
+            { id: 'r34', tag: '34', side: 'red', name: '제34소총사단', sub: '벨라야글리나 엄호', kind: 'inf', at: [10, 5], hp: 8, atk: 3, def: 3, mv: 3 },
+            { id: 'w4d', tag: '4돈', look: 'cossack', side: 'white', name: '제4돈군단', sub: '파블로프 기병 집단', kind: 'cav', at: [4, 2], hp: 9, atk: 5, def: 2, mv: 4, role: 'push' },
+            { id: 'w2d', tag: '2돈', look: 'cossack', side: 'white', name: '제2돈군단', sub: '파블로프 기병 집단', kind: 'cav', at: [4, 7], hp: 9, atk: 5, def: 2, mv: 4, role: 'push' },
+            { id: 'wof', tag: '장교', look: 'officer', side: 'white', name: '장교 기병여단', sub: '의용군', kind: 'cav', at: [3, 5], hp: 8, atk: 6, def: 2, mv: 5, role: 'hunt' },
+            { id: 'wpl', tag: '플라스툰', look: 'cossack', side: 'white', name: '플라스툰 대대', sub: '스타니차 수비', kind: 'inf', at: [2, 3], hp: 9, atk: 3, def: 3, mv: 2, role: 'hold' },
+            { id: 'wtr1', tag: '열차', side: 'white', name: '장갑열차', sub: '로스토프에서', kind: 'art', rail: true, at: [1, 2], hp: 7, atk: 4, def: 3, mv: 2, railMv: 4, range: 2, role: 'hold' },
+            { id: 'wtr2', tag: '열차', side: 'white', name: '장갑열차', sub: '로스토프에서', kind: 'art', rail: true, at: [1, 6], hp: 7, atk: 4, def: 3, mv: 2, railMv: 4, range: 2, role: 'hold' },
+            { id: 'wkt', tag: '의용군', look: 'officer', side: 'white', name: '쿠테포프 군단 보병', sub: '스타니차 수비', kind: 'inf', at: [2, 4], hp: 9, atk: 4, def: 3, mv: 3, role: 'hold', rules: { 12: { role: 'field', reach: 1 } } },
+            { id: 'wtk', tag: '테레크', look: 'cossack', side: 'white', name: '테레크·쿠반 기병사단', sub: '증원', kind: 'cav', at: [5, 0], hp: 8, atk: 5, def: 2, mv: 4, role: 'hunt', arrive: 3 },
+        ],
+        summary: '예고를릭스카야에 서면 승리 · 8턴 · 3턴부터 해빙(들판 이동 2) · 벨라야글리나 길을 비우지 말 것',
+        brief: [
+            '2월 말, 파블로프 장군의 돈 기병 집단이 예고를릭스카야에서 남쪽으로 내려온다. 2월 중순 영하 25도의 눈보라 속에 마니치강 왼쪽 기슭의 빈 초원을 행군하고 물러나는 사이 거의 절반이 얼어 죽거나 동상으로 떨어져 나간 기병이다. 부됸니의 제1기병군과 벨리카노프의 소총사단들이 벨라야글리나에서 북쪽으로 올라간다. 스타니차 둘레에는 장갑열차와 플라스툰이 지키는 진지가 있다.',
+            '예고를릭스카야에 붉은 군대 부대를 세우면 이긴다. 8턴이 주어진다. 땅이 언 두 턴 동안 들판에서 돈 기병을 꺾는다. 3턴부터 눈이 녹아 들판이 진창이 된다. 6턴 안에 이기면 남부전선의 우리 힘 +3, 지면 −6.',
+        ],
+        orders: [
+            ['보상', '6턴 안에 이기면 남부전선의 우리 힘 +3. 지면 −6.'],
+            ['언 땅', '1–2턴은 기병이 들판을 달린다. 돈 기병은 벨라야글리나 길로 내려오다 붉은 부대 곁에서 멈춰 싸운다. 골짜기(방어 +1)에서 기다려 맞는다.'],
+            ['해빙', '3턴부터 들판이 진창(이동 2). 그 전에 스타니차 앞까지 다가간다.'],
+            ['요새', '예고를릭스카야(방어 +3)는 포격으로 깎인다. 장갑열차 둘이 철길에서 쏜다. 의용군 보병이 스타니차를 지킨다. 3턴에 서쪽에서 테레크·쿠반 기병이 온다. 4턴에 동쪽에서 가이의 기병이 온다.'],
+            ['패배', '벨라야글리나 길에 백군이 들어서면 진다. 제34소총사단이 그 길을 지킨다.'],
+        ],
+        history: '2월 25일 아침, 벨라야글리나 쪽으로 정찰도 없이 대열로 내려오던 돈 기병을 스레드니예고를릭 남쪽에서 제1기병군이 맞았다. 티모셴코의 제6기병사단은 골짜기에 숨었다가 포를 쏘고 돌격했고, 고로도비코프의 제4기병사단은 측면에서 포와 타찬카로 제2돈군단을 쳤다. 백군은 포 29문, 기관총 약 100정, 포로 천여 명을 남기고 물러났다. 그날 저녁 남풍이 불어 눈이 녹았다. 진지와 장갑열차가 지키는 예고를릭스카야를 기병만으로 친 사흘의 공격은 실패했다. 3월 1일 제20소총사단과 기병 사단들이 함께 쳤고, 고로도비코프는 뚫고 들어온 장교 연대 뒤의 본대를 기관총과 기마포로 가까이서 쓸었다. 밤 동안 수레와 쟁기로 쌓은 바리케이드를 넘는 시가전 끝에 스타니차가 떨어졌다. 내전에서 가장 큰 기병전이었다. 돈 기병은 다시 모이지 못했고, 3월 27일 데니킨군은 노보로시스크에서 배를 타고 크림으로 떠났다.',
+    };
+    turns.find(t => t.id === 'counter').battle = 'yegorlyk';
+    promo.battles.yegorlyk = { picture: 'battle-yegorlyk', terms: ['first-cavalry-army'],
+        pitch: '1920년 2월, 얼어붙은 초원에서 부됸니의 제1기병군이 파블로프의 돈 기병과 맞선다. 눈이 녹기 전에 들판에서 꺾고, 장갑열차가 지키는 「예고를릭 요새」를 친다.' };
+    Object.assign(portraits, {
+        'oka-gorodovikov': { side: 'red', cap: 'papakha', face: 'square', brows: 'heavy', moustache: 'great', dress: 'tunic' },
+        timoshenko: { side: 'red', cap: 'budenovka', face: 'long', dress: 'tunic' },
+    });
+    Object.assign(ui.characters, {
+        'oka-gorodovikov': '칼미크인 기병 사단장. 숨어서 기다렸다가 가까이서 쏟는다.',
+        timoshenko: '제6기병사단장. 골짜기에 숨었다가 먼저 친다.',
+    });
+
+
     const data = {
-        id: 'civil-war', title: '붉은 전선 1918–1920', saveVersion: 1, edition: 6, factions, troops, fronts, frontOrder, startLines, cards, turns, battles, epilogue,
+        id: 'civil-war', title: '붉은 전선 1918–1920', saveVersion: 1, edition: 7, factions, troops, fronts, frontOrder, startLines, cards, turns, battles, epilogue,
         map, ui, portraits, pictures, pictureDir: '/images/civil-war/', roles, glossary,
         commanders, commandersFrom: 5, leads, texts, economy, command, leaders, quality, mobilize, unrest, outcome, spoils, frontMoves, verdict, modifiers, extraThreats, scoring, rehearsal, promo,
     };

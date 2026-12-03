@@ -239,6 +239,8 @@ function send(s) {
             drive(trial, ROUTES.kazan, (name, ...args) => B.act(trial, name, ...args));
             if (trial.result !== 'won') playOut(s);
         }
+        // A board without a route (Yegorlykskaya, edition 7) is fought by the ordinary player.
+        if (s.phase === 'battle' && !ROUTES[s.battle.def.id]) playOut(s);
         if (s.phase === 'battle') drive(s.battle, ROUTES[s.battle.def.id], (name, ...args) => G.act(s, 'b:' + name, ...args));
     }
     return true;
