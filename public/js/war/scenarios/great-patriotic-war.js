@@ -2356,6 +2356,7 @@
     }
     Object.assign(portraits, { 'yevdokiya-bershanskaya': { side: 'red', cap: 'pilotka', face: 'square', dress: 'leather' } });
     Object.assign(portraits, { 'karl-pfeffer-wildenbruch': { side: 'axis', cap: 'peaked', glasses: 'round', face: 'square', dress: 'feldgrau' } });
+    Object.assign(portraits, { 'pavel-belov': { side: 'red', cap: 'papakha', face: 'square', moustache: true, dress: 'greatcoat' } });
     Object.assign(portraits, { 'mikhail-grigoryevich-yefremov': { side: 'red', cap: 'ushanka', face: 'long', dress: 'greatcoat' } });
     promo.battles.kuban = { picture: 'kursk', pitch: '1943년 봄, 쿠반의 좁은 하늘에 이천 대의 비행기가 몰린다. 포크리시킨의 「쿠반 계단」과 밤의 마녀들로 하늘을 되찾아 크림스카야로 간다.' };
 
@@ -2540,7 +2541,7 @@
             { id: 'v43', tag: '43군', side: 'red', name: '제43군 소총사단', sub: '골루베프, 통로의 남쪽 어깨', kind: 'inf', at: [6, 9], hp: 9, atk: 5, def: 3, mv: 3, look: 'ushanka' },
             { id: 'v110', tag: '110', side: 'red', name: '제110소총사단', sub: '제33군, 통로 어귀', kind: 'inf', at: [5, 10], hp: 9, atk: 5, def: 3, mv: 3, look: 'ushanka' },
             { id: 'vres', tag: '예비', side: 'red', name: '예비 소총사단', sub: '스타프카 예비', kind: 'inf', at: [5, 9], hp: 10, atk: 5, def: 3, mv: 3, card: 'reserve', look: 'ushanka' },
-            { id: 'v1g', tag: '1근위기병', side: 'red', name: '제1근위기병사단', sub: '바라노프, 벨로프 군단', kind: 'cav', at: [7, 3], hp: 8, atk: 5, def: 2, mv: 5, skirmish: true, flank: 2, look: 'ushanka',
+            { id: 'v1g', tag: '1근위기병', side: 'red', name: '제1근위기병사단', sub: '바라노프, 벨로프 군단', kind: 'cav', at: [7, 3], hp: 8, atk: 5, def: 2, mv: 5, skirmish: true, flank: 2, look: 'ushanka', person: ['파벨 벨로프', 'pavel-belov'],
                 feat: { id: 'across-the-highway', name: '후방 습격', kind: 'raid', mv: 3, flank: 3, text: '이번 턴 이동 +3, 적 곁에서도 발이 묶이지 않는다. 이번 턴에 곁에 같은 편이 없는 적을 치면 피해 +3. 움직이기 전에 쓴다.', history: '벨로프의 제1근위기병군단은 1월 26–29일 유흐노프 남서쪽에서 바르샤바 대로를 세 무리로 건넜다. 포병과 소총사단 둘은 대로 남쪽에 남았다. 군단은 다섯 달을 적 뒤에서 싸우고 6월에 빠져나왔다.' } },
             { id: 'v2g', tag: '2근위기병', side: 'red', name: '제2근위기병사단', sub: '오슬리콥스키, 벨로프 군단', kind: 'cav', at: [8, 4], hp: 8, atk: 5, def: 2, mv: 5, skirmish: true, flank: 2, look: 'ushanka' },
             { id: 'v8a', tag: '8공수', side: 'red', name: '제8공수여단', sub: '오누프리예프, 1월 27일 밤부터 낙하', kind: 'inf', at: [7, 1], hp: 5, atk: 4, def: 2, mv: 3, look: 'ushanka' },
