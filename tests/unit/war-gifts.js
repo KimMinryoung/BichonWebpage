@@ -129,6 +129,55 @@ for (const kind of ['stand', 'fanatic']) {
     assert.equal(B.act(g, 'sortie', 's', 'x'), false, 'once a battle');
 }
 
+// 「붉은 전선」's kinds. unshaken: thinned ranks strike whole. raider: harder against its arms. pounce: harder
+// against a unit on the ground beyond the ford. outflank: on its turn the unit appears behind the line, then acts.
+// A snipe may wait for a unit past a column.
+{
+    const b = board([unit('a', 'red', [0, 0], { hp: 30 }), unit('g', 'red', [1, 1], { kind: 'art', hp: 30 }),
+        unit('x', 'grey', [0, 1], gift('unshaken')), unit('y', 'grey', [1, 2], gift('raider', { vs: ['art'], plus: 2 })),
+        unit('z', 'grey', [1, 0], gift('pounce', { rows: [0, 0], cols: [0, 3], plus: 3 }))]);
+    const [a, g, x, y, z] = ['a', 'g', 'x', 'y', 'z'].map(id => B.byId(b, id));
+    x.hp = 5;
+    assert.equal(B.hitParts(b, x, a).share, 1);
+    assert.equal(B.hitParts(b, y, g).gifted, 2);
+    assert.ok(!('gifted' in B.hitParts(b, y, a)));
+    assert.equal(B.hitParts(b, z, a).gifted, 3);
+    assert.ok(!('gifted' in B.hitParts(b, z, g)), 'the gun stands outside the ground');
+}
+{
+    const b = board([unit('a', 'red', [0, 0], { hp: 30 }), unit('x', 'grey', [3, 7], Object.assign({ role: 'hold' }, gift('outflank', { turn: 2, to: [0, 0] })))]);
+    assert.equal(B.giftsDue(b).length, 0);
+    B.act(b, 'end');
+    assert.deepEqual([B.byId(b, 'x').r, B.byId(b, 'x').c], [3, 7]);
+    assert.equal(B.giftsDue(b).length, 1, 'told the turn it comes');
+    B.act(b, 'end');
+    const x = B.byId(b, 'x');
+    assert.equal(Math.abs(x.r) + Math.abs(x.c), 1, 'beside the tile it made for, which was taken');
+    assert.ok(b.events.some(e => e.type === 'gift' && e.from) && b.events.some(e => e.type === 'attack' && e.from === 'x'), 'and it strikes from there');
+}
+{
+    const b = board([unit('a', 'red', [0, 0], { hp: 30 }), unit('x', 'grey', [0, 2], Object.assign({ kind: 'art', range: 2, role: 'hold' }, gift('snipe', { range: 3, from: 1, plus: 2 })))]);
+    assert.equal(B.giftsDue(b).length, 0, 'not yet past the column');
+    assert.ok(B.act(b, 'move', 'a', 1, 1));
+    assert.equal(B.giftsDue(b).length, 1);
+}
+{
+    const D = require('../../public/js/war/scenarios/civil-war.js');
+    const KINDS = ['outflank', 'raider', 'snipe', 'unshaken', 'twice', 'pounce'];
+    const seen = new Set();
+    for (const [id, def] of Object.entries(D.battles)) {
+        const b = B.start(def, {}, null);
+        for (const u of b.units.concat(b.pending).filter(x => x.gift)) {
+            seen.add(u.gift.kind);
+            assert.ok(KINDS.includes(u.gift.kind) && D.portraits[u.gift.who[1]] && u.gift.text && u.gift.history && u.side === b.sides.enemy, `${id} ${u.id}`);
+            if (u.gift.to) assert.ok(B.inside ? B.inside(b, ...u.gift.to) : def.map[u.gift.to[0]][u.gift.to[1]], `${id} ${u.id}: where it appears`);
+        }
+        const old = B.start(def, {}, null, { edition: 5 });
+        assert.ok(!old.units.concat(old.pending).some(u => u.gift), `${id}: edition 5 has none`);
+    }
+    assert.deepEqual([...seen].sort(), KINDS.slice().sort());
+}
+
 // 「조국 전선」: every gift and ace is of a kind the engine knows, names a man with a face, and an edition-7 board has none.
 {
     const D = require('../../public/js/war/scenarios/great-patriotic-war.js');

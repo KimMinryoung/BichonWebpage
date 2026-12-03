@@ -4032,7 +4032,7 @@
 
     // A named enemy's gift, or an ace's (battle.js 「Gifts and aces」): its
     // name, whose it is with his face, what it does, and where it comes from.
-    const GIFT_SOON = { twice: '이번 턴 두 번 행동', snipe: '먼저 쏜다' };
+    const GIFT_SOON = { twice: '이번 턴 두 번 행동', snipe: '먼저 쏜다', outflank: '돌아서 나타난다' };
     function giftInfo(g, note) {
         return el('div', { class: 'cw-gift' },
             el('p', { class: 'cw-gift-head' }, el('strong', {}, `◆ ${g.name}`), ' ', g.who ? person(g.who) : null),
@@ -4378,7 +4378,7 @@
             if (e.type === 'feat') return `결정적 한 수: ${name(e.id)}의 「${b.units.find(u => u.id === e.id).feat.name}」.`;
             if (e.type === 'driven') return `${josa(name(e.id), '이', '가')} 재행동한다 (병력 ${e.dmg} 희생).`;
             if (e.type === 'rally') return `${name(e.id)}: 흩어진 병사들이 돌아왔다. 병력 +${e.heal}`;
-            if (e.type === 'gift') return `◆ ${name(e.id)}의 「${b.units.find(u => u.id === e.id).gift.name}」${e.to ? `: ${josa(name(e.to), '을', '를')} 먼저 쏜다` : ': 한 번 더 움직인다'}.`;
+            if (e.type === 'gift') return `◆ ${name(e.id)}의 「${b.units.find(u => u.id === e.id).gift.name}」${e.to ? `: ${josa(name(e.to), '을', '를')} 먼저 쏜다` : e.from ? ': 돌아서 나타났다' : ': 한 번 더 움직인다'}.`;
             if (e.type === 'fallback') return `${josa(name(e.id), '이', '가')} 싸우며 한 칸 물러났다.`;
             if (e.type === 'ace') { const w = (b.wings || []).find(x => x.id === e.wing); return `◆ ${w.ace.who[0]}: 「${w.ace.name}」.`; }
             if (e.type === 'ambush') return `매복: ${josa(name(e.id), '이', '가')} 다가온 ${josa(name(e.to), '을', '를')} 먼저 쳤다.`;

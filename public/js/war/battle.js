@@ -512,8 +512,13 @@
     //   fortress    every blow on it is `cut` lighter
     //   mutual      each of `units` beside another of them defends `def` better
     //   fallback    struck and still standing, it steps back toward `to` (once a turn)
+    //   unshaken    thinned ranks strike as whole ones
+    //   raider      `plus` harder against the arms of `vs`
+    //   pounce      `plus` harder against a unit standing within `rows` and `cols` (the ground beyond a ford)
+    //   outflank    on `turn` it appears at `to` (the nearest free tile to it), then acts
     //   twice       on `turns` it acts twice
-    //   snipe       once: a player unit of `vs` within `range` is struck with no answer, `plus` harder
+    //   snipe       once: a player unit of `vs` (any arm without it) within `range`, and east of
+    //               column `from` if given, is struck with no answer, `plus` harder
     //   pick (raid) beside its listed targets the bombs fall on the weakest other unit of the player's
     //   hunter (fighter wing)  its first cover brings bombers down: the raids of the `turns` turns after it are `cut` lighter
     //   nine (fighter wing)    its first cover costs no plane and ends the enemy's raids
@@ -539,12 +544,25 @@
         return weakest ? due.concat(weakest) : due;
     }
     const raidDmg = (b, raid) => Math.max(0, raid.dmg - (raid.against !== 'enemy' && b.raidCut && b.turn <= b.raidCut.until ? b.raidCut.by : 0));
+    // What an attacker's gift adds to its blow on a unit (raider, pounce).
+    function giftPlus(a, d) {
+        if (giftOf(a, 'raider') && a.gift.vs.includes(d.kind)) return a.gift.plus;
+        if (giftOf(a, 'pounce') && within(a.gift.rows, d.r) && within(a.gift.cols, d.c)) return a.gift.plus;
+        return 0;
+    }
+    // The free tile nearest (r, c) a unit can stand on.
+    function freeBy(b, u, r, c) {
+        const all = [];
+        for (let rr = 0; rr < b.def.map.length; rr++) for (let cc = 0; cc < b.def.map[0].length; cc++) if (!unitAt(b, rr, cc) && Number.isFinite(enterCost(b, u, rr, cc))) all.push({ r: rr, c: cc });
+        return all.sort((x, y) => (Math.abs(x.r - r) + Math.abs(x.c - c)) - (Math.abs(y.r - r) + Math.abs(y.c - c)) || x.r - y.r || x.c - y.c)[0] || null;
+    }
     // The enemy's gifts that will work in the enemy turn now coming: [{ unit, gift }].
     function giftsDue(b) {
         return alive(b).filter(u => isEnemy(b, u) && u.gift).filter(u => (giftOf(u, 'twice') && u.gift.turns.includes(b.turn))
+            || (giftOf(u, 'outflank') && u.gift.turn === b.turn)
             || (giftOf(u, 'snipe') && !usedGift(b, u.gift.id) && Boolean(snipePrey(b, u)))).map(u => ({ unit: u, gift: u.gift }));
     }
-    const snipePrey = (b, u) => alive(b).filter(o => isPlayer(b, o) && u.gift.vs.includes(o.kind) && dist(o, u) <= u.gift.range).sort((x, y) => dist(x, u) - dist(y, u) || y.hp - x.hp)[0] || null;
+    const snipePrey = (b, u) => alive(b).filter(o => isPlayer(b, o) && (!u.gift.vs || u.gift.vs.includes(o.kind)) && dist(o, u) <= u.gift.range && !(o.c < u.gift.from)).sort((x, y) => dist(x, u) - dist(y, u) || y.hp - x.hp)[0] || null;
 
     // mod, a feat's blow: plus damage, noGround (the fortification
     // ignored), noCounter. A flanker strikes a unit standing alone harder;
@@ -558,7 +576,7 @@
     // what his ground adds or takes (ground, 0 when a feat ignores it) and
     // what a pocket takes from him (bare); total is the damage.
     function hitParts(b, a, d, mod) {
-        const share = giftOf(a, 'fanatic') ? 1 : 0.6 + 0.4 * a.hp / a.maxHp, weak = cutOff(b, a) ? cutRule(b).weak : 1;
+        const share = giftOf(a, 'fanatic') || giftOf(a, 'unshaken') ? 1 : 0.6 + 0.4 * a.hp / a.maxHp, weak = cutOff(b, a) ? cutRule(b).weak : 1;
         // Weather that numbs one side (a span's numb: { side, atk }): its blows are that much lighter.
         const w = weatherOf(b);
         const numb = w && w.numb && w.numb.side === a.side ? w.numb.atk : 0;
@@ -576,10 +594,11 @@
         const pierce = mod && mod.halfDef ? Math.floor(d.def / 2) : 0;
         // A gift of the defender's (shieldOf): the key only where one works.
         const shield = d.gift || b.units.some(o => o.gift && o.gift.kind === 'mutual') ? shieldOf(b, d) : 0;
-        return Object.assign(shield ? { shield } : {}, {
+        const gifted = a.gift ? giftPlus(a, d) : 0;
+        return Object.assign(shield ? { shield } : {}, gifted ? { gifted } : {}, {
             atk: a.atk, share, weak, numb, power, ring, flank, order, arms, plus, twin, pierce,
             def: d.def, ground: guard - d.def + bare, bare,
-            total: Math.max(1, Math.round(power + ring - guard + flank + order + arms + plus + twin + pierce - shield)),
+            total: Math.max(1, Math.round(power + ring - guard + flank + order + arms + plus + twin + pierce - shield + gifted)),
         });
     }
     const hit = (b, a, d, mod) => hitParts(b, a, d, mod).total;
@@ -1378,6 +1397,12 @@
                 b.events.push({ type: 'gift', id: u.id, gift: u.gift.id, to: t.id });
                 strike(b, u, t, { id: u.gift.id, plus: u.gift.plus || 0, noCounter: true });
                 continue;
+            }
+            // A flanking march's gift: on its turn the unit appears behind the line, then acts.
+            if (giftOf(u, 'outflank') && u.gift.turn === b.turn && !usedGift(b, u.gift.id)) {
+                const t = freeBy(b, u, u.gift.to[0], u.gift.to[1]);
+                useGift(b, u.gift.id);
+                if (t) { b.events.push({ type: 'gift', id: u.id, gift: u.gift.id, from: [u.r, u.c], r: t.r, c: t.c }); u.r = t.r; u.c = t.c; }
             }
             // (A battle group's gift: on its turns the unit acts twice.)
             const times = giftOf(u, 'twice') && u.gift.turns.includes(b.turn) ? 2 : 1;

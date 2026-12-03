@@ -2276,6 +2276,49 @@
     }
     for (const [battle, lines] of Object.entries(OWN_VOICES)) battles[battle].voices.push(...lines);
 
+    // Edition 6: the Whites' and the Poles' named men (battle.js 「Gifts and
+    // aces」): each a man who was at that battle, doing that. No chance in
+    // it: a gift works always, or on its stated turn, or once when its
+    // condition holds.
+    const KAPPEL = ['블라디미르 카펠', 'vladimir-kappel'], KUTEPOV = ['알렉산드르 쿠테포프', 'alexander-kutepov'];
+    const OFFICERS = { id: 'officers', name: '장교 연대', kind: 'unshaken', who: KUTEPOV,
+        text: '병력이 줄어도 공격력이 줄지 않는다.',
+        history: '쿠테포프의 제1군단은 코르닐로프·마르코프·드로즈돕스키 연대로 이루어졌고, 병사 자리까지 장교가 채웠다. 대열이 반으로 줄어도 흩어지지 않고 걸어 들어왔다.' };
+    const GIFTS = {
+        simbirsk: { wkp: { gift: { id: 'kappel-march', name: '카펠의 우회', kind: 'outflank', turn: 3, to: [1, 5], who: KAPPEL,
+            text: '3턴에 북쪽으로 돌아 싸움터 한가운데에 나타난 뒤 행동한다.',
+            history: '카펠은 정면을 피해 먼 길을 돌아 옆과 뒤에서 치는 것으로 이름났다. 7월에는 150킬로미터를 돌아 심비르스크를 빼앗았다.' } } },
+        kazan: { wkp: { gift: { id: 'sviyazhsk-raid', name: '스비야시스크 습격', kind: 'outflank', turn: 2, to: [7, 0], who: KAPPEL,
+            text: '2턴에 붉은 군대의 뒤쪽에 나타난 뒤 행동한다.',
+            history: '8월 28일 카펠의 부대는 밤길로 붉은 제5군 뒤를 돌아 스비야시스크 역 앞까지 왔다. 트로츠키의 열차에서 사무원과 요리사까지 총을 들고 막았다.' } } },
+        tsaritsyn: { wmm: { gift: { id: 'mamontov', name: '마몬토프의 습격', kind: 'raider', vs: ['art'], plus: 2, who: ['콘스탄틴 마몬토프', 'konstantin-mamontov'],
+            text: '포병(포·장갑열차·소함대)을 칠 때 피해 +2.',
+            history: '마몬토프의 돈 카자크 기병은 보병의 정면을 피해 포대와 철도, 창고를 골라 쳤다. 차리친 포위 때 그의 기병이 도시 북쪽과 남쪽의 철도를 끊었다.' } } },
+        ufa: { wbat: { gift: { id: 'ufa-guns', name: '겨눠 둔 포', kind: 'snipe', range: 3, from: 5, plus: 2, who: ['세르게이 보이체홉스키', 'sergei-voitsekhovsky'],
+            text: '전투에 한 번: 강을 건넌 붉은 부대가 세 칸 안에 들어오면 먼저 쏜다(피해 +2). 그 턴에는 다른 행동을 하지 않는다.',
+            history: '보이체홉스키의 제2우파군단은 벨라야강 동쪽 기슭에 포를 미리 겨눠 두었고, 비행기가 도하 지점을 찾아 알렸다. 6월 8일 크라스니야르의 도하장에서 차파예프가 비행기의 기관총에 머리를 다쳤다.' } } },
+        orel: { wo1: { gift: OFFICERS }, wo2: { gift: OFFICERS }, wo3: { gift: OFFICERS }, wok: { gift: OFFICERS } },
+        warsaw: { w5: { person: ['브와디스와프 시코르스키', 'wladyslaw-sikorski'], gift: { id: 'wkra', name: '브크라강의 반격', kind: 'twice', turns: [3], who: ['브와디스와프 시코르스키', 'wladyslaw-sikorski'],
+            text: '3턴에 두 번 행동한다.',
+            history: '8월 14일 시코르스키의 제5군은 수가 더 많은 붉은 제15군과 제3군을 브크라강에서 먼저 쳤다. 이틀 뒤 남쪽에서 피우수트스키의 타격 집단이 움직였다.' } } },
+        perekop: { w4: { gift: { id: 'barbovich', name: '바르보비치의 역습', kind: 'pounce', rows: [5, 7], cols: [4, 9], plus: 3, who: ['이반 바르보비치', 'ivan-barbovich'],
+            text: '시바시를 건너 리톱스키 반도에 선 붉은 부대를 칠 때 피해 +3.',
+            history: '11월 8일 새벽 시바시를 걸어서 건넌 붉은 부대를 바다로 되밀려고 브란겔은 바르보비치의 기병군단을 리톱스키 반도에 던졌다. 11일 유슌 앞에서 그의 기병은 제2기병군과 마흐노 부대의 타찬카에 막혔다.' } } },
+    };
+    for (const [battle, units] of Object.entries(GIFTS)) {
+        for (const [id, change] of Object.entries(units)) {
+            const u = battles[battle].units.find(x => x.id === id);
+            u.editions = Object.assign({}, u.editions, { 6: Object.assign({}, u.editions && u.editions[6], change) });
+        }
+    }
+    Object.assign(portraits, {
+        'sergei-voitsekhovsky': { side: 'white', cap: 'peaked', moustache: true, face: 'long', dress: 'epaulets' },
+        'wladyslaw-sikorski': { side: 'national', cap: 'maciejowka', moustache: true, face: 'square', dress: 'epaulets' },
+    });
+    Object.assign(ui.characters, {
+        'wladyslaw-sikorski': '폴란드 제5군 사령관. 수가 모자라도 먼저 친다.',
+    });
+
     // The enemy's commanders (edition 5): on a front a threat names as his
     // (`lead`), his rule stands in for his army's trait. Each works another
     // way (engine.js leadOf).
@@ -2308,7 +2351,7 @@
     texts.tollNote = '{front}: {name}. 식량 {n}.';
 
     const data = {
-        id: 'civil-war', title: '붉은 전선 1918–1920', saveVersion: 1, edition: 5, factions, troops, fronts, frontOrder, startLines, cards, turns, battles, epilogue,
+        id: 'civil-war', title: '붉은 전선 1918–1920', saveVersion: 1, edition: 6, factions, troops, fronts, frontOrder, startLines, cards, turns, battles, epilogue,
         map, ui, portraits, pictures, pictureDir: '/images/civil-war/', roles, glossary,
         commanders, commandersFrom: 5, leads, texts, economy, command, leaders, quality, mobilize, unrest, outcome, spoils, frontMoves, verdict, modifiers, extraThreats, scoring, rehearsal, promo,
     };

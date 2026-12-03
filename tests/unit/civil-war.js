@@ -232,13 +232,21 @@ function send(s) {
         if (orders && orders.every(order => B.act(trial, ...order)) && trial.result === 'won') {
             for (const order of orders) G.act(s, 'b:' + order[0], ...order.slice(1));
         } else if (orders) playOut(s);
+        // Kazan's route was written before Kappel rode round to Sviyazhsk
+        // (edition 6): where it no longer takes the Kremlin, the ordinary player fights it.
+        if (s.phase === 'battle' && s.battle.def.id === 'kazan') {
+            const trial = Balance.clone(s.battle);
+            drive(trial, ROUTES.kazan, (name, ...args) => B.act(trial, name, ...args));
+            if (trial.result !== 'won') playOut(s);
+        }
         if (s.phase === 'battle') drive(s.battle, ROUTES[s.battle.def.id], (name, ...args) => G.act(s, 'b:' + name, ...args));
     }
     return true;
 }
 
 function campaign(pick, options, answer = inc => inc.history, rules) {
-    const s = G.start(rules);
+    // (A war under an older generation is a save from then: its boards are an older edition's too.)
+    const s = rules ? G.start(rules, 4) : G.start();
     const traitsMet = s.traitsMet = [];  // the attackers' traits in force when each season was sent
     while (s.phase === 'plan') {
         assert.ok(G.act(s, 'choose', pick(G.turnData(s))));
