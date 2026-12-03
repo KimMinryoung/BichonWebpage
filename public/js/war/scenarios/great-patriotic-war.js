@@ -2283,6 +2283,80 @@
         'wilhelm-mohnke': '친위대 소장. 관청가의 마지막 전투단을 맡았다.',
     });
 
+    // Edition 9: the air battle over the Kuban (April–June 1943), fought
+    // before Kursk in the same season (the turn's `prelude`, engine.js): the
+    // 56th Army goes for Krymskaya under the heaviest sky of the war so far,
+    // and who holds the air decides whether it gets there. Pokryshkin's
+    // regiment and the night bombers of the 46th Guards are its aces. A win
+    // (`wins`) sends a second attack wing to Kursk.
+    battles.kuban = {
+        id: 'kuban', sides: SIDES, ground: 'summer', front: 'caucasus', final: false, prisoners: true, when: { edition: ['>=', 9] }, wins: 'kubanWon',
+        scene: { picture: 'kursk' }, title: '쿠반 공중전: 크림스카야', date: '1943년 4월 29일–5월 5일', settle: '쿠반으로 →', board: '크림스카야와 「푸른 선」', enemyName: '독일군',
+        legend: [['steppe', '쿠반 평야'], ['marsh', '갈대 늪 (이동 2)'], ['hill', '언덕 (방어 +1)'], ['trench', '「푸른 선」의 참호 (방어 +2, 이동 2, 포격으로 깎임)'], ['town', '크림스카야 (방어 +1)']],
+        map: ['..t.t.m..', '.Kt.t....', '.Kt.th...', '..t.t....', '..tht....', '..t.t.m..', '.........'],
+        terrain: {
+            '.': { name: '평야', cost: 1, def: 0, cls: 'steppe' }, m: { name: '갈대 늪', cost: 2, def: 0, cls: 'marsh' }, h: { name: '언덕', cost: 1, def: 1, cls: 'hill' },
+            t: { name: '「푸른 선」', cost: 2, def: 2, fort: 'belt', cls: 'trench' }, K: { name: '크림스카야', cost: 1, def: 1, cls: 'town' },
+        },
+        goals: [{ at: [1, 1], name: '크림스카야 역' }], towns: [['크림스카야', 1, 1]], places: [['← 노보로시스크', 6, 0.6], ['크라스노다르 →', 3, 8.4]], areas: [],
+        turnLimit: 6, lines: {}, sectors: {}, supply: { player: [[2, 8], [3, 8], [4, 8]], enemy: [[1, 0], [2, 0], [3, 0]] },
+        sky: 2, skyWing: { name: '제52전투비행단', tag: '전투기', sub: 'Bf 109', hp: 4 },
+        air: { turns: [1, 2, 3, 4, 5, 6], units: ['q55', 'q383', 'q61', 'qtk'], dmg: 3, name: '급강하 폭격기', tag: '폭격기', sub: '제1항공군단, Ju 87' },
+        wings: [
+            { id: 'w16g', tag: '전투기', name: '제16근위전투비행연대', sub: '제4항공군, 에어라코브라', kind: 'fighter', hp: 4, ace: { id: 'kuban-stairs', name: '쿠반 계단', kind: 'stairs', who: ['알렉산드르 포크리시킨', 'alexander-pokryshkin'],
+                text: '이 비행대가 엄호를 띄우면 적 전투기가 기체를 둘 잃는다(보통은 하나). 적 전투기가 바닥나면 하늘이 열린다.',
+                history: '포크리시킨은 쿠반에서 편대를 높이가 다른 여러 층으로 쌓아 위층이 아래층을 덮게 했다. 「높이·속도·기동·사격」이라는 그의 공식이 여기서 나왔고, 그는 이 봄에 스무 대 넘게 떨어뜨렸다.' } },
+            { id: 'w230', tag: '습격기', name: '제230습격항공사단', sub: '제4항공군, Il-2', kind: 'strike', hp: 4, atk: 4 },
+            { id: 'w46', tag: '야간폭격', name: '제46근위야간폭격연대', sub: '베르샨스카야, Po-2', kind: 'strike', hp: 5, atk: 3, ace: { id: 'night-witches', name: '밤의 마녀들', kind: 'night', who: ['예브도키야 베르샨스카야', 'yevdokiya-bershanskaya'],
+                text: '밤에 뜬다: 적 전투기가 하늘을 쥐고 있어도 피해가 줄지 않고 기체를 더 잃지 않는다.',
+                history: '여성만으로 이루어진 이 연대는 나무와 천으로 만든 Po-2 복엽기로 밤마다 「푸른 선」을 폭격했다. 엔진을 끄고 활공해 들어왔기 때문에 독일군은 이들을 「밤의 마녀」라 불렀다. 1943년 봄 쿠반에서 근위 칭호를 받았다.' } },
+        ],
+        units: [
+            { id: 'q55', tag: '55근위', side: 'red', name: '제55근위소총사단', sub: '제56군', kind: 'inf', at: [1, 6], hp: 10, atk: 5, def: 3, mv: 3, lead: true, look: 'helmet' },
+            { id: 'q383', tag: '383소총', side: 'red', name: '제383소총사단', sub: '제56군, 돈바스 광부 사단', kind: 'inf', at: [2, 6], hp: 10, atk: 5, def: 2, mv: 3, look: 'helmet' },
+            { id: 'q61', tag: '61소총', side: 'red', name: '제61소총사단', sub: '제56군', kind: 'inf', at: [3, 6], hp: 9, atk: 5, def: 2, mv: 3, look: 'helmet' },
+            { id: 'q2g', tag: '2근위', side: 'red', name: '제2근위소총사단', sub: '제56군', kind: 'inf', at: [4, 7], hp: 10, atk: 5, def: 3, mv: 3, look: 'helmet' },
+            { id: 'qtk', tag: '전차', side: 'red', name: '전차 여단', sub: '제56군의 전차', kind: 'tank', at: [3, 7], hp: 9, atk: 6, def: 3, mv: 4 },
+            { id: 'qart', tag: '포병', side: 'red', name: '제56군 포병', sub: '그레치코', kind: 'art', at: [2, 8], hp: 7, atk: 5, def: 1, mv: 2, range: 3 },
+            { id: 'j101', tag: '101엽병', side: 'axis', name: '제101엽병사단', sub: '제44군단, 크림스카야 앞', kind: 'inf', at: [1, 2], hp: 10, atk: 5, def: 3, mv: 3, role: 'field', reach: 1 },
+            { id: 'j97a', tag: '97엽병', side: 'axis', name: '제97엽병사단', sub: '제44군단', kind: 'inf', at: [2, 2], hp: 10, atk: 5, def: 3, mv: 3, role: 'field', reach: 1 },
+            { id: 'j97b', tag: '97엽병', side: 'axis', name: '제97엽병사단', sub: '제44군단, 남쪽', kind: 'inf', at: [3, 2], hp: 9, atk: 5, def: 3, mv: 3, role: 'field', reach: 1 },
+            { id: 'jro', tag: '루마니아', side: 'axis', name: '루마니아 제19보병사단', sub: '「푸른 선」 남쪽', kind: 'inf', at: [4, 2], hp: 8, atk: 4, def: 2, mv: 3, role: 'field', reach: 1 },
+            { id: 'jgar', tag: '수비대', side: 'axis', name: '크림스카야 수비대', sub: '역과 통조림 공장', kind: 'inf', at: [1, 1], hp: 13, atk: 5, def: 4, mv: 2, role: 'hold' },
+            { id: 'j9a', tag: '9보병', side: 'axis', name: '제9보병사단', sub: '제44군단, 앞 참호', kind: 'inf', at: [1, 4], hp: 10, atk: 5, def: 3, mv: 3, role: 'field', reach: 1 },
+            { id: 'j9b', tag: '9보병', side: 'axis', name: '제9보병사단', sub: '제44군단, 앞 참호', kind: 'inf', at: [3, 4], hp: 10, atk: 5, def: 3, mv: 3, role: 'field', reach: 1 },
+            { id: 'jart', tag: '포대', side: 'axis', name: '제17군 포대', sub: '크림스카야 뒤', kind: 'art', at: [2, 1], hp: 6, atk: 5, def: 1, mv: 2, range: 3, role: 'hold' },
+            { id: 'jstg', tag: '돌격포', side: 'axis', name: '돌격포 대대', sub: '제17군 예비', kind: 'tank', at: [2, 0], hp: 10, atk: 6, def: 3, mv: 3, role: 'field', reach: 3, wake: 2 },
+        ],
+        voices: [
+            { when: 'start', unit: ['q55'], who: ['알렉산드르 포크리시킨', 'alexander-pokryshkin'], text: '높이, 속도, 기동, 사격. 위에서 내려꽂고 다시 올라간다. 아래층은 위층이 지킨다.' },
+        ],
+        summary: '크림스카야 역에 서면 승리 · 6턴 · 하늘을 누가 쥐느냐가 땅을 정한다',
+        brief: [
+            '쿠반의 독일 제17군이 「푸른 선」 뒤에 버틴다. 제56군이 크림스카야 역을 노린다. 양쪽이 비행기를 이 좁은 하늘에 몰아넣었다.',
+            '6턴 안에 크림스카야 역에 서면 이긴다. 이기면 하늘을 되찾은 습격기 한 비행대가 쿠르스크에 더 온다. 져도 잃는 것은 없다.',
+        ],
+        orders: [
+            ['보상', '이기면 쿠르스크 전투에 습격기 비행대가 하나 더 온다.'],
+            ['하늘', ['독일 급강하 폭격기가 1–6턴 끝마다 앞선 부대 넷을 친다(피해 3). 전투기가 그 턴을 맡으면 쫓아낸다.', '독일 전투기 아래에서 습격기는 피해 −2에 기체를 2 더 잃는다. 엄호를 띄우거나 적 전투기를 바닥내야 한다.']],
+            ['포크리시킨', '그의 연대가 엄호하면 적 전투기가 기체를 둘씩 잃는다. 두 번이면 하늘이 열린다.'],
+            ['밤의 마녀들', '야간폭격 연대는 적 전투기와 상관없이 뜬다. 피해는 작지만 매 턴 참호를 두드린다.'],
+        ],
+        history: '4월 29일 제56군이 크림스카야를 쳤고 5월 4일 역을 차지했다. 그 위에서는 4월 중순부터 6월 초까지 양쪽 합쳐 이천 대가 넘는 비행기가 폭 30킬로미터 남짓한 하늘에서 싸웠다. 소련 공군은 이 싸움에서 처음으로 독일 공군과 대등하게 맞섰고, 여기서 다듬은 편대 전술을 쿠르스크로 가져갔다. 「푸른 선」 자체는 9월에야 뚫렸다.',
+    };
+    turns.find(t => t.id === 'kursk').prelude = 'kuban';
+    {
+        // Kursk, the Kuban won: a second attack wing; and Kozhedub, who shot down his first there, with the attack wing he covered.
+        const def = battles.kursk;
+        const wings = fieldOf(def, 'wings').map(w => (w.id === 'w2s' ? Object.assign({}, w, { ace: { id: 'kozhedub-first', name: '코제두프의 첫 격추', kind: 'escort', plus: 1, who: ['이반 코제두프', 'ivan-kozhedub'],
+            text: '이 비행대의 폭격 피해 +1.',
+            history: '7월 6일 쿠르스크 남쪽 면, 제240전투비행연대의 신참 코제두프는 마흔 번째 출격에서 Ju 87 한 대를 떨어뜨렸다. 전쟁이 끝날 때 그의 격추는 예순둘이었다.' } }) : w))
+            .concat({ id: 'w4s', tag: '습격기', name: '쿠반에서 온 습격기', sub: '제4항공군에서, Il-2', kind: 'strike', hp: 2, atk: 4, flag: 'kubanWon' });
+        def.editions = Object.assign({}, def.editions, { 9: Object.assign({}, def.editions && def.editions[9], { wings }) });
+    }
+    Object.assign(portraits, { 'yevdokiya-bershanskaya': { side: 'red', cap: 'pilotka', face: 'square', dress: 'leather' } });
+    promo.battles.kuban = { picture: 'kursk', pitch: '1943년 봄, 쿠반의 좁은 하늘에 이천 대의 비행기가 몰린다. 포크리시킨의 「쿠반 계단」과 밤의 마녀들로 하늘을 되찾아 크림스카야로 간다.' };
+
     // The enemy's commanders (edition 7): on a front a threat names as his
     // (`lead`), his rule stands in for his army group's trait. Each works
     // another way (engine.js leadOf): none is 「~이 없으면 적의 힘 +2」.
@@ -2329,7 +2403,7 @@
     texts.tollNote = '{front}: {name}. 보급 {n}.';
 
     const data = {
-        id: 'great-patriotic-war', title: '조국 전선 1941–1945', saveVersion: 1, edition: 8, factions, troops, fronts, frontOrder, startLines, cards, turns, battles, epilogue,
+        id: 'great-patriotic-war', title: '조국 전선 1941–1945', saveVersion: 1, edition: 9, factions, troops, fronts, frontOrder, startLines, cards, turns, battles, epilogue,
         map, ui, portraits, pictures, pictureDir: '/images/great-patriotic-war/', roles, glossary,
         commanders, commandersFrom: 7, leads, texts, economy, command, leaders, quality, mobilize, unrest, outcome, spoils, frontMoves, verdict, modifiers, extraThreats, scoring, rehearsal, promo,
     };

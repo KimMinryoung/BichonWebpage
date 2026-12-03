@@ -522,6 +522,8 @@
     //   pick (raid) beside its listed targets the bombs fall on the weakest other unit of the player's
     //   hunter (fighter wing)  its first cover brings bombers down: the raids of the `turns` turns after it are `cut` lighter
     //   nine (fighter wing)    its first cover costs no plane and ends the enemy's raids
+    //   stairs (fighter wing)  its cover costs the enemy's fighters two planes, not one
+    //   night (strike wing)    the enemy's fighters do not touch it (no lighter strike, no plane more lost)
     //   escort (strike wing)   its strikes are `plus` heavier
     //   again (strike wing)    once, it flies a second time in the turn
     const giftOf = (u, kind) => (u && u.gift && u.gift.kind === kind ? u.gift : null);
@@ -1053,7 +1055,7 @@
     // What an attack wing would do to a unit now (dmg), and what the flight costs it (loss).
     function wingPreview(b, w, t) {
         const sky = skyOf(b);
-        const bare = sky > 0 && !b.cover;
+        const bare = sky > 0 && !b.cover && !(w.ace && w.ace.kind === 'night');
         const weight = w.atk - Math.max(0, groundOf(b, t.r, t.c)) + (t.kind === 'tank' ? 1 : 0) - (bare ? sky : 0) + (w.ace && w.ace.kind === 'escort' ? w.ace.plus : 0);
         return { dmg: Math.min(t.hp - 1, Math.max(1, weight)), counter: 0, wears: false, surrender: false, loss: Math.min(w.hp, 1 + (bare ? sky : 0)), bare };
     }
@@ -1084,7 +1086,11 @@
         if (ace && ace.kind === 'hunter') { useGift(b, ace.id); b.raidCut = { by: ace.cut, until: b.turn + ace.turns }; b.events.push({ type: 'ace', wing: w.id, ace: ace.id }); }
         // The fighters meet: the enemy's lose a plane too.
         const foe = (b.foeWings || []).find(x => x.kind === 'fighter' && x.hp > 0);
-        if (foe) { foe.hp -= 1; b.events.push({ type: 'dogfight', foe: foe.name, left: foe.hp }); }
+        if (foe) {
+            foe.hp = Math.max(0, foe.hp - (w.ace && w.ace.kind === 'stairs' ? 2 : 1));
+            b.events.push({ type: 'dogfight', foe: foe.name, left: foe.hp });
+            if (w.ace && w.ace.kind === 'stairs') b.events.push({ type: 'ace', wing: w.id, ace: w.ace.id });
+        }
         return true;
     }
 

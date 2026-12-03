@@ -178,10 +178,49 @@ for (const kind of ['stand', 'fanatic']) {
     assert.deepEqual([...seen].sort(), KINDS.slice().sort());
 }
 
+// stairs: the wing's cover costs the enemy's fighters two planes. night: the enemy's sky does not touch the wing.
+{
+    const units = [unit('a', 'red', [0, 0]), unit('x', 'grey', [3, 7], { hp: 30, role: 'hold' })];
+    const sky = { sky: 2, skyWing: { name: 'f', hp: 4 } };
+    const b = board(units, Object.assign({ wings: [{ id: 'f', name: 'f', kind: 'fighter', hp: 3, ace: { id: 's', kind: 'stairs' } },
+        { id: 'n', name: 'n', kind: 'strike', hp: 4, atk: 3, ace: { id: 'n', kind: 'night' } }, { id: 'd', name: 'd', kind: 'strike', hp: 4, atk: 3 }] }, sky));
+    const x = B.byId(b, 'x');
+    const night = B.wingPreview(b, B.wingOf(b, 'n'), x), day = B.wingPreview(b, B.wingOf(b, 'd'), x);
+    assert.ok(!night.bare && night.loss === 1 && day.bare && day.loss === 3 && night.dmg > day.dmg);
+    assert.ok(B.act(b, 'cover', 'f'));
+    assert.equal(b.foeWings.find(w => w.kind === 'fighter').hp, 2);
+    B.act(b, 'end');
+    assert.ok(B.act(b, 'cover', 'f'));
+    assert.equal(B.skyOf(b), 0, 'two covers and the sky is open');
+}
+
+// A season's prelude (engine.js): the Kuban is fought before Kursk; its win sends a wing more to Kursk; an edition-8 war has no such battle.
+{
+    const D = require('../../public/js/war/scenarios/great-patriotic-war.js');
+    const G = require('../../public/js/war/engine.js').create(D);
+    const s = G.rehearse('kuban');
+    assert.equal(G.turnData(s).id, 'kursk');
+    assert.equal(s.battle.def.id, 'kuban');
+    assert.equal(G.nextBattleOf(Object.assign({}, s, { battles: {} })).id, 'kuban');
+    assert.ok(G.act(s, 'assume'));
+    assert.equal(s.battle.def.id, 'kursk', 'then the season\'s own battle');
+    assert.ok(s.flags.kubanWon && s.battle.wings.some(w => w.id === 'w4s'));
+    assert.equal(G.nextBattleOf(s).id, 'kursk');
+    // Lost, the Kuban sends nothing.
+    const l = G.rehearse('kuban');
+    for (let i = 0; i < 12 && l.battle.def.id === 'kuban'; i++) G.act(l, 'b:end');
+    assert.equal(l.battle.def.id, 'kursk');
+    assert.equal(l.battles.kuban.result, 'lost');
+    assert.ok(!l.flags.kubanWon && !l.battle.wings.some(w => w.id === 'w4s'));
+    const old = G.start(G.RULES, 8);
+    assert.equal(D.battles.kuban.when.edition[1], 9);
+    assert.equal(G.preludeOf(old), null);
+}
+
 // 「조국 전선」: every gift and ace is of a kind the engine knows, names a man with a face, and an edition-7 board has none.
 {
     const D = require('../../public/js/war/scenarios/great-patriotic-war.js');
-    const KINDS = ['fanatic', 'stand', 'fortress', 'mutual', 'fallback', 'twice', 'snipe'], WINGS = ['hunter', 'nine', 'escort', 'again'];
+    const KINDS = ['fanatic', 'stand', 'fortress', 'mutual', 'fallback', 'twice', 'snipe'], WINGS = ['hunter', 'nine', 'escort', 'again', 'stairs', 'night'];
     let gifts = 0, aces = 0;
     for (const [id, def] of Object.entries(D.battles)) {
         const b = B.start(def, { twoBlows: true }, null);
@@ -192,11 +231,12 @@ for (const kind of ['stand', 'fanatic']) {
             for (const o of u.gift.units || []) assert.ok(def.units.some(x => x.id === o), `${id} ${u.id}: ${o}`);
         }
         for (const w of b.wings.filter(x => x.ace)) { aces++; assert.ok(WINGS.includes(w.ace.kind) && D.portraits[w.ace.who[1]] && w.ace.text, `${id} ${w.id}`); }
+        if (def.when && def.when.edition && def.when.edition[1] > 7) continue;  // a board that came later
         const old = B.start(def, { twoBlows: true }, null, { edition: 7 });
         assert.ok(!old.units.concat(old.pending).some(u => u.gift) && !old.wings.some(w => w.ace) && !B.raidsOf(old.def).some(r => r.ace), `${id}: edition 7 has none`);
     }
     assert.equal(gifts, 7);
-    assert.equal(aces, 4);
+    assert.equal(aces, 7);
     assert.equal(B.raidsOf(B.start(D.battles.stalingrad, {}, null).def)[0].ace.kind, 'pick');
 }
 

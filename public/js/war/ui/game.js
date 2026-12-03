@@ -455,7 +455,7 @@
 
     function coachSteps() {
         const battle = G.battleOf(s);
-        const settle = (battle ? battle.settle : '이 시기를 보낸다').replace(/\s*→$/, '');
+        const settle = (G.nextBattleOf(s) ? G.nextBattleOf(s).settle : '이 시기를 보낸다').replace(/\s*→$/, '');
         const decided = G.incidentsOf(s).every(inc => G.responseOf(s, inc)) && Boolean(s.plan.choice);
         const front = $('cwFronts').querySelector('article.cw-front');
         return [
@@ -2516,7 +2516,7 @@
         if (!first && guide) guide.remove();
         $('cwCommand').classList.toggle('has-guide', first);
         if (first) {
-            guide.replaceChildren(el('span', {}, '다음 할 일'), next ? next.guide : `준비가 끝났다. 「${(G.battleOf(s) ? G.battleOf(s).settle : '이 시기를 보낸다').replace(/\s*→$/, '')}」를 누른다`);
+            guide.replaceChildren(el('span', {}, '다음 할 일'), next ? next.guide : `준비가 끝났다. 「${(G.nextBattleOf(s) ? G.nextBattleOf(s).settle : '이 시기를 보낸다').replace(/\s*→$/, '')}」를 누른다`);
             guide.onclick = () => next ? go(next.target) : $('cwSettle').focus();
         }
         const missing = missingSteps().map(([label]) => label);
@@ -2534,7 +2534,7 @@
         $('cwSettle').classList.toggle('is-waiting', !G.canSettle(s));
         $('cwSettle').classList.toggle('is-armed', doomArmed !== null);
         const battle = G.battleOf(s);
-        $('cwSettle').textContent = doomArmed !== null ? '그래도 보낸다 →' : battle ? battle.settle : '이 시기를 보낸다 →';
+        $('cwSettle').textContent = doomArmed !== null ? '그래도 보낸다 →' : G.nextBattleOf(s) ? G.nextBattleOf(s).settle : '이 시기를 보낸다 →';
         if (doomArmed !== null) $('cwCommand').prepend(el('p', { class: 'cw-settle-alert', role: 'alert' },
             `이대로 보내면 ${josa(lastCity(look.doom, D.fronts[look.doom].defeat.at), '이', '가')} 떨어져 전쟁에서 진다. 한 번 더 누르면 보낸다.`));
     }

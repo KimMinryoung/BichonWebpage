@@ -800,6 +800,15 @@
         function settle(s) {
             if (!canSettle(s)) return false;
             const t = turnData(s);
+            // A season may open with a battle of its own before the season's
+            // (the turn's `prelude`: a board as it stands, no muster from the
+            // plan; its win sets the flag it names, `wins`).
+            const pre = preludeOf(s);
+            if (pre && !s.battles[pre.id]) {
+                s.phase = 'battle';
+                s.battle = Battle.start(pre, Object.assign({}, s.flags, choiceFlags(s)), null, { rules: s.rules, edition: s.edition || 1 });
+                return true;
+            }
             const def = battleOf(s);
             if (def && !def.final && !s.battles[def.id]) {
                 const m = musterOf(s);
@@ -1031,6 +1040,17 @@
             return def && (!def.when || when(s, def.when)) ? def : null;
         }
 
+        function preludeOf(s) {
+            const id = turnData(s).prelude;
+            const def = id ? D.battles[id] : null;
+            return def && (!def.when || when(s, def.when)) ? def : null;
+        }
+        // The battle the season's sending leads to next: its prelude while unfought, else the season's own.
+        function nextBattleOf(s) {
+            const pre = preludeOf(s);
+            return pre && !s.battles[pre.id] ? pre : battleOf(s);
+        }
+
         function finishBattle(s) {
             if (s.phase !== 'battle' || !s.battle || !s.battle.result) return false;
             const won = s.battle.result === 'won';
@@ -1039,6 +1059,7 @@
                 captured: s.battle.captured || 0, feats: Object.keys(s.battle.feats || {}), lost: Battle.lost(s.battle),
             };
             if (s.battle.held) s.battles[s.battle.def.id].held = true;
+            if (won && s.battle.def.wins) s.flags[s.battle.def.wins] = true;
             if (!s.battle.def.final) {
                 s.phase = 'plan';
                 return settle(s);
@@ -1070,6 +1091,7 @@
             const b = s.battle;
             if (s.phase !== 'battle' || !b || b.def.final || b.turn !== 1 || b.units.some(u => u.moved || u.acted)) return false;
             s.battles[b.def.id] = { result: 'won', turns: null, turned: [], assumed: true };
+            if (b.def.wins) s.flags[b.def.wins] = true;
             s.phase = 'plan';
             return settle(s);
         }
@@ -1246,7 +1268,7 @@
         return {
             calendar, prevOf, DATA: D, VERSION: D.saveVersion, EDITION, saveOf, canTakeBack, takeBack, canRetryBattle, retryBattle, canRetrySeason, retrySeason, rehearse, rehearsalPlan, RULES, TRANSFER: O.transfer, MOMENTUM: O.momentum, PURSUIT: O.pursuit, SPOILS_FOOD: D.spoils.food, SPOILS_MAX: D.spoils.max,
             start, act, restore, serialize, forecast, activeFronts, turnData, when,
-            free, allocated, threatsOf, traitsOn, traitOf, leadOf, fxOf, shiftsOf, prizeOf, battleOf, incidentsOf, responseOf, barred, musterOf, battleResult, cardDivisions, cardStat, commandOf, mobilizeSources, outcomeOf, outcomeBands, capBattle, commissarsUsed, canPlay, cardOffered, canSettle, quality, foodIncome,
+            free, allocated, threatsOf, traitsOn, traitOf, leadOf, fxOf, shiftsOf, preludeOf, nextBattleOf, prizeOf, battleOf, incidentsOf, responseOf, barred, musterOf, battleResult, cardDivisions, cardStat, commandOf, mobilizeSources, outcomeOf, outcomeBands, capBattle, commissarsUsed, canPlay, cardOffered, canSettle, quality, foodIncome,
         };
     }
 
