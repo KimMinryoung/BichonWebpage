@@ -38,7 +38,7 @@
       <% if (cover) { %>
       <figure class="cw-intro-art">
         <img src="<%= sc.pictureDir + sc.promo.picture %>-v1.webp"<% if (cover.sm) { %> srcset="<%= sc.pictureDir + sc.promo.picture %>-v1-sm.webp <%= Math.round(cover.w / 2) %>w, <%= sc.pictureDir + sc.promo.picture %>-v1.webp <%= cover.w %>w" sizes="(max-width: 720px) 100vw, 40vw"<% } %> width="<%= cover.w %>" height="<%= cover.h %>" alt="<%= cover.caption %>">
-        <figcaption><strong>1941–1945</strong><span>열두 번의 시기 · 다섯 방면 · 일곱 번의 전투</span><small><%= cover.caption %> · <a href="<%= cover.credit[1] %>" target="_blank" rel="noopener"><%= cover.credit[0] %></a></small></figcaption>
+        <figcaption><strong>1941–1945</strong><span>열두 번의 시기 · 다섯 방면 · 열세 번의 전투</span><small><%= cover.caption %> · <a href="<%= cover.credit[1] %>" target="_blank" rel="noopener"><%= cover.credit[0] %></a></small></figcaption>
       </figure>
       <% } %>
     </section>

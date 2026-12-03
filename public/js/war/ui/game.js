@@ -3977,7 +3977,10 @@
         const chip = (text, cls) => el('span', { class: 'cw-sky-chip' + (cls ? ' ' + cls : '') }, text);
         const press = w => {
             selected = null; inspected = null; endArmed = false;
-            if (w.kind === 'fighter' && !B.wingBlock(b, w)) {
+            // A fighter goes up at one press; one with an ace shows its card
+            // first (what the ace does, before it is spent) and goes up at
+            // the second press or the card's button.
+            if (w.kind === 'fighter' && !B.wingBlock(b, w) && (!w.ace || wingArmed === w.id)) {
                 wingArmed = null;
                 if (act('b:cover', w.id)) afterBattleAct(`${w.name}: 이번 턴의 하늘을 맡았다`);
                 return;

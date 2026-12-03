@@ -235,7 +235,7 @@ for (const kind of ['stand', 'fanatic']) {
         const old = B.start(def, { twoBlows: true }, null, { edition: 7 });
         assert.ok(!old.units.concat(old.pending).some(u => u.gift) && !old.wings.some(w => w.ace) && !B.raidsOf(old.def).some(r => r.ace), `${id}: edition 7 has none`);
     }
-    assert.equal(gifts, 7);
+    assert.equal(gifts, 8);
     assert.equal(aces, 7);
     assert.equal(B.raidsOf(B.start(D.battles.stalingrad, {}, null).def)[0].ace.kind, 'pick');
 }
