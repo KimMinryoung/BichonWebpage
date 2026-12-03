@@ -3083,7 +3083,7 @@
                 { id: 'b-march', text: `${josa(U.playerUnits, '을', '를')} 누르고 밝은 칸을 눌러 옮긴다. 칸 구석의 숫자는 드는 이동력.`, ack: true, done: marched },
                 { id: 'b-halt', text: `굵은 막대가 그어진 칸은 ${foeName()} 곁이다. 거기서 이동이 끝난다.`, ack: true, done: struck },
                 { id: 'b-strike', text: (PHONE.matches ? '적을 한 번 누르면 피해와 반격이 뜨고, 다시 누르면 친다.' : '적에 포인터를 올리면 피해와 반격이 뜨고, 누르면 친다.') + ' 그 적 곁에 아군이 있으면 협공 +1(둘까지).', ack: true, done: struck },
-                { id: 'b-turn', text: '★ 부대는 전투마다 한 번 「결정적 한 수」(★을 누르면 설명). 다 두면 「턴 종료」.', ack: true, done: b.turn > 1 },
+                { id: 'b-turn', text: '★ 부대는 전투마다 한 번 「결정적 한 수」: ★을 누르면 결과가 미리 보이고, 곁의 붉은 「쓴다」로 쓴다. 다 두면 「턴 종료」.', ack: true, done: b.turn > 1 },
             ] : [],
             L.supply ? [
                 { id: 'supply', text: L.supply, ack: true, done: closed },
@@ -3707,7 +3707,7 @@
             el('li', {}, `말뜻: 「곁」은 상하좌우 네 칸. 「협공」은 치려는 적의 곁에 다른 ${U.playerUnits}가 있는 공격(부대마다 피해 +1, 둘까지). 「포위」는 보급이 끊긴 것.`),
             el('li', {}, `굵은 막대가 그어진 칸은 ${foeName()} 곁: 이동이 거기서 끝납니다. 칸 구석의 숫자는 드는 이동력.`),
             def.supply && def.supply.enemy ? el('li', {}, `${foeName()}의 보급 띠를 끊으면 그 뒤의 적이 포위됩니다. 부대를 고르면 끊는 칸에 「포위 n」이 붙습니다.`) : null,
-            (b.wings || []).length ? el('li', {}, '판 위 「하늘」 줄의 ✈ 단추가 항공 부대입니다. 전투기는 누르면 그 턴의 하늘을 맡고, 습격기는 누른 뒤 판에서 칠 적을 고릅니다.') : null);
+            (b.wings || []).length ? el('li', {}, '판 위 「하늘」 줄의 ✈ 단추가 항공 부대입니다. 전투기는 누르면 그 턴의 하늘을 맡고(◆ 에이스가 탄 것은 카드가 열리고 붉은 「출격」으로 뜬다), 습격기는 누른 뒤 판에서 칠 적을 고릅니다.') : null);
         // Folded (the first battle's lesson teaches the board); open for a player who left it open (kept in the browser).
         let howtoShut = true;
         try { howtoShut = localStorage.getItem(KEY + '-howto') !== 'open'; } catch (_) { howtoShut = true; }
@@ -4037,7 +4037,8 @@
         // targets say the rest.
         // An enemy's strip says only whether it moves next turn: how it moves is a sentence, and the card (「정보」) holds it.
         const state = foeUnit ? (u.role && B.marching(b, u) ? '다음 턴에 움직인다' : null)
-            : featArmed === u.id ? (B.featAimed(u) ? aimWord(u) : '한 번 더 누르면 쓴다 · 빈 칸을 누르면 취소')
+            // An armed feat's buttons (and an aimed one's 「판에서 칠 적을 고른다」) stand by its star.
+            : featArmed === u.id ? null
             : u.acted ? (B.canMove(b, u) ? '쳤다 · 아직 움직일 수 있다' : null)
             // A feat that waits says why, where its button is.
             : featWhy === u.id && featLeft(b, u) && B.featBlock(b, u) ? `★ ${featWait(b, u)}` : null;
@@ -4145,16 +4146,20 @@
         const chip = (text, cls) => el('span', { class: 'cw-sky-chip' + (cls ? ' ' + cls : '') }, text);
         const press = w => {
             selected = null; inspected = null; endArmed = false;
-            // A fighter goes up at one press; one with an ace shows its card
-            // first (what the ace does, before it is spent) and goes up at
-            // the second press or the card's button.
-            if (w.kind === 'fighter' && !B.wingBlock(b, w) && (!w.ace || wingArmed === w.id)) {
+            // A fighter goes up at one press; one with an ace opens its card
+            // (what the ace does, before it is spent) and goes up only by the
+            // card's red button: pressed again, the sky button shuts the card
+            // (2026-12-03, the owner: the same button twice was not seen).
+            if (w.kind === 'fighter' && !B.wingBlock(b, w) && !w.ace) {
                 wingArmed = null;
                 if (act('b:cover', w.id)) afterBattleAct(`${w.name}: 이번 턴의 하늘을 맡았다`);
                 return;
             }
             wingArmed = wingArmed === w.id ? null : w.id;
             renderBattle();
+            // The card's order takes the keyboard's Enter.
+            const go = wingArmed && document.querySelector('#cwBattle .cw-wing-info [data-key="cover"]');
+            if (go) go.focus({ preventScroll: true });
         };
         const foes = b.foeWings || [];
         // A phone shows the enemy's planes on a second short row (the owner
@@ -4163,8 +4168,8 @@
         return el('div', { class: 'cw-sky' + (b.cover ? ' is-covered' : '') + (wings.length && B.grounded(b) ? ' is-fog' : '') + (armed ? ' has-armed' : ''), 'data-pane': 'field', role: 'group', 'aria-label': '하늘' },
             el('strong', { class: 'cw-sky-label' }, '하늘'),
             ...wings.map(w => el('button', {
-                type: 'button', class: 'cw-sky-wing' + (B.wingBlock(b, w) ? ' is-done' : '') + (w.flown ? ' is-up' : '') + (B.wingBlock(b, w) === 'grounded' ? ' is-fogged' : ''), 'data-key': `wing-${w.id}`, 'aria-pressed': String(w.id === wingArmed),
-                'aria-label': `${w.name}${w.ace ? `, ${w.ace.who[0]}: ${w.ace.text}` : ''}, 기체 ${w.hp}/${w.maxHp}, ${wingState(b, w)}`, onclick: () => press(w),
+                type: 'button', class: 'cw-sky-wing' + (B.wingBlock(b, w) ? ' is-done' : w.ace ? ' is-ace' : '') + (w.flown ? ' is-up' : '') + (B.wingBlock(b, w) === 'grounded' ? ' is-fogged' : ''), 'data-key': `wing-${w.id}`, 'aria-pressed': String(w.id === wingArmed),
+                'aria-label': `${w.name}${w.ace ? `, ${w.ace.who[0]}: ${w.ace.text}` : ''}, 기체 ${w.hp}/${w.maxHp}, ${wingState(b, w)}${w.ace && w.kind === 'fighter' && !B.wingBlock(b, w) ? ', 누르면 카드의 「출격」으로 뜬다' : ''}`, onclick: () => press(w),
             }, el('span', { 'aria-hidden': 'true' }, '✈'), w.ace ? [w.tag || (w.kind === 'fighter' ? '전투기' : '습격기'), el('span', { class: 'cw-sky-ace' }, ` ◆${w.ace.who[0].split(' ').pop()}`)] : w.tag,
             el('span', { class: 'cw-sky-pips', 'aria-hidden': 'true' }, ...Array.from({ length: w.maxHp }, (_, i) => el('i', { class: i < w.hp ? 'is-on' : null }))),
             el('b', { class: 'cw-sky-n', 'aria-hidden': 'true' }, (w.ace ? '◆' : '') + w.hp),
@@ -4202,7 +4207,7 @@
             strike && B.skyOf(b) && !b.cover && !why ? el('p', { class: 'cw-note cw-note-cut' }, el('span', { class: 'cw-wide-only' }, `엄호 없음: ${foeName()} 전투기 아래에서 피해 −${b.def.sky}, 기체 ${b.def.sky} 더 잃음.`), el('span', { class: 'cw-narrow-only' }, `엄호 없음: 피해 −${b.def.sky} · 기체 −${b.def.sky} 더`)) : null,
             strike && B.skyOf(b) && !b.cover && !why && escort ? el('div', { class: 'cw-coach-actions' }, el('button', { type: 'button', class: 'cw-primary', 'data-key': 'escort', onclick: () => { if (act('b:cover', escort.id)) afterBattleAct(`${escort.name}: 엄호에 나섰다`); } }, el('span', { class: 'cw-wide-only' }, '전투기를 먼저 띄운다 (엄호)'), el('span', { class: 'cw-narrow-only' }, '전투기 먼저 (엄호)'))) : null,
             why ? el('p', { class: 'cw-note' }, josa(wingState(b, w), '', '') + '.') : strike ? el('p', { class: 'cw-note' }, el('span', { class: 'cw-wide-only' }, '판에서 칠 적을 고른다. 숫자는 이 출격의 피해다.'), el('span', { class: 'cw-narrow-only' }, '판에서 칠 적을 고른다')) : null,
-            !strike && !why ? el('div', { class: 'cw-coach-actions' }, el('button', { type: 'button', class: 'cw-primary', 'data-key': 'cover', onclick: () => { const id = w.id; wingArmed = null; if (act('b:cover', id)) afterBattleAct(`${w.name}: 이번 턴의 하늘을 맡았다`); } }, '이번 턴의 하늘을 맡는다')) : null,
+            !strike && !why ? el('div', { class: 'cw-coach-actions' }, el('button', { type: 'button', class: 'cw-primary', 'data-key': 'cover', onclick: () => { const id = w.id; wingArmed = null; if (act('b:cover', id)) afterBattleAct(`${w.name}: 이번 턴의 하늘을 맡았다`); } }, el('span', { class: 'cw-wide-only' }, '이번 턴의 하늘을 맡는다'), el('span', { class: 'cw-narrow-only' }, '출격 (엄호)'))) : null,
             // What the wing does and the ace's story, folded: the card keeps its numbers and its buttons.
             el('details', { class: 'cw-info-fold' }, el('summary', {}, '설명'),
                 el('p', {}, strike
@@ -4421,9 +4426,12 @@
     };
     const featBrief = f => (FEAT_BRIEF[f.kind] ? FEAT_BRIEF[f.kind](f) : '');
     // A feat still to use, as its button. The first press arms it and the
-    // board shows what it would do: an aimed one then takes its target on
-    // the board (the button cancels), any other is used at the second
-    // press. One that waits is a dashed button that says why.
+    // board shows what it would do; it is never used by pressing it again
+    // (2026-12-03, the owner: the same button twice was not seen as a
+    // step). Armed, it stands with its own red 「★ … 쓴다」 and a plain
+    // 「취소」; an aimed one takes its target on the board instead, with
+    // 「취소」 beside. Pressed again while armed, the star lets go. One
+    // that waits is a dashed button that says why.
     function featPill(b, u, key) {
         if (!featLeft(b, u) || battleEnded) return null;
         const f = u.feat;
@@ -4436,15 +4444,27 @@
         }
         const on = featArmed === u.id;
         const aims = B.featAimed(u);
-        return el('button', {
-            type: 'button', class: 'cw-feat-pill' + (on ? ' is-on' : ''), 'data-key': key, 'aria-pressed': String(on),
+        const letGo = () => { featArmed = null; renderBattle(); focusSelected(); announce(`${f.name} 취소`); };
+        const pill = el('button', {
+            type: 'button', class: 'cw-feat-pill is-ready' + (on ? ' is-on' : ''), 'data-key': key, 'aria-pressed': String(on),
+            'aria-label': on ? `${f.name} 취소` : `${f.name}: ${featBrief(f)}`,
             onclick: () => {
-                if (!on) { featArmed = u.id; aimed = null; S.play('aim'); renderBattle(); announce(`${f.name}: ${featBrief(f)}. ${aims ? aimWord(u) : '한 번 더 누르면 쓴다'}`); return; }
-                featArmed = null;
-                if (aims) { renderBattle(); announce(`${f.name} 취소`); return; }
-                if (act('b:feat', u.id)) afterBattleAct(`${u.name}의 ${f.name}`);
+                if (on) { letGo(); return; }
+                featArmed = u.id; aimed = null; S.play('aim'); renderBattle();
+                // The confirm in view takes the keyboard's Enter.
+                // An aimed one keeps it on its star, which lets go at Enter.
+                const use = [...document.querySelectorAll(`#cwBattle [data-key^="feat-use"], #cwBattle [data-key="${key}"]`)].find(n => n.offsetParent && (aims || n.dataset.key !== key));
+                if (use) use.focus({ preventScroll: true });
+                announce(`${f.name}: ${featBrief(f)}. ${aims ? aimWord(u) : `「${f.name} 쓴다」를 누르면 쓴다`}. Esc 취소`);
             },
-        }, `★ ${f.name}`, on ? el('small', { class: 'cw-feat-state' }, aims ? '취소' : '한 번 더: 쓴다') : null);
+        }, `★ ${f.name}`);
+        if (!on) return pill;
+        const cancelBtn = el('button', { type: 'button', class: 'cw-feat-cancel', 'data-key': `feat-cancel-${key}`, title: 'Esc', onclick: letGo }, '취소');
+        if (aims) return [pill, el('span', { class: 'cw-feat-aim' }, aimWord(u)), cancelBtn];
+        return [pill, el('button', {
+            type: 'button', class: 'cw-primary cw-feat-use', 'data-key': `feat-use-${key}`, title: 'Enter',
+            onclick: () => { featArmed = null; if (act('b:feat', u.id)) afterBattleAct(`${u.name}의 ${f.name}`); },
+        }, `★ ${f.name} 쓴다`), cancelBtn];
     }
 
     // The star's card on the board: the feat's name, what it does, whether
@@ -4499,14 +4519,14 @@
             onclick: () => { featWhy = featWhy === u.id ? null : u.id; renderBattle(); if (featWhy) announce(`${f.name}: ${wait}`); },
         }, `★ ${f.name}`));
         const brief = el('span', { class: 'cw-feat-brief' }, featBrief(f));
-        const aims = !ready ? [] : aimed ? [on ? el('strong', {}, ` ${aimWord(u)}.`) : ` 누르면 ${aimWord(u)}. 고르지 않고 취소하면 소진되지 않는다.`]
-            : [on ? el('strong', {}, ' 한 번 더 누르면 쓴다.') : ' 누르면 판에 결과를 미리 보이고, 한 번 더 누르면 쓴다.'];
+        const aims = !ready || on ? [] : aimed ? [` ★을 누르고 ${aimWord(u)}. 고르지 않고 취소하면 소진되지 않는다.`]
+            : [' ★을 누르면 판에 결과가 미리 보이고, 곁에 나오는 「쓴다」로 쓴다.'];
         // Why it waits shows without opening the text.
         const waits = !ready && wait && !battleEnded && featWhy === u.id ? el('p', { class: 'cw-note cw-feat-wait' }, wait) : null;
         // The whole block opens and folds at a press (its use button and
         // 「역사에서는」 do their own); 「설명」 and 「접기」 show the way.
         const toggle = e => {
-            if (e.target.closest('button.cw-feat-pill, summary, details > p, a')) return;
+            if (e.target.closest('button:not(.cw-feat-more), summary, details > p, a')) return;
             if (full) featSeen.open.delete(u.id); else featSeen.open.add(u.id);
             renderBattle();
         };
@@ -4757,6 +4777,7 @@
     function cancel() {
         // An armed feat is let go first: nothing was spent.
         if (featArmed) { featArmed = null; renderBattle(); focusSelected(); return; }
+        if (wingArmed) { wingArmed = null; renderBattle(); return; }
         const last = s.log[s.log.length - 1];
         const own = selected && last && last[1] === selected;
         if ((selected || inspected) && !own) { selected = null; inspected = null; endArmed = false; renderBattle(); return; }
