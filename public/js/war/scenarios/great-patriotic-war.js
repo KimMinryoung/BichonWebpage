@@ -2266,17 +2266,17 @@
     }
     battles.stalingrad.editions[8].air = Object.assign({}, fieldOf(battles.stalingrad, 'air'), { ace: RICHTHOFEN });
     Object.assign(portraits, {
-        'erhard-raus': { side: 'axis', cap: 'peaked', glasses: 'round', face: 'long', dress: 'feldgrau' },
-        'mihail-lascar': { side: 'axis', cap: 'peaked', moustache: true, grey: true, dress: 'feldgrau' },
-        'michael-wittmann': { side: 'axis', cap: 'peaked', dress: 'feldgrau' },
-        'paul-hausser': { side: 'axis', cap: 'peaked', grey: true, face: 'long', dress: 'feldgrau' },
-        'adolf-hamann': { side: 'axis', cap: 'peaked', face: 'square', brows: 'heavy', dress: 'feldgrau' },
+        'erhard-raus': { side: 'axis', cap: 'peaked', glasses: 'round', face: 'long', dress: 'feldgrau', photo: { file: 'Unser Heer, Folge 22 (1943), General der Panzertruppen Erhard Raus.png', by: 'Oberkommando des Heeres', licence: 'Public domain' } },
+        'mihail-lascar': { side: 'axis', cap: 'peaked', moustache: true, grey: true, dress: 'feldgrau', photo: { file: 'MihailLascar.jpg', by: 'MAPN', licence: 'CC BY-SA 3.0' } },
+        'michael-wittmann': { side: 'axis', cap: 'peaked', dress: 'feldgrau', photo: { file: 'Wittmann Michael (2-368).jpg', by: 'Buschel', licence: 'Public domain' } },
+        'paul-hausser': { side: 'axis', cap: 'peaked', grey: true, face: 'long', dress: 'feldgrau', photo: { file: 'Bundesarchiv Bild 146-1973-122-16, Paul Hausser (cropped).jpg', by: '독일 연방기록원', licence: 'CC BY-SA 3.0 de' } },
+        'adolf-hamann': { side: 'axis', cap: 'peaked', face: 'square', brows: 'heavy', dress: 'feldgrau', photo: { file: 'Adolf Hamann.jpg', by: '미상', licence: 'Public domain' } },
         'wilhelm-mohnke': { side: 'axis', cap: 'stahlhelm', face: 'long', dress: 'feldgrau' },
-        'wolfram-von-richthofen': { side: 'axis', cap: 'peaked', face: 'square', grey: true, dress: 'feldgrau' },
-        'lydia-litvyak': { side: 'red', cap: 'pilotka', dress: 'leather' },
+        'wolfram-von-richthofen': { side: 'axis', cap: 'peaked', face: 'square', grey: true, dress: 'feldgrau', photo: { file: 'Porträt Generalmajor Wolfram Freiherr von Richthofen, sitzend Bild 183-J1005-0502-001 (cropped).jpg', by: '독일 연방기록원', licence: 'Public domain' } },
+        'lydia-litvyak': { side: 'red', cap: 'pilotka', dress: 'leather', photo: { file: 'Lidia Litviak.jpg', by: '미상', licence: 'CC0' } },
         'alexander-gorovets': { side: 'red', cap: 'pilotka', brows: 'heavy', dress: 'tunic' },
-        'ivan-kozhedub': { side: 'red', hair: 'swept', face: 'square', dress: 'tunic' },
-        'alexander-pokryshkin': { side: 'red', cap: 'peaked', brows: 'heavy', dress: 'tunic' },
+        'ivan-kozhedub': { side: 'red', hair: 'swept', face: 'square', dress: 'tunic', photo: { file: 'Иван Никитович Кожедуб, август 1945 г.jpg', by: 'Boris Ilyich Velyashev', licence: 'Public domain' } },
+        'alexander-pokryshkin': { side: 'red', cap: 'peaked', brows: 'heavy', dress: 'tunic', photo: { file: 'Alexander Pokryshkin 1.jpg', by: '러시아 국방부 (mil.ru)', licence: 'CC BY 4.0' } },
     });
     Object.assign(ui.characters, {
         'erhard-raus': '오스트리아 출신 기갑 지휘관. 병과를 섞은 전투단으로 빠르게 친다.',
@@ -2357,10 +2357,10 @@
             .concat({ id: 'w4s', tag: '습격기', name: '쿠반에서 온 습격기', sub: '제4항공군에서, Il-2', kind: 'strike', hp: 2, atk: 4, flag: 'kubanWon' });
         def.editions = Object.assign({}, def.editions, { 9: Object.assign({}, def.editions && def.editions[9], { wings }) });
     }
-    Object.assign(portraits, { 'yevdokiya-bershanskaya': { side: 'red', cap: 'pilotka', face: 'square', dress: 'leather' } });
-    Object.assign(portraits, { 'karl-pfeffer-wildenbruch': { side: 'axis', cap: 'peaked', glasses: 'round', face: 'square', dress: 'feldgrau' } });
-    Object.assign(portraits, { 'pavel-belov': { side: 'red', cap: 'papakha', face: 'square', moustache: true, dress: 'greatcoat' } });
-    Object.assign(portraits, { 'mikhail-grigoryevich-yefremov': { side: 'red', cap: 'ushanka', face: 'long', dress: 'greatcoat' } });
+    Object.assign(portraits, { 'yevdokiya-bershanskaya': { side: 'red', cap: 'pilotka', face: 'square', dress: 'leather', photo: { file: 'Евдокия Давыдовна Бершанская.jpg', by: '미상', licence: 'Public domain' } } });
+    Object.assign(portraits, { 'karl-pfeffer-wildenbruch': { side: 'axis', cap: 'peaked', glasses: 'round', face: 'square', dress: 'feldgrau', photo: { file: 'Bundesarchiv Bild 101III-Ege-237-06A, Karl Pfeffer-Wildenbruch.jpg', by: '독일 연방기록원 (Ege, Hermann)', licence: 'CC BY-SA 3.0 de' } } });
+    Object.assign(portraits, { 'pavel-belov': { side: 'red', cap: 'papakha', face: 'square', moustache: true, dress: 'greatcoat', photo: { file: 'Белов.jpg', by: 'Военные корреспонденты', licence: 'CC0' } } });
+    Object.assign(portraits, { 'mikhail-grigoryevich-yefremov': { side: 'red', cap: 'ushanka', face: 'long', dress: 'greatcoat', photo: { file: 'Михаил Григорьевич Ефремов 001.jpg', by: '미상', licence: 'Public domain' } } });
     // Edition 11: Rechkalov's flight of the same regiment flies beside
     // Pokryshkin's (the regiment's planes are split between the two).
     battles.kuban.editions = { 11: { wings: battles.kuban.wings.map(w => (w.id === 'w16g' ? Object.assign({}, w, { hp: 3 }) : w)).concat([
@@ -2368,7 +2368,7 @@
             text: '이 비행대가 엄호를 띄울 때마다 폭격기를 떨어뜨린다: 남은 전투 동안 적의 폭격 피해 −1.',
             history: '개전 전날 색맹으로 비행 불합격 판정을 받은 레치칼로프는 1942년 원대로 돌아와 에어라코브라를 탔다. 쿠반 공중전의 첫 두 주에 열아홉 대를 떨어뜨렸고, 5월 24일 소비에트 연방 영웅이 되었다.' } },
     ]) } };
-    Object.assign(portraits, { 'grigory-rechkalov': { side: 'red', cap: 'pilotka', face: 'long', brows: 'heavy', dress: 'leather' } });
+    Object.assign(portraits, { 'grigory-rechkalov': { side: 'red', cap: 'pilotka', face: 'long', brows: 'heavy', dress: 'leather', photo: { file: 'Grigory Rechkalov.jpg', by: '미상', licence: 'Public domain' } } });
     promo.battles.kuban = { picture: 'kuban', pitch: '1943년 봄, 쿠반의 좁은 하늘에 이천 대의 비행기가 몰린다. 포크리시킨의 「쿠반 계단」과 밤의 마녀들로 하늘을 되찾아 크림스카야로 간다.' };
 
     // Edition 10: two battles history lost, in the seasons that had none.

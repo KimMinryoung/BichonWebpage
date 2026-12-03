@@ -2313,8 +2313,8 @@
         }
     }
     Object.assign(portraits, {
-        'sergei-voitsekhovsky': { side: 'white', cap: 'peaked', moustache: true, face: 'long', dress: 'epaulets' },
-        'wladyslaw-sikorski': { side: 'national', cap: 'maciejowka', moustache: true, face: 'square', dress: 'epaulets' },
+        'sergei-voitsekhovsky': { side: 'white', cap: 'peaked', moustache: true, face: 'long', dress: 'epaulets', photo: { file: 'Sergei Wojciechowski.jpg', by: '미상', licence: 'Public domain' } },
+        'wladyslaw-sikorski': { side: 'national', cap: 'maciejowka', moustache: true, face: 'square', dress: 'epaulets', photo: { file: 'Sikorski prime minister.jpg', by: '미상', licence: 'Public domain' } },
     });
     Object.assign(ui.characters, {
         'wladyslaw-sikorski': '폴란드 제5군 사령관. 수가 모자라도 먼저 친다.',
@@ -2461,8 +2461,8 @@
     promo.battles.yegorlyk = { picture: 'battle-yegorlyk', terms: ['first-cavalry-army'],
         pitch: '1920년 2월, 얼어붙은 초원에서 부됸니의 제1기병군이 파블로프의 돈 기병과 맞선다. 눈이 녹기 전에 들판에서 꺾고, 장갑열차가 지키는 「예고를릭 요새」를 친다.' };
     Object.assign(portraits, {
-        'oka-gorodovikov': { side: 'red', cap: 'papakha', face: 'square', brows: 'heavy', moustache: 'great', dress: 'tunic' },
-        timoshenko: { side: 'red', cap: 'budenovka', face: 'long', dress: 'tunic' },
+        'oka-gorodovikov': { side: 'red', cap: 'papakha', face: 'square', brows: 'heavy', moustache: 'great', dress: 'tunic', photo: { file: 'Oka Gorodovikov.jpg', by: '미상', licence: 'Public domain' } },
+        timoshenko: { side: 'red', cap: 'budenovka', face: 'long', dress: 'tunic', photo: { file: 'Semyon Timoshenko.jpg', by: '러시아 국방부 (mil.ru)', licence: 'CC BY 4.0' } },
         'alexander-pavlov': { side: 'white', cap: 'peaked', face: 'long', moustache: true, beard: 'short', dress: 'epaulets' },
     });
     Object.assign(ui.characters, {
