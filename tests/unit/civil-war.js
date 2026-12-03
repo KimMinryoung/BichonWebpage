@@ -251,9 +251,9 @@ function send(s) {
     return true;
 }
 
-function campaign(pick, options, answer = inc => inc.history, rules) {
+function campaign(pick, options, answer = inc => inc.history, rules, edition) {
     // (A war under an older generation is a save from then: its boards are an older edition's too.)
-    const s = rules ? G.start(rules, 4) : G.start();
+    const s = rules ? G.start(rules, 4) : G.start(G.RULES, edition || G.EDITION);
     const traitsMet = s.traitsMet = [];  // the attackers' traits in force when each season was sent
     while (s.phase === 'plan') {
         assert.ok(G.act(s, 'choose', pick(G.turnData(s))));
@@ -442,8 +442,11 @@ assert.ok(alt.stats.peasants > hist.stats.peasants);
 // The peasants' policies are a trade, not a free star: easing the
 // requisition (the market in 1918, the tax in kind in 1920) keeps the
 // countryside above 40 but costs the lines what history held.
+// (Measured on edition 9: from edition 10 the named commissars this plain
+// plan sends weigh less than the nameless 1.5 on its second fronts, and the
+// market road falls at Tula in the autumn of 1919 — civil-war-game.md 판 10.)
 for (const id of ['market', 'tax']) {
-    const eased = campaign(t => (t.choice.options.some(o => o.id === id) ? id : t.choice.history));
+    const eased = campaign(t => (t.choice.options.some(o => o.id === id) ? id : t.choice.history), undefined, undefined, undefined, 9);
     assert.equal(eased.phase, 'battle', id);
     assert.ok(eased.stats.peasants >= 40, `${id} keeps the countryside (${eased.stats.peasants})`);
     assert.ok(sumDiff(eased) < 0, `${id} costs cities (${sumDiff(eased)})`);
@@ -453,7 +456,9 @@ assert.ok(hist.stats.peasants < 40, 'history\'s road ends with the countryside b
 // Requisitioning every season feeds the army and raises the countryside.
 // The risings tie down divisions; with the railway's cost on the ones
 // moved, this bot loses Tula in the autumn of 1919.
-const harsh = campaign(historical, { requisition: true });
+// (Edition 9, as above: from edition 10 Stalin's −1 cohesion a season takes
+// the command the requisition card needs before Perekop.)
+const harsh = campaign(historical, { requisition: true }, undefined, undefined, 9);
 assert.ok(harsh.stats.peasants < 30, 'requisition every season drives the peasants to revolt');
 assert.ok(harsh.records.some(r => r.notes.some(n => n.includes('농민 봉기'))));
 
@@ -462,7 +467,7 @@ const quiet = G.start();
 G.act(quiet, 'next');
 assert.equal(G.canPlay(quiet, 'cheka'), false);
 const risen = G.restore(G.serialize(harsh));
-const rising = G.start();
+const rising = G.start(G.RULES, 9);
 for (const entry of risen.log) {
     if (rising.unrest && rising.phase === 'plan' && G.turnData(rising).cards.includes('cheka')) break;
     G.act(rising, ...entry);

@@ -2029,7 +2029,7 @@
         const notes = [];
         if (m.muster.fed < 1) notes.push(`굶주려 병력 ×${m.muster.fed}`);
         const aide = G.personOf(s.plan.commissar[id]);
-        if (lead) notes.push(`${aide ? aide.who[0].split(' ').pop() : U.leader}: ${lead.name} 방어 +1`);
+        if (lead) notes.push(`${aide ? aide.who[0].split(' ').pop() : U.leader}: ${lead.name} 방어 +${1 + (m.muster.steady || 0)}`);
         if (m.muster.arms) for (const [k, v] of Object.entries(m.muster.arms)) notes.push(`${aide.who[0].split(' ').pop()}: ${({ inf: '보병', cav: '기병', art: '포병', tank: '전차' }[k]) || k} 공격 +${v}`);
         // A battle before the settlement moves this front's strength: the
         // bar above assumes it goes as history did (its own words, stakes,

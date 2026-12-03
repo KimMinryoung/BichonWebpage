@@ -1855,6 +1855,12 @@
         'vitaly-primakov': { side: 'red', cap: 'papakha', dress: 'cherkeska', photo: { file: 'Primakov Vitaly Markovich (1925).jpg', by: '미상', licence: 'Public domain', v: 2 } },
         'fyodor-raskolnikov': { side: 'red', cap: 'naval', dress: 'naval', photo: { file: 'Raskolnikov FF.jpg', by: '미상', licence: 'Public domain', v: 2 } },
         'vladimir-azin': { side: 'red', cap: 'budenovka', face: 'long', brows: 'heavy', moustache: true, dress: 'tunic', photo: { file: 'Azin, Vladimir Martinovich.jpg', by: '미상', licence: 'Public domain', v: 2 } },
+        ordzhonikidze: { side: 'red', cap: 'peaked', moustache: true, face: 'square', dress: 'greatcoat', photo: { file: 'Sergo Ordzhonikidze in Uniform.jpg', by: '미상', licence: 'Public domain' } },
+        kirov: { side: 'red', hair: 'swept', face: 'square', dress: 'tunic', photo: { file: 'Sergei Kirov 1934.jpg', by: 'Mikhail Kalashnikov', licence: 'Public domain' } },
+        smilga: { side: 'red', hair: 'bald', glasses: 'round', beard: 'goatee', moustache: true, dress: 'greatcoat', photo: { file: 'Smilga IT.jpg', by: '미상', licence: 'Public domain' } },
+        'sergei-gusev': { side: 'red', hair: 'swept', glasses: 'round', face: 'square', dress: 'tunic', photo: { file: 'Gusev SI.jpg', by: '미상', licence: 'Public domain' } },
+        kuibyshev: { side: 'red', hair: 'shock', face: 'long', dress: 'tunic', photo: { file: 'Валериан Владимирович Куйбышев.jpg', by: '미상', licence: 'Public domain' } },
+        'mikhail-lashevich': { side: 'red', hair: 'bald', moustache: true, face: 'square', dress: 'tunic', photo: { file: 'Mikhail Lashevich attending the 8th Party Congress in 1919.jpg', by: '미상', licence: 'Public domain' } },
         voroshilov: { side: 'red', cap: 'peaked', moustache: true, dress: 'tunic', photo: { file: 'Kliment Voroshilov after second Order of the Red Banner.png', by: '미상', licence: 'Public domain' } },
         'grigory-kulik': { side: 'red', cap: 'peaked', face: 'long', dress: 'tunic', photo: { file: 'Григорий Иванович Кулик.jpg', by: '미상', licence: 'Public domain', v: 2 } },
         'boris-dumenko': { side: 'red', cap: 'papakha', face: 'square', moustache: 'great', dress: 'tunic', photo: { file: 'Dumenko-Borys-Mokiyovych.jpg', by: '미상', licence: 'Public domain' } },
@@ -2182,6 +2188,53 @@
     const leaders = {
         strength: 1.5,
         fewer: [{ when: { stat: ['cohesion', '<', 30] }, n: 1, note: '당이 분열하고 있다. 다음 시기 정치위원이 하나 준다.' }],
+        // Edition 10: the commissars by name (engine.js personOf). The
+        // seasons each sat on a front's or an army's revolutionary military
+        // council (or was sent there by the Central Committee); a seat no one
+        // fits stays a nameless commissar (civil-war-game.md 판 10).
+        peopleWhen: { edition: ['>=', 10] },
+        people: {
+            stalin: {
+                who: ['이오시프 스탈린', 'stalin'], turns: ['volga', 'tsaritsyn', 'kolchak', 'directive', 'orel', 'counter', 'poland'],
+                strength: 2, stats: { cohesion: -1 }, brief: '힘 +2 · 당 결속 −1',
+                text: '차리친(1918), 페름 조사(1919년 1월), 페트로그라드와 서부전선(1919년 여름), 남부전선(1919–1920), 남서전선(1920)의 혁명군사위원. 가는 곳마다 군사 전문가와 다퉜다.',
+            },
+            ordzhonikidze: {
+                who: ['그리고리 오르조니키제', 'ordzhonikidze'], turns: ['volga', 'tsaritsyn', 'orel', 'counter'],
+                strength: 1, at: { south: 2 }, brief: '남부전선 힘 +2 · 다른 곳 +1',
+                text: '남부 지역 비상 인민위원, 1918년 12월 북캅카스 방위 회의 의장. 1919년 9월 제14군, 1920년 1월 캅카스 전선의 혁명군사위원.',
+            },
+            kirov: {
+                who: ['세르게이 키로프', 'kirov'], turns: ['kolchak', 'directive', 'orel'],
+                strength: 1, cushion: 1, brief: '힘 +1 · 지면 잃는 도시 −1',
+                text: '1919년 2월부터 아스트라한 혁명위원회 의장, 제11군 혁명군사위원. 볼가강 어귀를 끝까지 내주지 않았다.',
+            },
+            smilga: {
+                who: ['이바르 스밀가', 'smilga'], turns: ['kazan', 'volga', 'kolchak', 'orel', 'counter', 'poland', 'perekop'],
+                strength: 1, steady: 1, brief: '힘 +1 · 전투에서 지휘 부대 방어 +1 더',
+                text: '제3군·동부전선(1918–1919), 남동전선·캅카스 전선(1919–1920), 서부전선(1920), 남부전선(1920년 10–12월)의 혁명군사위원. 붉은 군대 정치국장.',
+            },
+            'sergei-gusev': {
+                who: ['세르게이 구세프', 'sergei-gusev'], turns: ['kolchak', 'directive', 'perekop'],
+                strength: 1, unlead: true, brief: '힘 +1 · 적장의 규칙을 끈다',
+                text: '1918년 12월–1919년 6월 동부전선, 1920년 9–12월 프룬제의 남부전선 혁명군사위원. 페레코프–촌가르 작전에 함께했다.',
+            },
+            kuibyshev: {
+                who: ['발레리안 쿠이비셰프', 'kuibyshev'], turns: ['kolchak', 'directive'],
+                strength: 0.5, at: { east: 2 }, brief: '동부전선 힘 +2 · 다른 곳 +0.5',
+                text: '1919년 4월부터 동부전선 남부 집단(프룬제)의 혁명군사위원. 콜차크의 춘계 공세를 받아친 반격을 함께 짰다.',
+            },
+            dzerzhinsky: {
+                who: ['펠릭스 제르진스키', 'dzerzhinsky'], turns: ['kolchak', 'poland'],
+                strength: 1, stats: { cohesion: 2 }, brief: '힘 +1 · 당 결속 +2',
+                text: '1919년 1월 스탈린과 함께 페름 함락을 조사했고, 1920년 7–8월 폴란드 임시 혁명위원회를 실제로 이끌었다.',
+            },
+            'mikhail-lashevich': {
+                who: ['미하일 라셰비치', 'mikhail-lashevich'], turns: ['directive', 'orel'],
+                strength: 0.5, at: { northwest: 2 }, brief: '북서전선 힘 +2 · 다른 곳 +0.5',
+                text: '1919년 3–8월 동부전선, 8–10월 남부전선 혁명군사위원, 10월부터 페트로그라드를 지킨 제7군의 혁명군사위원.',
+            },
+        },
     };
     // A division's quality: the military specialists make it better.
     // The military opposition's theses (rules 7): specialists as advisers only.
@@ -2527,7 +2580,7 @@
 
 
     const data = {
-        id: 'civil-war', title: '붉은 전선 1918–1920', saveVersion: 1, edition: 9, factions, troops, fronts, frontOrder, startLines, cards, turns, battles, epilogue,
+        id: 'civil-war', title: '붉은 전선 1918–1920', saveVersion: 1, edition: 10, factions, troops, fronts, frontOrder, startLines, cards, turns, battles, epilogue,
         map, ui, portraits, pictures, pictureDir: '/images/civil-war/', roles, glossary,
         commanders, commandersFrom: 5, leads, texts, economy, command, leaders, quality, mobilize, unrest, outcome, spoils, frontMoves, verdict, modifiers, extraThreats, scoring, rehearsal, promo,
     };

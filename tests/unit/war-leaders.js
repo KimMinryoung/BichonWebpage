@@ -162,6 +162,40 @@ for (const t of D.turns) {
     assert.deepEqual(again.plan.commissar, s.plan.commissar);
 }
 
+// ── 「붉은 전선」 판 10: the commissars by name, a nameless one where no one fits ──
+{
+    const C = Engine.create(CW);
+    const seats = { czech: 1, kazan: 2, perekop: 3 };
+    for (const t of CW.turns) {
+        const people = Object.keys(CW.leaders.people).filter(id => CW.leaders.people[id].turns.includes(t.id));
+        for (const id of people) assert.ok(CW.portraits[id], `${id}: a portrait`);
+        if (seats[t.id] === undefined) assert.ok(people.length >= t.commissars, `${t.id}: ${people.length} for ${t.commissars}`);
+    }
+    const s = at('kazan', 10, C);
+    assert.deepEqual(C.peopleOf(s), ['smilga']);
+    assert.equal(C.namelessSeats(s), 1, 'Kazan: Smilga and a nameless commissar');
+    const old = at('kazan', 9, C);
+    assert.deepEqual(C.peopleOf(old), []);
+    // Smilga: the battle's lead units defend one more.
+    const front = CW.battles.kazan.front;
+    C.act(s, 'alloc', front, Math.max(2, s.plan.alloc[front]));
+    assert.ok(C.act(s, 'commissar', front, 'smilga'));
+    const m = C.musterOf(s);
+    assert.equal(m.muster.steady, 1);
+    const lead = CW.battles.kazan.units.find(u => u.lead && u.side === 'red');
+    const with1 = B.start(CW.battles.kazan, s.flags, Object.assign({}, m.muster, { steady: undefined }), { rules: s.rules, edition: 10 });
+    const with2 = B.start(CW.battles.kazan, s.flags, m.muster, { rules: s.rules, edition: 10 });
+    const u1 = with1.units.find(u => u.id === lead.id), u2 = with2.units.find(u => u.id === lead.id);
+    assert.ok(u1 && u2, 'the lead unit takes the field');
+    assert.equal(u2.def, u1.def + 1);
+    // Stalin's cost and Ordzhonikidze's south.
+    const t = at('orel', 10, C);
+    for (const f of C.activeFronts(t)) C.act(t, 'alloc', f, Math.max(2, t.plan.alloc[f]));
+    C.activeFronts(t).forEach(f => C.act(t, 'commissar', f, false));
+    assert.ok(C.act(t, 'commissar', 'south', 'ordzhonikidze'));
+    assert.equal(C.forecast(t).fronts.south.bonuses.find(b => b.kind === 'commissar').v, 2);
+}
+
 // ── 「결과 그대로」 is always true: the spare taken, the result is the same ──
 // (Before 2026-12-03 the step was tried with the divisions alone, but the
 // order also recalls the leader with the last one: the button cut a front's

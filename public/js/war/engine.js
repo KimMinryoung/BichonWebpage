@@ -205,6 +205,7 @@
         //   unlead true     the enemy commander's rule on his front is off this season
         //   cushion n       a fight lost there loses n city fewer
         //   arms { kind: n } the season's battle on his front: the player's units of that kind attack +n
+        //   steady n        the season's battle on his front: the units marked lead defend n more (beside the leader's +1)
         //   cards { id: n } that card sent to his front weighs n more
         //   lost { k: n }   a fight lost there moves these stats (lostLabel)
         //   pin { front }   he takes a seat whatever the player plans: on that front
@@ -1218,6 +1219,7 @@
             // A named leader who arms the battle's units of a kind (arms).
             const aide = personOf(s.plan.commissar[def.front]);
             if (aide && aide.arms) muster.arms = aide.arms;
+            if (aide && aide.steady) muster.steady = aide.steady;
             const flags = Object.assign({}, s.flags, choiceFlags(s));
             const units = Battle.unitsAsOf(def, { rules: s.rules, edition: s.edition || 1 }).filter(u => u.side === def.sides.player && (!u.flag || flags[u.flag]) && !(u.noFlag && flags[u.noFlag])).map(u => ({
                 id: u.id, name: u.name, tag: u.tag, kind: u.kind, need: u.need, card: u.card || null,
