@@ -149,6 +149,14 @@
                     threats[x.front] = { pressure: x.pressure[t.id], foes: x.foes, text: x.text, who: x.who };
                 }
             }
+            // A named leader who takes the enemy commander's rule off his
+            // front (unlead): the threat keeps who he is as `unled`, by whom.
+            if (s.plan && s.plan.commissar) {
+                for (const [id, th] of Object.entries(threats)) {
+                    const p = personOf(s.plan.commissar[id]);
+                    if (p && p.unlead && th.lead) threats[id] = Object.assign({}, th, { unled: th.lead, unledBy: s.plan.commissar[id] });
+                }
+            }
             return threats;
         }
 
@@ -189,6 +197,67 @@
             return Math.max(0, n);
         }
 
+        // ── Named leaders (D.leaders.people, while D.leaders.peopleWhen holds) ──
+        // Each person serves in the seasons he names (`turns`) and does what
+        // his fields say on the front he is sent to:
+        //   strength n      his weight there (else D.leaders.strength); at: { front: n } on a front of his own
+        //   stats { k: n }  what sending him costs each season (as a card's)
+        //   unlead true     the enemy commander's rule on his front is off this season
+        //   cushion n       a fight lost there loses n city fewer
+        //   arms { kind: n } the season's battle on his front: the player's units of that kind attack +n
+        //   cards { id: n } that card sent to his front weighs n more
+        //   lost { k: n }   a fight lost there moves these stats (lostLabel)
+        //   pin { front }   he takes a seat whatever the player plans: on that front
+        //                   while it fights, else where the player puts him (he cannot be recalled)
+        // A seat left over when the season has fewer people than seats is a
+        // nameless leader (true in s.plan.commissar), as before.
+        const PEOPLE = (D.leaders && D.leaders.people) || {};
+        const named = s => Boolean(D.leaders.people) && when(s, D.leaders.peopleWhen);
+        const personOf = who => (typeof who === 'string' && PEOPLE[who]) || null;
+        const pinnedId = who => Boolean(personOf(who) && personOf(who).pin);
+        function peopleOf(s) {
+            if (!named(s)) return [];
+            const t = turnData(s).id;
+            const ids = Object.keys(PEOPLE).filter(id => (PEOPLE[id].turns || []).includes(t));
+            return ids.filter(pinnedId).concat(ids.filter(id => !pinnedId(id)));
+        }
+        // A leader's weight on a front (a person's, or the nameless one's).
+        function leaderStrength(who, front) {
+            const p = personOf(who);
+            if (!p) return D.leaders.strength;
+            return p.at && p.at[front] !== undefined ? p.at[front] : (p.strength !== undefined ? p.strength : D.leaders.strength);
+        }
+        // Where a person sits this season, or null.
+        const seatOf = (s, who) => Object.keys(s.plan.commissar).find(f => s.plan.commissar[f] === who) || null;
+        // A pinned person on his own front, fighting this season: he cannot move.
+        const fixedHere = (s, who) => pinnedId(who) && personOf(who).pin.front && s.plan.commissar[personOf(who).pin.front] === who;
+        // The seats left for nameless leaders: those the season's people cannot fill.
+        const namelessSeats = s => Math.max(0, s.plan.commissars - peopleOf(s).length);
+        // The person (or nameless seat, true) that `true` sends to a front:
+        // the free one who weighs most there (with the cards sent there),
+        // people before the nameless.
+        function pickFor(s, front) {
+            const free = peopleOf(s).filter(id => !seatOf(s, id));
+            // (His weight there with the cards already sent there.)
+            const weight = who => leaderStrength(who, front) + s.plan.cards.filter(c => c.target === front).reduce((n, c) => n + ((personOf(who).cards || {})[c.id] || 0), 0);
+            free.sort((a, b) => weight(b) - weight(a));
+            if (free.length) return free[0];
+            const nameless = Object.values(s.plan.commissar).filter(v => v === true).length;
+            return nameless < namelessSeats(s) ? true : null;
+        }
+        // The season's pinned people take their seats as it opens.
+        function seatPinned(s) {
+            for (const id of peopleOf(s).filter(pinnedId)) {
+                if (commissarsUsed(s) >= s.plan.commissars) break;
+                const fronts = activeFronts(s);
+                const want = personOf(id).pin.front;
+                const threats = threatsOf(s);
+                const at = fronts.includes(want) && !s.plan.commissar[want] ? want
+                    : fronts.filter(f => !s.plan.commissar[f]).sort((a, b) => threats[b].pressure - threats[a].pressure)[0];
+                if (at) s.plan.commissar[at] = id;
+            }
+        }
+
         function enterTurn(s) {
             const t = turnData(s);
             const sources = mobilizeSources(s);
@@ -207,6 +276,7 @@
                 for (const id of activeFronts(s)) s.plan.alloc[id] = s.lastAlloc[id] || 0;
                 trim(s, divisions);
             }
+            if (named(s)) seatPinned(s);
             s.phase = 'plan';
         }
 
@@ -274,15 +344,102 @@
 
         // Under rules 4 a leader serves with divisions: a front left with
         // none sends its leader back to the pool.
+        // (A pinned person stays.)
         function recall(s, front) {
-            if (s.rules >= 4 && !s.plan.alloc[front]) s.plan.commissar[front] = false;
+            if (s.rules >= 4 && !s.plan.alloc[front] && !pinnedId(s.plan.commissar[front])) s.plan.commissar[front] = false;
+        }
+
+        // A plan tried with `n` divisions on a front, as sending them would
+        // leave it (the leader recalled with the last one), then put back:
+        // fn's answer. For the screen's 「결과 그대로」 and the like.
+        function tryAlloc(s, front, n, fn) {
+            const alloc = s.plan.alloc[front], lead = s.plan.commissar[front];
+            s.plan.alloc[front] = n;
+            recall(s, front);
+            try { return fn(); } finally { s.plan.alloc[front] = alloc; s.plan.commissar[front] = lead; }
+        }
+
+        // The fewest more divisions that give a front a better result, and
+        // how many it could spare without a worse one: tried on the plan as
+        // the alloc order would leave it (the leader goes with the last
+        // division, so a spare that would take him is no spare), supply and
+        // the railway counted. A result is the cities, then the enemy's
+        // momentum and the pursuit it leaves for the next fight. On the
+        // season's battle front a spare division must not send a unit home
+        // from the board either.
+        function stepOf(s, id) {
+            const n = s.plan.alloc[id];
+            const rank = r => [r.change, -(r.momentum || 0), r.pursuit || 0];
+            const cmp = (a, b) => a[0] - b[0] || a[1] - b[1] || a[2] - b[2];
+            const at = k => tryAlloc(s, id, k, () => {
+                const fc = forecast(s);
+                const battle = battleOf(s);
+                const m = battle && battle.front === id ? musterOf(s, fc) : null;
+                return { rank: rank(fc.fronts[id]), units: m ? m.units.filter(u => u.joins).length : 0 };
+            });
+            const now = at(n);
+            let more = null;
+            for (let k = 1; k <= s.plan.divisions; k++) if (cmp(at(n + k).rank, now.rank) > 0) { more = k; break; }
+            let spare = 0;
+            while (spare < n) {
+                const r = at(n - spare - 1);
+                if (cmp(r.rank, now.rank) !== 0 || r.units !== now.units) break;
+                spare++;
+            }
+            return { more, spare };
         }
 
         function setCommissar(s, front, on) {
             if (s.phase !== 'plan' || !(front in s.plan.commissar)) return false;
+            if (named(s)) return seatLeader(s, front, on);
             if (on && !s.plan.commissar[front] && commissarsUsed(s) >= s.plan.commissars) return false;
             if (on && s.rules >= 4 && !s.plan.alloc[front]) return false;
             s.plan.commissar[front] = Boolean(on);
+            return true;
+        }
+
+        // Whether setCommissar would take this order now (tried and put back), for the screen.
+        function canSeat(s, front, on) {
+            if (s.phase !== 'plan' || !(front in s.plan.commissar)) return false;
+            const was = Object.assign({}, s.plan.commissar);
+            const ok = setCommissar(s, front, on);
+            s.plan.commissar = was;
+            return ok;
+        }
+
+        // A seat under named leaders. on: false recalls whoever is there (not
+        // a pinned one); true sends the free leader who weighs most there
+        // (pickFor); a person's id sends him (from where he sat, unless he is
+        // fixed there); '*' a nameless leader, while a seat is left for one.
+        function seatLeader(s, front, on) {
+            const here = s.plan.commissar[front];
+            if (on === false) {
+                if (pinnedId(here)) return false;
+                s.plan.commissar[front] = false;
+                return true;
+            }
+            if (on === true && here) return true;
+            const who = on === true ? pickFor(s, front) : on === '*' ? true : on;
+            if (who === null || who === undefined) return false;
+            if (who === true) {
+                const nameless = Object.values(s.plan.commissar).filter(v => v === true).length;
+                if (here === true || nameless >= namelessSeats(s)) return here === true;
+            } else if (!peopleOf(s).includes(who)) return false;
+            if (here === who) return true;
+            if (pinnedId(here)) return false;
+            const from = who === true ? null : seatOf(s, who);
+            if (from && fixedHere(s, who)) return false;
+            let used = commissarsUsed(s) - (here ? 1 : 0) - (from ? 1 : 0);
+            // A single seat taken elsewhere: the one sent now takes it (the other comes back), unless that one is pinned.
+            // (Only for a person named: `true` asks for a free seat.)
+            const bump = who !== true && on !== true && used >= s.plan.commissars && s.plan.commissars === 1
+                ? Object.keys(s.plan.commissar).find(f => f !== front && s.plan.commissar[f] && !pinnedId(s.plan.commissar[f])) : null;
+            if (bump) used -= 1;
+            if (used >= s.plan.commissars) return false;
+            if (s.rules >= 4 && !s.plan.alloc[front] && !pinnedId(who)) return false;
+            if (from) s.plan.commissar[from] = false;
+            if (bump) s.plan.commissar[bump] = false;
+            s.plan.commissar[front] = who;
             return true;
         }
 
@@ -455,7 +612,12 @@
                 };
                 // Divisions moved by rail from another front bring a share.
                 if (tr0.moved) add('rail', fmt(X.moved, { n: tr0.moved }), -round1(tr0.moved * perDivision * (1 - O.transfer)));
-                if (s.plan.commissar[id]) add('commissar', X.leader, D.leaders.strength);
+                if (s.plan.commissar[id]) {
+                    // A named leader by his name, with what he adds to the cards sent here.
+                    const p = personOf(s.plan.commissar[id]);
+                    const extra = p && p.cards ? s.plan.cards.filter(c => c.target === id).reduce((a, c) => a + (p.cards[c.id] || 0), 0) : 0;
+                    add('commissar', p ? p.who[0] : X.leader, p ? leaderStrength(s.plan.commissar[id], id) + extra : D.leaders.strength);
+                }
                 // The enemy commander's rule on this front (leadOf), where it
                 // is more than pressure: fx, what it does to the outcome.
                 const fx = fxOf(s, id, threat);
@@ -525,10 +687,12 @@
                     pressureParts.push(`${D.cards[cid].title} −${by}`);
                 }
                 const margin = strength - pressure;
-                const result = outcomeOf(s, id, margin, pressure, fx);
+                const aide = personOf(s.plan.commissar[id]);
+                const cushion = (aide && aide.cushion) || 0;
+                const result = outcomeOf(s, id, margin, pressure, fx, cushion);
                 const more = result.more || {};
                 // (A front under a commander's rule carries it: fx, and what it takes now.)
-                out[id] = Object.assign(fx ? { fx, toll: more.toll || null, nextNote: more.note || null } : {}, {
+                out[id] = Object.assign(fx ? { fx, toll: more.toll || null, nextNote: more.note || null } : {}, cushion ? { cushion } : {}, {
                     divisions: d, stay: tr0.stay, fresh: tr0.fresh, moved: tr0.moved, perDivision: Math.round(perDivision * 1000) / 1000, bonuses, momentumIn: s.momentum[id] || 0, pursuitIn,
                     strength: round1(strength), pressure, margin: round1(margin), parts, pressureParts, traits,
                     change: result.change, momentum: result.overflow * O.momentum + (more.momentum || 0), pursuit: result.pursuit * O.pursuit + (more.pursuit || 0),
@@ -546,6 +710,9 @@
         function traitOf(s, f, threat) {
             const lead = leadOf(s, threat);
             if (lead && leadFoe(lead, threat) === f) return lead.trait;
+            // (His rule taken off by a named leader: his army has none there either.)
+            const off = threat.unled && D.commanders ? D.commanders[threat.unled] : null;
+            if (off && leadFoe(off, threat) === f) return null;
             const own = s.rules >= 8 && threat.traits && threat.traits[f];
             return own || D.factions[f].trait;
         }
@@ -568,7 +735,7 @@
         //   shift    `by` of his pressure falls on whichever of `fronts` was sent fewer divisions than his own
         //   hollow   the cards sent here weigh half
         function leadOf(s, threat) {
-            const c = threat && threat.lead && D.commanders ? D.commanders[threat.lead] : null;
+            const c = threat && threat.lead && !threat.unled && D.commanders ? D.commanders[threat.lead] : null;
             return c || null;
         }
         const leadFoe = (lead, threat) => (lead.faction && (threat.foes || []).includes(lead.faction) ? lead.faction : (threat.foes || [])[0]);
@@ -625,8 +792,8 @@
         // next fight as MOMENTUM pressure each. Every STEP beyond the one that
         // gains the city is pursuit (CHASE at most): the beaten enemy chased,
         // PURSUIT pressure off the front's next fight each.
-        function outcomeOf(s, id, margin, pressure, fx) {
-            return outcomeAt(id, s.lines[id], s.turn, margin, s.plan.choice, capBattle(s, id), s.rules, pressure, fx);
+        function outcomeOf(s, id, margin, pressure, fx, cushion) {
+            return outcomeAt(id, s.lines[id], s.turn, margin, s.plan.choice, capBattle(s, id), s.rules, pressure, fx, cushion);
         }
 
         // Rules 9: the pressure a front's distance from history's line adds
@@ -659,13 +826,15 @@
         // fx: what the enemy commander's rule does here (fxOf); more: what it
         // leaves for the front's next fight ({ momentum, pursuit } in pressure,
         // toll: { food }, note).
-        function outcomeAt(id, line, turn, margin, choice, won, rules, pressure, fx) {
+        // cushion: a named leader's (Timoshenko's): a fight lost loses that many cities fewer.
+        function outcomeAt(id, line, turn, margin, choice, won, rules, pressure, fx, cushion) {
             const front = D.fronts[id];
             const max = front.cities.length;
             const historical = front.history[turn] - historyBefore(id, turn);
             const short = rules >= 9 && historical > 0 && margin < -O.slack && pressure > 0;
             const usual = margin >= 0 ? Math.min(1, Math.floor(margin / O.step)) : -Math.ceil((-margin - O.slack) / O.step);
             let bonus = short ? Math.min(usual, Math.floor(historical * clamp((pressure + margin) / pressure, 0, 1) + 1e-9) - historical) : usual;
+            if (cushion && bonus < 0) bonus = Math.min(0, bonus + cushion);
             let more = null;
             if (fx) {
                 if (fx.elastic && bonus > 0 && margin < O.step * 2) bonus = 0;
@@ -702,7 +871,7 @@
         // unlocking margin while a margin opens it), so the card's bar cannot
         // disagree with the settlement. won as for outcomeAt.
         const capMargins = [...new Set(Object.values(D.fronts).filter(f => f.cap).map(f => f.cap.unlock.margin))];
-        function outcomeBands(id, line, turn, pressure, choice, won, rules, fx) {
+        function outcomeBands(id, line, turn, pressure, choice, won, rules, fx, cushion) {
             const cuts = (won === undefined ? capMargins : []).concat(-O.slack);
             for (let k = 1; k <= O.chase + 1; k++) cuts.push(O.step * k);
             for (let m = -O.slack - O.step; m > -pressure; m -= O.step) cuts.push(m);
@@ -714,7 +883,7 @@
             from.unshift(0);
             const bands = [];
             for (let i = 0; i < from.length; i++) {
-                const r = outcomeAt(id, line, turn, from[i] - pressure, choice, won, rules, pressure, fx);
+                const r = outcomeAt(id, line, turn, from[i] - pressure, choice, won, rules, pressure, fx, cushion);
                 const last = bands[bands.length - 1];
                 const next = r.more ? (r.more.momentum || 0) - (r.more.pursuit || 0) : 0, toll = r.more && r.more.toll ? r.more.toll : null;
                 if (last && last.change === r.change && last.overflow === r.overflow && last.pursuit === r.pursuit && (last.next || 0) === next && Boolean(last.toll) === Boolean(toll)) continue;
@@ -931,6 +1100,17 @@
                 if (answer.flag) s.flags[answer.flag] = true;
                 for (const id of answer.bars || []) s.flags['bar:' + id] = true;
             }
+            // Named leaders: what sending each cost, and what a fight lost on his front costs.
+            for (const [id, who] of Object.entries(s.plan.commissar)) {
+                const p = personOf(who);
+                if (!p) continue;
+                if (p.stats) addStats(delta, p.stats, undefined, ledger, p.who[0]);
+                const f = fc.fronts[id];
+                if (p.lost && f && f.pressure > 0 && f.margin < -O.slack) {
+                    addStats(delta, p.lost, undefined, ledger, p.lostLabel || p.who[0]);
+                    if (p.lostNote) notes.push(p.lostNote);
+                }
+            }
             for (const p of ECON.policies || []) {
                 if (flagsNow[p.flag] && !(p.unless && flagsNow[p.unless]) && when(s, p.when)) addStats(delta, p.each || {}, undefined, ledger, p.label);
             }
@@ -1035,6 +1215,9 @@
                 margin: f.margin, fed: round1(FOOD.fed + (1 - FOOD.fed) * supply.ratio), commissar: Boolean(s.plan.commissar[def.front]),
                 cards: s.plan.cards.filter(c => c.target === def.front).map(c => c.id),
             };
+            // A named leader who arms the battle's units of a kind (arms).
+            const aide = personOf(s.plan.commissar[def.front]);
+            if (aide && aide.arms) muster.arms = aide.arms;
             const flags = Object.assign({}, s.flags, choiceFlags(s));
             const units = Battle.unitsAsOf(def, { rules: s.rules, edition: s.edition || 1 }).filter(u => u.side === def.sides.player && (!u.flag || flags[u.flag]) && !(u.noFlag && flags[u.noFlag])).map(u => ({
                 id: u.id, name: u.name, tag: u.tag, kind: u.kind, need: u.need, card: u.card || null,
@@ -1259,8 +1442,8 @@
                 if (!act(s, 'alloc', f, s.plan.alloc[f] + 1)) break;
             }
         }
-        function rehearse(id, rules = RULES) {
-            const s = start(rules);
+        function rehearse(id, rules = RULES, edition = EDITION) {
+            const s = start(rules, edition);
             for (let guard = 0; guard < 4 * D.turns.length; guard++) {
                 if (s.phase === 'battle') {
                     if (s.battle.def.id === id) return s;
@@ -1280,7 +1463,7 @@
         return {
             calendar, prevOf, DATA: D, VERSION: D.saveVersion, EDITION, saveOf, canTakeBack, takeBack, canRetryBattle, retryBattle, canRetrySeason, retrySeason, rehearse, rehearsalPlan, RULES, TRANSFER: O.transfer, MOMENTUM: O.momentum, PURSUIT: O.pursuit, SPOILS_FOOD: D.spoils.food, SPOILS_MAX: D.spoils.max,
             start, act, restore, serialize, forecast, optionOf, activeFronts, turnData, when,
-            free, allocated, threatsOf, traitsOn, traitOf, leadOf, fxOf, shiftsOf, preludeOf, nextBattleOf, prizeOf, battleOf, incidentsOf, responseOf, barred, musterOf, battleResult, cardDivisions, cardStat, commandOf, mobilizeSources, outcomeOf, outcomeBands, capBattle, commissarsUsed, canPlay, cardOffered, canSettle, quality, foodIncome,
+            free, allocated, threatsOf, peopleOf, personOf, leaderStrength, seatOf, fixedHere, stepOf, tryAlloc, canSeat, namelessSeats, traitsOn, traitOf, leadOf, fxOf, shiftsOf, preludeOf, nextBattleOf, prizeOf, battleOf, incidentsOf, responseOf, barred, musterOf, battleResult, cardDivisions, cardStat, commandOf, mobilizeSources, outcomeOf, outcomeBands, capBattle, commissarsUsed, canPlay, cardOffered, canSettle, quality, foodIncome,
         };
     }
 

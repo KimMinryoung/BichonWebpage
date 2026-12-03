@@ -390,6 +390,41 @@
 .games-shell .cw-stepper button { min-width: 44px; padding: 8px 0; font-weight: 800; }
 .cw-stepper output { display: grid; place-items: center; min-width: 86px; border-block: 1px solid var(--border); font-variant-numeric: tabular-nums; font-weight: 700; }
 .games-shell .cw-toggle { padding: 8px 12px; font-size: .85rem; }
+/* The leader's seat and the cards sent from the front (2026-12-03, the owner: 「버튼이 평평해서 선택된 것·안 된 것·불가한 것이
+   눈으로 확 구분 안 감」). Three looks told by shape as well as colour: can be pressed (is-open) stands up off the card, an ink rim
+   and an offset shadow, 「+」; sent (is-on) is pressed in, filled red, shadow gone and moved into its place, 「✓」 or his face;
+   cannot (is-off) is flat, dashed, hatched and struck through, 「—」. The chooser's rows (named leaders) are the same three. */
+.games-shell :is(.cw-seat, .cw-seat-row) { display: inline-flex; align-items: center; gap: 6px; min-height: 40px; padding: 4px 10px 4px 6px; font-size: .85rem; font-weight: 700; color: var(--text-primary); border: 2px solid var(--text-primary); background: var(--bg-surface); box-shadow: 3px 3px 0 var(--cw-lift, var(--text-primary)); cursor: pointer; transition: translate .06s, box-shadow .06s; }
+.games-shell :is(.cw-seat, .cw-seat-row).is-open:hover { translate: -1px -1px; box-shadow: 4px 4px 0 var(--cw-lift, var(--text-primary)); }
+.games-shell :is(.cw-seat, .cw-seat-row).is-open:active { translate: 3px 3px; box-shadow: none; }
+.games-shell :is(.cw-seat, .cw-seat-row).is-on { translate: 3px 3px; box-shadow: inset 0 3px 0 rgba(0, 0, 0, .35); border-color: var(--cw-red); background: var(--cw-red); color: #fff; }
+.games-shell :is(.cw-seat, .cw-seat-row).is-off { box-shadow: none; border-style: dashed; border-color: var(--border); color: var(--text-secondary); font-weight: 400; cursor: default;
+    background: repeating-linear-gradient(-45deg, color-mix(in srgb, var(--text-secondary) 16%, transparent) 0 2px, transparent 2px 7px); }
+.games-shell .cw-seat.is-off > span, .games-shell .cw-seat-row.is-off strong { text-decoration: line-through; }
+.games-shell .cw-seat.is-elsewhere { border-style: double; border-width: 3px; }
+.cw-seat-mark { display: inline-grid; place-items: center; width: 1.25em; height: 1.25em; font-size: .95em; line-height: 1; border: 1.5px solid currentColor; }
+.is-on > .cw-seat-mark { background: #fff; color: var(--cw-red); border-color: #fff; }
+.games-shell :is(.cw-seat, .cw-seat-row) small { font-weight: 400; font-size: .74rem; opacity: .85; }
+.games-shell .cw-seat.is-on svg, .games-shell .cw-seat-row.is-on .is-star svg { color: #fff; fill: currentColor; }
+.cw-seat-face { display: inline-block; flex: none; width: 28px; height: 28px; overflow: hidden; border: 1.5px solid currentColor; }
+.cw-seat-face > * { display: block; width: 100%; height: 100%; }
+.cw-seat-face.is-star { display: inline-grid; place-items: center; }
+.games-shell .cw-seat.has-face { padding-left: 4px; }
+.cw-seats { display: grid; gap: 8px; margin: 8px 0 4px; padding-right: 4px; }
+.games-shell .cw-seat-row { display: grid; grid-template-columns: auto 40px minmax(0, 1fr) auto; gap: 8px; width: 100%; padding: 5px 10px 5px 6px; text-align: left; }
+.games-shell .cw-seat-row .cw-seat-face { width: 40px; height: 40px; }
+.cw-seat-text { display: grid; gap: 1px; min-width: 0; }
+.cw-seat-text strong { font-size: .9rem; }
+.games-shell .cw-seat-row .cw-seat-text small { font-size: .8rem; opacity: 1; }
+.cw-seat-tag { font-style: normal; font-size: .76rem; font-weight: 700; white-space: nowrap; }
+.cw-seat-row.is-off .cw-seat-tag { font-weight: 400; }
+@media (max-width: 560px) {
+    .games-shell .cw-seat-row { grid-template-columns: auto 36px minmax(0, 1fr); }
+    .games-shell .cw-seat-row .cw-seat-face { width: 36px; height: 36px; }
+    .cw-seat-tag { grid-column: 3; white-space: normal; }
+}
+.cw-foe-rule.is-unled { opacity: .8; }
+.cw-foe-rule.is-unled .cw-foe-rule-text { grid-column: 1 / -1; font-size: .82rem; }
 .games-shell .cw-toggle[aria-pressed="true"] { border-color: var(--cw-red); color: var(--text-primary); }
 /* In use on another front: pressing it moves it here. */
 .games-shell .cw-toggle.is-elsewhere { border-style: dashed; color: var(--text-secondary); }
@@ -1179,6 +1214,7 @@
 .games-shell .cw-stepper button { min-width: 36px; min-height: 36px; padding: 4px 0; }
 .cw-stepper output { min-width: 58px; font-size: .9rem; }
 .games-shell .cw-front .cw-toggle { padding: 4px 9px; min-height: 36px; font-size: .8rem; }
+.games-shell .cw-front .cw-seat { min-height: 36px; padding: 3px 9px 3px 5px; font-size: .8rem; }
 .cw-meter { gap: 2px; margin: 2px 0 2px; }
 .cw-meter-top { font-size: .84rem; }
 .cw-meter-bar { height: 12px; }

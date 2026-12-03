@@ -14,6 +14,7 @@
 //   node scripts/war-campaign.js --battles=ordinary     the season's battles fought (below)
 //   node scripts/war-campaign.js --scenario=civil-war   another war's scenario
 //   node scripts/war-campaign.js --trace                each war: its end, answers and battles
+//   node scripts/war-campaign.js --edition=12           the war as an older edition of the scenario had it
 //
 // Choosers (how a fork or an incident is answered):
 //   history     as history answered
@@ -68,6 +69,8 @@ const commandFloor = (D.command.tiers[1] || D.command.tiers[0])[0];
 // --plan=rehearsal: the scenario's own rehearsal plan (engine
 // rehearsalPlan, D.rehearsal) instead of this generic one.
 const PLAN = opt('plan', 'generic');
+// --edition=n: the war as edition n of the scenario's data has it (the newest by default).
+const EDITION = Number(opt('edition', 0)) || G.EDITION;
 function plan(s) {
     if (PLAN === 'rehearsal') return G.rehearsalPlan(s);
     const t = G.turnData(s);
@@ -219,7 +222,7 @@ function rescue(s) {
 
 // One war under a chooser, as a row of the report.
 function war(choose) {
-    const s = playOn(G.start(), choose);
+    const s = playOn(G.start(G.RULES, EDITION), choose);
     const row = { lost: lost(s), at: G.turnData(s).date, versus: versus(s), medals: s.records.filter(medal).length, stats: Object.assign({}, s.stats), stars: null, reached: s.phase === 'battle' && s.battle.def.final };
     if (s.phase === 'done' && s.outcome && s.outcome.stars) row.stars = s.outcome.stars.filter(x => x.got).length;
     // Lost in a battle (its board can be fought again) or by the plan

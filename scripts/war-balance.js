@@ -63,6 +63,8 @@ const G = Engine.create(D);
 const MARGINS = opt('margins', '').split(',').filter(Boolean).map(Number);
 const JOBS = Number(opt('jobs', Math.max(1, os.cpus().length - 1)));
 const RUNS = Number(opt('runs', 20));
+// --edition=n: history's road (the muster's margin, flags and a named leader's arms) as edition n of the scenario had it.
+const EDITION = Number(opt('edition', 0)) || undefined;
 const WIDTH = Number(opt('width', 32));     // orders kept while a turn is built
 const TURN_KEEP = Number(opt('keep', 6));   // positions carried to the next turn
 const ENDS = Number(opt('ends', 8));        // complete turns whose enemy reply is played
@@ -455,14 +457,14 @@ function strongBattle(start) {
 // History's flags for a battle (the units their choices bring), and the
 // margin history's road musters there.
 function historyOf(id) {
-    const s = G.rehearse(id);
+    const s = G.rehearse(id, G.RULES, EDITION);
     if (!s) return null;
     const def = D.battles[id];
     const flags = {};
     // The wings too: a flag a won prelude sets may bring one (Kursk's wing from the Kuban).
     for (const u of def.units.concat(B.defAsOf(def).wings || [])) if (u.flag && s.battle.units.concat(s.battle.pending || [], s.battle.wings || []).some(x => x.id === u.id)) flags[u.flag] = true;
     const m = G.musterOf(s);
-    return { flags, margin: m ? Math.round(m.muster.margin * 10) / 10 : null };
+    return Object.assign({ flags, margin: m ? Math.round(m.muster.margin * 10) / 10 : null }, m && m.muster.arms ? { arms: m.muster.arms } : {});
 }
 
 const cardsOf = def => [...new Set(def.units.filter(u => u.card).map(u => u.card))];
@@ -471,10 +473,10 @@ const cardsOf = def => [...new Set(def.units.filter(u => u.card).map(u => u.card
 
 // One battle at one muster: the strong player's result and the ordinary
 // player's record, as a line of the report.
-function measure({ id, margin, cards, flags }) {
+function measure({ id, margin, cards, flags, arms }) {
     const def = D.battles[id];
-    const muster = { margin, fed: 1, commissar: true, cards };
-    const b = B.start(def, flags, muster, { rules: G.RULES });
+    const muster = Object.assign({ margin, fed: 1, commissar: true, cards }, arms ? { arms } : {});
+    const b = B.start(def, flags, muster, { rules: G.RULES, edition: EDITION });
     const t0 = Date.now();
     // The strong player three times over (its drafts are drawn by lot): how often it wins, and its quickest.
     const strongs = QUICK ? [] : [11, 23, 37].map(n => { seed = n; return strongBattle(b); });
@@ -516,7 +518,7 @@ if (!isMainThread) {
                 boards.add(board);
                 const key = `${id}:${margin}:${cards.join(',')}`;
                 head.keys.push(key);
-                jobs.push({ key, id, margin, cards, flags: hist ? hist.flags : {} });
+                jobs.push({ key, id, margin, cards, flags: hist ? hist.flags : {}, arms: hist && hist.arms });
             }
         }
     }

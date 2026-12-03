@@ -63,7 +63,9 @@ function campaign(answers) {
     }
     for (const id of D.frontOrder) assert.equal(s.lines[id], D.fronts[id].cities.length, `${id} ends at its last city`);
     // The price: history's road ends short of the manpower star, as the war did.
-    assert.ok(s.stats.manpower >= 35 && s.stats.manpower < 55, `manpower ${s.stats.manpower}`);
+    // (Edition 13: the plan sends Zhukov wherever he weighs most, at 인력 −2
+    // a season, so the road ends lower: 41 → 27, great-patriotic-war-game.md 판 13.)
+    assert.ok(s.stats.manpower >= 25 && s.stats.manpower < 55, `manpower ${s.stats.manpower}`);
     assert.ok(s.stats.staff >= 40, `staff ${s.stats.staff}`);
     // A save of it replays to the same war.
     const again = G.restore(G.serialize(s));

@@ -121,7 +121,9 @@
     // muster: { margin, fed, commissar, cards } from the campaign's plan;
     // fed is the share of strength hunger leaves a division, and it is
     // the share of their men the player's units bring; a leader (the
-    // commissar) steadies the units marked lead (defence +1). opts.rules
+    // commissar) steadies the units marked lead (defence +1); arms: { kind:
+    // n }, a named leader's (engine personOf), the player's units of that
+    // kind attack n more (only there when he is). opts.rules
     // under 3 (a save from before) fights without feats and surrenders;
     // under 5 a train keeps its old pace (mv, not railMv).
     // A board's units as a save's generation and edition have them
@@ -191,7 +193,7 @@
                     id: u.id, tag: tagOf(u), side: u.side, name: u.name, sub: u.sub || '', kind: u.kind,
                     role: u.role || null, line: u.line || null, wake: u.wake || 0,
                     person: u.person || null, look: u.look || null, pic: u.pic || null, r: u.at[0], c: u.at[1], hp, maxHp: u.hp,
-                    atk: u.atk, def: u.def + (lead ? 1 : 0), mv: express && u.railMv ? u.railMv : u.mv, range: u.range || 1, commissar: Boolean(lead), naval: Boolean(u.naval), rail: Boolean(u.rail), flank: u.flank || 0,
+                    atk: u.atk + ((own && muster.arms && muster.arms[u.kind]) || 0), def: u.def + (lead ? 1 : 0), mv: express && u.railMv ? u.railMv : u.mv, range: u.range || 1, commissar: Boolean(lead), naval: Boolean(u.naval), rail: Boolean(u.rail), flank: u.flank || 0,
                     counter: u.counter === undefined ? kind.counter : u.counter, wears: u.wears === undefined ? kind.wears : u.wears,
                     vs: Object.assign({}, kind.vs, u.vs), breaks: u.breaks === undefined ? kind.breaks : u.breaks,
                     // A feat may hang on a choice of the campaign (feat.flag): without it the unit has none.

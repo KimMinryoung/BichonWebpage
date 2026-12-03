@@ -1906,7 +1906,7 @@
             const after = line + f.change;
             const hist = D.fronts[id].history[s.turn];
             const n = s.plan.alloc[id];
-            const step = nextStep(id, f);
+            const step = nextStep(id);
             const hint = el('span', { class: 'cw-front-hint', 'aria-hidden': 'true' });
             const stepper = el('div', { class: 'cw-stepper', role: 'group', 'aria-label': `${D.fronts[id].name} ${U.unit}` },
                 el('button', { type: 'button', 'data-key': `less-${id}`, 'aria-label': `${D.fronts[id].short}에서 ${U.unit} 하나 빼기`, disabled: n === 0, onclick: () => { act('alloc', id, n - 1); render(); } }, '−'),
@@ -1918,6 +1918,7 @@
                 el('header', {}, el('h4', {}, D.fronts[id].name, trendMark(after - hist)), hint),
                 doomNote(id, look),
                 el('div', { class: 'cw-front-controls' }, stepper, commissarToggle(id), ...frontCards(id), ...stepButtons(id, step)),
+                seatPanel(id),
                 railRow(f),
                 meter(id, f, line, s.turn, s.plan.choice, '예상', shortNote(step)),
                 musterRow(id),
@@ -1978,6 +1979,12 @@
             return tr ? el('div', { class: 'cw-foe-rule' + (his ? ' is-lead' : '') }, his ? person(lead.who) : factionChip(fid, foeAs(fid, id).short || foeAs(fid, id).name),
                 his ? el('strong', { class: 'cw-foe-rule-name' }, tr.name) : null, traitRule(tr)) : null;
         }).filter(Boolean);
+        // A commander whose rule a named leader took off this season (unlead): struck, with who did it.
+        if (threat.unled && D.commanders[threat.unled]) {
+            const c = D.commanders[threat.unled], by = G.personOf(threat.unledBy);
+            rules.unshift(el('div', { class: 'cw-foe-rule is-lead is-unled' }, person(c.who), el('strong', { class: 'cw-foe-rule-name' }, el('s', {}, c.trait.name)),
+                el('span', { class: 'cw-foe-rule-text' }, `${by ? by.who[0].split(' ').pop() : U.leader}: 이번 시기 꺼짐`)));
+        }
         const fold = el('details', { class: 'cw-foe-fold', open },
             el('summary', {}, el('strong', {}, '적 정보'), ...(rules.length ? [] : foes), by && !rules.length ? el('b', { class: by > 0 ? 'is-bites' : 'is-works' }, `특성 ${W.pressure} ${signed(by)}`) : null),
             foeList(threat.foes, rules.length ? [] : f.traits, id),
@@ -2005,35 +2012,11 @@
     }
 
     // The fewest more divisions that give this front a better result, and
-    // how many it could spare without a worse one: tried on the plan
-    // itself (supply and the railway count), then put back. A result is
-    // the cities, then the enemy's momentum and the pursuit it leaves for
-    // the next fight (a band of the meter).
-    function nextStep(id, f) {
-        const n = s.plan.alloc[id];
-        const rank = r => [r.change, -(r.momentum || 0), r.pursuit || 0];
-        const cmp = (a, b) => a[0] - b[0] || a[1] - b[1] || a[2] - b[2];
-        const tryAt = k => { s.plan.alloc[id] = k; const r = rank(G.forecast(s).fronts[id]); s.plan.alloc[id] = n; return r; };
-        const now = rank(f);
-        // Looked for past the free divisions too: the card then says how
-        // many it would take from other fronts.
-        let more = null;
-        for (let k = 1; k <= s.plan.divisions; k++) if (cmp(tryAt(n + k), now) > 0) { more = k; break; }
-        // On the season's battle front a division spared must not send a
-        // unit home from the board either (2026-11-02: 「결과 그대로」 used
-        // to strip the battle of the units its margin brought).
-        const battle = G.battleOf(s);
-        const units = k => {
-            if (!battle || battle.front !== id) return 0;
-            s.plan.alloc[id] = k;
-            const m = G.musterOf(s);
-            s.plan.alloc[id] = n;
-            return m ? m.units.filter(u => u.joins).length : 0;
-        };
-        const mustered = units(n);
-        let spare = 0;
-        while (spare < n && cmp(tryAt(n - spare - 1), now) === 0 && units(n - spare - 1) === mustered) spare++;
-        return { more, spare };
+    // how many it could spare without a worse one (engine stepOf: tried on
+    // the plan as the orders would leave it, the leader recalled with the
+    // last division, so 「결과 그대로」 always holds).
+    function nextStep(id) {
+        return G.stepOf(s, id);
     }
 
     // The Red units the plan on this front brings to the season's battle:
@@ -2045,7 +2028,9 @@
         const lead = m.muster.commissar ? m.units.find(u => m.def.units.find(d => d.id === u.id).lead) : null;
         const notes = [];
         if (m.muster.fed < 1) notes.push(`굶주려 병력 ×${m.muster.fed}`);
-        if (lead) notes.push(`${U.leader}: ${lead.name} 방어 +1`);
+        const aide = G.personOf(s.plan.commissar[id]);
+        if (lead) notes.push(`${aide ? aide.who[0].split(' ').pop() : U.leader}: ${lead.name} 방어 +1`);
+        if (m.muster.arms) for (const [k, v] of Object.entries(m.muster.arms)) notes.push(`${aide.who[0].split(' ').pop()}: ${({ inf: '보병', cav: '기병', art: '포병', tank: '전차' }[k]) || k} 공격 +${v}`);
         // A battle before the settlement moves this front's strength: the
         // bar above assumes it goes as history did (its own words, stakes,
         // where history lost it or it opens a front's last cities).
@@ -2084,7 +2069,13 @@
     // with a single leader, moves here from where he is. A button that cannot
     // be pressed says why in the front's name row (hint), not in a tooltip
     // under the pointer.
+    // Three looks (2026-12-03, the owner: 「선택된 것·안 된 것·불가한 것이 눈으로
+    // 확 구분 안 감」): sent (is-on: pressed in, filled red, his face or the
+    // star), can be sent (is-open: a raised button, ink rim and shadow, 「+」),
+    // cannot (is-off: flat, dashed, struck, 「—」). Named leaders (the
+    // scenario's leaders.people) open a chooser under the controls instead.
     function commissarToggle(id) {
+        if (G.peopleOf(s).length) return seatButton(id);
         const on = s.plan.commissar[id];
         const none = G.commissarsUsed(s) >= s.plan.commissars;
         const empty = !on && s.rules >= 4 && !s.plan.alloc[id];
@@ -2092,7 +2083,7 @@
         const why = empty ? `${josa(U.unit, '을', '를')} 먼저 보내야 ${josa(U.leader, '을', '를')} 붙일 수 있다`
             : !on && none && !from ? `${U.leader} ${s.plan.commissars}명을 모두 보냈다. 다른 전선에서 먼저 빼야 한다` : null;
         return el('button', {
-            type: 'button', class: 'cw-toggle' + (from ? ' is-elsewhere' : ''), 'data-key': `commissar-${id}`, 'aria-pressed': String(on),
+            type: 'button', class: 'cw-seat ' + (on ? 'is-on' : why ? 'is-off' : 'is-open') + (from ? ' is-elsewhere' : ''), 'data-key': `commissar-${id}`, 'aria-pressed': String(Boolean(on)),
             'aria-disabled': why ? 'true' : null,
             'data-hint': why || (from ? `${D.fronts[from].short}에서 이리로` : null),
             'aria-label': from ? `${U.leader}, ${D.fronts[from].short}에서 이리로` : why ? `${U.leader}: ${why}` : null,
@@ -2102,7 +2093,77 @@
                 act('commissar', id, !on);
                 render();
             },
-        }, U.leader);
+        }, seatMark(on ? 'on' : why ? 'off' : 'open'), starIcon(), el('span', {}, U.leader), from ? el('small', {}, `${D.fronts[from].short}에서`) : null);
+    }
+    const seatMark = state => el('b', { class: 'cw-seat-mark', 'aria-hidden': 'true' }, state === 'on' ? '✓' : state === 'off' ? '—' : '+');
+
+    // Named leaders: the seat shows who sits here (his face and name) and
+    // opens the chooser (seatPanel) under the front's controls.
+    let seatOpen = null;
+    function seatButton(id) {
+        const here = s.plan.commissar[id];
+        const p = G.personOf(here);
+        const open = seatOpen === id;
+        const any = [...G.peopleOf(s), ...(G.namelessSeats(s) ? ['*'] : [])].some(who => who === here || G.canSeat(s, id, who));
+        const why = here || any ? null : !s.plan.alloc[id] && s.rules >= 4 ? `${josa(U.unit, '을', '를')} 먼저 보내야 ${josa(U.leader, '을', '를')} 붙일 수 있다`
+            : `${U.leader} ${s.plan.commissars}명을 모두 보냈다. 다른 전선에서 먼저 빼야 한다`;
+        return el('button', {
+            type: 'button', class: 'cw-seat ' + (here ? 'is-on' : why ? 'is-off' : 'is-open') + (p ? ' has-face' : ''), 'data-key': `commissar-${id}`,
+            'aria-pressed': String(Boolean(here)), 'aria-expanded': why ? null : String(open), 'aria-controls': why ? null : `cwSeats-${id}`,
+            'aria-disabled': why ? 'true' : null, 'data-hint': why,
+            'aria-label': why ? `${U.leader}: ${why}` : null,
+            onclick: () => {
+                if (why) { notice(why); return; }
+                seatOpen = open ? null : id;
+                render();
+            },
+        }, p ? el('span', { class: 'cw-seat-face' }, picture(A.portrait(p.who[1]))) : seatMark(here ? 'on' : why ? 'off' : 'open'),
+        p ? null : starIcon(), el('span', {}, p ? p.who[0].split(' ').pop() : U.leader), p && p.pin ? el('small', {}, '고정') : null);
+    }
+
+    // The season's leaders for this front, a row each (the row is the
+    // button): face, name, what he does in one line, and where he is.
+    function seatPanel(id) {
+        if (seatOpen !== id || !G.peopleOf(s).length) return null;
+        const here = s.plan.commissar[id];
+        const rows = G.peopleOf(s).map(who => {
+            const p = G.personOf(who);
+            const at = G.seatOf(s, who);
+            const on = at === id;
+            const fixed = p.pin && (on ? true : G.fixedHere(s, who));
+            const can = !on && G.canSeat(s, id, who);
+            const state = on ? 'on' : can ? 'open' : 'off';
+            const tag = on ? (p.pin ? '고정' : '여기 · 빼기') : fixed ? `고정 · ${D.fronts[at].short}` : can ? (at ? `${D.fronts[at].short}에서 옮김` : '보내기')
+                : at ? `${D.fronts[at].short}에 있음` : !s.plan.alloc[id] && s.rules >= 4 ? `${U.unit} 없음` : '자리 없음';
+            const v = G.leaderStrength(who, id);
+            return el('button', {
+                type: 'button', class: 'cw-seat-row is-' + state, 'data-key': `seat-${id}-${who}`, 'aria-pressed': String(on), 'aria-disabled': state === 'off' || (on && p.pin) ? 'true' : null,
+                onclick: () => {
+                    if (on && p.pin) { notice(p.pinNote || '뺄 수 없다'); return; }
+                    if (on) { act('commissar', id, false); render(); return; }
+                    if (!can) { notice(fixed ? (p.pinNote || '옮길 수 없다') : `${josa(p.who[0], '은', '는')} 지금 보낼 수 없다: ${tag}`); return; }
+                    act('commissar', id, who);
+                    render();
+                },
+            }, seatMark(state), el('span', { class: 'cw-seat-face' }, picture(A.portrait(p.who[1]))),
+            el('span', { class: 'cw-seat-text' }, el('strong', {}, p.who[0]), el('small', {}, p.brief || `${W.strength} +${v}`)),
+            el('em', { class: 'cw-seat-tag' }, tag));
+        });
+        if (G.namelessSeats(s)) {
+            const on = here === true;
+            const can = !on && G.canSeat(s, id, '*');
+            const state = on ? 'on' : can ? 'open' : 'off';
+            rows.push(el('button', {
+                type: 'button', class: 'cw-seat-row is-' + state, 'data-key': `seat-${id}-nameless`, 'aria-pressed': String(on), 'aria-disabled': state === 'off' ? 'true' : null,
+                onclick: () => {
+                    if (on) act('commissar', id, false); else if (can) act('commissar', id, '*'); else { notice('자리가 없다'); return; }
+                    render();
+                },
+            }, seatMark(state), el('span', { class: 'cw-seat-face is-star' }, starIcon()),
+            el('span', { class: 'cw-seat-text' }, el('strong', {}, U.leader), el('small', {}, `${W.strength} +${D.leaders.strength}`)),
+            el('em', { class: 'cw-seat-tag' }, on ? '여기 · 빼기' : can ? '보내기' : '자리 없음')));
+        }
+        return el('div', { class: 'cw-seats', id: `cwSeats-${id}`, role: 'group', 'aria-label': `${D.fronts[id].short}에 보낼 ${U.leader}` }, ...rows);
     }
 
     // The front's name row shows the hint of the button under the pointer
@@ -2126,7 +2187,7 @@
             const away = played && !here ? D.fronts[played.target].short : null;
             const blocked = !played && !G.canPlay(s, cid, id);
             return el('button', {
-                type: 'button', class: 'cw-toggle' + (away ? ' is-elsewhere' : ''), 'data-key': `${cid}-${id}`, 'aria-pressed': String(Boolean(here)),
+                type: 'button', class: 'cw-seat ' + (here ? 'is-on' : blocked ? 'is-off' : 'is-open') + (away ? ' is-elsewhere' : ''), 'data-key': `${cid}-${id}`, 'aria-pressed': String(Boolean(here)),
                 'aria-disabled': blocked ? 'true' : null,
                 'data-hint': away ? `${away}에서 이리로` : blocked && s.plan.command < card.cost ? '지휘력이 모자랍니다' : null,
                 'aria-label': `${name}, ${W.strength} +${card.bonus}` + (away ? `, ${away}에서 이리로` : ''),
@@ -2136,7 +2197,7 @@
                     if (!here) act('play', cid, id);
                     render();
                 },
-            }, name);
+            }, seatMark(here ? 'on' : blocked ? 'off' : 'open'), el('span', {}, name), away ? el('small', {}, `${away}에서`) : null);
         });
     }
 
@@ -2192,7 +2253,7 @@
     // falls in is the forecast (or, in the review, the result).
     function meter(id, f, line, turn, choice, now, note) {
         const hist = D.fronts[id].history[turn];
-        const bands = G.outcomeBands(id, line, turn, f.pressure, choice, G.capBattle(s, id, turn), s.rules, f.fx).map(b => {
+        const bands = G.outcomeBands(id, line, turn, f.pressure, choice, G.capBattle(s, id, turn), s.rules, f.fx, f.cushion).map(b => {
             const after = line + b.change;
             return Object.assign(b, { after, tone: after < hist ? 'is-behind' : after > hist ? 'is-ahead' : 'is-even' });
         });

@@ -1,6 +1,6 @@
 # 전쟁 게임 엔진 `public/js/war/` — 시나리오 작성 기준
 
-갱신: 2026-12-03 (판 위를 나는 항공전: `war/ui/air.js`, 아래 「판 위를 나는 항공전」) / 2026-12-03 (부대 말을 막대안으로: 그림 옆 「공격·방어」, 발치의 병력 칸, 피해 예고는 칸 색으로만: 아래 「부대 말」) / 2026-12-03 (같은 단추 두 번 누르기 없앰: 결정적 한 수는 장전 뒤 판에서 쓴다(적·넓어진 칸·그 부대를 누름, 「쓴다」 단추 없음, 더 가는 수는 한 수와 이동이 한 누름이고 함께 되돌림), 에이스 전투기는 카드의 「출격 (엄호)」로만, 쓸 수 있는 ★과 에이스 하늘 단추는 솟은 금색: [civil-war-game.md 4.7](civil-war-game.md)) / 2026-12-03 (부대 줄 없앰·「다음 부대」는 판 위 띠 가운데, 휴대폰 「하늘」 한 줄과 접힌 적 비행기, 짧은 항공 카드, 가장자리 단추는 판 밖 띠로: 아래 「휴대폰 전장」) / 2026-12-03 (휴대폰 전투판의 턴 시작 맞춤·가장자리 단추·판 크기 재기, 줄 바꿈, 안내 한 줄 띠, 지도 맞춤의 표지 보존: [civil-war-game.md](civil-war-game.md) 「화면 밀도」·「전투 화면」) / 2026-12-02 (인물마다 다른 한 수: `FEATS`에 `drive`·`again`·`hug`·`ambush`·`regroup`·`twin`·`rally`·`raid`·`charge`·`close`, 부대의 `editions`가 한 수를 바꿈, 시나리오의 `ui.characters`, 테스트 `tests/unit/war-feats.js`) / 2026-12-02 (결정적 한 수의 쓰기·알아보기 화면과 종류별 효과음·`aim`: [civil-war-game.md 4.7](civil-war-game.md), 화면 미리보기용 `Battle.featReach`·`musterSpot` 공개) / 2026-12-01 (효과음: 시나리오의 `ui.sounds`, `war/ui/sound.js`, 전투판의 「소리」 단추, 테스트 `tests/unit/war-sound.js`) / 2026-11-15 (둘째 시나리오 「조국 전선 1941–1945」와 전투의 보급선·포위 `supply`, 포로 `prisoners`, 늦게 오는 부대 `arrive`, 출격하는 수비대 `guard`, 여러 거점 `protect` 목록·`breach`, 모든 목표 `goalsAll`, 부대의 `aim`, 한 수 `barrage`·`sortie`, 리허설의 `spread`, 밸런스 도구의 `--tune`, 테스트 `tests/unit/war-supply.js`) / 2026-11-15 (게임 밖으로 알리기: 시나리오의 `promo`, `services/war-promos.js`, 전투 하나의 자기 페이지 `/games/<id>/battle/<battle>/`, 공유 그림 `scripts/war-og-images.py`, 결과 공유 단추) / 2026-11-15 (2차대전 그림: 세력 `axis`와 방패 문장 `balkenkreuz`·`fasces`·`roundel`, 화면 테마 `ui.theme: 'axis'`, 전투 부대의 기본 모자 `ui.caps`와 모습 `helmet`·`stahlhelm`·`pilotka`·`ushanka`, 전차·대전차포 부대 그림, 지도 표지 `tank`·`plane`, 공습의 비행기, 얼음·눈·진창 칸, 초상의 모자 넷과 옷 `boards`·`feldgrau`) / 2026-11-15 (2차대전 대비 기반 정비: 시나리오별 데이터 판 `edition`, 연습의 카드 운용 `rehearsal`, 카드의 지도 표지 `glyph`와 `MAP_MARKS`, 화면 문구 `ui.coach`·`ui.kinds`·`scoring.*.kicker`, 전투의 병종 상성 `vs`·돌파 `breaks`와 전차·대전차포 `KINDS`, 날씨 `weather`, 여러 번·양편의 공습 `air`, 테스트 `tests/unit/war-arms.js`) / 2026-11-02 (전략 밸런스 측정 도구 `scripts/war-campaign.js`, 시기를 다시 계획하는 `canRetrySeason`·`retrySeason`, 끝난 전투의 `lost`(`WarBattle.lost`), 전투의 `par`, 화면의 `ui.medal`·`ui.merits`) / 2026-10-19 (규칙 11: 역사가 진 시기 전투의 `reward.wonBy`, 적 역할 `hunt`, 부대 `flank`, 한 수 `order`·`brace`, 옛 규칙에 없는 전투의 명령은 재생에서 건너뜀) / 2026-10-18 (전투 밸런스 측정 도구 / 규칙 9: 비례 전진과 위치 압력 / 규칙 8: 위협의 `traits`·`as`, 조건 `alloc`) / 2026-10-17 (규칙 7: 규칙 세대마다의 달력(시기의 `when`), 한 시기의 사건 목록과 사건의 `when`, 지키는 전투 `outlast`) / 2026-10-16 (규칙 6: 전투로 여는 `cap`과 그 보상, 조건 있는 전투·카드, 적 역할 `push`) / 2026-10-15 (「붉은 전선」에서 공통 엔진을 떼어 냄)
+갱신: 2026-12-03 (실명 지휘관 `leaders.people`: 정치위원·스타프카 대표 토큰을 사람으로, 아래 4.6 「실명 지휘관」; 계획 화면의 놓기 단추 세 모양과 「결과 그대로」 제안의 대표 회수 버그: 엔진 `stepOf`) / 2026-12-03 (판 위를 나는 항공전: `war/ui/air.js`, 아래 「판 위를 나는 항공전」) / 2026-12-03 (부대 말을 막대안으로: 그림 옆 「공격·방어」, 발치의 병력 칸, 피해 예고는 칸 색으로만: 아래 「부대 말」) / 2026-12-03 (같은 단추 두 번 누르기 없앰: 결정적 한 수는 장전 뒤 판에서 쓴다(적·넓어진 칸·그 부대를 누름, 「쓴다」 단추 없음, 더 가는 수는 한 수와 이동이 한 누름이고 함께 되돌림), 에이스 전투기는 카드의 「출격 (엄호)」로만, 쓸 수 있는 ★과 에이스 하늘 단추는 솟은 금색: [civil-war-game.md 4.7](civil-war-game.md)) / 2026-12-03 (부대 줄 없앰·「다음 부대」는 판 위 띠 가운데, 휴대폰 「하늘」 한 줄과 접힌 적 비행기, 짧은 항공 카드, 가장자리 단추는 판 밖 띠로: 아래 「휴대폰 전장」) / 2026-12-03 (휴대폰 전투판의 턴 시작 맞춤·가장자리 단추·판 크기 재기, 줄 바꿈, 안내 한 줄 띠, 지도 맞춤의 표지 보존: [civil-war-game.md](civil-war-game.md) 「화면 밀도」·「전투 화면」) / 2026-12-02 (인물마다 다른 한 수: `FEATS`에 `drive`·`again`·`hug`·`ambush`·`regroup`·`twin`·`rally`·`raid`·`charge`·`close`, 부대의 `editions`가 한 수를 바꿈, 시나리오의 `ui.characters`, 테스트 `tests/unit/war-feats.js`) / 2026-12-02 (결정적 한 수의 쓰기·알아보기 화면과 종류별 효과음·`aim`: [civil-war-game.md 4.7](civil-war-game.md), 화면 미리보기용 `Battle.featReach`·`musterSpot` 공개) / 2026-12-01 (효과음: 시나리오의 `ui.sounds`, `war/ui/sound.js`, 전투판의 「소리」 단추, 테스트 `tests/unit/war-sound.js`) / 2026-11-15 (둘째 시나리오 「조국 전선 1941–1945」와 전투의 보급선·포위 `supply`, 포로 `prisoners`, 늦게 오는 부대 `arrive`, 출격하는 수비대 `guard`, 여러 거점 `protect` 목록·`breach`, 모든 목표 `goalsAll`, 부대의 `aim`, 한 수 `barrage`·`sortie`, 리허설의 `spread`, 밸런스 도구의 `--tune`, 테스트 `tests/unit/war-supply.js`) / 2026-11-15 (게임 밖으로 알리기: 시나리오의 `promo`, `services/war-promos.js`, 전투 하나의 자기 페이지 `/games/<id>/battle/<battle>/`, 공유 그림 `scripts/war-og-images.py`, 결과 공유 단추) / 2026-11-15 (2차대전 그림: 세력 `axis`와 방패 문장 `balkenkreuz`·`fasces`·`roundel`, 화면 테마 `ui.theme: 'axis'`, 전투 부대의 기본 모자 `ui.caps`와 모습 `helmet`·`stahlhelm`·`pilotka`·`ushanka`, 전차·대전차포 부대 그림, 지도 표지 `tank`·`plane`, 공습의 비행기, 얼음·눈·진창 칸, 초상의 모자 넷과 옷 `boards`·`feldgrau`) / 2026-11-15 (2차대전 대비 기반 정비: 시나리오별 데이터 판 `edition`, 연습의 카드 운용 `rehearsal`, 카드의 지도 표지 `glyph`와 `MAP_MARKS`, 화면 문구 `ui.coach`·`ui.kinds`·`scoring.*.kicker`, 전투의 병종 상성 `vs`·돌파 `breaks`와 전차·대전차포 `KINDS`, 날씨 `weather`, 여러 번·양편의 공습 `air`, 테스트 `tests/unit/war-arms.js`) / 2026-11-02 (전략 밸런스 측정 도구 `scripts/war-campaign.js`, 시기를 다시 계획하는 `canRetrySeason`·`retrySeason`, 끝난 전투의 `lost`(`WarBattle.lost`), 전투의 `par`, 화면의 `ui.medal`·`ui.merits`) / 2026-10-19 (규칙 11: 역사가 진 시기 전투의 `reward.wonBy`, 적 역할 `hunt`, 부대 `flank`, 한 수 `order`·`brace`, 옛 규칙에 없는 전투의 명령은 재생에서 건너뜀) / 2026-10-18 (전투 밸런스 측정 도구 / 규칙 9: 비례 전진과 위치 압력 / 규칙 8: 위협의 `traits`·`as`, 조건 `alloc`) / 2026-10-17 (규칙 7: 규칙 세대마다의 달력(시기의 `when`), 한 시기의 사건 목록과 사건의 `when`, 지키는 전투 `outlast`) / 2026-10-16 (규칙 6: 전투로 여는 `cap`과 그 보상, 조건 있는 전투·카드, 적 역할 `push`) / 2026-10-15 (「붉은 전선」에서 공통 엔진을 떼어 냄)
 
 「붉은 전선 1918–1920」의 규칙·전투·화면을 시나리오와 떼어 놓은 공통 엔진이다. 다른 시대의 전쟁은 **시나리오 파일 하나**(+ 지도의 세력 범위 문서, 라우트 한 줄)로 더한다. 편집 GUI는 없다. 이 문서는 시나리오를 쓰는 사람(미래의 Claude)을 위한 레퍼런스다. 「붉은 전선」 고유의 설계·밸런스는 [civil-war-game.md](civil-war-game.md).
 
@@ -123,7 +123,7 @@ op: `< <= > >= == !=`. 모르는 키·연산자는 예외를 던지고, 검사�
 | `rout` | (`when`일 때) 지면 `extra` 도시 더 잃음 | 유데니치 |
 
 - 다음 싸움에 남기는 값은 기세·추격(`s.momentum`·`s.pursuit`)에 더해 실리고, 전선 카드의 막대 옆에 「(규칙 이름: 다음 시기 적의 힘 ±n)」으로 미리 보인다(`outcomeBands`의 `next`·`toll`). 전선 카드의 규칙 줄에는 세력 표지 대신 적장의 초상·이름과 규칙 이름이 선다.
-- 한 전쟁 안에서 두 적장이 같은 종류를 쓰지 않는다(`tests/unit/war-commanders.js`). 새 종류는 `fxOf`와 `outcomeAt`에 더한다.
+- 한 전쟁 안에서 두 적장이 같은 종류를 쓰지 않는다(`tests/unit/war-commanders.js`). 새 종류는 `fxOf`와 `outcomeAt`에 더한다. 실명 스타프카 대표 바실렙스키(`unlead`)가 그 전선 적장의 규칙을 끌 수 있다(4.6 「실명 지휘관」).
 
 ### 4.4 카드 `cards[id]`
 
@@ -156,7 +156,7 @@ op: `< <= > >= == !=`. 모르는 키·연산자는 예외를 던지고, 검사�
 | `economy.upkeep[]` | `{ when, each: { stat: n }, note }` — 시기를 보낼 때마다, 보내던 때의 스탯으로 판정. `note`는 결산 문구 |
 | `economy.settleOrder` | 스탯이 떨어지는 순서와 `'cities'`(함락 효과) 자리. 이미 떨어진 스탯에는 함락 효과가 따로 붙고(따로 clamp), 아직이면 합쳐진다. 없으면 스탯 순서 뒤 `cities` |
 | `command` | `{ stat, tiers: [[최소, 지휘력]…], note }` |
-| `leaders` | `{ strength, fewer: [{ when, n, note }] }` |
+| `leaders` | `{ strength, fewer: [{ when, n, note }], people?, peopleWhen? }` — `people`은 아래 「실명 지휘관」 |
 | `quality` | `{ base, mods: [{ when, add }] }` — 사단의 질 |
 | `mobilize` | `{ min, minLabel, sources: [...] }` — `{ stat, base, per, label('{value}') }`, `{ from: 'deserted'|'unrest'|'captured', label }`, `{ fallen: front, n, label }`, `{ when, n, label }`(조건이 서는 시기에 n). 어느 것이든 `when`이 서야 센다 |
 | `unrest` | `{ levels: [{ when, n }], note }` — 첫 번째로 성립하는 단계 |
@@ -169,6 +169,23 @@ op: `< <= > >= == !=`. 모르는 키·연산자는 예외를 던지고, 검사�
 | `scoring` | `{ stars: [{ id, label, when }], won: { title, text }, stalled: {...} }` |
 | `epilogue` | `{ title, texts: [{ when, text }…, { text }], links }` — 첫 번째로 성립하는 글(마지막은 조건 없이) |
 | `texts` | 엔진이 만드는 문구: `leader`, `moved('{n}')`, `momentumPart`, `pursuitPart`, `battleLost('{title}')`, `battleQuick('{title}','{quick}')`, `hunger`, `momentumNote('{front}','{n}')`, `pursuitNote` |
+
+**실명 지휘관 `leaders.people`(2026-12-03, 「조국 전선」 판 13).** `peopleWhen`(조건, 보통 `edition`)이 서는 저장에서는 지휘관 토큰이 사람이다. `people[인물 id] = { who: [이름, 인물 id], turns: [시기 id…], brief, text, … }`. 그 시기(`turns`)에 나오는 사람 가운데 자리 수(`commissars`, `fewer`로 줄어듦)만큼 보낸다. 사람이 자리보다 적은 시기는 남는 자리를 이름 없는 토큰(지금의 효과, `s.plan.commissar[전선] = true`)으로 채운다. 효과는 작은 종류 어휘이고 한 사람이 여럿을 가질 수 있다(`engine.js` `personOf` 위 주석):
+
+| 필드 | 하는 일 |
+|---|---|
+| `strength`, `at: { 전선: n }` | 그 전선 힘(없으면 `leaders.strength`), 전선마다 다른 값 |
+| `stats: { 스탯: n }` | 보낸 시기마다 스탯(카드처럼 결산 내역에 이름으로) |
+| `unlead: true` | 그 전선 적장의 규칙(`commanders`)이 이번 시기 꺼짐. 위협에 `unled`(적장 id)·`unledBy`가 붙고 `leadOf`·`fxOf`·`traitOf`가 그를 없는 것으로 본다(그 군의 옛 특성도 돌아오지 않음). `leads`의 다른 값(압력)은 그대로 |
+| `cushion: n` | 그 전선에서 진 싸움의 도시 손실 n 줄임(`outcomeAt`·`outcomeBands`의 마지막 인자, 예상의 `cushion`) |
+| `arms: { 병종: n }` | 그 전선 시기 전투에서 플레이어의 그 병종 공격 +n(`muster.arms`, `battle.js` `start`) |
+| `cards: { 카드 id: n }` | 그 카드를 그 전선에 보내면 그만큼 더(힘 내역에는 사람 이름 한 줄로 합침) |
+| `lost: { 스탯: n }`, `lostLabel`, `lostNote` | 그 전선 싸움에 지면(여유 < −`slack`) 스탯 |
+| `pin: { front }`, `pinNote` | 반드시 한 자리를 차지한다. 시기가 열릴 때 `front`가 싸우면 거기 고정(옮기기·빼기 불가), 아니면 가장 무거운 빈 전선에 앉고 플레이어가 옮길 수만 있다. 군이 없어도 돌아오지 않는다 |
+
+명령은 그대로 `['commissar', 전선, on]`이다: `false` 빼기(고정은 안 됨), `true` 그 전선에서 가장 무거운(그 전선에 이미 보낸 카드 몫 포함) 빈 사람(봇·리허설이 쓰는 길), 인물 id 그 사람(다른 전선에 있으면 옮김, 자리가 하나뿐이면 앉아 있던 사람이 돌아옴), `'*'` 이름 없는 토큰. 화면용으로 `peopleOf`·`personOf`·`leaderStrength`·`seatOf`·`fixedHere`·`canSeat`·`namelessSeats`. 힘 내역의 이름은 그 사람 이름이다. 옛 판의 저장에는 사람이 없으므로 재생과 골든 마스터가 그대로다. 테스트 `tests/unit/war-leaders.js`. 「붉은 전선」의 정치위원도 같은 스키마로 실명화할 수 있다(아직 데이터 없음).
+
+**계획의 「결과 그대로」(2026-12-03 버그).** 전선 카드의 「군 −n → 결과 그대로」는 엔진 `stepOf(s, 전선)`가 정한다: 줄인 상태를 명령이 실제로 남길 모양대로(`tryAlloc`: 마지막 군과 함께 대표가 돌아옴) 예상해 결과(도시·기세·추격)와 전투 편성이 같을 때만 줄인다. 그 전에는 화면이 군 수만 바꿔 보고 대표는 그대로 둔 채 재서, 대표가 있는 전선을 0으로 줄이라는 틀린 제안이 나왔다. 화면만의 계산이라 저장 재생에는 영향이 없다.
 
 압력·전투력 내역의 순서(화면에 그대로 나온다): 전투력은 철도로 옮긴 사단 → 지휘관 → 전선 카드 → `modifiers` → 그 시기 전투 → `afterBattle` 수정; 압력은 위협 → 적의 기세 → 추격 → 압력 수정 → 돌발 사건 → 세력 특성 → 진정(calm).
 
@@ -350,7 +367,7 @@ op: `< <= > >= == !=`. 모르는 키·연산자는 예외를 던지고, 검사�
 - **답하는 봇:** `history`(역사대로), `opposite`(역사와 다른 첫 선택지), `random`, `lookahead`(그 시기의 모든 답 조합을 시기 끝까지 보내 보고 가장 나은 것: 전쟁에 지지 않음 → 역사 대비 도시 → 스탯·곡물 조금), `rollout`(답마다 남은 전쟁을 역사의 답으로 끝까지 굴려 본 끝), `이름:p`(그 봇이 p의 몫만큼 무작위로 답함). 시험 삼아 굴리는 판의 전투는 늘 역사대로 이긴 것으로 친다(답을 전투 운이 아니라 전쟁으로 고르게).
 - **전투(`--battles`):** `history`(기본: 시기 전투는 역사대로 이긴 것, 마지막 전투는 치르지 않고 「끝 전투까지」로 셈), `ordinary`·`strong`(`war-balance.js`의 플레이어가 모든 전투를 치르고 평가 별까지 셈. `ordinary`는 전투도 제비를 뽑으므로 모든 봇이 `--runs`판, `strong`은 전투마다 몇 분).
 - **보고:** 판 수, 패배(어느 시기에, 전투에 져서인지 계획으로인지, 계획으로 진 판 가운데 그 시기에 모든 사단·정치위원·앞 전선 카드를 무너지는 전선에 몰면 지켰을 판 — 엔진 `retrySeason`으로 되돌려 봄), 역사 대비 도시 합(평균과 범위), 끝 스탯, 붉은 깃발 훈장 수(`ui.medal`이 있으면), 끝 전투까지 간 판이나 평가 별, 전투별 승리/치른 수. `--trace`는 판마다 끝·답·전투를 한 줄씩.
-- **계획(`--plan`, 2026-11-30):** `generic`(기본, 위의 계획)이나 `rehearsal`(시나리오의 리허설 계획, 엔진 `rehearsalPlan`과 `D.rehearsal`). 「조국 전선」은 일반 계획으로는 역사의 답으로도 역사 대비 −29가 나와서(리허설 계획은 0) `--plan=rehearsal`로 잰다.
+- **계획(`--plan`, 2026-11-30):** `generic`(기본, 위의 계획)이나 `rehearsal`(시나리오의 리허설 계획, 엔진 `rehearsalPlan`과 `D.rehearsal`). 「조국 전선」은 일반 계획으로는 역사의 답으로도 역사 대비 −29가 나와서(리허설 계획은 0) `--plan=rehearsal`로 잰다. `--edition=n`은 옛 판의 데이터로 잰다(판끼리 견줄 때). `war-balance.js`도 `--edition=n`(역사의 길 여유·깃발·실명 대표의 `arms`를 그 판으로).
 - 쓰는 법: `node scripts/war-campaign.js [봇…] [--runs=30] [--seed=1] [--plan=generic|rehearsal] [--battles=history|ordinary|strong] [--scenario=…] [--trace]`. 기본(전투 역사대로) 약 3초, `--battles=ordinary --runs=10` 봇 넷 약 30초.
 
 ## 7. 골든 마스터

@@ -1863,6 +1863,8 @@
         'alexander-rodimtsev': { side: 'red', cap: 'pilotka', face: 'long', dress: 'tunic', photo: { file: 'Coronel General Aleksandr Rodímtsev.jpg', by: '러시아 국방부 (mil.ru)', licence: 'CC BY 4.0' } },
         'andrei-yeryomenko': { side: 'red', cap: 'peaked', face: 'square', brows: 'heavy', dress: 'greatcoat', photo: { file: 'Маршал Советского Союза Герой Советского Союза Андрей Иванович Ерёменко (cropped).jpg', by: '러시아 국방부 (mil.ru)', licence: 'CC BY 4.0' } },
         'pavel-batov': { side: 'red', cap: 'pilotka', dress: 'boards', photo: { file: 'Pavel Batov 2.jpg', by: '러시아 국방부 (mil.ru)', licence: 'CC BY 4.0' } },
+        voroshilov: { side: 'red', cap: 'peaked', moustache: true, brows: 'heavy', dress: 'tunic', photo: { file: 'Kliment Voroshilov.jpg', by: '미상', licence: 'Public domain' } },
+        'nikolai-voronov': { side: 'red', hair: 'swept', face: 'long', dress: 'tunic', photo: { file: 'Nikolay Voronov 1.jpg', by: '러시아 국방부 (mil.ru)', licence: 'CC BY 4.0' } },
         'lev-mekhlis': { side: 'red', hair: 'shock', face: 'long', dress: 'tunic', photo: { file: 'Лев Захарович Мехлис.jpg', by: 'Grigory Vayl', licence: 'Public domain' } },
         // Soldiers who speak for their units, by the year's uniform.
         'red-soldier-41': { side: 'red', cap: 'pilotka', dress: 'tunic' },
@@ -1929,7 +1931,7 @@
         { term: '우리 힘', gloss: '전선에 보낸 군과 스타프카 대표, 카드가 함께 내는 힘.', href: null },
         { term: '지휘력', gloss: '조언자의 카드를 쓰는 데 드는 점수. 지휘 체계가 설수록 많다.', href: null },
         { term: '지휘 체계', gloss: '최고사령부와 전선 지휘관이 서로 얼마나 믿고 맞물려 움직이는가. 낮아지면 지휘력과 스타프카 대표가 준다.', href: null },
-        { term: '스타프카 대표', gloss: '최고사령부가 전선에 보내 여러 전선군을 함께 움직이게 한 사람. 주코프와 바실렙스키가 주로 맡았다. 전선에 두면 우리 힘이 는다.', href: T('stavka') },
+        { term: '스타프카 대표', gloss: '최고사령부가 전선에 보내 여러 전선군을 함께 움직이게 한 사람. 주코프와 바실렙스키가 주로 맡았다. 전선에 두면 우리 힘이 늘고, 사람마다 하는 일이 다르다.', href: T('stavka') },
         { term: '스타프카', gloss: '붉은 군대의 최고사령부. 스탈린이 최고사령관이었다.', href: T('stavka') },
         { term: '총참모부', gloss: '작전 계획을 짜는 최고사령부의 두뇌. 총참모장은 주코프, 샤포시니코프, 바실렙스키, 안토노프 순으로 맡았다.', href: T('stavka') },
         { term: '전선군', gloss: '여러 군을 묶은 붉은 군대의 가장 큰 작전 단위. 독일군의 집단군에 해당한다.', href: null },
@@ -2066,6 +2068,50 @@
     const leaders = {
         strength: 1.5,
         fewer: [{ when: { stat: ['staff', '<', 30] }, n: 1, note: '최고사령관이 장군들을 믿지 않는다. 다음 시기 스타프카 대표가 하나 준다.' }],
+        // Edition 13: the Stavka's representatives by name (engine.js
+        // personOf). The seasons each served as a representative or
+        // coordinator of fronts; where the owner's table left the last
+        // seasons short of seats, Timoshenko and Novikov are carried into
+        // 1945 on their own record (great-patriotic-war-game.md 5절 판 13).
+        peopleWhen: { edition: ['>=', 13] },
+        people: {
+            'lev-mekhlis': {
+                who: ['레프 메흘리스', 'lev-mekhlis'], turns: ['general', 'blau'], strength: 1.5, pin: { front: 'caucasus' },
+                lost: { staff: -5 }, lostLabel: '메흘리스의 고발', lostNote: '메흘리스가 진 책임을 전선 지휘관에게 돌려 스탈린에게 고발했다. 지휘 체계 −5.',
+                brief: '힘 +1.5 · 지면 지휘 체계 −5', pinNote: '스탈린이 보낸 사람이라 뺄 수 없다.',
+                text: '1942년 1–5월 크림 전선군의 스타프카 대표. 전선 지휘관을 몰아세우고 참호 파기를 막았고, 5월 케르치에서 전선군이 무너졌다.',
+            },
+            zhukov: {
+                who: ['게오르기 주코프', 'zhukov'], turns: ['typhoon', 'general', 'blau', 'stalingrad', 'uranus', 'kursk', 'dnieper', 'korsun', 'bagration'],
+                strength: 3, stats: { manpower: -2 }, brief: '힘 +3 · 인력 −2',
+                text: '모스크바·스탈린그라드·쿠르스크·바그라티온을 맡은 스타프카 대표. 막힌 자리를 손실을 치르고라도 다시 쳤다.',
+            },
+            vasilevsky: {
+                who: ['알렉산드르 바실렙스키', 'vasilevsky'], turns: ['stalingrad', 'uranus', 'kursk', 'dnieper', 'korsun', 'bagration', 'vistula', 'berlin'],
+                strength: 1, unlead: true, brief: '힘 +1 · 적장의 규칙을 끈다',
+                text: '총참모장으로 천왕성 작전을 짜고 전선군을 조율했다. 적의 다음 수를 먼저 읽었다.',
+            },
+            timoshenko: {
+                who: ['세묜 티모셴코', 'timoshenko'], turns: ['barbarossa', 'typhoon', 'general', 'blau', 'korsun', 'bagration', 'vistula', 'berlin'],
+                strength: 1, cushion: 1, brief: '힘 +1 · 지면 잃는 도시 −1',
+                text: '1941–1942년 서부·남서 방면 총사령관, 1944–1945년 우크라이나 전선군들을 조율한 스타프카 대표. 무너지는 전선을 물려 세웠다.',
+            },
+            voroshilov: {
+                who: ['클리멘트 보로실로프', 'voroshilov'], turns: ['barbarossa', 'typhoon', 'uranus', 'kursk', 'dnieper'],
+                strength: 0.5, at: { north: 2 }, brief: '레닌그라드 힘 +2 · 다른 곳 +0.5',
+                text: '1941년 북서 방면 총사령관으로 레닌그라드를 맡았고, 1943년 1월 봉쇄를 뚫은 「불꽃」 작전을 조율했다. 다른 전선에서는 쓸모가 적었다.',
+            },
+            'nikolai-voronov': {
+                who: ['니콜라이 보로노프', 'nikolai-voronov'], turns: ['stalingrad', 'uranus', 'kursk'],
+                strength: 1, arms: { art: 1 }, brief: '힘 +1 · 전투에서 포병 공격 +1',
+                text: '붉은 군대 포병 사령관. 천왕성 작전과 고리 작전, 쿠르스크에서 스타프카 대표로 포병을 한데 모았다.',
+            },
+            'alexander-novikov': {
+                who: ['알렉산드르 노비코프', 'alexander-novikov'], turns: ['general', 'blau', 'stalingrad', 'uranus', 'kursk', 'dnieper', 'korsun', 'bagration', 'vistula', 'berlin'],
+                strength: 1, cards: { airarmy: 2 }, brief: '힘 +1 · 「항공군」 +2 더',
+                text: '공군 사령관이자 스타프카 대표로 스탈린그라드·쿠반·쿠르스크에서 베를린까지 여러 전선군의 항공군을 한데 몰았다.',
+            },
+        },
     };
     // An army's quality: the Red Army learns the war.
     const quality = { base: 0.75, mods: [{ when: { turnMin: 2 }, add: 0.1 }, { when: { turnMin: 5 }, add: 0.1 }, { when: { turnMin: 7 }, add: 0.1 }] };
@@ -2892,7 +2938,7 @@
     texts.tollNote = '{front}: {name}. 보급 {n}.';
 
     const data = {
-        id: 'great-patriotic-war', title: '조국 전선 1941–1945', saveVersion: 1, edition: 12, factions, troops, fronts, frontOrder, startLines, cards, turns, battles, epilogue,
+        id: 'great-patriotic-war', title: '조국 전선 1941–1945', saveVersion: 1, edition: 13, factions, troops, fronts, frontOrder, startLines, cards, turns, battles, epilogue,
         map, ui, portraits, pictures, pictureDir: '/images/great-patriotic-war/', roles, glossary,
         commanders, commandersFrom: 7, leads, texts, economy, command, leaders, quality, mobilize, unrest, outcome, spoils, frontMoves, verdict, modifiers, extraThreats, scoring, rehearsal, promo,
     };
