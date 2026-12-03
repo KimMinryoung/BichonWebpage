@@ -4138,14 +4138,13 @@
     // The sky over the board, in one strip: the player's wings (pressed to
     // fly: a fighter goes up at once, an attack wing picks its target on
     // the board), the enemy's fighters, fog, and the enemy's raids by turn.
-    let skyFoesOpen = false; // a phone's enemy planes, opened from the sky row
     function skyBar(b) {
         const wings = b.wings || [];
         const raids = B.raidsOf(b.def).filter(r => r.against !== 'enemy');
         if (!wings.length && !raids.length) return null;
         const chip = (text, cls) => el('span', { class: 'cw-sky-chip' + (cls ? ' ' + cls : '') }, text);
         const press = w => {
-            selected = null; inspected = null; endArmed = false; skyFoesOpen = false;
+            selected = null; inspected = null; endArmed = false;
             // A fighter goes up at one press; one with an ace shows its card
             // first (what the ace does, before it is spent) and goes up at
             // the second press or the card's button.
@@ -4158,11 +4157,10 @@
             renderBattle();
         };
         const foes = b.foeWings || [];
-        // A phone folds the enemy's planes into one button (how many, red
-        // when a raid comes at this turn's end) that opens them below.
-        const raidNow = !b.cover && B.raidDue(b).some(x => x.units.length);
+        // A phone shows the enemy's planes on a second short row (the owner
+        // kept them in view, 2026-12-03).
         const armed = wings.some(w => w.id === wingArmed);
-        return el('div', { class: 'cw-sky' + (b.cover ? ' is-covered' : '') + (wings.length && B.grounded(b) ? ' is-fog' : '') + (skyFoesOpen && !armed ? ' is-foes-open' : '') + (armed ? ' has-armed' : ''), 'data-pane': 'field', role: 'group', 'aria-label': '하늘' },
+        return el('div', { class: 'cw-sky' + (b.cover ? ' is-covered' : '') + (wings.length && B.grounded(b) ? ' is-fog' : '') + (armed ? ' has-armed' : ''), 'data-pane': 'field', role: 'group', 'aria-label': '하늘' },
             el('strong', { class: 'cw-sky-label' }, '하늘'),
             ...wings.map(w => el('button', {
                 type: 'button', class: 'cw-sky-wing' + (B.wingBlock(b, w) ? ' is-done' : '') + (w.flown ? ' is-up' : '') + (B.wingBlock(b, w) === 'grounded' ? ' is-fogged' : ''), 'data-key': `wing-${w.id}`, 'aria-pressed': String(w.id === wingArmed),
@@ -4173,11 +4171,6 @@
             w.flown ? el('small', {}, w.kind === 'fighter' ? '엄호 중' : '출격함') : null,
             B.wingBlock(b, w) === 'grounded' ? el('span', { class: 'cw-sky-off', 'aria-hidden': 'true' }, '⊘') : null)),
             wings.length && B.grounded(b) ? el('span', { class: 'cw-sky-fog', title: `${b.def.groundedName || '안개'}: 이번 턴에는 아무도 뜨지 못한다` }, el('span', { 'aria-hidden': 'true' }, '☁☁☁'), b.def.groundedName || '안개') : null,
-            foes.length ? el('button', {
-                type: 'button', class: 'cw-sky-foes-toggle' + (raidNow ? ' is-now' : ''), 'data-key': 'sky-foes', 'aria-expanded': String(skyFoesOpen && !armed),
-                'aria-label': `${foeName()} 비행기 ${foes.filter(w => w.hp > 0).length}` + (raidNow ? `, 이번 턴 끝 공습` : ''),
-                onclick: () => { skyFoesOpen = !(skyFoesOpen && !armed); wingArmed = null; renderBattle(); },
-            }, el('span', { 'aria-hidden': 'true' }, '✈'), `적 ${foes.filter(w => w.hp > 0).length}`, el('span', { 'aria-hidden': 'true' }, skyFoesOpen && !armed ? '▴' : '▾')) : null,
             // The enemy's planes on the right, drawn as the player's are: its
             // fighters (checked while the player's cover the turn) and its
             // bombers with the turns they come on.
@@ -4191,6 +4184,7 @@
                         'aria-label': `${w.name}, 기체 ${w.hp}/${w.maxHp}` + (raid ? `, 공습 ${B.raidTurns(raid).join('·')}턴 끝` : ''),
                     }, el('span', { 'aria-hidden': 'true' }, '✈'), w.tag,
                     el('span', { class: 'cw-sky-pips', 'aria-hidden': 'true' }, ...Array.from({ length: w.maxHp }, (_, i) => el('i', { class: i < w.hp ? 'is-on' : null }))),
+                    el('b', { class: 'cw-sky-n', 'aria-hidden': 'true' }, String(Math.max(0, w.hp))),
                     held ? el('small', {}, '막힘') : null,
                     raid ? el('span', { class: 'cw-sky-raids' }, ...B.raidTurns(raid).map(t => el('i', { class: t < b.turn ? 'is-past' : t === b.turn ? (b.cover ? 'is-off' : 'is-now') : null }, t === b.turn ? (b.cover ? `${t}턴 쫓아냄` : `${t}턴 끝`) : `${t}턴`))) : null);
                 })) : null);

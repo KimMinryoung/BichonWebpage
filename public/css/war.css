@@ -2373,11 +2373,10 @@
 /* A phone's sky in one row (2026-12-03, the owner: in the Kuban the wrapped
    sky took the top of the screen). Our wings are short red buttons (kind, ◆
    for an ace, the planes as a number; the ✈ and the pips left to a wider
-   screen), the enemy's planes one button
-   (「✈ 적 n ▾」, red when a raid comes at this turn's end) that opens them
-   below; a picked wing leaves only itself in the row while its card is open,
+   screen), the enemy's planes on a second short row (kind and planes as
+   a number, coming raid turns only; the owner kept them in view); a picked wing leaves only itself in the row while its card is open,
    and the card keeps its numbers and its button in short rows. */
-.cw-sky-n, .cw-sky-foes-toggle { display: none; }
+.cw-sky-n { display: none; }
 @media (max-width: 720px) {
     .cw-battle[data-tab="field"] .cw-sky { gap: 3px; padding: 2px 3px; font-size: .74rem; }
     .cw-battle[data-tab="field"] .cw-sky-label, .cw-battle[data-tab="field"] .cw-sky-wing .cw-sky-pips, .cw-battle[data-tab="field"] .cw-sky-ace, .cw-battle[data-tab="field"] .cw-sky-wing small, .cw-battle[data-tab="field"] .cw-sky-wing > span:first-child { display: none; }
@@ -2386,11 +2385,11 @@
     .games-shell .cw-battle[data-tab="field"] .cw-sky-wing.is-done { box-shadow: none; }
     .cw-battle[data-tab="field"] .cw-sky-fog > span { display: none; }
     .cw-battle[data-tab="field"] .cw-sky-fog { padding: 0 4px; }
-    .games-shell .cw-battle[data-tab="field"] .cw-sky-foes-toggle { display: inline-flex; flex: 0 0 auto; gap: 3px; align-items: center; min-height: 26px; margin-left: auto; padding: 0 4px; border: 1px solid var(--cw-foe-ink); background: var(--cw-foe-paper); color: var(--cw-foe-ink); font-size: .74rem; font-weight: 700; }
-    .games-shell .cw-battle[data-tab="field"] .cw-sky-foes-toggle.is-now { border: 2px solid var(--cw-red); }
-    .cw-battle[data-tab="field"] .cw-sky:not(.is-foes-open) .cw-sky-foes { display: none; }
     .cw-battle[data-tab="field"] .cw-sky-foes { font-size: .74rem; }
-    .cw-battle[data-tab="field"] .cw-sky-foe { padding: 0 6px; }
+    .cw-battle[data-tab="field"] .cw-sky-foe { gap: 3px; padding: 0 5px; }
+    .cw-battle[data-tab="field"] .cw-sky-foe > span:first-child, .cw-battle[data-tab="field"] .cw-sky-foe .cw-sky-pips, .cw-battle[data-tab="field"] .cw-sky-raids i.is-past { display: none; }
+    .cw-battle[data-tab="field"] .cw-sky-raids { gap: 2px; }
+    .cw-battle[data-tab="field"] .cw-sky-raids i { padding: 0 3px; }
     .cw-battle[data-tab="field"] .cw-sky.has-armed .cw-sky-wing[aria-pressed="false"], .cw-battle[data-tab="field"] .cw-sky.has-armed .cw-sky-fog { display: none; }
     /* The wing's card: the name and planes, then the cost and the button, then the hint and 「설명」. */
     .cw-battle[data-tab="field"] .cw-wing-info .cw-coach-actions { margin: 0; }
