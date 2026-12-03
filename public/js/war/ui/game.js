@@ -3114,7 +3114,7 @@
                 { id: 'b-march', text: `${josa(U.playerUnits, '을', '를')} 누르고 밝은 칸을 눌러 옮긴다. 칸 구석의 숫자는 드는 이동력.`, ack: true, done: marched },
                 { id: 'b-halt', text: `굵은 막대가 그어진 칸은 ${foeName()} 곁이다. 거기서 이동이 끝난다.`, ack: true, done: struck },
                 { id: 'b-strike', text: (PHONE.matches ? '적을 한 번 누르면 피해와 반격이 뜨고, 다시 누르면 친다.' : '적에 포인터를 올리면 피해와 반격이 뜨고, 누르면 친다.') + ' 그 적 곁에 아군이 있으면 협공 +1(둘까지).', ack: true, done: struck },
-                { id: 'b-turn', text: '★ 부대는 전투마다 한 번 「결정적 한 수」: ★을 누르면 결과가 미리 보이고, 곁의 붉은 「쓴다」로 쓴다. 다 두면 「턴 종료」.', ack: true, done: b.turn > 1 },
+                { id: 'b-turn', text: '★ 부대는 전투마다 한 번 「결정적 한 수」: ★을 누르면 판에 결과가 보이고, 판에서 적·넓어진 칸·그 부대를 누르면 쓴다. 다 두면 「턴 종료」.', ack: true, done: b.turn > 1 },
             ] : [],
             L.supply ? [
                 { id: 'supply', text: L.supply, ack: true, done: closed },
@@ -3407,15 +3407,33 @@
         // would stand (the blows an order would weigh and the defence a
         // stand would raise are badges on the units below).
         const ghost = armed && !B.featAimed(unit) ? unit.feat : null;
+        // An armed feat without a target, used at the unit itself (or a muster's tile).
+        const useFeat = () => { featArmed = null; if (act('b:feat', unit.id)) afterBattleAct(`${unit.name}의 ${unit.feat.name}`); };
         if (ghost) {
+            const press = (r, c, label, go) => {
+                const hit = svg('rect', { x: c * CELL + 3, y: r * CELL + 3, width: CELL - 6, height: CELL - 6, class: 'cw-hit is-feat', tabindex: '0', role: 'button', 'aria-label': label });
+                hit.addEventListener('click', go);
+                hit.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); go(); } });
+                board.append(hit);
+            };
             const mark = (r, c, text) => {
                 board.append(svg('rect', { x: c * CELL + 3, y: r * CELL + 3, width: CELL - 6, height: CELL - 6, class: 'cw-feat-tile', 'aria-hidden': 'true' }));
                 if (text) board.append(svg('text', Object.assign({ x: c * CELL + CELL / 2, y: r * CELL + CELL / 2 + 4, 'text-anchor': 'middle', class: 'cw-feat-tile-text', 'aria-hidden': 'true' }, text.length > 4 ? { textLength: CELL - 12, lengthAdjust: 'spacingAndGlyphs' } : {}), text));
             };
-            for (const m of B.featReach(b, unit)) mark(m.r, m.c, null);
+            for (const m of B.featReach(b, unit)) {
+                mark(m.r, m.c, null);
+                // A march's tile: the feat and the move in one press (two orders; a take-back undoes both, takeBackOrder).
+                const t = B.terrain(b, m.r, m.c);
+                press(m.r, m.c, `${ghost.name}: ${t.name} ${m.r + 1}행 ${m.c + 1}열로 이동`, () => {
+                    featArmed = null;
+                    if (!act('b:feat', unit.id)) return;
+                    const moved = act('b:move', unit.id, m.r, m.c);
+                    afterBattleAct(`${unit.name}의 ${ghost.name}` + (moved ? ', 이동' + (autoHalt(unit) ? ', 칠 적이 없어 대기' : '') : ''));
+                });
+            }
             if (ghost.kind === 'rally') for (const o of b.units) if (o.hp > 0 && o !== unit && B.isPlayer(b, o) && Math.abs(o.r - unit.r) + Math.abs(o.c - unit.c) <= (ghost.reach || 2)) mark(o.r, o.c, null);
             const spot = ghost.kind === 'muster' && B.musterSpot(b, unit);
-            if (spot) mark(spot.r, spot.c, ghost.unit.tag || ghost.unit.name);
+            if (spot) { mark(spot.r, spot.c, ghost.unit.tag || ghost.unit.name); press(spot.r, spot.c, `${ghost.name}: ${ghost.unit.name} 합류`, useFeat); }
         }
         const beside = (u, o) => Math.abs(u.r - o.r) + Math.abs(u.c - o.c) === 1;
         for (const m of moves) {
@@ -3583,6 +3601,8 @@
                     if (act('b:feat', unit.id, u.id)) afterBattleAct(p.own ? `${unit.name}의 ${unit.feat.name}: ${josa(u.name, '이', '가')} 재행동 (병력 ${p.dmg} 희생)` : `${unit.name}의 ${unit.feat.name}: ${u.name}에 피해 ${p.dmg}`);
                 } else if (isTarget) {
                     if (act('b:attack', unit.id, u.id)) afterBattleAct(`${josa(unit.name, '이', '가')} ${josa(u.name, '을', '를')} 공격: 피해 ${p.dmg}` + (p.counter ? `, 반격 ${p.counter}` : ''));
+                } else if (armed && u.id === unit.id && !B.featAimed(unit) && !featMarches(unit)) {
+                    useFeat();
                 } else if (B.isPlayer(b, u)) {
                     wingArmed = null;
                     selected = selected === u.id ? null : u.id;
@@ -4396,7 +4416,14 @@
         still: '움직인 뒤에 쓴다.', fresh: '이 부대가 행동을 마친 뒤에 쓴다.', 'no-wounded': '곁에 병력을 잃은 부대가 없다.',
     };
     // Whom an aimed feat is aimed at, said where it waits for its target.
-    const aimWord = u => (u.feat.kind === 'drive' ? '판에서 재행동할 부대를 고른다' : '판에서 칠 적을 고른다');
+    // An armed feat is used on the board, by the press the player would make
+    // anyway (2026-12-03, the owner): a blow at its target, a march at a
+    // tile of its wider reach, any other at the unit itself. What to press,
+    // in a few words.
+    const MARCH_FEATS = new Set(['ride', 'ferry', 'raid']);
+    const featMarches = u => Boolean(u.feat && MARCH_FEATS.has(u.feat.kind));
+    const aimWord = u => (B.featAimed(u) ? (u.feat.kind === 'drive' ? '아군을 누르면 재행동' : '적을 누르면 친다')
+        : featMarches(u) ? '넓어진 칸을 누르면 쓴다' : '부대를 다시 누르면 쓴다');
     const featWait = (b, u) => {
         const why = B.featBlock(b, u);
         if (why === 'no-target' && u.feat.kind === 'drive') return '행동을 마친 부대가 아직 없다.';
@@ -4428,12 +4455,11 @@
     };
     const featBrief = f => (FEAT_BRIEF[f.kind] ? FEAT_BRIEF[f.kind](f) : '');
     // A feat still to use, as its button. The first press arms it and the
-    // board shows what it would do; it is never used by pressing it again
-    // (2026-12-03, the owner: the same button twice was not seen as a
-    // step). Armed, it stands with its own red 「★ … 쓴다」 and a plain
-    // 「취소」; an aimed one takes its target on the board instead, with
-    // 「취소」 beside. Pressed again while armed, the star lets go. One
-    // that waits is a dashed button that says why.
+    // board shows what it would do; it is used on the board (aimWord), never
+    // by a button of its own (2026-12-03, the owner: neither pressing the
+    // star twice nor a separate 「쓴다」 read as the way). Armed, the star
+    // sits pressed in (pressed again, it lets go) with what to press and a
+    // plain 「취소」. One that waits is a dashed button that says why.
     function featPill(b, u, key) {
         if (!featLeft(b, u) || battleEnded) return null;
         const f = u.feat;
@@ -4445,7 +4471,6 @@
             }, `★ ${f.name}`);
         }
         const on = featArmed === u.id;
-        const aims = B.featAimed(u);
         const letGo = () => { featArmed = null; renderBattle(); focusSelected(); announce(`${f.name} 취소`); };
         const pill = el('button', {
             type: 'button', class: 'cw-feat-pill is-ready' + (on ? ' is-on' : ''), 'data-key': key, 'aria-pressed': String(on),
@@ -4453,20 +4478,14 @@
             onclick: () => {
                 if (on) { letGo(); return; }
                 featArmed = u.id; S.play('aim'); renderBattle();
-                // The confirm in view takes the keyboard's Enter.
-                // An aimed one keeps it on its star, which lets go at Enter.
-                const use = [...document.querySelectorAll(`#cwBattle [data-key^="feat-use"], #cwBattle [data-key="${key}"]`)].find(n => n.offsetParent && (aims || n.dataset.key !== key));
-                if (use) use.focus({ preventScroll: true });
-                announce(`${f.name}: ${featBrief(f)}. ${aims ? aimWord(u) : `「${f.name} 쓴다」를 누르면 쓴다`}. Esc 취소`);
+                // The keyboard goes to the unit on the board (Enter there uses a feat that takes no target; Tab reaches the tiles and targets).
+                focusSelected();
+                announce(`${f.name}: ${featBrief(f)}. ${aimWord(u)}. Esc 취소`);
             },
         }, `★ ${f.name}`);
         if (!on) return pill;
-        const cancelBtn = el('button', { type: 'button', class: 'cw-feat-cancel', 'data-key': `feat-cancel-${key}`, title: 'Esc', onclick: letGo }, '취소');
-        if (aims) return [pill, el('span', { class: 'cw-feat-aim' }, aimWord(u)), cancelBtn];
-        return [pill, el('button', {
-            type: 'button', class: 'cw-primary cw-feat-use', 'data-key': `feat-use-${key}`, title: 'Enter',
-            onclick: () => { featArmed = null; if (act('b:feat', u.id)) afterBattleAct(`${u.name}의 ${f.name}`); },
-        }, `★ ${f.name} 쓴다`), cancelBtn];
+        return [pill, el('span', { class: 'cw-feat-aim' }, aimWord(u)),
+            el('button', { type: 'button', class: 'cw-feat-cancel', 'data-key': `feat-cancel-${key}`, title: 'Esc', onclick: letGo }, '취소')];
     }
 
     // The star's card on the board: the feat's name, what it does, whether
@@ -4521,8 +4540,7 @@
             onclick: () => { featWhy = featWhy === u.id ? null : u.id; renderBattle(); if (featWhy) announce(`${f.name}: ${wait}`); },
         }, `★ ${f.name}`));
         const brief = el('span', { class: 'cw-feat-brief' }, featBrief(f));
-        const aims = !ready || on ? [] : aimed ? [` ★을 누르고 ${aimWord(u)}. 고르지 않고 취소하면 소진되지 않는다.`]
-            : [' ★을 누르면 판에 결과가 미리 보이고, 곁에 나오는 「쓴다」로 쓴다.'];
+        const aims = !ready || on ? [] : [` ★을 누르면 판에 ${aimed ? '대상' : '결과'}이 보이고, ${aimWord(u)}. 취소하면 소진되지 않는다.`];
         // Why it waits shows without opening the text.
         const waits = !ready && wait && !battleEnded && featWhy === u.id ? el('p', { class: 'cw-note cw-feat-wait' }, wait) : null;
         // The whole block opens and folds at a press (its use button and
@@ -4750,8 +4768,10 @@
     // The state is the log replayed, so the events left on it are old: they
     // show without playing again. The unit whose order it was is picked.
     function takeBackOrder() {
-        const back = G.takeBack(s);
+        let back = G.takeBack(s);
         if (!back) return false;
+        // A march's feat and its move went in one press: they come back together.
+        if (marchPair(back.state.log, back.order)) back = G.takeBack(back.state) || back;
         const prior = bVoice;
         s = back.state;
         save();
@@ -4771,7 +4791,18 @@
     function lastOrder() {
         const log = s.log;
         const last = log[log.length - 1] || [];
-        return last[0] === 'b:wait' && last[2] === 'auto' && log.length > 1 && log[log.length - 2][0] === 'b:move' ? log[log.length - 2] : last;
+        const auto = last[0] === 'b:wait' && last[2] === 'auto' && log.length > 1 && log[log.length - 2][0] === 'b:move';
+        const order = auto ? log[log.length - 2] : last;
+        const before = log.slice(0, log.length - (auto ? 2 : 1));
+        return marchPair(before, order) ? before[before.length - 1] : order;
+    }
+    // A move straight after the same unit's march feat (the one press of a
+    // march's tile): the feat is the order a take-back undoes with it.
+    function marchPair(log, order) {
+        const prev = log[log.length - 1];
+        if (!order || order[0] !== 'b:move' || !prev || prev[0] !== 'b:feat' || prev[1] !== order[1] || prev.length > 2) return false;
+        const u = s.battle && B.byId(s.battle, order[1]);
+        return Boolean(u && featMarches(u));
     }
 
     // Right click or Esc: a unit the player picked that has not just acted

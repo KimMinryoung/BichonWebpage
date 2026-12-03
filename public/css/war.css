@@ -2403,20 +2403,22 @@
 
 /* A feat ready to use and an ace's fighter are raised gold keys with the sky
    buttons' hard shadow (2026-12-03, the owner: on a phone they did not read as
-   things to press). Armed, the feat sits pressed in; its own red 「★ … 쓴다」
-   and a plain 「취소」 stand beside it, never the same button twice. */
+   things to press). Armed, the feat sits pressed in with what to press on the
+   board and a plain 「취소」: it is used on the board, by no button of its own.
+   Its march tiles and a muster's tile take the press over their gold. */
+.cw-hit.is-feat { fill-opacity: 0; stroke: none; }
+.cw-hit.is-feat:hover { fill: var(--cw-gold); fill-opacity: .35; }
+.cw-hit.is-feat:focus-visible { stroke: var(--text-primary); stroke-width: 3; }
 .games-shell button.cw-feat-pill.is-ready:not(.is-on) { border: 2px solid var(--cw-gold-rim); background: var(--cw-gold); color: #1d1606; box-shadow: 3px 3px 0 var(--cw-lift); }
 .games-shell button.cw-feat-pill.is-ready:not(.is-on):hover { transform: translate(-1px, -1px); box-shadow: 4px 4px 0 var(--cw-lift); }
 .games-shell button.cw-feat-pill.is-ready:not(.is-on):active { transform: translate(2px, 2px); box-shadow: 1px 1px 0 var(--cw-lift); }
-.games-shell .cw-feat-use { min-height: 28px; padding: 0 10px; margin: 0 2px; font-size: .86em; white-space: nowrap; }
 .games-shell .cw-feat-cancel { min-height: 28px; padding: 0 9px; font-size: .86em; }
 .cw-feat-aim { font-weight: 700; }
 .games-shell .cw-sky-wing.is-ace:not(.is-done):not([aria-pressed="true"]) { border-color: var(--cw-gold-rim); background: var(--cw-gold); color: #1d1606; }
 .cw-sky-wing.is-ace .cw-sky-ace { font-weight: 800; }
 @media (max-width: 720px) {
-    .games-shell .cw-battle-actions .cw-act-unit .cw-feat-use { margin-left: 0; min-height: 26px; padding-block: 0; box-shadow: 2px 2px 0 var(--cw-lift); }
     .games-shell .cw-act-unit .cw-feat-cancel { min-height: 26px; padding-block: 0; }
-    .cw-battle .cw-act-unit:not(.cw-act-tile) > p > :is(.cw-feat-use, .cw-feat-cancel) { flex: 0 0 auto; }
+    .cw-battle .cw-act-unit:not(.cw-act-tile) > p > :is(.cw-feat-cancel, .cw-feat-aim) { flex: 0 0 auto; }
     /* The strip below carries an armed feat's buttons too. */
-    .cw-battle[data-tab="field"] .cw-feat-head :is(.cw-feat-use, .cw-feat-cancel, .cw-feat-aim) { display: none; }
+    .cw-battle[data-tab="field"] .cw-feat-head :is(.cw-feat-cancel, .cw-feat-aim) { display: none; }
 }
