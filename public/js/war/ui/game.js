@@ -3725,7 +3725,7 @@
             ...(battleEnded ? [] : [battleBrief(b)]),
             ...(lesson ? [lesson] : []),
             el('div', { class: 'cw-battle-layout' },
-                el('div', { class: 'cw-grid-wrap' }, battleEnded ? null : fieldBar(b, posts, empty), battleEnded ? null : skyBar(b), battleEnded ? null : roster(reds), el('div', { class: 'cw-grid-scroll', 'data-pane': 'field', onscroll: keepVoiceInView, style: `--cw-board-ar:${(cols / rows).toFixed(3)};--cw-cols:${cols}` }, board, moment, verdict, tilePicked ? tileCard(b, tilePicked.r, tilePicked.c, 'cw-tile-info' + (tilePicked.c >= cols / 2 ? ' is-left' : '') + (tilePicked.r < rows / 2 ? ' is-bottom' : '')) : null), battleEnded ? null : el('div', { class: 'cw-edges', 'data-pane': 'field' }), battleEnded ? null : terrainKey(b, ...def.legend.concat([def.rails ? ['track', `철도 (${josa((def.units.find(u => u.rail) || { name: '열차' }).name, '은', '는')} 철길로만)`] : null, ['counter', '말: ▲ 공격 · 방패 방어(땅 포함) · 큰 숫자 병력'], ['move', '갈 수 있는 칸 (숫자: 이동력)'], ['halt', `${foeName()} 곁: 이동 끝`], B.postsOf(def).length ? ['post', `${B.postsOf(def).map(x => x.name).join('·')}: ${josa(foeName(), '이', '가')} 들어서면 패배`] : null, def.supply ? ['supply', `보급선 (붉은 띠 ${U.player}, 회색 띠 ${foeName()}, 「보급」 표가 보급 기지 · 붉은 빗금은 내 부대가 막은 칸)`] : null, def.supply && def.supply.enemy ? ['pocket', '「포위 n」: 그 칸에 서면 끊기는 적 부대 수 · 붉은 테두리: 포위된 적'] : null, B.raidsOf(def).some(r => r.against !== 'enemy') ? ['raid', `✈ −n: 이번 턴 끝에 ${foeName()} 공습을 맞을 부대`] : null, Object.keys(def.lines).length ? ['flank', '점선 칸: 부대가 서면 그 방어선의 방어가 +1로 준다'] : null, ['danger', `${josa(foeName(), '이', '가')} 칠 수 있는 칸`]].filter(Boolean))
+                el('div', { class: 'cw-grid-wrap' }, battleEnded ? null : fieldBar(b, posts, empty), battleEnded ? null : skyBar(b), battleEnded ? null : el('p', { class: 'visually-hidden' }, `${U.playerUnits}: 행동할 수 있는 부대 ${reds.filter(u => !u.acted).length} / ${reds.length}`), el('div', { class: 'cw-grid-scroll', 'data-pane': 'field', onscroll: keepVoiceInView, style: `--cw-board-ar:${(cols / rows).toFixed(3)};--cw-cols:${cols}` }, board, moment, verdict, tilePicked ? tileCard(b, tilePicked.r, tilePicked.c, 'cw-tile-info' + (tilePicked.c >= cols / 2 ? ' is-left' : '') + (tilePicked.r < rows / 2 ? ' is-bottom' : '')) : null), battleEnded ? null : el('div', { class: 'cw-edges', 'data-pane': 'field' }), battleEnded ? null : terrainKey(b, ...def.legend.concat([def.rails ? ['track', `철도 (${josa((def.units.find(u => u.rail) || { name: '열차' }).name, '은', '는')} 철길로만)`] : null, ['counter', '말: ▲ 공격 · 방패 방어(땅 포함) · 큰 숫자 병력'], ['move', '갈 수 있는 칸 (숫자: 이동력)'], ['halt', `${foeName()} 곁: 이동 끝`], B.postsOf(def).length ? ['post', `${B.postsOf(def).map(x => x.name).join('·')}: ${josa(foeName(), '이', '가')} 들어서면 패배`] : null, def.supply ? ['supply', `보급선 (붉은 띠 ${U.player}, 회색 띠 ${foeName()}, 「보급」 표가 보급 기지 · 붉은 빗금은 내 부대가 막은 칸)`] : null, def.supply && def.supply.enemy ? ['pocket', '「포위 n」: 그 칸에 서면 끊기는 적 부대 수 · 붉은 테두리: 포위된 적'] : null, B.raidsOf(def).some(r => r.against !== 'enemy') ? ['raid', `✈ −n: 이번 턴 끝에 ${foeName()} 공습을 맞을 부대`] : null, Object.keys(def.lines).length ? ['flank', '점선 칸: 부대가 서면 그 방어선의 방어가 +1로 준다'] : null, ['danger', `${josa(foeName(), '이', '가')} 칠 수 있는 칸`]].filter(Boolean))
                         .map(([k, label]) => el('span', {}, el('i', { class: 'k-' + k }), label)))),
                 el('aside', { class: 'cw-battle-side' },
                     el('dl', { class: 'cw-battle-status', 'data-pane': 'status' }, ...status.map(x => el('div', { class: x.tone || null }, el('dt', {}, x.label), el('dd', {}, x.text)))),
@@ -3822,8 +3822,10 @@
     }
 
     // A phone's board scrolls sideways: what matters beyond either edge of
-    // its view (the goal, the post to hold, the enemy) is named on a
-    // button at that edge, and pressing it slides the board there.
+    // its view (the goal, the post to hold, our units with work, the enemy)
+    // is named on a button at that end of a thin strip over the board
+    // (never on it), and pressing it slides the board there. The strip's
+    // middle holds 「다음 부대」 (the roster over the board is gone).
     function edgeMarks() {
         const box = $('cwBattle');
         const edges = box.querySelector('.cw-edges');
@@ -3831,26 +3833,33 @@
         if (!edges || !wrap || !s || !s.battle) return;
         const b = s.battle;
         const L = wrap.scrollLeft, R = L + wrap.clientWidth;
-        if (replay || battleEnded || wrap.scrollWidth <= wrap.clientWidth + 2) return edges.replaceChildren();
+        if (replay || battleEnded) return edges.replaceChildren();
+        // 「다음 부대」 (N) in the strip's middle: picks the next unit yet to act and slides the board to it.
+        const ready = b.units.filter(u => B.isPlayer(b, u) && u.hp > 0 && !u.acted);
+        const next = ready.length && !(ready.length === 1 && ready[0].id === selected)
+            ? el('button', { type: 'button', class: 'cw-edge cw-edge-next', 'data-key': 'edge-next', onclick: nextUnit }, '다음 부대 ›') : null;
+        if (wrap.scrollWidth <= wrap.clientWidth + 2) return edges.replaceChildren(...[next].filter(Boolean));
         const things = [
             ...b.def.goals.map(g => ({ name: g.name, cells: [g.at] })),
             ...B.postsOf(b.def).map(x => ({ name: x.name, cells: [x.at] })),
         ];
         const foes = b.units.filter(u => B.isEnemy(b, u) && u.hp > 0);
+        // (Our units with work left come before the enemy: there is no roster to pick them from.)
+        const ours = b.units.filter(u => B.isPlayer(b, u) && u.hp > 0 && hasWork(b, u));
         const side = (cells, dir) => cells.filter(([r, c]) => { const x = cellPx(wrap, r, c)[0]; return dir < 0 ? x < L + 6 : x > R - 6; });
         const mark = dir => {
             const t = things.find(x => side(x.cells, dir).length);
+            const mine = side(ours.map(u => [u.r, u.c]), dir);
             const far = side(foes.map(u => [u.r, u.c]), dir);
-            const name = t ? t.name : far.length ? `${foeName()} ${far.length}` : null;
+            const name = t ? t.name : mine.length ? `우리 부대 ${mine.length}` : far.length ? `${foeName()} ${far.length}` : null;
             if (!name) return null;
-            const cells = t ? t.cells : far;
+            const cells = t ? t.cells : mine.length ? mine : far;
             return el('button', {
                 type: 'button', class: 'cw-edge ' + (dir < 0 ? 'is-left' : 'is-right'), 'aria-label': `${name} 쪽으로 판 옮기기`,
                 onclick: () => frameCells(cells, true),
             }, dir < 0 ? `◀ ${name}` : `${name} ▶`);
         };
-        edges.replaceChildren(...[mark(-1), mark(1)].filter(Boolean));
-        edges.style.setProperty('--cw-edge-up', `${Math.round(wrap.clientHeight / 2)}px`);
+        edges.replaceChildren(...[mark(-1), next, mark(1)].filter(Boolean));
     }
 
     // A battle with a scene opens on it once, before its first order: the
@@ -4025,7 +4034,7 @@
     function pickedStrip(b, u) {
         const foeUnit = B.isEnemy(b, u);
         // Only what the board does not show: the bright tiles, the marked
-        // targets and the roster's dashed chips say the rest.
+        // targets say the rest.
         // An enemy's strip says only whether it moves next turn: how it moves is a sentence, and the card (「정보」) holds it.
         const state = foeUnit ? (u.role && B.marching(b, u) ? '다음 턴에 움직인다' : null)
             : featArmed === u.id ? (B.featAimed(u) ? aimWord(u) : '한 번 더 누르면 쓴다 · 빈 칸을 누르면 취소')
@@ -4121,21 +4130,6 @@
         row.style.top = `${Math.max(4, (h - row.offsetHeight) / 2)}px`;
     }
 
-    // The Red units in a row over the board: who still has to act (full)
-    // and who is done (faded); pressing one picks it, wherever it stands.
-    // On a phone it leads with 「다음 부대」, which leaves the pinned actions there.
-    function roster(reds) {
-        const ready = reds.filter(u => !u.acted).length;
-        const unit = selected && reds.find(u => u.id === selected);
-        return el('div', { class: 'cw-roster', 'data-pane': 'field', role: 'group', 'aria-label': `${U.playerUnits}, 행동할 수 있는 부대 ${ready} / ${reds.length}` },
-            ready && !(unit && !unit.acted && ready === 1) ? el('button', { type: 'button', class: 'cw-roster-next', 'data-key': 'roster-next', onclick: nextUnit }, '다음 부대 ›') : null,
-            ...reds.map(u => el('button', {
-                type: 'button', class: 'cw-roster-unit' + (u.acted ? ' is-done' : ''), 'data-key': `roster-${u.id}`, 'aria-pressed': String(u.id === selected),
-                'aria-label': `${u.name}, 병력 ${u.hp}/${u.maxHp}` + (featLeft(s.battle, u) ? `, 결정적 한 수 ${u.feat.name}` : '') + (u.acted ? ', 행동 마침' : ''),
-                onclick: () => { selected = u.id; inspected = null; endArmed = false; renderBattle(); focusSelected(); },
-            }, featLeft(s.battle, u) ? el('span', { class: 'cw-roster-feat', 'aria-hidden': 'true' }, '★') : null, u.tag, el('small', {}, String(u.hp)))));
-    }
-
     // An air wing in words: whether it can fly now, and what the sky is.
     function wingState(b, w) {
         const why = B.wingBlock(b, w);
@@ -4144,13 +4138,14 @@
     // The sky over the board, in one strip: the player's wings (pressed to
     // fly: a fighter goes up at once, an attack wing picks its target on
     // the board), the enemy's fighters, fog, and the enemy's raids by turn.
+    let skyFoesOpen = false; // a phone's enemy planes, opened from the sky row
     function skyBar(b) {
         const wings = b.wings || [];
         const raids = B.raidsOf(b.def).filter(r => r.against !== 'enemy');
         if (!wings.length && !raids.length) return null;
         const chip = (text, cls) => el('span', { class: 'cw-sky-chip' + (cls ? ' ' + cls : '') }, text);
         const press = w => {
-            selected = null; inspected = null; endArmed = false;
+            selected = null; inspected = null; endArmed = false; skyFoesOpen = false;
             // A fighter goes up at one press; one with an ace shows its card
             // first (what the ace does, before it is spent) and goes up at
             // the second press or the card's button.
@@ -4162,21 +4157,32 @@
             wingArmed = wingArmed === w.id ? null : w.id;
             renderBattle();
         };
-        return el('div', { class: 'cw-sky' + (b.cover ? ' is-covered' : '') + (wings.length && B.grounded(b) ? ' is-fog' : ''), 'data-pane': 'field', role: 'group', 'aria-label': '하늘' },
+        const foes = b.foeWings || [];
+        // A phone folds the enemy's planes into one button (how many, red
+        // when a raid comes at this turn's end) that opens them below.
+        const raidNow = !b.cover && B.raidDue(b).some(x => x.units.length);
+        const armed = wings.some(w => w.id === wingArmed);
+        return el('div', { class: 'cw-sky' + (b.cover ? ' is-covered' : '') + (wings.length && B.grounded(b) ? ' is-fog' : '') + (skyFoesOpen && !armed ? ' is-foes-open' : '') + (armed ? ' has-armed' : ''), 'data-pane': 'field', role: 'group', 'aria-label': '하늘' },
             el('strong', { class: 'cw-sky-label' }, '하늘'),
             ...wings.map(w => el('button', {
                 type: 'button', class: 'cw-sky-wing' + (B.wingBlock(b, w) ? ' is-done' : '') + (w.flown ? ' is-up' : '') + (B.wingBlock(b, w) === 'grounded' ? ' is-fogged' : ''), 'data-key': `wing-${w.id}`, 'aria-pressed': String(w.id === wingArmed),
                 'aria-label': `${w.name}${w.ace ? `, ${w.ace.who[0]}: ${w.ace.text}` : ''}, 기체 ${w.hp}/${w.maxHp}, ${wingState(b, w)}`, onclick: () => press(w),
-            }, el('span', { 'aria-hidden': 'true' }, '✈'), w.ace ? `${w.tag || (w.kind === 'fighter' ? '전투기' : '습격기')} ◆${w.ace.who[0].split(' ').pop()}` : w.tag,
+            }, el('span', { 'aria-hidden': 'true' }, '✈'), w.ace ? [w.tag || (w.kind === 'fighter' ? '전투기' : '습격기'), el('span', { class: 'cw-sky-ace' }, ` ◆${w.ace.who[0].split(' ').pop()}`)] : w.tag,
             el('span', { class: 'cw-sky-pips', 'aria-hidden': 'true' }, ...Array.from({ length: w.maxHp }, (_, i) => el('i', { class: i < w.hp ? 'is-on' : null }))),
+            el('b', { class: 'cw-sky-n', 'aria-hidden': 'true' }, (w.ace ? '◆' : '') + w.hp),
             w.flown ? el('small', {}, w.kind === 'fighter' ? '엄호 중' : '출격함') : null,
             B.wingBlock(b, w) === 'grounded' ? el('span', { class: 'cw-sky-off', 'aria-hidden': 'true' }, '⊘') : null)),
             wings.length && B.grounded(b) ? el('span', { class: 'cw-sky-fog', title: `${b.def.groundedName || '안개'}: 이번 턴에는 아무도 뜨지 못한다` }, el('span', { 'aria-hidden': 'true' }, '☁☁☁'), b.def.groundedName || '안개') : null,
+            foes.length ? el('button', {
+                type: 'button', class: 'cw-sky-foes-toggle' + (raidNow ? ' is-now' : ''), 'data-key': 'sky-foes', 'aria-expanded': String(skyFoesOpen && !armed),
+                'aria-label': `${foeName()} 비행기 ${foes.filter(w => w.hp > 0).length}` + (raidNow ? `, 이번 턴 끝 공습` : ''),
+                onclick: () => { skyFoesOpen = !(skyFoesOpen && !armed); wingArmed = null; renderBattle(); },
+            }, el('span', { 'aria-hidden': 'true' }, '✈'), `적 ${foes.filter(w => w.hp > 0).length}`, el('span', { 'aria-hidden': 'true' }, skyFoesOpen && !armed ? '▴' : '▾')) : null,
             // The enemy's planes on the right, drawn as the player's are: its
             // fighters (checked while the player's cover the turn) and its
             // bombers with the turns they come on.
-            (b.foeWings || []).length ? el('span', { class: 'cw-sky-foes', role: 'group', 'aria-label': `${foeName()} 비행기` },
-                ...(b.foeWings || []).map(w => {
+            foes.length ? el('span', { class: 'cw-sky-foes', role: 'group', 'aria-label': `${foeName()} 비행기` },
+                ...foes.map(w => {
                     const raid = w.kind === 'strike' ? B.raidsOf(b.def)[w.raid] : null;
                     const held = w.kind === 'fighter' && b.cover && w.hp >= 0;
                     return el('span', {
@@ -4194,13 +4200,14 @@
         const why = B.wingBlock(b, w);
         const strike = w.kind === 'strike';
         const escort = (b.wings || []).find(x => x.kind === 'fighter' && !B.wingBlock(b, x));
-        return el('div', {},
+        return el('div', { class: 'cw-wing-info' },
             el('h3', {}, w.name, ' ', el('small', {}, [strike ? '습격기' : '전투기', w.sub].filter(Boolean).join(' · '))),
             el('p', { class: 'cw-info-hp' }, el('strong', {}, `기체 ${w.hp}/${w.maxHp}`), el('span', { class: 'cw-info-bar is-red', style: `--hp:${(100 * w.hp / w.maxHp).toFixed(0)}%`, 'aria-hidden': 'true' })),
             w.ace ? giftInfo(w.ace, b.gifts && b.gifts[w.ace.id] && w.ace.kind !== 'escort' ? '(이미 썼다)' : null, true) : null,
-            strike && B.skyOf(b) && !b.cover && !why ? el('p', { class: 'cw-note cw-note-cut' }, `엄호 없음: ${foeName()} 전투기 아래에서 피해 −${b.def.sky}, 기체 ${b.def.sky} 더 잃음.`) : null,
-            strike && B.skyOf(b) && !b.cover && !why && escort ? el('div', { class: 'cw-coach-actions' }, el('button', { type: 'button', class: 'cw-primary', 'data-key': 'escort', onclick: () => { if (act('b:cover', escort.id)) afterBattleAct(`${escort.name}: 엄호에 나섰다`); } }, '전투기를 먼저 띄운다 (엄호)')) : null,
-            why ? el('p', { class: 'cw-note' }, josa(wingState(b, w), '', '') + '.') : strike ? el('p', { class: 'cw-note' }, '판에서 칠 적을 고른다. 숫자는 이 출격의 피해다.') : null,
+            // (A phone's card says each in a few words, so it takes two or three short rows: war.css.)
+            strike && B.skyOf(b) && !b.cover && !why ? el('p', { class: 'cw-note cw-note-cut' }, el('span', { class: 'cw-wide-only' }, `엄호 없음: ${foeName()} 전투기 아래에서 피해 −${b.def.sky}, 기체 ${b.def.sky} 더 잃음.`), el('span', { class: 'cw-narrow-only' }, `엄호 없음: 피해 −${b.def.sky} · 기체 −${b.def.sky} 더`)) : null,
+            strike && B.skyOf(b) && !b.cover && !why && escort ? el('div', { class: 'cw-coach-actions' }, el('button', { type: 'button', class: 'cw-primary', 'data-key': 'escort', onclick: () => { if (act('b:cover', escort.id)) afterBattleAct(`${escort.name}: 엄호에 나섰다`); } }, el('span', { class: 'cw-wide-only' }, '전투기를 먼저 띄운다 (엄호)'), el('span', { class: 'cw-narrow-only' }, '전투기 먼저 (엄호)'))) : null,
+            why ? el('p', { class: 'cw-note' }, josa(wingState(b, w), '', '') + '.') : strike ? el('p', { class: 'cw-note' }, el('span', { class: 'cw-wide-only' }, '판에서 칠 적을 고른다. 숫자는 이 출격의 피해다.'), el('span', { class: 'cw-narrow-only' }, '판에서 칠 적을 고른다')) : null,
             !strike && !why ? el('div', { class: 'cw-coach-actions' }, el('button', { type: 'button', class: 'cw-primary', 'data-key': 'cover', onclick: () => { const id = w.id; wingArmed = null; if (act('b:cover', id)) afterBattleAct(`${w.name}: 이번 턴의 하늘을 맡았다`); } }, '이번 턴의 하늘을 맡는다')) : null,
             // What the wing does and the ace's story, folded: the card keeps its numbers and its buttons.
             el('details', { class: 'cw-info-fold' }, el('summary', {}, '설명'),
@@ -4523,7 +4530,7 @@
         const node = $('cwBattle').querySelector('.cw-unit.is-selected');
         if (!node) return;
         node.focus(PHONE.matches ? { preventScroll: true } : undefined);
-        // Picked off the board's view (from the roster, 「다음 부대」, a take-back): the board slides to it.
+        // Picked off the board's view (「다음 부대」, a take-back): the board slides to it.
         const wrap = $('cwBattle').querySelector('.cw-grid-scroll');
         const u = selected && B.byId(s.battle, selected);
         if (!wrap || !u) return;

@@ -886,11 +886,10 @@
 .cw-info-bar.is-red { --bar: var(--text-primary); }
 .cw-info-bar.is-white { --bar: var(--cw-foe-accent); }
 /* Feats (civil-war.js featInfo): a unit's decisive moment, once a battle.
-   Gold marks it: the star on the counter (faint while it waits), the
-   roster chip's star, the buttons that use it. */
+   Gold marks it: the star on the counter (faint while it waits) and the
+   buttons that use it. */
 .cw-feat-star { fill: var(--cw-gold); stroke: var(--cw-gold-rim); stroke-width: 1; pointer-events: none; }
 .cw-feat-star.is-waiting { fill-opacity: .4; stroke-opacity: .5; }
-.cw-roster-feat { color: var(--cw-gold); font-weight: 800; }
 .cw-feat { margin-top: 8px; padding-top: 6px; border-top: 1px dashed var(--border); }
 .cw-feat.is-used { color: var(--text-secondary); }
 .cw-feat { cursor: pointer; }
@@ -1606,12 +1605,8 @@
 .cw-brief-fold > summary::before, .cw-voice-log > summary::before { color: var(--text-primary); }
 .cw-brief-fold > summary:hover, .cw-voice-log > summary:hover, .cw-army details > summary:hover strong { text-decoration: underline; text-underline-offset: 3px; }
 
-/* The battle: its one-line orders, the Red units over the board, and the
-   turn's end armed by a first press. */
+/* The battle: its one-line orders and the turn's end armed by a first press. */
 .cw-battle-brief summary span { font-weight: 400; color: var(--text-secondary); }
-.cw-roster { display: flex; flex-wrap: wrap; gap: 4px; padding-bottom: 6px; }
-.games-shell .cw-roster-unit { flex: 0 0 auto; display: inline-flex; gap: 4px; align-items: baseline; min-height: 30px; padding: 3px 8px; font-size: .78rem; }
-.cw-roster-unit small { font-variant-numeric: tabular-nums; color: var(--text-secondary); }
 /* The sky: one strip over the board, the wings as buttons, the enemy's planes as chips. */
 .cw-sky { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; margin-bottom: 6px; padding: 5px 8px; border: 1px solid var(--cw-steel-rim, var(--border-color)); background: color-mix(in srgb, #8fb3d6 22%, var(--bg-surface)); font-size: .78rem; white-space: nowrap; }
 .cw-sky-label { flex: 0 0 auto; font-size: .76rem; letter-spacing: .06em; }
@@ -1684,18 +1679,9 @@
 .cw-pocket-hint { margin: 0; flex-basis: 100%; font-size: .84rem; font-weight: 700; color: var(--cw-red); }
 .cw-battle-more { margin-top: 4px; font-size: .85rem; color: var(--text-secondary); }
 .cw-battle-more summary { cursor: pointer; }
-/* The roster's units that can still be ordered: raised buttons that lift under the pointer. */
-.games-shell .cw-roster-unit:not(.is-done) { border: 2px solid var(--cw-red); font-weight: 700; box-shadow: 2px 2px 0 var(--text-primary); margin-bottom: 2px; cursor: pointer; transition: transform .08s, box-shadow .08s; }
-.games-shell .cw-roster-unit:not(.is-done):hover { transform: translate(-1px, -2px); box-shadow: 3px 4px 0 var(--text-primary); background: color-mix(in srgb, var(--cw-red) 14%, var(--bg-surface)); }
-.games-shell .cw-roster-unit:not(.is-done):active { transform: translate(1px, 1px); box-shadow: 1px 1px 0 var(--text-primary); }
-@media (prefers-reduced-motion: reduce) { .games-shell .cw-roster-unit { transition: none; } }
-.games-shell .cw-roster-unit.is-done { border-style: dashed; color: var(--text-secondary); }
-.games-shell .cw-roster-unit[aria-pressed="true"] { border-color: var(--cw-red); background: color-mix(in srgb, var(--cw-red) 18%, transparent); }
 .games-shell .cw-primary.is-armed { background: var(--text-primary); color: var(--bg-canvas); border-color: var(--text-primary); }
 .cw-battle-brief summary { display: block; padding-block: 10px; }
 @media (max-width: 900px) {
-    /* The roster stays right over the board when the wrap is unboxed. */
-    .cw-roster { order: -3; }
     .cw-sky { order: -4; }
 }
 @media (max-width: 560px) {
@@ -1889,13 +1875,12 @@
     .cw-battle[data-tab="guide"] [data-pane]:not([data-pane="guide"]) { display: none; }
 }
 @media (max-width: 720px) {
-    /* 「전장」 fills the screen and holds still: the roster, the board (it
+    /* 「전장」 fills the screen and holds still: the sky, the board (it
        scrolls inside its own frame when taller than the room left), the
        picked unit and the actions, with the page under it locked. */
     html:has(#cwBattle[data-tab="field"]:not([hidden])), body:has(#cwBattle[data-tab="field"]:not([hidden])) { overflow: hidden; }
     .cw-battle[data-tab="field"]:not([hidden]) { position: fixed; inset: 0; z-index: 900; margin: 0; padding-top: 10px; padding-bottom: 0; display: flex; flex-direction: column; height: 100dvh; overflow: hidden; }
     .cw-battle[data-tab="field"] .cw-battle-layout { flex: 1 1 auto; min-height: 0; display: flex; flex-direction: column; align-items: stretch; gap: 8px; }
-    .cw-battle[data-tab="field"] .cw-roster { flex: none; }
     .cw-battle[data-tab="field"] .cw-sky { flex: none; }
     .cw-battle[data-tab="field"] .cw-grid-scroll { flex: 0 1 auto; min-height: 120px; overflow: auto; overscroll-behavior: contain; scrollbar-width: none; }
     .cw-battle[data-tab="field"] .cw-unit-info { flex: none; max-height: 24dvh; overflow-y: auto; overscroll-behavior: contain; }
@@ -1904,7 +1889,7 @@
        tabs leave it out. */
     #cwPlay:has(> #cwBattle[data-tab]:not([data-tab="status"]):not([hidden])) > .cw-hud { display: none; }
     /* The picked unit and the actions kept tight: one row of buttons
-       (「다음 부대」 leads the roster instead, the threat toggle is left
+       (「다음 부대」 sits in the strip over the board instead, the threat toggle is left
        to a wider screen). */
     .cw-battle .cw-wide-only { display: none; }
     .cw-battle[data-tab="field"] .cw-unit-info.is-shut { display: none; }
@@ -1935,8 +1920,6 @@
     .cw-battle[data-tab="field"] .cw-battle-actions > button { flex: 0 0 auto; white-space: nowrap; }
     .cw-battle[data-tab="field"] .cw-battle-actions > .cw-primary { flex: 0 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; }
 }
-@media (min-width: 721px) { .cw-roster-next { display: none; } }
-.games-shell .cw-roster-next { flex: 0 0 auto; position: sticky; left: 0; z-index: 1; min-height: 30px; padding: 3px 8px; font-size: .78rem; font-weight: 800; background: var(--bg-surface); box-shadow: 6px 0 6px -2px var(--bg-surface); }
 /* A jump to the play, a battle or the outcome stops below the site's pinned menu bar. */
 .cw-shell #cwPlay, .cw-shell #cwBattle, .cw-shell #cwOutcome, .cw-shell #cwReview, .cw-battle .cw-lesson, .cw-battle .cw-grid-wrap { scroll-margin-top: calc(var(--bar-height, 44px) + 6px); }
 /* A jump to a part of the season stops below the pinned crumb bar. */
@@ -2268,12 +2251,14 @@
        under the 540px the scrolling board had); it scrolls sideways. */
     .cw-battle[data-tab="field"] .cw-grid { width: max(540px, min(calc(var(--cw-cols, 11) * 72px), calc(var(--cw-board-room, calc(100dvh - 290px)) * var(--cw-board-ar, 1.3)))); min-width: 0; max-width: none; }
     .cw-battle[data-tab="field"] .cw-grid-scroll { flex: 1 1 auto; }
-    /* What lies beyond the board's view, named at that edge (game.js edgeMarks):
-       a zero-height row under the frame whose buttons ride up over it. */
-    .cw-edges { position: relative; order: -2; flex: none; height: 0; margin-top: -8px; z-index: 3; }
-    .games-shell .cw-edge { position: absolute; bottom: calc(var(--cw-edge-up, 120px) - 16px); min-height: 32px; max-width: 46%; padding: 2px 8px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; border: 2px solid var(--text-primary); background: var(--bg-surface); color: var(--text-primary); font-size: .78rem; font-weight: 800; box-shadow: 2px 2px 0 var(--text-primary); }
-    .games-shell .cw-edge.is-left { left: 2px; }
-    .games-shell .cw-edge.is-right { right: 2px; }
+    /* What lies beyond the board's view, named at that end (game.js edgeMarks):
+       a thin strip right over the frame, so the buttons never cover the board
+       (2026-12-03, the owner: they hid speech bubbles and units). */
+    .cw-edges { order: -3; flex: none; display: flex; align-items: stretch; gap: 6px; height: 22px; }
+    .games-shell .cw-edge { flex: 0 1 auto; min-width: 0; min-height: 0; max-width: 49%; padding: 0 7px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; border: 1px solid var(--text-primary); background: var(--bg-surface); color: var(--text-primary); font-size: .74rem; font-weight: 800; line-height: 20px; }
+    .games-shell .cw-edge.is-right, .games-shell .cw-edge-next { margin-left: auto; }
+    .games-shell .cw-edge-next { flex: none; border-width: 2px; border-color: var(--cw-red); line-height: 18px; }
+    .games-shell .cw-edge-next + .cw-edge.is-right { margin-left: auto; }
 }
 @media (min-width: 721px) { .cw-edges { display: none; } }
 .cw-map-legend .cw-key-word { font-weight: 800; color: var(--text-primary); }
@@ -2293,7 +2278,7 @@
 .cw-unit-hp { font-size: 12px; }
 .cw-terrain-key i.k-counter { display: none; }
 /* The enemy's turn playing back: the orders wait. */
-.cw-battle.is-replaying .cw-battle-actions button:not(.cw-primary):not([data-tab]), .cw-battle.is-replaying .cw-roster, .cw-battle.is-replaying .cw-sky { opacity: .45; }
+.cw-battle.is-replaying .cw-battle-actions button:not(.cw-primary):not([data-tab]), .cw-battle.is-replaying .cw-sky { opacity: .45; }
 .cw-pick-best { color: var(--cw-red); font-weight: 800; }
 /* The front as one line across the fronts; history's dotted beside it. */
 .cw-frontline { fill: none; stroke: var(--cw-red); stroke-width: 4; stroke-linecap: round; stroke-linejoin: round; opacity: .5; pointer-events: none; }
@@ -2338,7 +2323,6 @@
     .cw-field-bar > span { flex: 0 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; }
     .cw-battle[data-tab="field"] .cw-battle-layout { gap: 4px; }
     .cw-battle[data-tab="field"] .cw-sky { margin-bottom: 0; padding-block: 3px; }
-    .cw-battle[data-tab="field"] .cw-roster { padding-bottom: 3px; }
     .cw-battle .cw-battle-actions:not(.cw-battle-close) { display: flex; flex-direction: column; flex-wrap: nowrap; align-items: stretch; gap: 4px; padding-block: 4px; }
     .cw-battle .cw-act-views, .cw-battle .cw-act-orders { display: flex; flex-wrap: nowrap; align-items: center; min-width: 0; }
     .cw-battle .cw-act-views { gap: 4px; overflow-x: auto; scrollbar-width: none; border-bottom: 1px solid var(--border); }
@@ -2367,7 +2351,6 @@
     .games-shell .cw-field-help { min-height: 22px; padding: 0 8px; }
     .cw-battle[data-tab="field"] .cw-sky { padding: 2px 6px; gap: 5px; }
     .games-shell .cw-battle[data-tab="field"] .cw-sky-wing, .cw-battle[data-tab="field"] .cw-sky-foe { min-height: 26px; padding-block: 1px; }
-    .games-shell .cw-battle[data-tab="field"] .cw-roster-unit, .games-shell .cw-battle[data-tab="field"] .cw-roster-next { min-height: 26px; padding-block: 1px; }
     .cw-battle .cw-battle-actions:not(.cw-battle-close) { gap: 3px; padding-block: 3px; }
     .games-shell .cw-act-views .cw-tabs button { min-height: 26px; padding: 0 9px; border-bottom-width: 2px; font-size: .86rem; }
     .games-shell .cw-battle-actions .cw-act-views > button { min-height: 24px; padding: 0 8px; }
@@ -2387,3 +2370,33 @@
     .cw-battle .cw-act-unit:not(.cw-act-aimed):not(.cw-act-tile) > p > .cw-feat-pill { flex: 0 0 auto; }
 }
 
+/* A phone's sky in one row (2026-12-03, the owner: in the Kuban the wrapped
+   sky took the top of the screen). Our wings are short red buttons (kind, ◆
+   for an ace, the planes as a number; the ✈ and the pips left to a wider
+   screen), the enemy's planes one button
+   (「✈ 적 n ▾」, red when a raid comes at this turn's end) that opens them
+   below; a picked wing leaves only itself in the row while its card is open,
+   and the card keeps its numbers and its button in short rows. */
+.cw-sky-n, .cw-sky-foes-toggle { display: none; }
+@media (max-width: 720px) {
+    .cw-battle[data-tab="field"] .cw-sky { gap: 3px; padding: 2px 3px; font-size: .74rem; }
+    .cw-battle[data-tab="field"] .cw-sky-label, .cw-battle[data-tab="field"] .cw-sky-wing .cw-sky-pips, .cw-battle[data-tab="field"] .cw-sky-ace, .cw-battle[data-tab="field"] .cw-sky-wing small, .cw-battle[data-tab="field"] .cw-sky-wing > span:first-child { display: none; }
+    .cw-battle[data-tab="field"] .cw-sky-n { display: inline; font-variant-numeric: tabular-nums; }
+    .games-shell .cw-battle[data-tab="field"] .cw-sky-wing { gap: 3px; padding: 0 5px; font-size: .74rem; box-shadow: 2px 2px 0 var(--text-primary); }
+    .games-shell .cw-battle[data-tab="field"] .cw-sky-wing.is-done { box-shadow: none; }
+    .cw-battle[data-tab="field"] .cw-sky-fog > span { display: none; }
+    .cw-battle[data-tab="field"] .cw-sky-fog { padding: 0 4px; }
+    .games-shell .cw-battle[data-tab="field"] .cw-sky-foes-toggle { display: inline-flex; flex: 0 0 auto; gap: 3px; align-items: center; min-height: 26px; margin-left: auto; padding: 0 4px; border: 1px solid var(--cw-foe-ink); background: var(--cw-foe-paper); color: var(--cw-foe-ink); font-size: .74rem; font-weight: 700; }
+    .games-shell .cw-battle[data-tab="field"] .cw-sky-foes-toggle.is-now { border: 2px solid var(--cw-red); }
+    .cw-battle[data-tab="field"] .cw-sky:not(.is-foes-open) .cw-sky-foes { display: none; }
+    .cw-battle[data-tab="field"] .cw-sky-foes { font-size: .74rem; }
+    .cw-battle[data-tab="field"] .cw-sky-foe { padding: 0 6px; }
+    .cw-battle[data-tab="field"] .cw-sky.has-armed .cw-sky-wing[aria-pressed="false"], .cw-battle[data-tab="field"] .cw-sky.has-armed .cw-sky-fog { display: none; }
+    /* The wing's card: the name and planes, then the cost and the button, then the hint and 「설명」. */
+    .cw-battle[data-tab="field"] .cw-wing-info .cw-coach-actions { margin: 0; }
+    .games-shell .cw-battle[data-tab="field"] .cw-wing-info .cw-coach-actions button { min-height: 26px; padding: 0 9px; font-size: .78rem; }
+    .cw-battle[data-tab="field"] .cw-wing-info .cw-info-bar { display: none; }
+    .cw-battle[data-tab="field"] .cw-wing-info .cw-gift { display: contents; }
+    .cw-battle[data-tab="field"] .cw-wing-info .cw-gift > p:not(.cw-gift-head) { flex-basis: 100%; }
+    .cw-battle[data-tab="field"] .cw-wing-info .cw-info-fold summary { font-size: .78rem; }
+}
