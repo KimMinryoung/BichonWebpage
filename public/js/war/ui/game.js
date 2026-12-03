@@ -40,7 +40,6 @@
     let featWhy = null;             // battle: the unit whose waiting feat was pressed, so the reason shows (screen state)
     let featArmed = null;           // battle: the unit whose feat is armed (screen state; an aimed one waits for its target, any other for a second press)
     let menaceAll = false;          // battle: every White unit's reach shown at once
-    let aimed = null;               // battle: the enemy whose blow is foretold before it is struck (a phone's first press on a target)
     let endArmed = false;           // battle: 「턴 종료」 pressed once with units still to act
     let lit = null;                 // the front whose card the pointer or focus is on
     let picked = null;              // plan: the front whose card is open
@@ -3300,7 +3299,6 @@
         const targets = wingFlies ? B.wingTargets(b, wing) : armed ? B.featTargets(b, unit) : unit && !unit.acted ? B.targets(b, unit) : [];
         // A blow foretold on a phone (the first press on a target) is
         // forgotten once its target is no longer one.
-        if (aimed && !targets.some(t => t.id === aimed)) aimed = null;
         // One White unit's reach when it is picked; every one's with 「백군 위협」.
         const danger = foe ? B.menace(b, foe) : menaceAll ? b.units.filter(u => B.isEnemy(b, u) && u.hp > 0).flatMap(u => B.menace(b, u)) : [];
         const defs = svg('defs');
@@ -3423,7 +3421,6 @@
         let counterBar = null;
         // The blow a phone's first press foretold: it stays on the bars and
         // in the strip until it is struck or let go.
-        let aimedBlow = null;
         // The blow's sum beside the board (a wide screen: while a target is pointed at).
         const showForecast = (p, target) => {
             const box = $('cwForecast');
@@ -3469,7 +3466,7 @@
             if (blow && !fallAt.has(blow)) fallAt.set(blow, performance.now());
             const lunge = foeHit && performance.now() - fallAt.get(blow) < LUNGE_MS;
             const g = svg('g', {
-                class: `cw-unit is-${sideOf(b, u)} k-${u.kind}${u.yielded ? ' is-yielded' : ''}${B.cutOff(b, u) ? ' is-cut' : ''}${u.id === selected || u.id === inspected ? ' is-selected' : ''}${isTarget ? ' is-target' : ''}${isTarget && armed ? ' is-feat-target' : ''}${isTarget && aimed === u.id ? ' is-aimed' : ''}${done && !B.canMove(b, u) ? ' is-done' : ''}${lunge ? ' is-lunging' : ''}${leap !== null ? ' is-cheering' : ''}`,
+                class: `cw-unit is-${sideOf(b, u)} k-${u.kind}${u.yielded ? ' is-yielded' : ''}${B.cutOff(b, u) ? ' is-cut' : ''}${u.id === selected || u.id === inspected ? ' is-selected' : ''}${isTarget ? ' is-target' : ''}${isTarget && armed ? ' is-feat-target' : ''}${done && !B.canMove(b, u) ? ' is-done' : ''}${lunge ? ' is-lunging' : ''}${leap !== null ? ' is-cheering' : ''}`,
                 tabindex: '0', role: 'button',
                 style: lunge ? `--lx:${Math.sign(foeHit.c - u.c) * 9}px;--ly:${Math.sign(foeHit.r - u.r) * 9}px;--since:${Math.round(performance.now() - fallAt.get(blow))}ms`
                     : leap !== null ? `--since:${cheer - 300 - leap * 90}ms` : null,
@@ -3564,13 +3561,8 @@
             if (ghost && ghost.kind === 'brace' && u.id === unit.id) g.append(badge(x + CELL + 2, y - 17, `방어 ${B.defenseOf(b, u)}→${B.defenseOf(b, u) + (ghost.def || 0)}`, 'is-feat'));
             const pick = () => {
                 if (battleEnded) return;
-                // On a phone the first press on a target foretells a plain
-                // blow (what it takes, what comes back, what it is made of)
-                // in the strip over the actions; the second strikes. An armed
-                // feat or wing already shows its blow on every target, so a
-                // press strikes at once (the owner, 2026-12-03).
-                if (isTarget && PHONE.matches && !armed && !wingFlies && aimed !== u.id) { aimed = u.id; renderBattle(); return; }
-                aimed = null;
+                // One press strikes, on a phone too: every target already
+                // shows its blow on the board (the owner, 2026-12-03).
                 if (isTarget && wingFlies) {
                     wingArmed = null;
                     if (act('b:sortie', wing.id, u.id)) afterBattleAct(`${wing.name} 출격: ${u.name}에 피해 ${p.dmg}, 기체 ${p.loss} 잃음`);
@@ -3597,12 +3589,10 @@
             g.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); pick(); } });
             if (p) {
                 for (const on of ['pointerenter', 'pointerdown', 'focus']) g.addEventListener(on, () => { showCounter(p); showForecast(p, u); });
-                for (const off of ['pointerleave', 'pointercancel', 'blur']) g.addEventListener(off, () => { if (aimedBlow) return; showCounter(null); showForecast(null); });
-                if (aimed === u.id) aimedBlow = { p, target: u };
+                for (const off of ['pointerleave', 'pointercancel', 'blur']) g.addEventListener(off, () => { showCounter(null); showForecast(null); });
             }
             board.append(g);
         }
-        if (aimedBlow) showCounter(aimedBlow.p);
         for (const e of b.events.filter(x => x.type === 'fall')) {
             const u = b.units.find(x => x.id === e.id);
             if (u) board.append(wreck(u, e));
@@ -3734,7 +3724,7 @@
                     targets.length && !battleEnded ? el('div', { id: 'cwForecast', class: 'cw-forecast-box cw-wide-only', 'aria-hidden': 'true' }) : null,
                     unit || foe || wing || hint ? el('div', { id: 'cwUnitInfo', class: 'cw-unit-info' + ((unit || foe) && !unitInfoOpen ? ' is-shut' : ''), 'data-pane': unit || foe || wing ? 'field' : 'guide' }, wing ? wingInfo(b, wing) : unit ? unitInfo(unit) : foe ? unitInfo(foe) : hint) : null,
                     battleEnded ? battleClose(b) : el('div', { class: 'cw-battle-actions' },
-                        aimedBlow ? aimedStrip(b, aimedBlow, wingFlies ? wing : unit) : unit || foe ? pickedStrip(b, unit || foe) : tilePicked ? tileCard(b, tilePicked.r, tilePicked.c, 'cw-act-unit cw-act-tile') : null,
+                        unit || foe ? pickedStrip(b, unit || foe) : tilePicked ? tileCard(b, tilePicked.r, tilePicked.c, 'cw-act-unit cw-act-tile') : null,
                         closers.length ? el('p', { class: 'cw-pocket-hint' }, `포위 가능: ${closers.map(u => u.tag).join('·')}`) : null,
                         postOpen(b) ? el('p', { class: 'cw-post-alarm' },
                             el('span', { class: 'cw-wide-only' }, `${josa(postOpen(b).name, '이', '가')} 비었다. ${josa(foeName(), '이', '가')} 다음 턴에 들어오면 이 전투에서 진다.`),
@@ -4018,14 +4008,6 @@
             p.loss ? el('span', { class: 'cw-forecast-back' }, `기체 −${p.loss}`) : p.counter ? el('span', { class: 'cw-forecast-back' }, `반격 −${p.counter}`) : el('span', { class: 'cw-forecast-safe' }, '반격 없음'),
             ...ends.map(t => el('span', { class: 'cw-forecast-end' }, t)),
             k ? el('span', { class: 'cw-sum' }, ...chips) : null);
-    }
-
-    // A phone's first press on a target: the blow foretold over the pinned
-    // actions, with what pressing again does.
-    function aimedStrip(b, blow, a) {
-        return el('div', { class: 'cw-act-unit cw-act-aimed' },
-            forecastLine(b, blow.p, a, blow.target),
-            el('p', { class: 'cw-act-state' }, '한 번 더 누르면 친다'));
     }
 
     // On a phone the picked unit rides over the pinned actions, so what it
@@ -4452,7 +4434,7 @@
             'aria-label': on ? `${f.name} 취소` : `${f.name}: ${featBrief(f)}`,
             onclick: () => {
                 if (on) { letGo(); return; }
-                featArmed = u.id; aimed = null; S.play('aim'); renderBattle();
+                featArmed = u.id; S.play('aim'); renderBattle();
                 // The confirm in view takes the keyboard's Enter.
                 // An aimed one keeps it on its star, which lets go at Enter.
                 const use = [...document.querySelectorAll(`#cwBattle [data-key^="feat-use"], #cwBattle [data-key="${key}"]`)].find(n => n.offsetParent && (aims || n.dataset.key !== key));
