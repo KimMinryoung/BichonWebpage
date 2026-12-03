@@ -2916,15 +2916,40 @@
         return svg('path', { d, class: 'cw-flank-zone' });
     }
 
-    // A unit's strength as its number, with what a blow would take beside
-    // it (cls: is-loss for the target, is-counter for the attacker).
-    // The number sits centred at data-cx; with a loss beside it the pair
-    // ends at data-rx, inside the counter's right edge.
-    function hpText(node, hp, lost, cls) {
-        node.replaceChildren(String(hp));
-        node.setAttribute('text-anchor', lost ? 'end' : 'middle');
-        node.setAttribute('x', lost ? node.dataset.rx : node.dataset.cx);
-        if (lost) node.append(svg('tspan', { class: 'cw-hp-delta ' + cls, dx: 1 }, `−${lost}`));
+    // A counter's face, its square already on g: the name; the picture
+    // with 「attack·defence」 beside it (the defence in the cover's colour
+    // on ground that shields it, the alarm's where it is exposed); its
+    // strength as cells along the foot, a gap after every five, ten to a
+    // row. A foretold blow turns the cells it would take red (gold for a
+    // feat's); no number on the counter, the strip says it. Returns
+    // show(n): the attacker's own cells a counter-blow would take, in
+    // orange, while a target is pointed at.
+    function unitCounter(g, b, u, x, y, lost) {
+        const side = B.isPlayer(b, u) && !u.yielded ? 'red' : 'white';
+        const guard = B.defenseOf(b, u), ground = guard - u.def;
+        // A long name is squeezed to the counter's width.
+        g.append(svg('text', Object.assign({ x: x + CELL / 2, y: y + 14, 'text-anchor': 'middle', class: 'cw-unit-tag' }, u.tag.length > 4 ? { textLength: CELL - 12, lengthAdjust: 'spacingAndGlyphs' } : {}), u.tag));
+        g.append(unitPicture(u, x + 5.5, y + 18.5, side, U.caps));
+        const stats = svg('text', { x: x + CELL - 6, y: y + 29.5, 'text-anchor': 'end', class: 'cw-unit-stats' }, String(u.atk));
+        stats.append(svg('tspan', { class: 'cw-unit-dot' }, '·'), svg('tspan', { class: ground > 0 ? 'is-cover' : ground < 0 ? 'is-exposed' : null }, String(guard)));
+        g.append(stats);
+        const n = Math.max(u.maxHp, u.hp), rows = Math.ceil(n / 10);
+        const gap = .9, extra = 1.6, width = CELL - 12, foot = 7;
+        const ph = rows === 1 ? 5.5 : (foot - (rows - 1) * .9) / rows;
+        const pw = (width - 9 * gap - extra) / 10;
+        // Up to ten cells a row stretch to the row's width; a second row keeps the first row's cells.
+        const one = rows === 1 ? (width - (n - 1) * gap - (Math.ceil(n / 5) - 1) * extra) / n : pw;
+        const cells = [];
+        for (let i = 0; i < n; i++) {
+            const k = i % 10, row = Math.floor(i / 10);
+            const cx = x + 6 + k * (one + gap) + Math.floor(k / 5) * extra;
+            const cy = rows === 1 ? y + 36 : y + 35.5 + row * (ph + .9);
+            cells.push(svg('rect', { x: cx, y: cy, width: one, height: ph }));
+        }
+        g.append(...cells);
+        const paint = (k, cls) => cells.forEach((r, i) => r.setAttribute('class', 'cw-unit-cell' + (i >= u.hp ? ' is-gone' : i >= u.hp - k ? ' ' + cls : '')));
+        paint(lost, 'is-loss');
+        return k => paint(k, 'is-counter');
     }
 
     function badge(x, y, text, cls) {
@@ -3412,14 +3437,14 @@
                 for (const off of ['pointerleave', 'pointercancel', 'blur']) hit.addEventListener(off, show(false));
             }
         }
-        // The blow foretold on the strength bars: what a target would lose
-        // shows on its own bar; what the attacker would lose to the counter
-        // shows on the attacker's while a target is pointed at.
+        // The blow foretold on the strength cells: what a target would lose
+        // turns red on its own cells; what the attacker would lose to the
+        // counter on the attacker's while a target is pointed at.
         // The counter shows on the attacker the same way, in orange, while a
         // target is pointed at; on a phone while the finger rests on it (the
         // blow goes when it lifts there, and sliding off cancels).
         let counterBar = null;
-        // The blow a phone's first press foretold: it stays on the bars and
+        // The blow a phone's first press foretold: it stays on the cells and
         // in the strip until it is struck or let go.
         // The blow's sum beside the board (a wide screen: while a target is pointed at).
         const showForecast = (p, target) => {
@@ -3428,10 +3453,7 @@
         };
         const showCounter = p => {
             if (!counterBar) return;
-            const lost = p ? Math.min(counterBar.hp, p.counter) : 0;
-            counterBar.rect.setAttribute('x', counterBar.x + counterBar.w * (counterBar.hp - lost) / counterBar.max);
-            counterBar.rect.setAttribute('width', counterBar.w * lost / counterBar.max);
-            hpText(counterBar.text, counterBar.hp, lost, 'is-counter');
+            counterBar.show(p ? Math.min(counterBar.hp, p.counter) : 0);
         };
         board.append(supplyMarks(b, unit || foe || null));
         // Fog: the tiles a picked gun would reach on a clear day, misted over (it strikes only beside it now).
@@ -3470,44 +3492,20 @@
                 tabindex: '0', role: 'button',
                 style: lunge ? `--lx:${Math.sign(foeHit.c - u.c) * 9}px;--ly:${Math.sign(foeHit.r - u.r) * 9}px;--since:${Math.round(performance.now() - fallAt.get(blow))}ms`
                     : leap !== null ? `--since:${cheer - 300 - leap * 90}ms` : null,
-                'aria-label': `${B.isPlayer(b, u) ? U.player : foeName()} ${u.name}${u.yielded ? '(투항해 넘어옴)' : ''}, 병력 ${u.hp}/${u.maxHp}, 방어 ${B.defenseOf(b, u)}${B.cutOff(b, u) ? ', 포위됨' : ''}${bombed.has(u.id) ? (b.cover ? ', 전투기가 폭격을 막는다' : `, 이번 턴 끝에 폭격당함 피해 ${bombed.get(u.id)}`) : ''}` + (p ? `, 공격 시 피해 ${p.dmg}${p.counter ? `, 반격 ${p.counter}` : ''}${p.wears ? ', 진지 방어 1 감소' : ''}${p.surrender ? ', 투항시킴' : ''}` : '') + (featLeft(b, u) ? `, 결정적 한 수 ${u.feat.name}` : '') + (done ? ', 행동 마침' : ''),
+                'aria-label': `${B.isPlayer(b, u) ? U.player : foeName()} ${u.name}${u.yielded ? '(투항해 넘어옴)' : ''}, 병력 ${u.hp}/${u.maxHp}, 공격 ${u.atk}, 방어 ${B.defenseOf(b, u)}${B.cutOff(b, u) ? ', 포위됨' : ''}${bombed.has(u.id) ? (b.cover ? ', 전투기가 폭격을 막는다' : `, 이번 턴 끝에 폭격당함 피해 ${bombed.get(u.id)}`) : ''}` + (p ? `, 공격 시 피해 ${p.dmg}${p.counter ? `, 반격 ${p.counter}` : ''}${p.wears ? ', 진지 방어 1 감소' : ''}${p.surrender ? ', 투항시킴' : ''}` : '') + (featLeft(b, u) ? `, 결정적 한 수 ${u.feat.name}` : '') + (done ? ', 행동 마침' : ''),
             });
             // A counter on the board: a flat square of the side's colour,
             // its name, what it is and its strength.
             g.append(svg('rect', { x: x + 4, y: y + 4, width: CELL - 8, height: CELL - 8 }));
-            // A long name is squeezed to the counter's width.
-            g.append(svg('text', Object.assign({ x: x + CELL / 2, y: y + 14.5, 'text-anchor': 'middle', class: 'cw-unit-tag' }, u.tag.length > 4 ? { textLength: CELL - 12, lengthAdjust: 'spacingAndGlyphs' } : {}), u.tag));
-            g.append(unitPicture(u, x + 6, y + 17.5, B.isPlayer(b, u) && !u.yielded ? 'red' : 'white', U.caps));
-            // Its strength, and beside it what a foretold blow would take.
-            const hpEl = svg('text', { x: x + 37, y: y + 29, 'text-anchor': 'middle', class: 'cw-unit-hp', 'data-cx': x + 37, 'data-rx': x + CELL - 4 });
-            hpText(hpEl, u.hp, p ? Math.min(u.hp, p.dmg) : 0, 'is-loss');
-            g.append(hpEl);
-            // Its attack (a spearhead) and its defence where it stands (a
-            // shield; the number takes the cover's colour on ground that
-            // shields it, the alarm's where it is exposed), then its
-            // strength as a bar along the counter's foot.
-            const guard = B.defenseOf(b, u), ground = guard - u.def;
-            g.append(svg('path', { d: `M${x + 6.5} ${y + 39.5}l3 -7 3 7z`, class: 'cw-stat-mark' }));
-            g.append(svg('text', { x: x + 14, y: y + 39.5, class: 'cw-stat' }, String(u.atk)));
-            g.append(svg('path', { d: `M${x + 24.5} ${y + 32.5}h6.4v3.2q0 2.8 -3.2 3.8q-3.2 -1 -3.2 -3.8z`, class: 'cw-stat-mark' }));
-            g.append(svg('text', { x: x + 32.4, y: y + 39.5, class: 'cw-stat' + (ground > 0 ? ' is-cover' : ground < 0 ? ' is-exposed' : '') }, String(guard)));
-            const barX = x + 6, barW = CELL - 12, barY = y + 41, barH = 3;
-            g.append(svg('rect', { x: barX, y: barY, width: barW, height: barH, class: 'cw-hp-track' }));
-            const lost = p ? Math.min(u.hp, p.dmg) : 0;
-            g.append(svg('rect', { x: barX, y: barY, width: barW * (u.hp - lost) / u.maxHp, height: barH, class: 'cw-hp' }));
-            if (lost) g.append(svg('rect', { x: barX + barW * (u.hp - lost) / u.maxHp, y: barY, width: barW * lost / u.maxHp, height: barH, class: 'cw-hp-loss' }));
-            if (unit && u.id === unit.id && targets.length) {
-                const rect = svg('rect', { x: barX + barW * u.hp / u.maxHp, y: barY, width: 0, height: barH, class: 'cw-hp-loss is-counter' });
-                g.append(rect);
-                counterBar = { rect, x: barX, w: barW, hp: u.hp, max: u.maxHp, text: hpEl };
-            }
+            const show = unitCounter(g, b, u, x, y, p ? Math.min(u.hp, p.dmg) : 0);
+            if (unit && u.id === unit.id && targets.length) counterBar = { hp: u.hp, show };
             // The unit picked, or one a blow can reach: brackets on the tile's corners.
             if (u.id === selected || u.id === inspected || isTarget) g.append(svg('path', { d: corners(x, y), class: 'cw-unit-pick' }));
             // A feat still to use: a gold star on the corner, bright when it can be used now.
-            // Cut off from supply: a tag across the counter's foot.
+            // Cut off from supply: a tag hung under the counter's foot, its strength cells left in sight.
             if (B.cutOff(b, u)) {
-                g.append(svg('rect', { x: x + 4, y: y + CELL - 16.5, width: CELL - 8, height: 9.5, class: 'cw-cut-band' }));
-                g.append(svg('text', { x: x + CELL / 2, y: y + CELL - 9, 'text-anchor': 'middle', class: 'cw-cut-text' }, `포위 −${B.cutRule(b).hurt}`));
+                g.append(svg('rect', { x: x + 4, y: y + CELL - 5.5, width: CELL - 8, height: 9, class: 'cw-cut-band' }));
+                g.append(svg('text', { x: x + CELL / 2, y: y + CELL + 1.6, 'text-anchor': 'middle', class: 'cw-cut-text' }, `포위 −${B.cutRule(b).hurt}`));
             }
             if (B.isEnemy(b, u)) g.append(svg('rect', { x: x + 1.5, y: y + 1.5, width: CELL - 3, height: CELL - 3, class: 'cw-doom-ring' }));
             unitEls.set(u.id, g);
@@ -3519,11 +3517,13 @@
             }
             // The enemy's raid at this turn's end comes for this unit (not while the fighters cover the turn).
             if (bombed.has(u.id)) {
-                const plane = planeGlyph(x + 2, y - 9, 20);
+                // A small plane kept to the gap above the counter, clear of the one above.
+                const px = x + 4, py = y - 5.5, pw = 14;
+                const plane = planeGlyph(px, py, pw);
                 plane.classList.add('is-white', 'cw-raid-mark');
                 // Covered by the fighters: the raid's mark struck out.
-                if (b.cover) { plane.classList.add('is-off'); g.append(plane, svg('path', { d: `M${x + 2} ${y - 9}l20 16M${x + 22} ${y - 9}l-20 16`, class: 'cw-raid-off' })); }
-                else g.append(plane, svg('text', { x: x + 25, y: y + 3, class: 'cw-raid-text' }, `−${bombed.get(u.id)}`));
+                if (b.cover) { plane.classList.add('is-off'); g.append(plane, svg('path', { d: `M${px} ${py}l${pw} ${pw * .8}M${px + pw} ${py}l${-pw} ${pw * .8}`, class: 'cw-raid-off' })); }
+                else g.append(plane, svg('text', { x: px + pw + 2.5, y: y + 3, class: 'cw-raid-text' }, `−${bombed.get(u.id)}`));
             }
             if (featLeft(b, u)) {
                 g.append(svg('path', { d: star(x + CELL - 4, y + 4, 6, 2.5), class: 'cw-feat-star' + (B.featBlock(b, u) ? ' is-waiting' : '') }));
@@ -3539,7 +3539,7 @@
             }
             // What the number cannot say: a surrender, a fortification worn.
             const note = p && [p.surrender ? '투항' : null, p.wears ? '포격' : null].filter(Boolean).join(' ');
-            // (An armed feat's blow shows where any blow does, on the strength and its bar, in gold: .is-feat-target.)
+            // (An armed feat's blow shows where any blow does, on the strength cells, in gold: .is-feat-target.)
             if (note) g.append(badge(x + CELL + 2, y - 17, note, isTarget && armed ? 'is-feat' : 'is-preview'));
             // An order's weight on the enemies a flanking blow can reach; a stand's on the unit itself.
             if (ghost && ghost.kind === 'order' && B.isEnemy(b, u) && b.units.some(o => o.hp > 0 && B.isPlayer(b, o) && beside(u, o))) g.append(badge(x + CELL + 2, y - 17, `협공 +${ghost.plus}`, 'is-feat'));

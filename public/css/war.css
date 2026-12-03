@@ -791,16 +791,15 @@
 .cw-unit.is-red > rect:first-child { fill: var(--cw-red); stroke: #4a0b12; }
 .cw-unit.is-white > rect:first-child { fill: var(--cw-foe-paper); stroke: var(--cw-foe-accent); }
 .cw-unit-tag { font-size: 10px; font-weight: 800; letter-spacing: -.03em; pointer-events: none; }
-.cw-unit-hp { font-size: 11px; font-weight: 800; font-variant-numeric: tabular-nums; pointer-events: none; }
 /* The unit's picture (civil-war.js unitPicture) in its side's ink. */
 .cw-pic { pointer-events: none; }
 .cw-pic path, .cw-pic circle { stroke-linecap: round; stroke-linejoin: round; }
 .cw-pic .cw-pic-line { fill: none; stroke-width: 1.4; }
 .cw-pic .cw-pic-barrel { fill: none; stroke-width: 3; }
 .cw-pic .cw-pic-wheel { fill: none; stroke-width: 1.6; }
-.cw-unit.is-red .cw-unit-tag, .cw-unit.is-red .cw-unit-hp, .cw-unit.is-red .cw-pic-fill { fill: #fff; }
+.cw-unit.is-red .cw-unit-tag, .cw-unit.is-red .cw-pic-fill { fill: #fff; }
 .cw-unit.is-red :is(.cw-pic-line, .cw-pic-barrel, .cw-pic-wheel) { stroke: #fff; }
-.cw-unit.is-white .cw-unit-tag, .cw-unit.is-white .cw-unit-hp, .cw-unit.is-white .cw-pic-fill { fill: var(--cw-foe-ink); }
+.cw-unit.is-white .cw-unit-tag, .cw-unit.is-white .cw-pic-fill { fill: var(--cw-foe-ink); }
 .cw-unit.is-white :is(.cw-pic-line, .cw-pic-barrel, .cw-pic-wheel) { stroke: var(--cw-foe-ink); }
 /* Headgear: the figure's ink, rimmed in the counter's colour so it parts
    from the head; an officer's shoulder boards in gold. */
@@ -814,14 +813,6 @@
     .cw-unit.is-lunging { animation: cw-lunge .6s ease-out both; animation-delay: calc(0ms - var(--since, 0ms)); }
 }
 @keyframes cw-lunge { 0%, 100% { translate: 0 0; } 35% { translate: var(--lx) var(--ly); } }
-.cw-hp-track { fill: #00000040; pointer-events: none; }
-.cw-hp { fill: #f4f1e8; pointer-events: none; }
-.cw-unit.is-white .cw-hp { fill: var(--cw-foe-accent); }
-/* The strength a foretold blow takes: the target's in red, the attacker's
-   (the counter, while a target is pointed at) in orange, apart from the
-   Red Army's own red. */
-.cw-hp-loss { fill: var(--cw-red); pointer-events: none; }
-.cw-hp-loss.is-counter { fill: #ff8a3d; }
 .cw-unit.is-done { opacity: .5; }
 /* The unit picked: corner brackets in the page's ink; a target in red. */
 .cw-unit-pick { fill: none; stroke: var(--text-primary); stroke-width: 3; stroke-linecap: square; pointer-events: none; }
@@ -842,16 +833,6 @@
 .cw-grid-scroll { -webkit-touch-callout: none; -webkit-user-select: none; user-select: none; }
 .cw-badge text { font-size: 10px; font-weight: 800; fill: #fff; }
 .cw-badge.is-preview rect, .cw-badge.is-red rect { fill: var(--cw-red); stroke: #fff; stroke-width: 1; }
-/* A foretold loss beside a unit's strength: red on the target, orange on
-   the attacker; outlined so it reads over the unit's picture. */
-.cw-unit .cw-hp-delta { font-size: 10px; paint-order: stroke; stroke-width: 3px; stroke-linejoin: round; }
-/* The number and its loss lie over the picture's edge: a halo of the
-   counter's own colour keeps them clear of it. */
-.cw-unit .cw-unit-hp { paint-order: stroke; stroke-width: 3px; stroke-linejoin: round; }
-.cw-unit.is-red .cw-unit-hp { stroke: var(--cw-red); }
-.cw-unit.is-white .cw-unit-hp { stroke: var(--cw-foe-paper); }
-.cw-unit .cw-hp-delta.is-loss { fill: var(--cw-red); stroke: #fff; }
-.cw-unit .cw-hp-delta.is-counter { fill: #ff8a3d; stroke: #1d1606; }
 .cw-ground { pointer-events: none; }
 .cw-ground.is-cover { fill: #7a3f14; }
 .cw-ground.is-exposed { fill: #1f4f8a; }
@@ -917,8 +898,7 @@
 .cw-feat-wait { margin: 0 0 4px !important; }
 /* An armed feat on the board: gold on its targets, on the tiles its march would reach or its new unit would take. */
 .cw-unit.is-feat-target .cw-unit-pick { stroke: var(--cw-gold); stroke-width: 3.5; }
-.cw-unit.is-feat-target .cw-hp-delta.is-loss { fill: var(--cw-gold); stroke: #1d1606; }
-.cw-unit.is-feat-target .cw-hp-loss:not(.is-counter) { fill: var(--cw-gold); }
+.cw-unit.is-feat-target .cw-unit-cell.is-loss { fill: var(--cw-gold); }
 .cw-badge.is-feat rect { fill: var(--cw-gold); stroke: #1d1606; stroke-width: 1; }
 .cw-badge.is-foe-gift rect { fill: #2b2b2b; stroke: #fff; stroke-width: 1; }
 .cw-badge.is-foe-gift text { fill: #fff; }
@@ -2262,18 +2242,27 @@
 .cw-map-legend .cw-key-word { font-weight: 800; color: var(--text-primary); }
 .cw-calendar li, .cw-outlook, .cw-meter-scale { cursor: help; }
 
-/* ── The counter redrawn (2026-11-15): attack and defence on it ──
-   Under the picture a spearhead with the unit's attack and a shield with
-   its defence where it stands; the strength bar along the foot. */
-.cw-stat { font-size: 8.5px; font-weight: 800; font-variant-numeric: tabular-nums; pointer-events: none; }
-.cw-stat-mark { pointer-events: none; }
-.cw-unit.is-red .cw-stat, .cw-unit.is-red .cw-stat-mark { fill: #fff; }
-.cw-unit.is-white .cw-stat, .cw-unit.is-white .cw-stat-mark { fill: var(--cw-foe-ink); }
-.cw-unit .cw-stat.is-cover { fill: #ffd27a; }
-.cw-unit.is-white .cw-stat.is-cover { fill: #7a3f14; }
-.cw-unit .cw-stat.is-exposed { fill: #9fd0ff; }
-.cw-unit.is-white .cw-stat.is-exposed { fill: #1f4f8a; }
-.cw-unit-hp { font-size: 12px; }
+/* ── The counter (the owner's choice, 2026-12-03; game.js unitCounter) ──
+   Beside the picture 「attack·defence」, the defence in the cover's colour
+   on ground that shields it, the alarm's where it is exposed; the strength
+   as cells along the foot. A foretold blow turns the cells it would take
+   red (gold for a feat's, .is-feat-target), the attacker's counter loss
+   orange; no number on the counter. */
+.cw-unit-stats { font-size: 10px; font-weight: 800; font-variant-numeric: tabular-nums; pointer-events: none; }
+.cw-unit-dot { font-weight: 400; }
+.cw-unit.is-red .cw-unit-stats { fill: #fff; }
+.cw-unit.is-white .cw-unit-stats { fill: var(--cw-foe-ink); }
+.cw-unit.is-red .cw-unit-stats .is-cover { fill: #ffd27a; }
+.cw-unit.is-red .cw-unit-stats .is-exposed { fill: #9fd0ff; }
+.cw-unit.is-white .cw-unit-stats .is-cover { fill: #7a3f14; }
+.cw-unit.is-white .cw-unit-stats .is-exposed { fill: #1f4f8a; }
+.cw-unit-cell { pointer-events: none; }
+.cw-unit.is-red .cw-unit-cell { fill: #fff; }
+.cw-unit.is-white .cw-unit-cell { fill: var(--cw-foe-accent); }
+.cw-unit.is-red .cw-unit-cell.is-gone { fill: #00000059; }
+.cw-unit.is-white .cw-unit-cell.is-gone { fill: #1d2a4426; }
+.cw-unit .cw-unit-cell.is-loss { fill: var(--cw-red); }
+.cw-unit .cw-unit-cell.is-counter { fill: #ff8a3d; }
 .cw-terrain-key i.k-counter { display: none; }
 /* The enemy's turn playing back: the orders wait. */
 .cw-battle.is-replaying .cw-battle-actions button:not(.cw-primary):not([data-tab]), .cw-battle.is-replaying .cw-sky { opacity: .45; }
