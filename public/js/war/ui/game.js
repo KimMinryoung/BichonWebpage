@@ -298,10 +298,10 @@
 
     // ── Setup ──
 
-    // Back while playing does not drop the game at once: the first press
-    // stays and says so, a second within a few seconds leaves. A battle on
-    // its own page is not saved, so the stakes differ.
-    let backArmed = -Infinity;
+    // Back while playing is the game's cancel (the owner's call, 2026-12-03:
+    // on a phone the back key is the hand's undo): it closes the help, lets
+    // an armed wing or feat or a picked unit go, takes the last order back,
+    // and never leaves the game. Leaving is the crumb bar's 「나가기」.
     function guardBack() {
         if (history.state && history.state.cwGuard) return;
         try { history.pushState({ cwGuard: true }, ''); } catch (_) { /* no guard */ }
@@ -309,11 +309,32 @@
     window.addEventListener('popstate', () => {
         const playing = s && !(s.phase === 'done' || (practice && battleEnded));
         if (!playing) return;
-        if (performance.now() - backArmed < 3500) { history.back(); return; }
-        backArmed = performance.now();
         guardBack();
-        notice(practice ? '뒤로 가기를 한 번 더 누르면 나간다 · 이 전투는 저장되지 않는다' : '뒤로 가기를 한 번 더 누르면 나간다 · 진행은 저장되어 「이어하기」로 돌아올 수 있다');
+        backCancel();
     });
+    function backCancel() {
+        if (help && help.open) { help.close(); return; }
+        if (skipReplay()) return;
+        if (s.phase === 'battle' && !battleEnded && !$('cwBattle').hidden) {
+            if (wingArmed) { wingArmed = null; renderBattle(); return; }
+            if (featArmed || selected || inspected || G.canTakeBack(s)) { cancel(); return; }
+        }
+        notice('되돌릴 것이 없다 · 게임을 나가려면 위의 「나가기」');
+    }
+    // The way out: the crumb bar's button. A war is saved, so it leaves at
+    // once; a battle on its own page is not, so the first press only arms it.
+    let exitArmed = false;
+    const exitButton = el('button', { type: 'button', class: 'cw-exit', hidden: true, onclick: () => {
+        const unsaved = practice && !battleEnded;
+        if (unsaved && !exitArmed) {
+            exitArmed = true;
+            exitButton.textContent = '한 번 더: 저장 안 됨';
+            setTimeout(() => { exitArmed = false; exitButton.textContent = '나가기'; document.querySelectorAll('.cw-field-exit').forEach(b => { b.textContent = '나가기'; }); }, 3500);
+            return;
+        }
+        location.href = '/games/';
+    } }, '나가기');
+    crumb.append(exitButton);
 
     // Pushed on a press in the game: a browser skips an entry pushed without one.
     $('cwPlay').addEventListener('pointerdown', () => { if (s && !(history.state && history.state.cwGuard)) guardBack(); }, true);
@@ -326,6 +347,7 @@
         inspected = null;
         $('cwSetup').hidden = true;
         $('cwPlay').hidden = false;
+        exitButton.hidden = false;
         document.querySelector('.cw-shell').classList.add('is-playing');
         // On a phone the map's key starts folded.
         if (window.matchMedia('(max-width: 720px)').matches) $('cwMapKey').open = false;
@@ -3939,7 +3961,9 @@
             // An empty post says 「(빔)」 in the alarm's colour (the line never wraps: war.css).
             posts.length ? el('span', { class: 'cw-field-posts' }, '지킬 곳: ', ...posts.flatMap((x, i) => [i ? '·' : null, el('span', { class: empty.includes(x) ? 'is-alarm' : null }, x.name + (empty.includes(x) ? '(빔)' : ''))])) : null,
             // A phone's 「전장」 covers the crumb bar and its 「?」: the help popup opens from here.
-            help ? el('button', { type: 'button', class: 'cw-field-help', 'aria-label': '도움말', onclick: () => openHelp('battle') }, '?') : null);
+            help ? el('button', { type: 'button', class: 'cw-field-help', 'aria-label': '도움말', onclick: () => openHelp('battle') }, '?') : null,
+            // …and so does the crumb bar's 「나가기」: back on a phone only takes orders back.
+            el('button', { type: 'button', class: 'cw-field-help cw-field-exit', onclick: e => { exitButton.click(); e.currentTarget.textContent = exitButton.textContent; } }, '나가기'));
     }
 
     // A blow in its parts (battle.js hitParts), as a row of chips that add

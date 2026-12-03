@@ -2203,8 +2203,11 @@
    shown. A phone gives it the whole screen, the menu as a wrapped row. */
 .games-shell .cw-help-row { display: block; width: 100%; margin: 18px 0; border: var(--cw-rule-w) solid var(--text-primary); background: var(--bg-surface); font-weight: 700; text-align: center; }
 .games-shell .cw-help-row:hover { background: color-mix(in srgb, var(--text-primary) 10%, var(--bg-surface)); }
-.games-shell .cw-help-open { flex: 0 0 auto; min-height: 26px; margin-left: auto; padding: 1px 10px; font-size: .8rem; font-weight: 700; }
+.games-shell .cw-help-open { order: 2; flex: 0 0 auto; min-height: 26px; margin-left: auto; padding: 1px 10px; font-size: .8rem; font-weight: 700; }
 .games-crumb.has-status .cw-help-open { margin-left: 12px; }
+/* The way out of a game (game.js exitButton): beside the help, never a link. */
+.games-shell .cw-exit { order: 3; flex: 0 0 auto; min-height: 26px; margin-left: 8px; padding: 1px 10px; font-size: .8rem; font-weight: 700; }
+.games-shell .cw-exit[hidden] { display: none; }
 .cw-help-open b { display: none; }
 @media (max-width: 560px) {
     .games-crumb.has-status .cw-help-open { margin-left: 8px; padding: 1px 8px; }
@@ -2254,6 +2257,7 @@
     .cw-field-bar { display: flex; flex: none; flex-wrap: wrap; align-items: baseline; gap: 0 10px; order: -5; margin: 0; padding: 3px 8px; border: 1px solid var(--border); background: var(--bg-surface); font-size: .78rem; line-height: 1.45; }
     .cw-field-bar strong { font-variant-numeric: tabular-nums; }
     .games-shell .cw-field-help { align-self: center; min-height: 26px; margin-left: auto; padding: 0 9px; font-size: .8rem; font-weight: 700; }
+    .games-shell .cw-field-help + .cw-field-exit { margin-left: 0; }
     .cw-field-bar strong.is-last { color: var(--cw-red); }
     .cw-field-goal { font-weight: 800; }
     .cw-field-goal.is-held::after { content: ' ✓'; }
