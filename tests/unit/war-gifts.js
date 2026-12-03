@@ -194,6 +194,20 @@ for (const kind of ['stand', 'fanatic']) {
     assert.equal(B.skyOf(b), 0, 'two covers and the sky is open');
 }
 
+// tally: each cover of the wing makes the enemy's raids a point lighter for the rest of the battle.
+{
+    const units = [unit('a', 'red', [0, 0], { hp: 9 }), unit('x', 'grey', [3, 7], { hp: 30, role: 'hold' })];
+    const b = board(units, { air: { turns: [1, 2, 3], units: ['a'], dmg: 3 }, wings: [{ id: 'f', name: 'f', kind: 'fighter', hp: 1, ace: { id: 't', kind: 'tally', cut: 1 } }] });
+    const raid = B.raidsOf(b.def)[0];
+    assert.equal(B.raidDmg(b, raid), 3);
+    assert.ok(B.act(b, 'cover', 'f'));
+    B.act(b, 'end');
+    assert.equal(B.byId(b, 'a').hp, 9, 'the covered turn: no raid');
+    assert.equal(B.raidDmg(b, raid), 2);
+    B.act(b, 'end');
+    assert.equal(B.byId(b, 'a').hp, 7, 'the next raid is a point lighter');
+}
+
 // A season's prelude (engine.js): the Kuban is fought before Kursk; its win sends a wing more to Kursk; an edition-8 war has no such battle.
 {
     const D = require('../../public/js/war/scenarios/great-patriotic-war.js');
@@ -220,7 +234,7 @@ for (const kind of ['stand', 'fanatic']) {
 // 「조국 전선」: every gift and ace is of a kind the engine knows, names a man with a face, and an edition-7 board has none.
 {
     const D = require('../../public/js/war/scenarios/great-patriotic-war.js');
-    const KINDS = ['fanatic', 'stand', 'fortress', 'mutual', 'fallback', 'twice', 'snipe'], WINGS = ['hunter', 'nine', 'escort', 'again', 'stairs', 'night'];
+    const KINDS = ['fanatic', 'stand', 'fortress', 'mutual', 'fallback', 'twice', 'snipe'], WINGS = ['hunter', 'nine', 'escort', 'again', 'stairs', 'night', 'tally'];
     let gifts = 0, aces = 0;
     for (const [id, def] of Object.entries(D.battles)) {
         const b = B.start(def, { twoBlows: true }, null);
@@ -236,7 +250,7 @@ for (const kind of ['stand', 'fanatic']) {
         assert.ok(!old.units.concat(old.pending).some(u => u.gift) && !old.wings.some(w => w.ace) && !B.raidsOf(old.def).some(r => r.ace), `${id}: edition 7 has none`);
     }
     assert.equal(gifts, 8);
-    assert.equal(aces, 7);
+    assert.equal(aces, 8);
     assert.equal(B.raidsOf(B.start(D.battles.stalingrad, {}, null).def)[0].ace.kind, 'pick');
 }
 

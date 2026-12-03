@@ -523,6 +523,7 @@
     //   hunter (fighter wing)  its first cover brings bombers down: the raids of the `turns` turns after it are `cut` lighter
     //   nine (fighter wing)    its first cover costs no plane and ends the enemy's raids
     //   stairs (fighter wing)  its cover costs the enemy's fighters two planes, not one
+    //   tally (fighter wing)   each cover brings bombers down: the enemy's raids are `cut` lighter for the rest of the battle
     //   night (strike wing)    the enemy's fighters do not touch it (no lighter strike, no plane more lost)
     //   escort (strike wing)   its strikes are `plus` heavier
     //   again (strike wing)    once, it flies a second time in the turn
@@ -545,7 +546,7 @@
         const weakest = alive(b).filter(u => isPlayer(b, u) && u.hp > 1 && !hugging(b, u) && !due.includes(u)).sort((x, y) => x.hp - y.hp)[0];
         return weakest ? due.concat(weakest) : due;
     }
-    const raidDmg = (b, raid) => Math.max(0, raid.dmg - (raid.against !== 'enemy' && b.raidCut && b.turn <= b.raidCut.until ? b.raidCut.by : 0));
+    const raidDmg = (b, raid) => Math.max(0, raid.dmg - (raid.against !== 'enemy' && b.raidCut && b.turn <= b.raidCut.until ? b.raidCut.by : 0) - (raid.against !== 'enemy' ? b.raidDown || 0 : 0));
     // What an attacker's gift adds to its blow on a unit (raider, pounce).
     function giftPlus(a, d) {
         if (giftOf(a, 'raider') && a.gift.vs.includes(d.kind)) return a.gift.plus;
@@ -1084,6 +1085,7 @@
         b.events.push({ type: 'cover', wing: w.id, by: w.name });
         if (ace && ace.kind === 'nine') { useGift(b, ace.id); b.raidOff = true; b.events.push({ type: 'ace', wing: w.id, ace: ace.id }); }
         if (ace && ace.kind === 'hunter') { useGift(b, ace.id); b.raidCut = { by: ace.cut, until: b.turn + ace.turns }; b.events.push({ type: 'ace', wing: w.id, ace: ace.id }); }
+        if (w.ace && w.ace.kind === 'tally') { b.raidDown = (b.raidDown || 0) + w.ace.cut; b.events.push({ type: 'ace', wing: w.id, ace: w.ace.id }); }
         // The fighters meet: the enemy's lose a plane too.
         const foe = (b.foeWings || []).find(x => x.kind === 'fighter' && x.hp > 0);
         if (foe) {

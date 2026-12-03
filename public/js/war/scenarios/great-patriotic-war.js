@@ -2358,6 +2358,14 @@
     Object.assign(portraits, { 'karl-pfeffer-wildenbruch': { side: 'axis', cap: 'peaked', glasses: 'round', face: 'square', dress: 'feldgrau' } });
     Object.assign(portraits, { 'pavel-belov': { side: 'red', cap: 'papakha', face: 'square', moustache: true, dress: 'greatcoat' } });
     Object.assign(portraits, { 'mikhail-grigoryevich-yefremov': { side: 'red', cap: 'ushanka', face: 'long', dress: 'greatcoat' } });
+    // Edition 11: Rechkalov's flight of the same regiment flies beside
+    // Pokryshkin's (the regiment's planes are split between the two).
+    battles.kuban.editions = { 11: { wings: battles.kuban.wings.map(w => (w.id === 'w16g' ? Object.assign({}, w, { hp: 3 }) : w)).concat([
+        { id: 'wrech', tag: '전투기', name: '레치칼로프 편대', sub: '제16근위전투비행연대, 에어라코브라', kind: 'fighter', hp: 2, ace: { id: 'nineteen', name: '두 주에 열아홉 대', kind: 'tally', cut: 1, who: ['그리고리 레치칼로프', 'grigory-rechkalov'],
+            text: '이 비행대가 엄호를 띄울 때마다 폭격기를 떨어뜨린다: 남은 전투 동안 적의 폭격 피해 −1.',
+            history: '개전 전날 색맹으로 비행 불합격 판정을 받은 레치칼로프는 1942년 원대로 돌아와 에어라코브라를 탔다. 쿠반 공중전의 첫 두 주에 열아홉 대를 떨어뜨렸고, 5월 24일 소비에트 연방 영웅이 되었다.' } },
+    ]) } };
+    Object.assign(portraits, { 'grigory-rechkalov': { side: 'red', cap: 'pilotka', face: 'long', brows: 'heavy', dress: 'leather' } });
     promo.battles.kuban = { picture: 'kursk', pitch: '1943년 봄, 쿠반의 좁은 하늘에 이천 대의 비행기가 몰린다. 포크리시킨의 「쿠반 계단」과 밤의 마녀들로 하늘을 되찾아 크림스카야로 간다.' };
 
     // Edition 10: two battles history lost, in the seasons that had none.
@@ -2845,7 +2853,7 @@
     texts.tollNote = '{front}: {name}. 보급 {n}.';
 
     const data = {
-        id: 'great-patriotic-war', title: '조국 전선 1941–1945', saveVersion: 1, edition: 10, factions, troops, fronts, frontOrder, startLines, cards, turns, battles, epilogue,
+        id: 'great-patriotic-war', title: '조국 전선 1941–1945', saveVersion: 1, edition: 11, factions, troops, fronts, frontOrder, startLines, cards, turns, battles, epilogue,
         map, ui, portraits, pictures, pictureDir: '/images/great-patriotic-war/', roles, glossary,
         commanders, commandersFrom: 7, leads, texts, economy, command, leaders, quality, mobilize, unrest, outcome, spoils, frontMoves, verdict, modifiers, extraThreats, scoring, rehearsal, promo,
     };
