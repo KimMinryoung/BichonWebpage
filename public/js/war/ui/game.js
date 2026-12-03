@@ -3564,10 +3564,12 @@
             if (ghost && ghost.kind === 'brace' && u.id === unit.id) g.append(badge(x + CELL + 2, y - 17, `방어 ${B.defenseOf(b, u)}→${B.defenseOf(b, u) + (ghost.def || 0)}`, 'is-feat'));
             const pick = () => {
                 if (battleEnded) return;
-                // On a phone the first press on a target foretells the blow
-                // (what it takes, what comes back, what it is made of) in
-                // the strip over the actions; the second strikes.
-                if (isTarget && PHONE.matches && aimed !== u.id) { aimed = u.id; renderBattle(); return; }
+                // On a phone the first press on a target foretells a plain
+                // blow (what it takes, what comes back, what it is made of)
+                // in the strip over the actions; the second strikes. An armed
+                // feat or wing already shows its blow on every target, so a
+                // press strikes at once (the owner, 2026-12-03).
+                if (isTarget && PHONE.matches && !armed && !wingFlies && aimed !== u.id) { aimed = u.id; renderBattle(); return; }
                 aimed = null;
                 if (isTarget && wingFlies) {
                     wingArmed = null;
