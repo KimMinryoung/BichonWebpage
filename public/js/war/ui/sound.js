@@ -126,9 +126,24 @@
             for (const type of ['pointerdown', 'keydown']) root.document.addEventListener(type, wake, { capture: true, passive: true });
         }
 
+        // Where a file is loudest (s): a bang can be lined up with a picture.
+        const peaks = new WeakMap();
+        function peakOf(buf) {
+            if (!peaks.has(buf)) {
+                const d = buf.getChannelData(0);
+                let at = 0, top = 0;
+                for (let i = 0; i < d.length; i += 64) if (Math.abs(d[i]) > top) { top = Math.abs(d[i]); at = i; }
+                peaks.set(buf, at / buf.sampleRate);
+            }
+            return peaks.get(buf);
+        }
+
         // One cue now or after delay ms. names: a name or a list to try.
-        // Returns the name played (or null) for tests and the log.
-        function play(names, delay = 0) {
+        // peak: the file's loudest moment comes this many ms after delay
+        // (its start is skipped when that is too soon), as an air raid's
+        // bang on the bombs' blast. Returns the name played (or null) for
+        // tests and the log.
+        function play(names, delay = 0, peak = null) {
             if (!has || !on || !ctx || (root.document && root.document.hidden)) return null;
             const name = pick(cues, names);
             if (!name) return null;
@@ -150,7 +165,8 @@
                 node.connect(gain).connect(out);
                 voices++;
                 node.onended = () => { voices--; };
-                node.start(Math.max(at, ctx.currentTime));
+                const skip = peak === null ? 0 : Math.max(0, peakOf(buf) - peak / 1000);
+                node.start(Math.max(at, ctx.currentTime), skip);
             });
             return name;
         }
@@ -158,10 +174,12 @@
         // A battle's events as sound, one after another (step ms apart);
         // many at once (a turn not played back) are cut to the first few.
         // Starts at ms; returns when the last of them sounds (ms from now).
-        function battle(b, events, { step = 140, at = 0 } = {}) {
+        // peaks: { <bare cue name>: ms } lines those cues' loudest moment up
+        // that long after they start (play's peak).
+        function battle(b, events, { step = 140, at = 0, peaks = null } = {}) {
             if (!has || !on) return at;
             const list = cuesOf(b, events).filter(names => pick(cues, names)).slice(0, MAX_VOICES);
-            list.forEach((names, i) => play(names, at + i * step));
+            list.forEach((names, i) => play(names, at + i * step, peaks && peaks[names[names.length - 1]] !== undefined ? peaks[names[names.length - 1]] : null));
             return list.length ? at + (list.length - 1) * step : at;
         }
 

@@ -83,6 +83,12 @@
     const BLOW_MS = 1500;
     let blowTimer = null;
     const stillMotion = () => window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    // The air war flown over the board (war/ui/air.js); airTimer draws the
+    // board again once its planes have gone.
+    const AIR = window.WarAir.create({ fallAt, still: stillMotion, badge });
+    let airTimer = null;
+    // A raid's sound has its bang when the bombs burst on the board.
+    const airPeaks = () => (stillMotion() ? null : { air: window.WarAir.HIT });
     const mapEl = $('cwMap');
     const points = JSON.parse(mapEl.dataset.points);
     const phases = JSON.parse(mapEl.dataset.phases || '[]');
@@ -274,10 +280,10 @@
         const b = s.battle;
         if (!b || !name.startsWith('b:') || name === 'b:undo' || name === 'b:wait') return;
         if (name === 'b:end') { S.play('turn'); soundUntil = performance.now(); return; }
-        soundUntil = performance.now() + S.battle(b, name === 'b:move' ? [{ type: 'move', id: args[0] }, ...b.events] : b.events);
+        soundUntil = performance.now() + S.battle(b, name === 'b:move' ? [{ type: 'move', id: args[0] }, ...b.events] : b.events, { peaks: airPeaks() });
     }
     function soundAll(b) {
-        if (S.has) soundUntil = performance.now() + S.battle(b, b.events, { at: 250 });
+        if (S.has) soundUntil = performance.now() + S.battle(b, b.events, { at: 250, peaks: airPeaks() });
     }
 
 
@@ -2987,9 +2993,10 @@
                 const d = b.units.find(u => u.id === (e.to || e.id));
                 if (d) g.append(badge(d.c * CELL + 40, d.r * CELL - 2, d.hp <= 0 ? '격파' : `−${e.dmg}`, e.type === 'starve' ? 'is-preview' : 'is-red'));
             } else if (e.type === 'air') {
-                // A raid: the plane over the unit it struck, in its side's colours.
+                // A raid: the plane over the unit it struck, in its side's
+                // colours, once the planes flown over the board (air.js) have gone.
                 const d = b.units.find(u => u.id === e.id);
-                if (!d) continue;
+                if (!d || AIR.busy(e)) continue;
                 const side = e.mine ? 'red' : 'white';
                 const plane = planeGlyph(d.c * CELL + 2, d.r * CELL - 14, 30);
                 plane.classList.add('is-' + side);
@@ -3239,23 +3246,28 @@
             // A march and the blow it ends in are one step, with what the blow fells.
             if (e.type === 'move' && next.type === 'attack' && next.from === e.id) return;
             if (['fall', 'splash', 'wear'].includes(next.type)) return;
-            if (['move', 'attack', 'air', 'arrive', 'fall', 'splash', 'wear', 'starve', 'water'].includes(e.type)) cuts.push(i + 1);
+            // One raid's planes over all the units it strikes are one step.
+            if (e.type === 'air' && next.type === 'air' && !e.wing && !next.wing && Boolean(e.mine) === Boolean(next.mine)) return;
+            if (['move', 'attack', 'air', 'air-off', 'arrive', 'fall', 'splash', 'wear', 'starve', 'water'].includes(e.type)) cuts.push(i + 1);
         });
         if (cuts.length < 2 || stillMotion()) return;
         replay = { b, snap, events, cuts, i: 0, ms: Math.max(140, Math.min(420, Math.round(4200 / cuts.length))) };
         const tick = () => {
             if (!replay || replay.b !== s.battle || s.phase !== 'battle') { replay = null; return; }
             replay.i++;
-            S.battle(replay.b, replay.events.slice(replay.i > 1 ? replay.cuts[replay.i - 2] : 0, replay.cuts[replay.i - 1]), { step: 110 });
+            const step = replay.events.slice(replay.i > 1 ? replay.cuts[replay.i - 2] : 0, replay.cuts[replay.i - 1]);
+            S.battle(replay.b, step, { step: 110, peaks: airPeaks() });
             if (replay.i >= replay.cuts.length) replay = null;
             renderBattle();
-            if (replay) replay.timer = window.setTimeout(tick, replay.ms);
+            // Planes take their time over the board before the next march.
+            if (replay) replay.timer = window.setTimeout(tick, step.some(e => AIR.TYPES.includes(e.type)) ? Math.max(replay.ms, 1500) : replay.ms);
         };
         replay.timer = window.setTimeout(tick, replay.ms);
     }
     function skipReplay() {
         if (!replay) return false;
         window.clearTimeout(replay.timer);
+        AIR.finish(replay.events);
         replay = null;
         renderBattle();
         return true;
@@ -3646,6 +3658,12 @@
             board.append(patrol);
         }
         board.append(eventArrows(b));
+        const air = AIR.layer(b, id => unitEls.get(id));
+        if (air) {
+            board.append(air.node);
+            window.clearTimeout(airTimer);
+            airTimer = window.setTimeout(() => { if (s && s.battle === b && !$('cwBattle').hidden) renderBattle(); }, air.left + 30);
+        }
         if (verdict && b.result === 'won') board.append(victoryBursts(b));
         const moment = momentBanner(b);
         // A Red order leaves only its blow, falls and the flank in the
