@@ -2390,7 +2390,7 @@
         ],
         voices: [
             { when: 'start', unit: ['r4c', 'r6c'], who: ['세묜 부됸니', 'semyon-budyonny'], text: '파블로프가 기병을 다 모아 벨라야글리나로 온다. 들판에서 만나 친다.' },
-            { when: 'start', unit: ['w4d', 'w2d'], by: 'denikin', as: '파블로프 장군', text: '여기서는 버텨야 한다.', src: ['포로가 된 백군 참모의 말, 부됸니 『지나온 길』 1권 14장', 'https://militera.lib.ru/memo/russian/budenny_sm/1_14.html'] },
+            { when: 'start', unit: ['w4d', 'w2d'], by: 'denikin', who: ['알렉산드르 파블로프', 'alexander-pavlov'], text: '여기서는 버텨야 한다.', src: ['포로가 된 백군 참모의 말, 부됸니 『지나온 길』 1권 14장', 'https://militera.lib.ru/memo/russian/budenny_sm/1_14.html'] },
             { when: 'start', unit: 'r6c', who: ['세묜 티모셴코', 'timoshenko'], text: '사단은 골짜기에 숨는다. 놈들이 정찰도 없이 대열로 걸어온다.' },
             { when: 'weather', unit: ['r20', 'r50', 'rha'], face: 'red-soldier', text: '저녁에 남풍이 불더니 눈이 녹는다. 포와 수레가 바퀴까지 빠진다.' },
             { when: 'turn:4', unit: ['wtk', 'wpl'], by: 'denikin', text: '「예고를릭 요새」는 내주지 않는다. 열차와 플라스툰이 지킨다.' },
@@ -2463,6 +2463,7 @@
     Object.assign(portraits, {
         'oka-gorodovikov': { side: 'red', cap: 'papakha', face: 'square', brows: 'heavy', moustache: 'great', dress: 'tunic' },
         timoshenko: { side: 'red', cap: 'budenovka', face: 'long', dress: 'tunic' },
+        'alexander-pavlov': { side: 'white', cap: 'peaked', face: 'long', moustache: true, beard: 'short', dress: 'epaulets' },
     });
     Object.assign(ui.characters, {
         'oka-gorodovikov': '칼미크인 기병 사단장. 숨어서 기다렸다가 가까이서 쏟는다.',
