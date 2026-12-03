@@ -289,7 +289,9 @@ function checkScenario(D) {
             need(u.side === def.sides.player || u.side === def.sides.enemy, `${at}: ${u.id} side ${u.side}`);
             need(inside(u.at), `${at}: ${u.id} on the board`);
             // A unit that left the board after an edition (untilEdition) is looked for on that edition's board.
-            const on = u.untilEdition ? Battle.start(def, allFlags, null, { edition: u.untilEdition }) : b;
+            // A unit of the other road (noFlag) is looked for on the board without that flag.
+            const flags = u.noFlag ? Object.assign({}, allFlags, { [u.noFlag]: false }) : allFlags;
+            const on = u.untilEdition ? Battle.start(def, flags, null, { edition: u.untilEdition }) : u.noFlag ? Battle.start(def, flags, null) : b;
             const placed = on.units.concat(on.pending).find(x => x.id === u.id);
             need(placed && Battle.enterCost(b, placed, u.at[0], u.at[1]) < Infinity, `${at}: ${u.id} starts on ground it cannot enter`);
             if (u.rail && placed) need(Battle.reachable(b, placed).length > 0, `${at}: ${u.id}'s railway runs somewhere`);

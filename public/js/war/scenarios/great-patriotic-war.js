@@ -354,7 +354,8 @@
                 ],
                 options: [
                     { id: 'everywhere', label: '모든 전선에서 공세를 잇는다', effect: '역사대로 · 따로 변하는 수치 없음' },
-                    { id: 'concentrate', label: '모스크바 방면 하나에 모은다', manpower: 5, staff: -3, effect: '이번 시기 모스크바 방면 우리 힘 +4, 레닌그라드·키예프 방면 −1 · 인력 +5 · 최고사령관의 뜻을 꺾은 값으로 지휘 체계 −3' },
+                    { id: 'concentrate', label: '모스크바 방면 하나에 모은다', manpower: 5, staff: -3, effect: '이번 시기 모스크바 방면 우리 힘 +4, 레닌그라드·키예프 방면 −1 · 인력 +5 · 최고사령관의 뜻을 꺾은 값으로 지휘 체계 −3',
+                        editions: { 12: { effect: '이번 시기 모스크바 방면 우리 힘 +4, 레닌그라드·키예프 방면 −1 · 뱌지마 전투에 서부 전선군 포병이 나온다 · 인력 +5 · 최고사령관의 뜻을 꺾은 값으로 지휘 체계 −3' } } },
                 ],
                 history: 'everywhere',
                 after: '공세는 4월 진창이 올 때까지 모든 전선에서 이어졌다. 르제프–뱌지마 작전에서만 사상자가 77만 명이었고, 뱌지마 뒤로 들어간 제33군의 예프레모프는 포위 속에서 전사했다. 류반의 제2충격군은 여름에 포위되어 사라지고 사령관 블라소프는 독일군에 넘어갔다. 독일 중부 집단군은 무너지지 않았다.',
@@ -710,7 +711,8 @@
                 ],
                 options: [
                     { id: 'two', label: '두 곳에서 친다', flag: 'twoBlows', effect: '역사대로 · 바그라티온 전투에 남쪽 늪지대의 타격 집단이 나온다' },
-                    { id: 'one', label: '로가초프 한 곳에 모은다', effect: '교범대로 · 이번 시기 모스크바 방면 우리 힘 −2 · 바그라티온 전투에 남쪽 타격 집단이 없다' },
+                    { id: 'one', label: '로가초프 한 곳에 모은다', effect: '교범대로 · 이번 시기 모스크바 방면 우리 힘 −2 · 바그라티온 전투에 남쪽 타격 집단이 없다',
+                        editions: { 12: { effect: '교범대로 · 이번 시기 모스크바 방면 우리 힘 −2 · 바그라티온 전투에 남쪽 타격 집단이 없다(남쪽은 제28군의 조공과 하루 늦은 제1근위전차군단뿐)' } } },
                 ],
                 history: 'two',
                 after: '로코솝스키의 회고에 따르면 스탈린과 그 대리들은 주공을 로가초프 하나로 하라고 고집했고, 그는 두 번이나 옆방에 나가 다시 생각해 보라는 말을 들었다. 그래도 뜻을 굽히지 않자 스탈린은 「전선 사령관이 이렇게 고집하는 걸 보면 공세 준비를 꼼꼼히 생각했다는 것」이라며 받아들였다. 이 장면은 그의 회고에만 있다. 같은 회의를 적은 시테멘코는 다툼을 쓰지 않았고, 주코프는 두 주공이 회의 전에 이미 합의되었다고 썼다. 6월 24일 남쪽 집단은 통나무 길로 늪을 건너 첫날 10킬로미터 가까이 뚫었고, 27일 보브루이스크에서 독일군 4만 명을 가뒀다.',
@@ -751,7 +753,8 @@
                 ],
                 options: [
                     { id: 'now', label: '내일 공격한다', effect: '역사대로 · 따로 변하는 수치 없음' },
-                    { id: 'five', label: '닷새를 기다려 힘을 모은다', staff: -3, manpower: 4, effect: '이번 시기 스탈린그라드 방면 우리 힘 +3 · 인력 +4 · 최고사령관의 뜻을 꺾은 값으로 지휘 체계 −3' },
+                    { id: 'five', label: '닷새를 기다려 힘을 모은다', staff: -3, manpower: 4, effect: '이번 시기 스탈린그라드 방면 우리 힘 +3 · 인력 +4 · 최고사령관의 뜻을 꺾은 값으로 지휘 체계 −3',
+                        editions: { 12: { effect: '이번 시기 스탈린그라드 방면 우리 힘 +3 · 부다페스트 전투에 제4근위기계화군단이 나온다 · 인력 +4 · 최고사령관의 뜻을 꺾은 값으로 지휘 체계 −3' } } },
                 ],
                 history: 'now',
                 after: '스탈린은 닷새를 주지 않았다. 바로 내일 부다페스트로 공세에 나서라는 명령이었다. 10월 29일 제46군이 공격했고, 11월 3일 부다페스트 남쪽 10–15킬로미터에서 멈췄다. 총참모부의 시테멘코도 준비 없이 나선 공세였다는 지적을 인정했다. 포위망은 12월 26일에야 닫혔고, 시가전은 2월 13일까지 이어졌다. 부다페스트 작전의 108일 동안 붉은 군대의 사상자는 32만 명이었다.',
@@ -870,7 +873,7 @@
             { id: 'g292', tag: '292', side: 'axis', name: '제292보병사단', sub: '돌출부 끝', kind: 'inf', at: [2, 5], hp: 12, atk: 6, def: 3, mv: 3, role: 'field', reach: 1 },
             { id: 'g78', tag: '78', side: 'axis', name: '제78보병사단', sub: '옐냐 수비', kind: 'inf', at: [2, 4], hp: 12, atk: 6, def: 3, mv: 3, role: 'field', reach: 0 },
             { id: 'g137', tag: '137', side: 'axis', name: '제137보병사단', sub: '남쪽 면', kind: 'inf', at: [3, 4], hp: 12, atk: 6, def: 3, mv: 3, role: 'field', reach: 1 },
-            { id: 'g263', tag: '263', side: 'axis', name: '제263보병사단', sub: '남쪽 면', kind: 'inf', at: [3, 3], hp: 12, atk: 6, def: 3, mv: 3, role: 'field', reach: 1 },
+            { id: 'g263', tag: '263', side: 'axis', name: '제263보병사단', sub: '남쪽 면', kind: 'inf', at: [3, 3], hp: 12, atk: 6, def: 3, mv: 3, role: 'field', reach: 1, editions: { 12: { tag: '7', name: '제7보병사단', sub: '제20군단, 남쪽 밑동' } } },
             { id: 'gres', tag: '예비', side: 'axis', name: '제20군단 예비', sub: '돌출부의 목', kind: 'inf', at: [2, 2], hp: 10, atk: 6, def: 2, mv: 3, role: 'field', reach: 3 },
         ],
         summary: '옐냐에 서면 승리 · 7턴 · 돌출부 서쪽을 부대로 막으면 참호의 적이 포위된다',
@@ -982,7 +985,7 @@
             { id: 'i35', tag: '35', side: 'axis', name: '제35보병사단', sub: '대로', kind: 'inf', at: [3, 3], hp: 12, atk: 6, def: 3, mv: 3, role: 'push' },
             { id: 'iss', tag: '친위', side: 'axis', name: '친위 「다스 라이히」 사단', sub: '이스트라 쪽', kind: 'inf', at: [4, 3], hp: 13, atk: 7, def: 3, mv: 3, role: 'push' },
             { id: 'i106', tag: '106', side: 'axis', name: '제106보병사단', sub: '북쪽 옆구리', kind: 'inf', at: [0, 2], hp: 10, atk: 5, def: 3, mv: 3, role: 'field', reach: 2 },
-            { id: 'i23', tag: '23', side: 'axis', name: '제23보병사단', sub: '클린 수비', kind: 'inf', at: [0, 3], hp: 10, atk: 5, def: 3, mv: 3, role: 'field', reach: 0 },
+            { id: 'i23', tag: '23', side: 'axis', name: '제23보병사단', sub: '클린 수비', kind: 'inf', at: [0, 3], hp: 10, atk: 5, def: 3, mv: 3, role: 'field', reach: 0, editions: { 12: { tag: '36차량', name: '제36차량화사단', sub: '제56차량화군단, 클린 수비' } } },
             // Edition 4: Klin was the 3rd Panzer Group's road junction and rear,
             // held by the 14th Motorised and the 6th Panzer; it does not fall to a
             // raid on the second turn.
@@ -1268,7 +1271,13 @@
             { id: 'gbr', tag: '경비', side: 'axis', name: '칼라치 다리 경비대', sub: '공병 학교와 대공포', kind: 'inf', at: [5, 7], hp: 8, atk: 4, def: 3, mv: 2, role: 'field', reach: 0 },
             { id: 'gsv', tag: '후방', side: 'axis', name: '제6군 후방 부대', sub: '소비에츠키의 창고', kind: 'inf', at: [5, 9], hp: 8, atk: 4, def: 2, mv: 2, role: 'field', reach: 0, editions: { 3: { at: [5, 10] } } },
             { id: 'g16', tag: '16기갑', side: 'axis', name: '제16기갑사단', sub: '제6군, 서쪽으로 돌려 보냄', kind: 'tank', at: [2, 9], hp: 12, atk: 7, def: 3, mv: 4, role: 'field', reach: 9, wake: 3 },
-            { id: 'g14', tag: '14기갑', side: 'axis', name: '제14기갑사단', sub: '제6군, 돈강 서쪽으로', kind: 'tank', at: [3, 6], hp: 11, atk: 7, def: 3, mv: 4, role: 'field', reach: 9, wake: 2, fromEdition: 3 },
+            { id: 'g14', tag: '14기갑', side: 'axis', name: '제14기갑사단', sub: '제6군, 돈강 서쪽으로', kind: 'tank', at: [3, 6], hp: 11, atk: 7, def: 3, mv: 4, role: 'field', reach: 9, wake: 2, fromEdition: 3, editions: { 12: { flag: 'uranusReady' } } },
+            // Edition 12: when the reserves went into the northern counter-attacks
+            // (stalingrad 「feed」), the 14th Panzer was held on the land bridge
+            // north of the city and comes from east of the Don, not from beside
+            // Kalach (the road without the 5th Tank Army's two corps was 0% for
+            // the ordinary player; scripts/content/war-shape/roads/).
+            { id: 'g14e', tag: '14기갑', side: 'axis', name: '제14기갑사단', sub: '제6군, 도시 북쪽 육교에서', kind: 'tank', at: [3, 9], hp: 11, atk: 7, def: 3, mv: 4, role: 'field', reach: 9, wake: 2, fromEdition: 12, noFlag: 'uranusReady' },
             { id: 'g24', tag: '24기갑', side: 'axis', name: '제24기갑사단', sub: '제6군, 시가에서 빼냄', kind: 'tank', at: [3, 10], hp: 11, atk: 7, def: 3, mv: 4, role: 'field', reach: 9, wake: 4 },
             { id: 'g6a', tag: '6군', side: 'axis', name: '제6군 보병', sub: '시가전에 묶임', kind: 'inf', at: [1, 11], hp: 12, atk: 6, def: 3, mv: 3, role: 'field', reach: 2 },
             { id: 'g6b', tag: '6군', side: 'axis', name: '제6군 보병', sub: '시가전에 묶임', kind: 'inf', at: [2, 12], hp: 12, atk: 6, def: 3, mv: 3, role: 'field', reach: 2 },
@@ -1358,7 +1367,7 @@
             { id: 'k5t', tag: '5근위전차', side: 'red', name: '제5근위전차군', sub: '로트미스트로프', kind: 'tank', at: [0, 8], hp: 11, atk: 6, def: 3, mv: 4, arrive: 4, person: ['파벨 로트미스트로프', 'pavel-rotmistrov'],
                 feat: { id: 'close-in', name: '바짝 붙어라', kind: 'strike', plus: 3, text: '이번 공격 피해 +3, 반격 없음.', history: '7월 12일 프로호롭카에서 제5근위전차군은 전속으로 달려들어 독일 전차와 뒤섞였다. 붉은 군대의 전차 손실은 훨씬 컸지만 친위 기갑 군단의 진격은 거기서 멈췄다.' } },
             { id: 'k5u', tag: '18전차', side: 'red', name: '제18전차군단', sub: '제5근위전차군', kind: 'tank', at: [0, 9], hp: 9, atk: 6, def: 3, mv: 4, arrive: 4 },
-            { id: 'k5g', tag: '5근위군', side: 'red', name: '제5근위군', sub: '초원 전선군에서, 스타프카 예비군', kind: 'inf', at: [0, 7], hp: 10, atk: 5, def: 3, mv: 3, arrive: 3, card: 'reserve', look: 'helmet' },
+            { id: 'k5g', tag: '5근위군', side: 'red', name: '제5근위군', sub: '초원 전선군에서, 스타프카 예비군', kind: 'inf', at: [0, 7], hp: 10, atk: 5, def: 3, mv: 3, arrive: 3, card: 'reserve', look: 'helmet', editions: { 12: { arrive: 5, sub: '초원 전선군에서, 7월 10일 밤 도착' } } },
             { id: 'k3t', tag: '전차군', side: 'red', name: '제10전차군단', sub: '전차군 카드', kind: 'tank', at: [0, 3], hp: 9, atk: 6, def: 3, mv: 4, arrive: 2, card: 'tankarmy' },
             { id: 'gd', tag: '대독일', side: 'axis', name: '「대독일」 기갑척탄병사단', sub: '제48기갑군단, 판터 여단', kind: 'tank', at: [6, 2], hp: 13, atk: 7, def: 4, mv: 3, role: 'push', aim: [0, 2] },
             { id: 'p11k', tag: '11기갑', side: 'axis', name: '제11기갑사단', sub: '제48기갑군단', kind: 'tank', at: [6, 3], hp: 11, atk: 6, def: 3, mv: 4, role: 'push', aim: [0, 2] },
@@ -1467,7 +1476,14 @@
                 feat: { id: 'air-army', name: '제16항공군을 부른다', kind: 'sortie', dmg: 5, by: '제16항공군', text: '판 위의 적 부대 하나에 피해 5(마지막 병력은 남는다). 사령부는 이번 턴 다른 행동을 하지 않는다.', history: '6월 27일 저녁 제16항공군의 비행기 526대가 한 시간 반 동안 보브루이스크 남동쪽에 갇힌 독일군 대열을 쳤다.' } },
             { id: 'b65', tag: '65군', side: 'red', name: '제65군 소총군단', sub: '바토프, 남쪽 집단', kind: 'inf', at: [7, 2], hp: 10, atk: 6, def: 3, mv: 3, flag: 'twoBlows', look: 'helmet', person: ['파벨 바토프', 'pavel-batov'] },
             { id: 'b1g', tag: '1근위전차', side: 'red', name: '제1근위전차군단', sub: '파노프, 남쪽 집단', kind: 'tank', at: [7, 1], hp: 10, atk: 6, def: 3, mv: 4, flag: 'twoBlows' },
-            { id: 'b28', tag: '28군', side: 'red', name: '제28군 소총군단', sub: '남쪽 집단', kind: 'inf', at: [7, 3], hp: 10, atk: 5, def: 3, mv: 3, flag: 'twoBlows', need: 0, look: 'helmet' },
+            { id: 'b28', tag: '28군', side: 'red', name: '제28군 소총군단', sub: '남쪽 집단', kind: 'inf', at: [7, 3], hp: 10, atk: 5, def: 3, mv: 3, flag: 'twoBlows', need: 0, look: 'helmet', editions: { 12: { need: -2 } } },
+            // Edition 12, the one-blow road (「로가초프 한 곳에 모은다」): the
+            // south still pins the enemy with the 28th Army's secondary attack,
+            // and the 1st Guards Tank Corps comes through the marsh a day late;
+            // no 65th Army, no Pliev. Without anything west of the Berezina the
+            // city could not be taken at all (the strong player lost every game).
+            { id: 'b28s', tag: '28군', side: 'red', name: '제28군 소총군단', sub: '남쪽의 조공', kind: 'inf', at: [7, 3], hp: 10, atk: 5, def: 3, mv: 3, flag: 'choice:one', fromEdition: 12, look: 'helmet' },
+            { id: 'b1gs', tag: '1근위전차', side: 'red', name: '제1근위전차군단', sub: '파노프, 하루 늦게 늪으로', kind: 'tank', at: [7, 1], hp: 10, atk: 6, def: 3, mv: 4, arrive: 2, flag: 'choice:one', fromEdition: 12 },
             { id: 'bkm', tag: '기병기계', side: 'red', name: '플리예프 기병기계화 집단', sub: '남쪽 집단', kind: 'cav', at: [7, 0], hp: 9, atk: 5, def: 2, mv: 5, skirmish: true, flag: 'twoBlows', need: 3, editions: { 3: { flank: 2 } } },
             { id: 'b2t', tag: '전차군', side: 'red', name: '제1기계화군단', sub: '전차군 카드', kind: 'tank', at: [0, 10], hp: 9, atk: 6, def: 3, mv: 4, card: 'tankarmy' },
             { id: 'bres', tag: '예비', side: 'red', name: '전선군 예비 소총군단', sub: '스타프카 예비군', kind: 'inf', at: [4, 10], hp: 10, atk: 5, def: 3, mv: 3, card: 'reserve', look: 'helmet' },
@@ -1573,7 +1589,7 @@
             { id: 'z9b', tag: '9군', side: 'axis', name: '제9군 보병', sub: '젤로 마을', kind: 'inf', at: [2, 8], hp: 11, atk: 5, def: 3, mv: 3, role: 'wall', line: 'seelow' },
             { id: 'z9c', tag: '9군', side: 'axis', name: '제9낙하산사단', sub: '젤로 고지', kind: 'inf', at: [3, 8], hp: 9, atk: 5, def: 3, mv: 3, role: 'wall', line: 'seelow' },
             { id: 'z9d', tag: '9군', side: 'axis', name: '제9군 보병', sub: '젤로 고지 남쪽', kind: 'inf', at: [4, 8], hp: 11, atk: 5, def: 3, mv: 3, role: 'wall', line: 'seelow' },
-            { id: 'zpz', tag: '56기갑', side: 'axis', name: '제56기갑군단', sub: '바이들링', kind: 'tank', at: [2, 6], hp: 11, atk: 6, def: 3, mv: 4, role: 'field', reach: 4, person: ['헬무트 바이들링', 'helmuth-weidling'] },
+            { id: 'zpz', tag: '56기갑', side: 'axis', name: '제56기갑군단', sub: '바이들링', kind: 'tank', at: [2, 6], hp: 11, atk: 6, def: 3, mv: 4, role: 'field', reach: 4, person: ['헬무트 바이들링', 'helmuth-weidling'], editions: { 12: { tag: '뮌헤베르크', name: '「뮌헤베르크」 기갑사단', sub: '제56기갑군단의 예비, 바이들링' } } },
             { id: 'zss', tag: '노르트란트', side: 'axis', name: '친위 「노르트란트」 사단', sub: '시가 동쪽', kind: 'inf', at: [3, 5], hp: 11, atk: 6, def: 3, mv: 3, role: 'field', reach: 3 },
             { id: 'zv1', tag: '돌격대', side: 'axis', name: '국민돌격대', sub: '노인과 소년', kind: 'inf', at: [1, 5], hp: 6, atk: 3, def: 2, mv: 2, role: 'field', reach: 2 },
             { id: 'zv2', tag: '돌격대', side: 'axis', name: '국민돌격대', sub: '남쪽 시가', kind: 'inf', at: [5, 3], hp: 6, atk: 3, def: 2, mv: 2, role: 'field', reach: 2 },
@@ -2557,6 +2573,9 @@
             { id: 'v2g', tag: '2근위기병', side: 'red', name: '제2근위기병사단', sub: '오슬리콥스키, 벨로프 군단', kind: 'cav', at: [8, 4], hp: 8, atk: 5, def: 2, mv: 5, skirmish: true, flank: 2, look: 'ushanka' },
             { id: 'v8a', tag: '8공수', side: 'red', name: '제8공수여단', sub: '오누프리예프, 1월 27일 밤부터 낙하', kind: 'inf', at: [7, 1], hp: 5, atk: 4, def: 2, mv: 3, look: 'ushanka' },
             { id: 'v4a', tag: '4공수', side: 'red', name: '제4공수군단', sub: '레바셰프, 제9·제214여단', kind: 'inf', at: [7, 7], hp: 8, atk: 5, def: 2, mv: 3, arrive: 4, look: 'ushanka' },
+            // Edition 12: 「모스크바 방면 하나에 모은다」 (this season's answer) sends
+            // the shells to the Western Front: guns at the corridor's mouth.
+            { id: 'vart', tag: '포병', side: 'red', name: '서부 전선군 포병', sub: '모스크바 방면으로 모은 포탄', kind: 'art', at: [4, 10], hp: 7, atk: 6, def: 1, mv: 2, range: 2, flag: 'choice:concentrate', fromEdition: 12 },
             { id: 'v11c', tag: '11기병', side: 'red', name: '제11기병군단', sub: '소콜로프, 칼리닌 전선군', kind: 'cav', at: [2, 1], hp: 7, atk: 4, def: 2, mv: 5, skirmish: true, flank: 2, look: 'ushanka' },
             { id: 'vgar', tag: '수비대', side: 'axis', name: '뱌지마 수비대', sub: '제4기갑군 후방 부대', kind: 'inf', at: [4, 3], hp: 11, atk: 5, def: 3, mv: 2, role: 'field', reach: 0 },
             { id: 'v5p', tag: '5기갑', side: 'axis', name: '제5기갑사단의 보병 연대', sub: '뱌지마 동쪽', kind: 'inf', at: [4, 4], hp: 11, atk: 6, def: 3, mv: 3, role: 'field', reach: 1 },
@@ -2647,11 +2666,11 @@
             { id: 'cw5', tag: '습격기', name: '제5항공군 습격기', sub: '고류노프, Il-2', kind: 'strike', hp: 3, atk: 4, card: 'airarmy' },
         ],
         units: [
-            { id: 'c27a', tag: '27군', side: 'red', name: '제27군 소총군단', sub: '트로피멘코, 안쪽 고리 북서', kind: 'inf', at: [2, 4], hp: 10, atk: 6, def: 3, mv: 3, look: 'ushanka' },
-            { id: 'c27b', tag: '27군', side: 'red', name: '제27군 소총사단', sub: '트로피멘코, 안쪽 고리 서', kind: 'inf', at: [4, 3], hp: 10, atk: 6, def: 3, mv: 3, look: 'ushanka' },
+            { id: 'c27a', tag: '27군', side: 'red', name: '제27군 소총군단', sub: '트로피멘코, 안쪽 고리 북서', kind: 'inf', at: [2, 4], hp: 10, atk: 6, def: 3, mv: 3, look: 'ushanka', editions: { 12: { tag: '337', name: '제337소총사단', sub: '트로피멘코의 제27군, 안쪽 고리 북서' } } },
+            { id: 'c27b', tag: '27군', side: 'red', name: '제27군 소총사단', sub: '트로피멘코, 안쪽 고리 서', kind: 'inf', at: [4, 3], hp: 10, atk: 6, def: 3, mv: 3, look: 'ushanka', editions: { 12: { tag: '180', name: '제180소총사단', sub: '제27군, 안쪽 고리 서' } } },
             { id: 'c52', tag: '52군', side: 'red', name: '제52군 소총군단', sub: '코로테예프, 안쪽 고리 북', kind: 'inf', at: [1, 6], hp: 10, atk: 6, def: 3, mv: 3, lead: true, look: 'ushanka' },
-            { id: 'c4g', tag: '4근위군', side: 'red', name: '제4근위군 소총군단', sub: '안쪽 고리 동', kind: 'inf', at: [3, 9], hp: 10, atk: 6, def: 3, mv: 3, look: 'ushanka' },
-            { id: 'c4h', tag: '4근위군', side: 'red', name: '제4근위군 근위공수사단', sub: '안쪽 고리 남동', kind: 'inf', at: [5, 8], hp: 10, atk: 6, def: 3, mv: 3, look: 'ushanka' },
+            { id: 'c4g', tag: '4근위군', side: 'red', name: '제4근위군 소총군단', sub: '안쪽 고리 동', kind: 'inf', at: [3, 9], hp: 10, atk: 6, def: 3, mv: 3, look: 'ushanka', editions: { 12: { tag: '20근위', name: '제20근위소총군단', sub: '비류코프, 제4근위군, 안쪽 고리 동' } } },
+            { id: 'c4h', tag: '4근위군', side: 'red', name: '제4근위군 근위공수사단', sub: '안쪽 고리 남동', kind: 'inf', at: [5, 8], hp: 10, atk: 6, def: 3, mv: 3, look: 'ushanka', editions: { 12: { tag: '21근위', name: '제21근위소총군단', sub: '포멘코, 제4근위군, 안쪽 고리 남동' } } },
             { id: 'c5c', tag: '5근위기병', side: 'red', name: '제5근위기병군단', sub: '셀리바노프, 돈 카자크', kind: 'cav', at: [6, 6], hp: 8, atk: 5, def: 2, mv: 5, skirmish: true, flank: 2, look: 'ushanka' },
             { id: 'cart', tag: '포병', side: 'red', name: '제2우크라이나 전선군 포병', kind: 'art', at: [6, 4], hp: 7, atk: 6, def: 1, mv: 2, range: 3 },
             { id: 'c5gt', tag: '5근위전차', side: 'red', name: '제5근위전차군단', sub: '알렉세예프, 제6전차군', kind: 'tank', at: [7, 1], hp: 10, atk: 6, def: 3, mv: 4 },
@@ -2771,6 +2790,9 @@
             { id: 'd4ga', tag: '4근위군', side: 'red', name: '제4근위군 소총군단', sub: '자하로프, 바깥 고리', kind: 'inf', at: [2, 1], hp: 10, atk: 6, def: 3, mv: 3, look: 'ushanka' },
             { id: 'd18t', tag: '18전차', side: 'red', name: '제18전차군단', sub: '고보루넨코, 바깥 고리', kind: 'tank', at: [6, 1], hp: 9, atk: 6, def: 3, mv: 4 },
             { id: 'd5c', tag: '5근위기병', side: 'red', name: '제5근위기병군단', sub: '고르시코프, 바깥 고리의 예비', kind: 'cav', at: [8, 2], hp: 8, atk: 5, def: 2, mv: 5, skirmish: true, flank: 2, need: 1 },
+            // Edition 12: 「닷새를 기다려 힘을 모은다」 (this season's answer): the
+            // corps Malinovsky asked the five days for (Malinovsky–Zakharov 1965, Shtemenko).
+            { id: 'd4gm', tag: '4근위기계', side: 'red', name: '제4근위기계화군단', sub: '즈다노프, 닷새를 기다려 모은 힘', kind: 'tank', at: [5, 9], hp: 10, atk: 6, def: 3, mv: 4, arrive: 2, flag: 'choice:five', fromEdition: 12 },
             { id: 'dres', tag: '23전차', side: 'red', name: '제23전차군단', sub: '제2우크라이나 전선군에서, 전차군 카드', kind: 'tank', at: [8, 4], hp: 10, atk: 6, def: 3, mv: 4, arrive: 5, card: 'tankarmy' },
             { id: 'dbuda', tag: '의용', side: 'red', name: '부다 의용연대', sub: '바리하지, 넘어온 헝가리 병사들', kind: 'inf', at: [6, 4], hp: 5, atk: 5, def: 2, mv: 3, arrive: 5, look: 'helmet' },
             { id: 'dcas', tag: '수비대', side: 'axis', name: '제9친위산악군단 사령부', sub: '페퍼빌덴브루흐, 부다 성', kind: 'inf', at: [4, 4], hp: 13, atk: 5, def: 3, mv: 2, role: 'field', reach: 0, person: ['카를 페퍼빌덴브루흐', 'karl-pfeffer-wildenbruch'],
@@ -2809,6 +2831,20 @@
     };
     turns.find(t => t.id === 'vistula').battle = 'budapest';
     promo.battles.budapest = { picture: 'budapest', pitch: '1945년 1월, 도나우강이 가른 도시. 페스트를 밀고 부다의 언덕을 오르는 동안 등 뒤로 친위 기갑 군단이 세 번 온다.' };
+
+    // Edition 12 (2026-12-03): the roads history did not take answered on
+    // the boards (great-patriotic-war-game.md 5, 판 12).
+    battles.bagration.editions[12] = {
+        orders: battles.bagration.editions[5].orders.map(([k, v]) => (k === '한 곳에서만 치면' ? [k, '북쪽 집단이 주공이다. 남쪽에서는 제28군이 조공으로 적을 묶고, 2턴에 제1근위전차군단이 늪을 건너온다.'] : [k, v])),
+    };
+    // The Oderbruch between the bridgehead and the heights, flooded by the thaw and the released reservoir.
+    battles.berlin.editions[12] = {
+        map: battles.berlin.map.map((row, r) => (r <= 5 ? row.slice(0, 9) + 'm' + row.slice(10) : row)),
+        terrain: Object.assign({}, battles.berlin.terrain, { m: { name: '오데르브루흐', cost: 2, def: 0, cls: 'marsh' } }),
+        legend: battles.berlin.legend.concat([['marsh', '물에 잠긴 오데르브루흐 (이동 2)']]),
+    };
+    battles.budapest.editions = { 12: { orders: battles.budapest.orders.concat([['닷새', '갈림길에서 닷새를 기다렸으면 2턴에 제4근위기계화군단이 페스트 남동쪽에 온다.']]) } };
+    battles.vyazma.editions = { 12: { orders: battles.vyazma.orders.concat([['포탄', '갈림길에서 모스크바 방면 하나에 모았으면 서부 전선군 포병이 통로 어귀에 선다.']]) } };
 
     // The enemy's commanders (edition 7): on a front a threat names as his
     // (`lead`), his rule stands in for his army group's trait. Each works
@@ -2856,7 +2892,7 @@
     texts.tollNote = '{front}: {name}. 보급 {n}.';
 
     const data = {
-        id: 'great-patriotic-war', title: '조국 전선 1941–1945', saveVersion: 1, edition: 11, factions, troops, fronts, frontOrder, startLines, cards, turns, battles, epilogue,
+        id: 'great-patriotic-war', title: '조국 전선 1941–1945', saveVersion: 1, edition: 12, factions, troops, fronts, frontOrder, startLines, cards, turns, battles, epilogue,
         map, ui, portraits, pictures, pictureDir: '/images/great-patriotic-war/', roles, glossary,
         commanders, commandersFrom: 7, leads, texts, economy, command, leaders, quality, mobilize, unrest, outcome, spoils, frontMoves, verdict, modifiers, extraThreats, scoring, rehearsal, promo,
     };

@@ -459,7 +459,8 @@ function historyOf(id) {
     if (!s) return null;
     const def = D.battles[id];
     const flags = {};
-    for (const u of def.units) if (u.flag && s.battle.units.concat(s.battle.pending || []).some(x => x.id === u.id)) flags[u.flag] = true;
+    // The wings too: a flag a won prelude sets may bring one (Kursk's wing from the Kuban).
+    for (const u of def.units.concat(B.defAsOf(def).wings || [])) if (u.flag && s.battle.units.concat(s.battle.pending || [], s.battle.wings || []).some(x => x.id === u.id)) flags[u.flag] = true;
     const m = G.musterOf(s);
     return { flags, margin: m ? Math.round(m.muster.margin * 10) / 10 : null };
 }

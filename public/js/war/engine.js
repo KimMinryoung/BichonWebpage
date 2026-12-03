@@ -367,11 +367,20 @@
             return true;
         }
 
+        // A fork's or an incident's option as the save's edition has it:
+        // `editions: { n: { … } }` holds what edition n changed in it (its
+        // words, when an edition's board answers it differently).
+        function optionOf(s, o) {
+            if (!o || !o.editions) return o;
+            const ed = s.edition || 1;
+            return Object.assign({}, o, ...Object.keys(o.editions).map(Number).filter(n => ed >= n).sort((a, z) => a - z).map(n => o.editions[n]));
+        }
+
         function choose(s, optionId) {
             if (s.phase !== 'plan') return false;
-            const opt = turnData(s).choice.options.find(o => o.id === optionId);
+            const opt = optionOf(s, turnData(s).choice.options.find(o => o.id === optionId));
             if (!opt) return false;
-            const prev = s.plan.choice && turnData(s).choice.options.find(o => o.id === s.plan.choice);
+            const prev = s.plan.choice && optionOf(s, turnData(s).choice.options.find(o => o.id === s.plan.choice));
             const delta = (prev ? -(prev.divisions || 0) : 0) + (opt.divisions || 0);
             if (!trim(s, s.plan.divisions + delta)) return false;
             s.plan.divisions += delta;
@@ -737,9 +746,12 @@
             return Math.max(0, g);
         }
 
+        // The flags the season's answer raises, and `choice:<option id>`,
+        // which only this season's battle sees (it is never kept in s.flags).
         function choiceFlags(s) {
-            const opt = s.plan.choice && turnData(s).choice.options.find(o => o.id === s.plan.choice);
-            return opt && opt.flag ? { [opt.flag]: true } : {};
+            const opt = s.plan.choice && optionOf(s, turnData(s).choice.options.find(o => o.id === s.plan.choice));
+            if (!opt) return {};
+            return Object.assign({ ['choice:' + opt.id]: true }, opt.flag ? { [opt.flag]: true } : {});
         }
 
         function canSettle(s) {
@@ -818,7 +830,7 @@
             }
             const fc = forecast(s);
             const muster = def && def.final ? musterOf(s, fc).muster : null;
-            const opt = t.choice.options.find(o => o.id === s.plan.choice);
+            const opt = optionOf(s, t.choice.options.find(o => o.id === s.plan.choice));
             const before = Object.assign({}, s.lines);
             const commandBefore = s.stats[D.command.stat];
             const statsBefore = Object.assign({}, s.stats);
@@ -1024,7 +1036,7 @@
                 cards: s.plan.cards.filter(c => c.target === def.front).map(c => c.id),
             };
             const flags = Object.assign({}, s.flags, choiceFlags(s));
-            const units = Battle.unitsAsOf(def, { rules: s.rules, edition: s.edition || 1 }).filter(u => u.side === def.sides.player && (!u.flag || s.flags[u.flag] || choiceFlags(s)[u.flag])).map(u => ({
+            const units = Battle.unitsAsOf(def, { rules: s.rules, edition: s.edition || 1 }).filter(u => u.side === def.sides.player && (!u.flag || flags[u.flag]) && !(u.noFlag && flags[u.noFlag])).map(u => ({
                 id: u.id, name: u.name, tag: u.tag, kind: u.kind, need: u.need, card: u.card || null,
                 joins: Battle.joins(u, flags, muster, def),
                 at: u.need === undefined ? null : round1(f.pressure + u.need),
@@ -1267,7 +1279,7 @@
 
         return {
             calendar, prevOf, DATA: D, VERSION: D.saveVersion, EDITION, saveOf, canTakeBack, takeBack, canRetryBattle, retryBattle, canRetrySeason, retrySeason, rehearse, rehearsalPlan, RULES, TRANSFER: O.transfer, MOMENTUM: O.momentum, PURSUIT: O.pursuit, SPOILS_FOOD: D.spoils.food, SPOILS_MAX: D.spoils.max,
-            start, act, restore, serialize, forecast, activeFronts, turnData, when,
+            start, act, restore, serialize, forecast, optionOf, activeFronts, turnData, when,
             free, allocated, threatsOf, traitsOn, traitOf, leadOf, fxOf, shiftsOf, preludeOf, nextBattleOf, prizeOf, battleOf, incidentsOf, responseOf, barred, musterOf, battleResult, cardDivisions, cardStat, commandOf, mobilizeSources, outcomeOf, outcomeBands, capBattle, commissarsUsed, canPlay, cardOffered, canSettle, quality, foodIncome,
         };
     }

@@ -2314,6 +2314,7 @@
     }
 
     function optionButton(o, key, pressed, onclick) {
+        o = G.optionOf(s, o);
         return el('button', { type: 'button', class: 'cw-option', 'data-key': key, 'aria-pressed': String(pressed), onclick },
             el('strong', {}, o.label), optionChips(o), el('span', {}, o.effect));
     }
@@ -4696,8 +4697,8 @@
                     return el('tr', { class: (same ? 'is-same' : '') + (c !== D.turns[r.turn].choice ? ' is-incident' : '') },
                         el('td', { 'data-label': '시기' }, D.turns[r.turn].date),
                         el('th', { scope: 'row', 'data-label': c !== D.turns[r.turn].choice ? '돌발 사건' : '갈림길' }, c !== D.turns[r.turn].choice ? el('small', { class: 'cw-fork-kind' }, '돌발 사건') : null, c.title, el('span', { class: 'cw-links' }, ...c.links.map(link))),
-                        el('td', { 'data-label': '당신의 선택' }, el('strong', {}, mine.label), el('small', {}, mine.effect)),
-                        el('td', { 'data-label': '역사의 선택' }, same ? el('span', { class: 'cw-same' }, '같음') : el('strong', {}, theirs.label), same ? null : el('small', {}, theirs.effect)));
+                        el('td', { 'data-label': '당신의 선택' }, el('strong', {}, mine.label), el('small', {}, G.optionOf(s, mine).effect)),
+                        el('td', { 'data-label': '역사의 선택' }, same ? el('span', { class: 'cw-same' }, '같음') : el('strong', {}, theirs.label), same ? null : el('small', {}, G.optionOf(s, theirs).effect)));
                 });
             })));
         const battles = Object.values(D.battles).filter(def => s.battles[def.id]).map(def => {

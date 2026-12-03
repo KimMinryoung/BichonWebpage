@@ -105,9 +105,13 @@
     // front (muster): a unit with need joins when the front's strength
     // beats the pressure by that much, one with card when that card was
     // sent there. Without a muster (tests of the board alone) every unit
-    // whose flag holds takes the field.
+    // whose flag holds takes the field. noFlag: a unit that takes the field
+    // only on the other road (that flag not set). A choice of the season the
+    // battle is fought in also passes as the flag `choice:<option id>`
+    // (engine choiceFlags), for a board that answers this season's fork.
     function joins(u, flags, muster, def) {
         if (u.flag && !(flags && flags[u.flag])) return false;
+        if (u.noFlag && flags && flags[u.noFlag]) return false;
         const player = def ? sidesOf(def).player : u.side;
         if (!muster || u.side !== player) return true;
         if (u.card) return muster.cards.includes(u.card);
