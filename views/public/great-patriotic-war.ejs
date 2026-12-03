@@ -127,7 +127,7 @@
       <section class="cw-rule" data-help="battle">
         <h3>전투</h3>
         <p class="cw-rule-note">전투가 걸린 시기를 보내면 정산에 앞서 칸 위에서 싸운다. 그 방면에 보낸 계획이 나올 부대를 정한다. 승리 조건과 그 판만의 규칙은 전투가 열릴 때 「작전 지시」에 나온다.</p>
-        <ol class="cw-rule-battles"><% Object.values(sc.battles).forEach(b => { %><li><strong><%= b.title %></strong><span><%= b.date %></span></li><% }) %></ol>
+        <ol class="cw-rule-battles"><% const when = b => { const m = String(b.date).match(/(\d{4})년 (\d{1,2})월 ?(\d{1,2}|말)?/); return m ? +m[1] * 10000 + +m[2] * 100 + (m[3] === '말' ? 28 : +(m[3] || 0)) : 0; }; Object.values(sc.battles).slice().sort((x, y) => when(x) - when(y)).forEach(b => { %><li><strong><%= b.title %></strong><span><%= b.date %></span></li><% }) %></ol>
         <ul class="cw-rule-list">
           <li>부대를 누르면 갈 칸과 칠 적이 밝아진다. 한 턴에 한 번 움직이고 한 번 친다. 치기 전이면 이동을 되돌릴 수 있다.</li>
           <li><b>적 곁에서 멈춘다.</b> 적 곁(상하좌우)의 칸에 들어서면 이동이 끝난다(굵은 막대가 그어진 칸).</li>

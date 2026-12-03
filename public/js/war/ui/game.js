@@ -438,7 +438,7 @@
     // browser with no save of this war, and 「처음 안내」 on the map brings
     // it back. Kept in the browser, not the save: replays never see it.
     const COACH_KEY = KEY + '-coach';
-    const coach = { on: false, ack: new Set() };
+    const coach = { on: false, ack: new Set(), open: null };
     try { coach.on = !practice && !localStorage.getItem(COACH_KEY) && !localStorage.getItem(KEY); } catch (_) { coach.on = false; }
     function coachDone() {
         coach.on = false;
@@ -475,19 +475,26 @@
         if (!coach.on) return;
         if (!planning) return coachDone();
         const steps = coachSteps();
-        const i = steps.findIndex(x => !(x.done || x.ack && coach.ack.has(x.id)));
-        const step = steps[i];
+        const open = steps.filter(x => !(x.done || x.ack && coach.ack.has(x.id)));
+        // The player gone ahead to a tab a later step is about: that step
+        // (the one left behind keeps its tab's red dot and waits there).
+        const here = x => { const pane = x.at && x.at.closest('[data-pane]'); return !pane || tabOf(pane.dataset.pane) === campTab; };
+        const step = open.find(here) || open[0];
+        const i = steps.indexOf(step);
         if (!step || !step.at) return;
         // A step in another tab waits atop this one, with the way there.
         const pane = step.at.closest('[data-pane]');
         const away = pane && tabOf(pane.dataset.pane) !== campTab ? tabOf(pane.dataset.pane) : null;
-        const box = el('aside', { id: 'cwCoach', class: 'cw-coach', 'aria-label': '처음 안내' },
-            el('p', { class: 'cw-coach-step' }, `처음 안내 ${i + 1}/${steps.length}`),
-            el('p', {}, step.text),
+        // A phone keeps it to one line, opened by a press (the text then in full).
+        const strip = PHONE.matches && coach.open !== step.id;
+        const box = el('aside', { id: 'cwCoach', class: 'cw-coach' + (strip ? ' is-strip' : ''), 'aria-label': '처음 안내' },
+            el('p', { class: 'cw-coach-step' }, `${strip ? '' : '처음 '}안내 ${i + 1}/${steps.length}`),
+            strip ? el('button', { type: 'button', class: 'cw-coach-line', 'aria-expanded': 'false', onclick: () => { coach.open = step.id; render(); } }, step.text)
+                : el('p', {}, step.text),
             el('div', { class: 'cw-coach-actions' },
                 away ? el('button', { type: 'button', class: 'cw-primary', onclick: () => showPane(step.at.id, true) }, `「${$('cwTabs').querySelector(`[data-tab="${away}"]`).textContent}」 탭으로`)
                     : step.ack && !step.done ? el('button', { type: 'button', class: 'cw-primary', onclick: () => { coach.ack.add(step.id); render(); } }, '알겠다') : null,
-                el('button', { type: 'button', onclick: () => { coachDone(); render(); } }, '안내 끄기')));
+                el('button', { type: 'button', class: 'cw-coach-off', 'aria-label': '안내 끄기', onclick: () => { coachDone(); render(); } }, strip ? '×' : '안내 끄기')));
         if (away) $('cwCampaign').querySelector(`[data-pane="${campTab}"]`).before(box);
         else if (step.inside) step.at.querySelector('header').after(box);
         else step.at.before(box);
@@ -974,7 +981,7 @@
     let voiceFrame = 0;
     function keepVoiceInView() {
         if (voiceFrame) return;
-        voiceFrame = window.requestAnimationFrame(() => { voiceFrame = 0; if (s && s.battle) renderBattleVoice(); });
+        voiceFrame = window.requestAnimationFrame(() => { voiceFrame = 0; if (s && s.battle) { renderBattleVoice(); edgeMarks(); } });
     }
 
     function renderBattleVoice() {
@@ -1002,7 +1009,11 @@
         while (bVoice.until !== null && now >= bVoice.until && bVoice.i < bVoice.queue.length) { bVoice.i++; bVoice.until = null; }
         // Drop a queued line whose speaker fell before it was said.
         while (bVoice.i < bVoice.queue.length && !speakerOf(b, bVoice.queue[bVoice.i])) bVoice.i++;
-        if (bVoice.i >= bVoice.queue.length) return layer.replaceChildren();
+        if (bVoice.i >= bVoice.queue.length) {
+            // The lines over, a board the speakers slid away goes back to the units with work.
+            if (gridScroll.pulled) { gridScroll.pulled = false; if (!selected && !replay) frameReds(b); }
+            return layer.replaceChildren();
+        }
         const v = bVoice.queue[bVoice.i];
         const u = speakerOf(b, v);
         // A new line on a phone opens the board's tab and brings the whole
@@ -1024,7 +1035,7 @@
             // A board wider (or, on a phone, taller) than its frame slides its speaker into view.
             const across = ax < wrap.scrollLeft + 40 || ax > wrap.scrollLeft + wrap.clientWidth - 40;
             const down = ay < wrap.scrollTop + 40 || ay > wrap.scrollTop + wrap.clientHeight - 40;
-            if (across || down) wrap.scrollTo({ left: across ? ax - wrap.clientWidth / 2 : wrap.scrollLeft, top: down ? ay - wrap.clientHeight / 2 : wrap.scrollTop });
+            if (across || down) { wrap.scrollTo({ left: across ? ax - wrap.clientWidth / 2 : wrap.scrollLeft, top: down ? ay - wrap.clientHeight / 2 : wrap.scrollTop }); gridScroll.pulled = true; }
         }
         const width = Math.min(300, wrap.clientWidth - 24);
         const node = bubble({
@@ -1086,7 +1097,8 @@
     function showSpot(x, y, need) {
         if (!NARROW.matches) return false;
         const { scrollLeft: l, scrollTop: t, clientWidth: w, clientHeight: h } = mapEl;
-        const across = x >= l + 40 && x <= l + w - 40 ? l : x - w / 2;
+        // Slid only as far as it takes, so the front the map was fitted to stays in sight.
+        const across = x < l + 40 ? x - 60 : x > l + w - 40 ? x - w + 60 : l;
         const above = need + 20 <= h;
         const fits = above ? y - need >= t && y <= t + h - 20 : y >= t + 10 && y + need <= t + h;
         const down = fits ? t : above ? y - need - 6 : y - 14;
@@ -1396,20 +1408,42 @@
         const scale = Math.min(Math.max(fit, fw / W, 0.85), 1.7);
         root.style.width = overlayRoot().style.width = `${Math.round(W * scale)}px`;
         paintBasemap();
-        // Cut short of all of them: open on the picked front.
-        const box = scale > fit && frontBoxes[picked] ? frontBoxes[picked] : all;
-        mapEl.scrollTo({ left: (box.x0 + box.x1) / 2 * scale - fw / 2, top: (box.y0 + box.y1) / 2 * scale - fh / 2 });
+        // Cut short of all of them: open on the picked front while planning,
+        // on the front whose line moved most in a season's result.
+        const focus = s.phase === 'plan' ? picked : movedMost();
+        const box = scale > fit && frontBoxes[focus] ? frontBoxes[focus] : all;
+        frameBox(box, box === all ? null : markers[focus] && markers[focus].box, scale);
+    }
+    function movedMost() {
+        const r = s.records[s.records.length - 1];
+        if (!r) return picked;
+        const shift = f => Math.abs(f.after - f.before) * 100 + Math.abs(f.margin || 0);
+        return Object.keys(r.fronts).reduce((a, z) => !a || shift(r.fronts[z]) > shift(r.fronts[a]) ? z : a, null) || picked;
+    }
+    // Centres the frame on a front's box, but never with the attacker's
+    // marker (and its name) cut off: that is what the front is about.
+    function frameBox(box, keep, scale, behavior) {
+        const { clientWidth: w, clientHeight: h } = mapEl;
+        const PAD = 8;
+        let left = (box.x0 + box.x1) / 2 * scale - w / 2, top = (box.y0 + box.y1) / 2 * scale - h / 2;
+        if (keep) {
+            left = Math.min(Math.max(left, keep.x1 * scale + PAD - w), keep.x0 * scale - PAD);
+            top = Math.min(Math.max(top, keep.y1 * scale + PAD - h), keep.y0 * scale - PAD);
+        }
+        mapEl.scrollTo({ left, top, behavior: behavior || 'auto' });
     }
 
-    // A front picked off the map's view slides into it.
+    // A front picked off the map's view slides into it, its marker whole.
     function showFront(id) {
         const box = frontBoxes[id];
         if (!NARROW.matches || !box) return;
         const root = mapEl.querySelector('svg');
         const scale = root.getBoundingClientRect().width / Number(root.getAttribute('viewBox').split(' ')[2]);
         const { scrollLeft: l, scrollTop: t, clientWidth: w, clientHeight: h } = mapEl;
-        if (box.x0 * scale >= l && box.x1 * scale <= l + w && box.y0 * scale >= t && box.y1 * scale <= t + h) return;
-        mapEl.scrollTo({ left: (box.x0 + box.x1) / 2 * scale - w / 2, top: (box.y0 + box.y1) / 2 * scale - h / 2, behavior: stillMotion() ? 'auto' : 'smooth' });
+        const keep = markers[id] && markers[id].box;
+        const inside = x => x.x0 * scale >= l && x.x1 * scale <= l + w && x.y0 * scale >= t && x.y1 * scale <= t + h;
+        if (inside(box) || (keep && inside(keep) && (box.x1 - box.x0) * scale > w)) return;
+        frameBox(box, keep, scale, stillMotion() ? 'auto' : 'smooth');
     }
     window.addEventListener('resize', () => { if (s && !$('cwCampaign').hidden) { fitMap(); paintBasemap(); } });
     // Two fingers on the map (a narrow screen, where it scrolls in its
@@ -2503,6 +2537,9 @@
         // No card played while one could be: marked too, though the season can go without.
         const left = new Set(steps.filter(x => !x.done).map(x => tabOf($(x.target).closest('[data-pane]').dataset.pane)));
         if (!s.plan.cards.length && G.turnData(s).cards.some(id => G.cardOffered(s, id) && s.plan.command >= D.cards[id].cost)) left.add(tabOf('cards'));
+        // Divisions not yet sent keep the operations tab marked (they may stay back as a reserve).
+        const unsent = G.free(s);
+        if (unsent > 0) left.add(tabOf($('cwFronts').closest('[data-pane]').dataset.pane));
         $('cwTabs').querySelectorAll('button').forEach(b => {
             b.classList.toggle('is-undone', left.has(b.dataset.tab));
             if (left.has(b.dataset.tab)) b.setAttribute('aria-label', `${b.textContent}, 할 일 남음`); else b.removeAttribute('aria-label');
@@ -2517,8 +2554,11 @@
         if (!first && guide) guide.remove();
         $('cwCommand').classList.toggle('has-guide', first);
         if (first) {
-            guide.replaceChildren(el('span', {}, '다음 할 일'), next ? next.guide : `준비가 끝났다. 「${(G.nextBattleOf(s) ? G.nextBattleOf(s).settle : '이 시기를 보낸다').replace(/\s*→$/, '')}」를 누른다`);
-            guide.onclick = () => next ? go(next.target) : $('cwSettle').focus();
+            const opsName = ($('cwTabs').querySelector(`[data-tab="${tabOf($('cwFronts').closest('[data-pane]').dataset.pane)}"]`) || { textContent: '작전' }).textContent;
+            guide.replaceChildren(el('span', {}, '다음 할 일'), next ? next.guide
+                : unsent > 0 ? `${U.unit} ${unsent}개 남음 — 「${opsName}」 탭에서 보내거나 예비로 둔다`
+                    : `준비가 끝났다. 「${(G.nextBattleOf(s) ? G.nextBattleOf(s).settle : '이 시기를 보낸다').replace(/\s*→$/, '')}」를 누른다`);
+            guide.onclick = () => next ? go(next.target) : unsent > 0 ? go('cwFronts') : $('cwSettle').focus();
         }
         const missing = missingSteps().map(([label]) => label);
         $('cwCommandNote').textContent = missing.length ? `${missing.join('과 ')}을 골라야 보낼 수 있다`
@@ -2982,6 +3022,7 @@
     // steps over the board, each moving on with what the player does. Shown
     // once to a browser (kept there, not in the save).
     const lessonKey = def => `${KEY}-lesson-${def.id}`;
+    let lessonOpen = null;      // the battle guide's step a phone has opened in full
     function lessonBox(b) {
         if (battleEnded) return null;
         if (lessonFor !== b) {
@@ -3008,9 +3049,9 @@
         const steps = [].concat(
             lessonParts.basics ? [
                 { id: 'b-march', text: `${josa(U.playerUnits, '을', '를')} 누르고 밝은 칸을 눌러 옮긴다. 칸 구석의 숫자는 드는 이동력.`, ack: true, done: marched },
-                { id: 'b-halt', text: `굵은 막대가 그어진 칸은 ${foeName()} 곁이다. 거기서 이동이 끝난다.`, ack: true },
+                { id: 'b-halt', text: `굵은 막대가 그어진 칸은 ${foeName()} 곁이다. 거기서 이동이 끝난다.`, ack: true, done: struck },
                 { id: 'b-strike', text: (PHONE.matches ? '적을 한 번 누르면 피해와 반격이 뜨고, 다시 누르면 친다.' : '적에 포인터를 올리면 피해와 반격이 뜨고, 누르면 친다.') + ' 그 적 곁에 아군이 있으면 협공 +1(둘까지).', ack: true, done: struck },
-                { id: 'b-turn', text: '★ 부대는 전투마다 한 번 「결정적 한 수」(★을 누르면 설명). 다 두면 「턴 종료」.', ack: true },
+                { id: 'b-turn', text: '★ 부대는 전투마다 한 번 「결정적 한 수」(★을 누르면 설명). 다 두면 「턴 종료」.', ack: true, done: b.turn > 1 },
             ] : [],
             L.supply ? [
                 { id: 'supply', text: L.supply, ack: true, done: closed },
@@ -3028,8 +3069,11 @@
         if (i < 0) { done(); return null; }
         const step = steps[i];
         // One slim row over the board: the step, its line, 「다음」 and ×.
-        return el('aside', { class: 'cw-lesson', 'aria-label': '전투 안내', 'data-pane': 'field' },
-            el('p', {}, el('span', { class: 'cw-lesson-step' }, `안내 ${i + 1}/${steps.length}`), step.text),
+        // A phone cuts the line to one row; pressed, it shows in full.
+        const shut = PHONE.matches && lessonOpen !== step.id;
+        return el('aside', { class: 'cw-lesson' + (shut ? ' is-shut' : ''), 'aria-label': '전투 안내', 'data-pane': 'field' },
+            shut ? el('button', { type: 'button', class: 'cw-lesson-line', 'aria-expanded': 'false', onclick: () => { lessonOpen = step.id; renderBattle(); } }, el('span', { class: 'cw-lesson-step' }, `안내 ${i + 1}/${steps.length}`), step.text)
+                : el('p', {}, el('span', { class: 'cw-lesson-step' }, `안내 ${i + 1}/${steps.length}`), step.text),
             step.ack ? el('button', { type: 'button', class: 'cw-lesson-next', onclick: () => { if (step.last) return done(); lessonAck.add(step.id); renderBattle(); } }, step.last ? '닫기' : '다음') : null,
             el('button', { type: 'button', class: 'cw-lesson-close', 'aria-label': '안내 끄기', title: '안내 끄기', onclick: done }, '×'));
     }
@@ -3625,7 +3669,7 @@
         const howto = foe || battleEnded ? null : el('ol', { class: 'cw-battle-howto' },
             el('li', {}, `${josa(U.playerUnits, '을', '를')} 누르면 갈 수 있는 밝은 칸과 칠 수 있는 적이 보입니다.`),
             el('li', {}, '칸을 눌러 옮기고, 적을 눌러 칩니다. 부대마다 한 턴에 한 번씩입니다.'),
-            el('li', {}, '모두 움직였으면 「턴 종료」. 「취소」(Esc)는 이번 턴의 명령을 하나씩 되돌립니다.'),
+            el('li', {}, '모두 움직였으면 「턴 종료」. 「… 되돌리기」(Esc)는 이번 턴의 명령을 하나씩 되돌립니다.'),
             el('li', {}, `${foeName()} 부대를 누르면 다음 턴에 그 부대가 칠 수 있는 칸이 보입니다. 포병은 진지 위의 적을 칠 때마다 방어를 1 깎습니다.`),
             el('li', {}, '부대를 고르지 않은 채 빈 칸을 누르면 그 땅의 방어·이동이 보입니다.'),
             el('li', {}, `말뜻: 「곁」은 상하좌우 네 칸. 「협공」은 치려는 적의 곁에 다른 ${U.playerUnits}가 있는 공격(부대마다 피해 +1, 둘까지). 「포위」는 보급이 끊긴 것.`),
@@ -3649,7 +3693,7 @@
             ...(battleEnded ? [] : [battleBrief(b)]),
             ...(lesson ? [lesson] : []),
             el('div', { class: 'cw-battle-layout' },
-                el('div', { class: 'cw-grid-wrap' }, battleEnded ? null : fieldBar(b, posts, empty), battleEnded ? null : skyBar(b), battleEnded ? null : roster(reds), el('div', { class: 'cw-grid-scroll', 'data-pane': 'field', onscroll: keepVoiceInView, style: `--cw-board-ar:${(cols / rows).toFixed(3)};--cw-cols:${cols}` }, board, moment, verdict, tilePicked ? tileCard(b, tilePicked.r, tilePicked.c, 'cw-tile-info' + (tilePicked.c >= cols / 2 ? ' is-left' : '') + (tilePicked.r < rows / 2 ? ' is-bottom' : '')) : null), battleEnded ? null : terrainKey(b, ...def.legend.concat([def.rails ? ['track', `철도 (${josa((def.units.find(u => u.rail) || { name: '열차' }).name, '은', '는')} 철길로만)`] : null, ['counter', '말: ▲ 공격 · 방패 방어(땅 포함) · 큰 숫자 병력'], ['move', '갈 수 있는 칸 (숫자: 이동력)'], ['halt', `${foeName()} 곁: 이동 끝`], B.postsOf(def).length ? ['post', `${B.postsOf(def).map(x => x.name).join('·')}: ${josa(foeName(), '이', '가')} 들어서면 패배`] : null, def.supply ? ['supply', `보급선 (붉은 띠 ${U.player}, 회색 띠 ${foeName()}, 「보급」 표가 보급 기지 · 붉은 빗금은 내 부대가 막은 칸)`] : null, def.supply && def.supply.enemy ? ['pocket', '「포위 n」: 그 칸에 서면 끊기는 적 부대 수 · 붉은 테두리: 포위된 적'] : null, B.raidsOf(def).some(r => r.against !== 'enemy') ? ['raid', `✈ −n: 이번 턴 끝에 ${foeName()} 공습을 맞을 부대`] : null, Object.keys(def.lines).length ? ['flank', '점선 칸: 부대가 서면 그 방어선의 방어가 +1로 준다'] : null, ['danger', `${josa(foeName(), '이', '가')} 칠 수 있는 칸`]].filter(Boolean))
+                el('div', { class: 'cw-grid-wrap' }, battleEnded ? null : fieldBar(b, posts, empty), battleEnded ? null : skyBar(b), battleEnded ? null : roster(reds), el('div', { class: 'cw-grid-scroll', 'data-pane': 'field', onscroll: keepVoiceInView, style: `--cw-board-ar:${(cols / rows).toFixed(3)};--cw-cols:${cols}` }, board, moment, verdict, tilePicked ? tileCard(b, tilePicked.r, tilePicked.c, 'cw-tile-info' + (tilePicked.c >= cols / 2 ? ' is-left' : '') + (tilePicked.r < rows / 2 ? ' is-bottom' : '')) : null), battleEnded ? null : el('div', { class: 'cw-edges', 'data-pane': 'field' }), battleEnded ? null : terrainKey(b, ...def.legend.concat([def.rails ? ['track', `철도 (${josa((def.units.find(u => u.rail) || { name: '열차' }).name, '은', '는')} 철길로만)`] : null, ['counter', '말: ▲ 공격 · 방패 방어(땅 포함) · 큰 숫자 병력'], ['move', '갈 수 있는 칸 (숫자: 이동력)'], ['halt', `${foeName()} 곁: 이동 끝`], B.postsOf(def).length ? ['post', `${B.postsOf(def).map(x => x.name).join('·')}: ${josa(foeName(), '이', '가')} 들어서면 패배`] : null, def.supply ? ['supply', `보급선 (붉은 띠 ${U.player}, 회색 띠 ${foeName()}, 「보급」 표가 보급 기지 · 붉은 빗금은 내 부대가 막은 칸)`] : null, def.supply && def.supply.enemy ? ['pocket', '「포위 n」: 그 칸에 서면 끊기는 적 부대 수 · 붉은 테두리: 포위된 적'] : null, B.raidsOf(def).some(r => r.against !== 'enemy') ? ['raid', `✈ −n: 이번 턴 끝에 ${foeName()} 공습을 맞을 부대`] : null, Object.keys(def.lines).length ? ['flank', '점선 칸: 부대가 서면 그 방어선의 방어가 +1로 준다'] : null, ['danger', `${josa(foeName(), '이', '가')} 칠 수 있는 칸`]].filter(Boolean))
                         .map(([k, label]) => el('span', {}, el('i', { class: 'k-' + k }), label)))),
                 el('aside', { class: 'cw-battle-side' },
                     el('dl', { class: 'cw-battle-status', 'data-pane': 'status' }, ...status.map(x => el('div', { class: x.tone || null }, el('dt', {}, x.label), el('dd', {}, x.text)))),
@@ -3670,7 +3714,7 @@
                             S.has ? el('button', { type: 'button', 'data-key': 'sound', class: 'cw-toggle', 'aria-pressed': String(S.isOn()), onclick: () => { S.toggle(); renderBattle(); } }, '소리') : null,
                             def.supply ? el('button', { type: 'button', 'data-key': 'supply', class: 'cw-toggle', 'aria-pressed': String(supplyShown), onclick: () => { supplyShown = !supplyShown; renderBattle(); } }, '보급선') : null),
                         el('div', { class: 'cw-act-orders' },
-                        G.canTakeBack(s) ? el('button', { type: 'button', 'data-key': 'undo', title: 'Esc · 우클릭', onclick: takeBackOrder }, '취소') : null,
+                        G.canTakeBack(s) ? el('button', { type: 'button', 'data-key': 'undo', title: 'Esc · 우클릭', onclick: takeBackOrder }, `${(ORDER_WORDS[lastOrder()[0]] || '명령').replace('결정적 ', '')} 되돌리기`) : null,
                         unit && !unit.acted ? el('button', { type: 'button', 'data-key': 'wait', onclick: () => { if (act('b:wait', unit.id)) afterBattleAct(`${unit.name} 대기`); } }, el('span', { class: 'cw-wide-only' }, '이 부대 '), '대기') : null,
                         ready && !(unit && !unit.acted && ready === 1) ? el('button', { type: 'button', class: 'cw-wide-only', 'data-key': 'next-unit', title: 'N', onclick: nextUnit }, '다음 부대') : null,
                         el('button', { type: 'button', class: 'cw-primary' + (endArmed ? ' is-armed' : ''), 'data-key': 'end', title: 'E', onclick: endTurn },
@@ -3680,11 +3724,102 @@
                         ...eventLog(b)) : null)));
         if (scrolled) box.querySelector('.cw-grid-scroll').scrollTo(...scrolled);
         markTab(box, battleEnded ? null : battleTab);
+        boardRoom(b);
+        // Each of the player's turns (the battle's first included) opens
+        // with the units that have work in the board's view; a picked unit
+        // is kept in view by focusSelected.
+        const turnKey = `${s.turn}:${def.id}:${b.turn}`;
+        if (!battleEnded && !replay && gridScroll.turn !== turnKey) {
+            gridScroll.turn = turnKey;
+            frameReds(b);
+            // A wide screen opens the battle on its board (the season's HUD and the battle's head above it scrolled away).
+            if (!PHONE.matches && b.turn === 1 && !G.canTakeBack(s)) window.requestAnimationFrame(() => {
+                const at = box.querySelector('.cw-lesson') || box.querySelector('.cw-grid-wrap');
+                if (at && !box.hidden) at.scrollIntoView({ block: 'start', behavior: stillMotion() ? 'auto' : 'smooth' });
+            });
+        }
         renderBattleVoice();
         placeMoment();
         placeVerdict();
+        edgeMarks();
     }
-    const gridScroll = { b: null };
+    const gridScroll = { b: null, turn: null, room: null };
+
+    // A phone's board is as large as the room the 「전장」 screen leaves it
+    // (war.css --cw-board-room), measured once a turn and on a resize, with
+    // a picked unit's strip allowed for; the frame no longer runs on empty
+    // under a board sized by a guess.
+    function boardRoom(b) {
+        const box = $('cwBattle');
+        const wrap = box.querySelector('.cw-grid-scroll');
+        if (!wrap || !PHONE.matches || battleTab !== 'field' || battleEnded || replay) return;
+        const key = `${b.def.id}:${b.turn}:${window.innerWidth}x${window.innerHeight}`;
+        if (gridScroll.room === key) return;
+        gridScroll.room = key;
+        const strip = box.querySelector('.cw-act-unit') ? 0 : 36;
+        box.style.setProperty('--cw-board-room', `${Math.max(120, wrap.clientHeight - strip)}px`);
+    }
+    window.addEventListener('resize', () => { if (s && s.battle && s.phase === 'battle' && !$('cwBattle').hidden) { gridScroll.room = null; boardRoom(s.battle); edgeMarks(); } });
+
+    // A board cell's centre in the frame's scrolled pixels.
+    function cellPx(wrap, r, c) {
+        const b = s.battle;
+        const scale = wrap.querySelector('.cw-grid').getBoundingClientRect().width / (b.def.map[0].length * CELL);
+        return [(c + 0.5) * CELL * scale, (r + 0.5) * CELL * scale];
+    }
+    // Slides the frame so the most of these cells show, centred on them.
+    function frameCells(cells, smooth) {
+        const wrap = document.querySelector('#cwBattle .cw-grid-scroll');
+        if (!wrap || !cells.length) return;
+        const w = wrap.clientWidth, h = wrap.clientHeight;
+        const pts = cells.map(([r, c]) => cellPx(wrap, r, c)).sort((a, z) => a[0] - z[0]);
+        let best = [];
+        for (const p of pts) {
+            const run = pts.filter(q => q[0] >= p[0] && q[0] <= p[0] + w - 60);
+            if (run.length > best.length) best = run;
+        }
+        const xs = best.map(q => q[0]), ys = best.map(q => q[1]);
+        const left = (Math.min(...xs) + Math.max(...xs)) / 2 - w / 2;
+        const top = wrap.scrollHeight > h + 2 ? (Math.min(...ys) + Math.max(...ys)) / 2 - h / 2 : wrap.scrollTop;
+        wrap.scrollTo({ left, top, behavior: smooth && !stillMotion() ? 'smooth' : 'auto' });
+    }
+    function frameReds(b) {
+        const reds = b.units.filter(u => B.isPlayer(b, u) && u.hp > 0);
+        const busy = reds.filter(u => hasWork(b, u));
+        frameCells((busy.length ? busy : reds).map(u => [u.r, u.c]));
+    }
+
+    // A phone's board scrolls sideways: what matters beyond either edge of
+    // its view (the goal, the post to hold, the enemy) is named on a
+    // button at that edge, and pressing it slides the board there.
+    function edgeMarks() {
+        const box = $('cwBattle');
+        const edges = box.querySelector('.cw-edges');
+        const wrap = box.querySelector('.cw-grid-scroll');
+        if (!edges || !wrap || !s || !s.battle) return;
+        const b = s.battle;
+        const L = wrap.scrollLeft, R = L + wrap.clientWidth;
+        if (replay || battleEnded || wrap.scrollWidth <= wrap.clientWidth + 2) return edges.replaceChildren();
+        const things = [
+            ...b.def.goals.map(g => ({ name: g.name, cells: [g.at] })),
+            ...B.postsOf(b.def).map(x => ({ name: x.name, cells: [x.at] })),
+        ];
+        const foes = b.units.filter(u => B.isEnemy(b, u) && u.hp > 0);
+        const side = (cells, dir) => cells.filter(([r, c]) => { const x = cellPx(wrap, r, c)[0]; return dir < 0 ? x < L + 6 : x > R - 6; });
+        const mark = dir => {
+            const t = things.find(x => side(x.cells, dir).length);
+            const far = side(foes.map(u => [u.r, u.c]), dir);
+            const name = t ? t.name : far.length ? `${foeName()} ${far.length}` : null;
+            if (!name) return null;
+            const cells = t ? t.cells : far;
+            return el('button', {
+                type: 'button', class: 'cw-edge ' + (dir < 0 ? 'is-left' : 'is-right'), 'aria-label': `${name} 쪽으로 판 옮기기`,
+                onclick: () => frameCells(cells, true),
+            }, dir < 0 ? `◀ ${name}` : `${name} ▶`);
+        };
+        edges.replaceChildren(...[mark(-1), mark(1)].filter(Boolean));
+        edges.style.setProperty('--cw-edge-up', `${Math.round(wrap.clientHeight / 2)}px`);
+    }
 
     // A battle with a scene opens on it once, before its first order: the
     // picture, the battle's summary, a voice of it and the way to the board.
@@ -3745,7 +3880,11 @@
         help.addEventListener('click', e => { if (e.target === help) help.close(); });
         // Its way in from any screen: the end of the page's crumb bar (a phone has room for a mark only).
         crumb.append(el('button', { type: 'button', class: 'cw-help-open', 'aria-label': '도움말', 'data-help-open': true }, el('span', {}, '도움말'), el('b', { 'aria-hidden': 'true' }, '?')));
-        document.querySelectorAll('[data-help-open]').forEach(b => b.addEventListener('click', () => openHelp(b.dataset.helpOpen || null)));
+        // A bare opener (the crumb's, the page's row) opens on the battle's topic while a battle is on.
+        document.querySelectorAll('[data-help-open]').forEach(b => b.addEventListener('click', () => {
+            const named = b.dataset.helpOpen && b.dataset.helpOpen !== 'true' ? b.dataset.helpOpen : null;
+            openHelp(named || (s && s.phase === 'battle' && !$('cwBattle').hidden ? 'battle' : null));
+        }));
     }
 
     // The battle's tabs on a phone, over its pinned actions. 「전장」 fills
@@ -3915,7 +4054,7 @@
             el('div', { class: 'cw-verdict ' + (won ? 'is-won' : 'is-lost'), style: `--since:${Math.round(performance.now() - verdictAt)}ms` },
                 el('span', { class: 'cw-verdict-title' }, b.def.title),
                 el('strong', {}, won ? '승리' : '패배'),
-                el('span', {}, foughtText({ result: b.result, turns: b.turn, held: b.held })),
+                // How it went is said once, in the closing row under the board.
                 won && s.battles[b.def.id] ? el('span', { class: 'cw-verdict-merits' }, meritStars(meritsOf(b.def, b, s.battles[b.def.id]))) : null));
     }
 
@@ -3994,7 +4133,7 @@
             ...wings.map(w => el('button', {
                 type: 'button', class: 'cw-sky-wing' + (B.wingBlock(b, w) ? ' is-done' : '') + (w.flown ? ' is-up' : '') + (B.wingBlock(b, w) === 'grounded' ? ' is-fogged' : ''), 'data-key': `wing-${w.id}`, 'aria-pressed': String(w.id === wingArmed),
                 'aria-label': `${w.name}${w.ace ? `, ${w.ace.who[0]}: ${w.ace.text}` : ''}, 기체 ${w.hp}/${w.maxHp}, ${wingState(b, w)}`, onclick: () => press(w),
-            }, el('span', { 'aria-hidden': 'true' }, '✈'), w.ace ? `◆ ${w.ace.who[0].split(' ').pop()}` : w.tag,
+            }, el('span', { 'aria-hidden': 'true' }, '✈'), w.ace ? `${w.tag || (w.kind === 'fighter' ? '전투기' : '습격기')} ◆${w.ace.who[0].split(' ').pop()}` : w.tag,
             el('span', { class: 'cw-sky-pips', 'aria-hidden': 'true' }, ...Array.from({ length: w.maxHp }, (_, i) => el('i', { class: i < w.hp ? 'is-on' : null }))),
             w.flown ? el('small', {}, w.kind === 'fighter' ? '엄호 중' : '출격함') : null,
             B.wingBlock(b, w) === 'grounded' ? el('span', { class: 'cw-sky-off', 'aria-hidden': 'true' }, '⊘') : null)),
@@ -4024,24 +4163,27 @@
         return el('div', {},
             el('h3', {}, w.name, ' ', el('small', {}, [strike ? '습격기' : '전투기', w.sub].filter(Boolean).join(' · '))),
             el('p', { class: 'cw-info-hp' }, el('strong', {}, `기체 ${w.hp}/${w.maxHp}`), el('span', { class: 'cw-info-bar is-red', style: `--hp:${(100 * w.hp / w.maxHp).toFixed(0)}%`, 'aria-hidden': 'true' })),
-            el('p', {}, strike
-                ? `판 밖 비행장에서 떠서 판 위의 적 하나를 친다. 무게 ${w.atk}에서 적이 선 땅의 방어를 빼고, 전차에는 +1. 마지막 병력은 남는다. 뜰 때마다 기체 1을 잃는다.`
-                : '이번 턴의 하늘을 맡는다. 턴 끝에 오는 적의 공습을 쫓아내고, 적 전투기가 있는 하늘에서 습격기가 온전히 치게 한다. 뜰 때마다 기체 1을 잃는다.'),
-            w.ace ? giftInfo(w.ace, b.gifts && b.gifts[w.ace.id] && w.ace.kind !== 'escort' ? '(이미 썼다)' : null) : null,
+            w.ace ? giftInfo(w.ace, b.gifts && b.gifts[w.ace.id] && w.ace.kind !== 'escort' ? '(이미 썼다)' : null, true) : null,
             strike && B.skyOf(b) && !b.cover && !why ? el('p', { class: 'cw-note cw-note-cut' }, `엄호 없음: ${foeName()} 전투기 아래에서 피해 −${b.def.sky}, 기체 ${b.def.sky} 더 잃음.`) : null,
             strike && B.skyOf(b) && !b.cover && !why && escort ? el('div', { class: 'cw-coach-actions' }, el('button', { type: 'button', class: 'cw-primary', 'data-key': 'escort', onclick: () => { if (act('b:cover', escort.id)) afterBattleAct(`${escort.name}: 엄호에 나섰다`); } }, '전투기를 먼저 띄운다 (엄호)')) : null,
             why ? el('p', { class: 'cw-note' }, josa(wingState(b, w), '', '') + '.') : strike ? el('p', { class: 'cw-note' }, '판에서 칠 적을 고른다. 숫자는 이 출격의 피해다.') : null,
-            !strike && !why ? el('div', { class: 'cw-coach-actions' }, el('button', { type: 'button', class: 'cw-primary', 'data-key': 'cover', onclick: () => { const id = w.id; wingArmed = null; if (act('b:cover', id)) afterBattleAct(`${w.name}: 이번 턴의 하늘을 맡았다`); } }, '이번 턴의 하늘을 맡는다')) : null);
+            !strike && !why ? el('div', { class: 'cw-coach-actions' }, el('button', { type: 'button', class: 'cw-primary', 'data-key': 'cover', onclick: () => { const id = w.id; wingArmed = null; if (act('b:cover', id)) afterBattleAct(`${w.name}: 이번 턴의 하늘을 맡았다`); } }, '이번 턴의 하늘을 맡는다')) : null,
+            // What the wing does and the ace's story, folded: the card keeps its numbers and its buttons.
+            el('details', { class: 'cw-info-fold' }, el('summary', {}, '설명'),
+                el('p', {}, strike
+                    ? `판 밖 비행장에서 떠서 판 위의 적 하나를 친다. 무게 ${w.atk}에서 적이 선 땅의 방어를 빼고, 전차에는 +1. 마지막 병력은 남는다. 뜰 때마다 기체 1을 잃는다.`
+                    : '이번 턴의 하늘을 맡는다. 턴 끝에 오는 적의 공습을 쫓아내고, 적 전투기가 있는 하늘에서 습격기가 온전히 치게 한다. 뜰 때마다 기체 1을 잃는다.'),
+                w.ace && w.ace.history ? el('p', { class: 'cw-note' }, w.ace.history) : null));
     }
 
     // A named enemy's gift, or an ace's (battle.js 「Gifts and aces」): its
     // name, whose it is with his face, what it does, and where it comes from.
     const GIFT_SOON = { twice: '이번 턴 두 번 행동', snipe: '먼저 쏜다', outflank: '돌아서 나타난다' };
-    function giftInfo(g, note) {
+    function giftInfo(g, note, brief) {
         return el('div', { class: 'cw-gift' },
             el('p', { class: 'cw-gift-head' }, el('strong', {}, `◆ ${g.name}`), ' ', g.who ? person(g.who) : null),
             el('p', {}, g.text, note ? ` ${note}` : null),
-            g.history ? el('p', { class: 'cw-note' }, g.history) : null);
+            g.history && !brief ? el('p', { class: 'cw-note' }, g.history) : null);
     }
     // The gifts that bear on a unit: its own, and a corps' that names it.
     const giftsOf = (b, u) => (u.gift ? [u.gift] : []).concat(b.units.filter(o => o !== u && o.hp > 0 && o.side === u.side && o.gift && o.gift.kind === 'mutual' && o.gift.units.includes(u.id)).map(o => o.gift));
@@ -4345,7 +4487,15 @@
 
     function focusSelected() {
         const node = $('cwBattle').querySelector('.cw-unit.is-selected');
-        if (node) node.focus();
+        if (!node) return;
+        node.focus(PHONE.matches ? { preventScroll: true } : undefined);
+        // Picked off the board's view (from the roster, 「다음 부대」, a take-back): the board slides to it.
+        const wrap = $('cwBattle').querySelector('.cw-grid-scroll');
+        const u = selected && B.byId(s.battle, selected);
+        if (!wrap || !u) return;
+        const [x, y] = cellPx(wrap, u.r, u.c);
+        const pad = CELL / 2;
+        if (x < wrap.scrollLeft + pad || x > wrap.scrollLeft + wrap.clientWidth - pad || y < wrap.scrollTop + pad || y > wrap.scrollTop + wrap.clientHeight - pad) frameCells([[u.r, u.c]], true);
     }
 
     // The log in two parts: what changed the battle (falls, surrenders,
@@ -4559,7 +4709,13 @@
         announce(`${u ? u.name + '의 ' : ''}${ORDER_WORDS[back.order[0]] || '명령'} 취소`);
         return true;
     }
-    const ORDER_WORDS = { 'b:move': '이동', 'b:attack': '공격', 'b:wait': '대기', 'b:feat': '결정적 한 수', 'b:undo': '이동 취소' };
+    const ORDER_WORDS = { 'b:move': '이동', 'b:attack': '공격', 'b:wait': '대기', 'b:feat': '결정적 한 수', 'b:undo': '이동 취소', 'b:cover': '엄호', 'b:sortie': '출격' };
+    // The order a take-back would undo (a halt the screen gave on its own goes with its move).
+    function lastOrder() {
+        const log = s.log;
+        const last = log[log.length - 1] || [];
+        return last[0] === 'b:wait' && last[2] === 'auto' && log.length > 1 && log[log.length - 2][0] === 'b:move' ? log[log.length - 2] : last;
+    }
 
     // Right click or Esc: a unit the player picked that has not just acted
     // is let go; otherwise (none picked) the last order is taken back.
@@ -4786,6 +4942,8 @@
             const text = `${missing.map(([label]) => label).join('과 ')}을 골라야 보낼 수 있다`;
             go(missing[0][1]);
             $('cwCommand').prepend(el('p', { class: 'cw-settle-alert', role: 'alert' }, text));
+            // The red line says it: the grey note by the button would say it again.
+            $('cwCommandNote').textContent = '';
             return;
         }
         // A plan that loses the war asks once more (the battle's turn end does the same).

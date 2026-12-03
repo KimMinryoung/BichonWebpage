@@ -731,6 +731,7 @@
 .cw-lesson-step { margin-right: 6px; color: var(--cw-red); font-size: .74rem; font-weight: 800; }
 .games-shell .cw-lesson button { flex: none; min-height: 30px; padding: 0 10px; font-size: .8rem; }
 .games-shell .cw-lesson .cw-lesson-close { padding: 0 8px; font-size: 1rem; line-height: 1; }
+.games-shell .cw-lesson .cw-lesson-line { flex: 1 1 auto; min-width: 0; contain: inline-size; min-height: 30px; margin: 0; padding: 0; border: 0; background: none; color: var(--text-primary); font-size: inherit; text-align: left; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .cw-cut-text { font-size: 8.5px; font-weight: 800; fill: var(--bg-surface); letter-spacing: .08em; }
 .cw-unit.is-cut > rect:first-of-type { stroke-dasharray: 4 3; }
 .cw-note-cut { font-weight: 700; }
@@ -1428,7 +1429,7 @@
     .cw-map-frame { overflow: auto; overscroll-behavior: contain; scrollbar-width: none; }
     .cw-map-frame::-webkit-scrollbar { display: none; }
     .cw-map-frame > svg { max-width: none; }
-    .cw-front-tabs { flex-wrap: nowrap; overflow-x: auto; }
+    /* A strip on a phone wraps, never scrolls sideways (the owner's rule). */
     .games-shell .cw-front-tab { flex: 0 0 auto; gap: 4px; padding: 4px 8px; font-size: .8rem; }
 }
 
@@ -1535,6 +1536,12 @@
 .cw-coach .cw-coach-step { margin-bottom: 4px; color: var(--cw-red); font-size: .76rem; font-weight: 800; letter-spacing: .04em; }
 .cw-coach-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 8px; }
 .games-shell .cw-coach-actions button { min-height: 30px; padding: 2px 12px; font-size: .84rem; }
+/* A phone's first-time guide is one line (game.js renderCoach): the step, its text cut short (pressed, the box opens in full), its button and ×. */
+.cw-coach.is-strip { contain: inline-size; display: flex; align-items: center; gap: 6px; padding: 3px 4px 3px 10px; border-width: 2px 2px 2px 6px; }
+.cw-coach.is-strip .cw-coach-step { flex: none; margin: 0; }
+.games-shell .cw-coach-line { flex: 1 1 auto; min-width: 0; min-height: 32px; padding: 0; border: 0; background: none; color: var(--text-primary); font-size: .84rem; text-align: left; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.cw-coach.is-strip .cw-coach-actions { flex: none; flex-wrap: nowrap; gap: 4px; margin: 0; }
+.games-shell .cw-coach.is-strip .cw-coach-actions button { min-height: 30px; padding: 0 8px; font-size: .8rem; }
 
 /* A term of the story: pressed, its line unfolds after it. */
 .games-shell .cw-term { display: inline; min-height: 0; padding: 0; border: 0; background: none; color: inherit; font: inherit; text-decoration: underline dotted; text-underline-offset: 3px; cursor: help; }
@@ -1602,11 +1609,11 @@
 /* The battle: its one-line orders, the Red units over the board, and the
    turn's end armed by a first press. */
 .cw-battle-brief summary span { font-weight: 400; color: var(--text-secondary); }
-.cw-roster { display: flex; gap: 4px; overflow-x: auto; scrollbar-width: none; padding-bottom: 6px; }
+.cw-roster { display: flex; flex-wrap: wrap; gap: 4px; padding-bottom: 6px; }
 .games-shell .cw-roster-unit { flex: 0 0 auto; display: inline-flex; gap: 4px; align-items: baseline; min-height: 30px; padding: 3px 8px; font-size: .78rem; }
 .cw-roster-unit small { font-variant-numeric: tabular-nums; color: var(--text-secondary); }
 /* The sky: one strip over the board, the wings as buttons, the enemy's planes as chips. */
-.cw-sky { display: flex; flex-wrap: nowrap; gap: 6px; align-items: center; overflow-x: auto; scrollbar-width: none; margin-bottom: 6px; padding: 5px 8px; border: 1px solid var(--cw-steel-rim, var(--border-color)); background: color-mix(in srgb, #8fb3d6 22%, var(--bg-surface)); font-size: .78rem; white-space: nowrap; }
+.cw-sky { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; margin-bottom: 6px; padding: 5px 8px; border: 1px solid var(--cw-steel-rim, var(--border-color)); background: color-mix(in srgb, #8fb3d6 22%, var(--bg-surface)); font-size: .78rem; white-space: nowrap; }
 .cw-sky-label { flex: 0 0 auto; font-size: .76rem; letter-spacing: .06em; }
 .games-shell .cw-sky-wing { flex: 0 0 auto; display: inline-flex; gap: 5px; align-items: center; min-height: 30px; padding: 3px 9px; font-size: .78rem; font-weight: 700; }
 /* A wing that can fly now reads as a thing to press: filled, raised, lifting under the pointer; its plane rocks (the cue on a phone, where nothing hovers). */
@@ -1626,7 +1633,13 @@
 .cw-sky-chip { flex: 0 0 auto; padding: 2px 7px; border: 1px solid var(--border-color); background: var(--bg-surface); }
 .cw-sky-chip.is-warn { border-color: var(--cw-red); color: var(--cw-red); font-weight: 700; }
 .cw-sky-chip.is-ok { border-color: var(--text-primary); font-weight: 700; }
-.cw-sky-foes { flex: 0 0 auto; display: inline-flex; gap: 6px; align-items: center; margin-left: auto; }
+.cw-sky-foes { flex: 0 0 auto; display: inline-flex; flex-wrap: wrap; gap: 6px; align-items: center; margin-left: auto; }
+/* A phone gives the enemy's planes a line of their own under the player's wings. */
+@media (max-width: 720px) {
+    .cw-sky { gap: 4px 6px; padding: 4px 6px; }
+    .cw-sky-foes { flex: 1 0 100%; margin-left: 0; gap: 4px 6px; }
+    .cw-sky-raids { flex-wrap: wrap; }
+}
 .cw-sky-foe { display: inline-flex; gap: 5px; align-items: center; min-height: 30px; padding: 3px 9px; border: 1px solid var(--cw-foe-ink); background: var(--cw-foe-paper); color: var(--cw-foe-ink); font-weight: 700; }
 .cw-sky-foe.is-done { border-style: dashed; opacity: .6; }
 .cw-sky-foe.is-held { border-color: var(--text-primary); }
@@ -1924,6 +1937,8 @@
 }
 @media (min-width: 721px) { .cw-roster-next { display: none; } }
 .games-shell .cw-roster-next { flex: 0 0 auto; position: sticky; left: 0; z-index: 1; min-height: 30px; padding: 3px 8px; font-size: .78rem; font-weight: 800; background: var(--bg-surface); box-shadow: 6px 0 6px -2px var(--bg-surface); }
+/* A jump to the play, a battle or the outcome stops below the site's pinned menu bar. */
+.cw-shell #cwPlay, .cw-shell #cwBattle, .cw-shell #cwOutcome, .cw-shell #cwReview, .cw-battle .cw-lesson, .cw-battle .cw-grid-wrap { scroll-margin-top: calc(var(--bar-height, 44px) + 6px); }
 /* A jump to a part of the season stops below the pinned crumb bar. */
 .cw-shell:has(.games-crumb.has-status) .cw-campaign > * { scroll-margin-top: 48px; }
 
@@ -2162,6 +2177,8 @@
 /* The closing row's ways out that leave the page, drawn as its buttons. */
 .games-shell .cw-close-link { display: inline-flex; align-items: center; min-height: 44px; border: 1px solid var(--border); padding: 12px 16px; color: var(--text-primary); background: var(--bg-canvas); text-decoration: none; }
 .games-shell .cw-close-link.cw-primary { color: #fff; background: var(--cw-red); border-color: var(--cw-red); font-weight: 700; }
+/* An ended battle's closing row sits under its board, not pinned over it (the verdict stamped mid-board stays clear). */
+@media (max-width: 720px) { .cw-battle-actions.cw-battle-close { position: static; order: -1; } }
 @media (max-width: 720px) { .games-shell .cw-battle-actions .cw-close-link { padding: 6px 10px; font-size: .82rem; min-height: 36px; } }
 
 /* ── Said on the screen, not only to a screen reader (2026-11-15) ──
@@ -2243,11 +2260,18 @@
     .cw-field-bar .is-alarm { font-weight: 800; background: color-mix(in srgb, var(--cw-foe-accent) 30%, transparent); padding: 0 4px; }
     .cw-act-aimed .cw-forecast { font-size: .8rem; }
     /* 「전장」: the board takes the height the screen leaves it, so its
-       squares are as large as they can be (up to 62px a square, never
+       squares are as large as they can be (up to 72px a square, the room measured by game.js boardRoom, never
        under the 540px the scrolling board had); it scrolls sideways. */
-    .cw-battle[data-tab="field"] .cw-grid { width: max(540px, min(calc(var(--cw-cols, 11) * 62px), calc((100dvh - 290px) * var(--cw-board-ar, 1.3)))); min-width: 0; max-width: none; }
+    .cw-battle[data-tab="field"] .cw-grid { width: max(540px, min(calc(var(--cw-cols, 11) * 72px), calc(var(--cw-board-room, calc(100dvh - 290px)) * var(--cw-board-ar, 1.3)))); min-width: 0; max-width: none; }
     .cw-battle[data-tab="field"] .cw-grid-scroll { flex: 1 1 auto; }
+    /* What lies beyond the board's view, named at that edge (game.js edgeMarks):
+       a zero-height row under the frame whose buttons ride up over it. */
+    .cw-edges { position: relative; order: -2; flex: none; height: 0; margin-top: -8px; z-index: 3; }
+    .games-shell .cw-edge { position: absolute; bottom: calc(var(--cw-edge-up, 120px) - 16px); min-height: 32px; max-width: 46%; padding: 2px 8px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; border: 2px solid var(--text-primary); background: var(--bg-surface); color: var(--text-primary); font-size: .78rem; font-weight: 800; box-shadow: 2px 2px 0 var(--text-primary); }
+    .games-shell .cw-edge.is-left { left: 2px; }
+    .games-shell .cw-edge.is-right { right: 2px; }
 }
+@media (min-width: 721px) { .cw-edges { display: none; } }
 .cw-map-legend .cw-key-word { font-weight: 800; color: var(--text-primary); }
 .cw-calendar li, .cw-outlook, .cw-meter-scale { cursor: help; }
 
