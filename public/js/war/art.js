@@ -160,7 +160,7 @@
 
     // A faction's shield: its flag's stripes (or its side's colour), and an
     // ink sign of what it was: a legion's rails, the interventionists'
-    // anchor, the White cross, an eagle, a trident.
+    // anchor, the White cross, an eagle, a trident (none: the red star).
     const SIGNS = {
         rails: `<g fill="none" stroke="${INK}" stroke-width="1.4"><path d="M13 30l4-16M27 30l-4-16"/><path d="M14 26h12M15 21.5h10M16 17h8"/></g>`,
         anchor: `<g fill="none" stroke="${INK}" stroke-width="1.6" stroke-linecap="round"><circle cx="20" cy="13" r="2"/><path d="M20 15v15M15.5 18h9M13 24c1 4 4 6 7 6s6-2 7-6"/></g>`,
@@ -175,11 +175,20 @@
         balkenkreuz: `<path d="M17 11h6v7h7v6h-7v7h-6v-7h-7v-6h7z" fill="${INK}"/><path d="M18.6 12.6h2.8v7h7v2.8h-7v7h-2.8v-7h-7v-2.8h7z" fill="none" stroke="${PAPER}" stroke-width=".8"/>`,
         fasces: `<g fill="none" stroke="${INK}" stroke-width="1.3"><path d="M17.5 13v17M20 12v18M22.5 13v17M16.5 16h7M16.5 26h7"/><path d="M22.5 13.5c3 0 5 1.5 5 4h-5z" fill="${INK}"/></g>`,
         roundel: `<circle cx="20" cy="21" r="8" fill="none" stroke="${INK}" stroke-width="1.6"/><circle cx="20" cy="21" r="4.4" fill="${INK}"/>`,
+        // Romania's own mark of 1941–44, Michael's cross (four M's round the
+        // middle); Finland's flag cross, its upright off to the hoist.
+        mihai: `<g fill="none" stroke="${INK}" stroke-width="1.5">${[0, 90, 180, 270].map(a => `<path transform="rotate(${a} 20 21)" d="M17.4 18.4V11.6l2.6 3 2.6-3v6.8"/>`).join('')}</g>`,
+        'nordic-cross': `<path d="M14.4 12h3.6v7.2h11.6v3.6h-11.6v7.2h-3.6v-7.2h-3.8v-3.6h3.8z" fill="${INK}"/>`,
+        // The Red Army's own: the five-pointed red star.
+        'red-star': `<polygon points="${star5(20, 21.6, 9.4, 3.8)}" fill="#d2232f" stroke="${INK}" stroke-width=".9" stroke-linejoin="round"/>`,
     };
+    // A speaker of the player's side, who is no enemy faction, under the red star.
+    const SOVIET = { kind: 'red', sign: 'red-star' };
     const cross = `<path d="M18.5 12h3v6.5h6.5v3h-6.5v8.5h-3v-8.5h-6.5v-3h6.5z" fill="${INK}"/>`;
 
     let seq = 0;    // clip ids stay unique however many shields are drawn
     function shield(id, faction, label) {
+        faction = faction || SOVIET;
         const out = [];
         const clip = `cwsh-${id}-${++seq}`;
         const SH = 'M8 6h24v13c0 9-6 14-12 16-6-2-12-7-12-16z';

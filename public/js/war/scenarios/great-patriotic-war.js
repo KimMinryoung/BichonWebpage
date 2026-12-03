@@ -114,7 +114,7 @@
             spoils: '산길에 버려진 산악포',
         },
         romania: {
-            name: '루마니아군', short: '루마니아군', kind: 'axis', flag: ['#002b7f', '#fcd116', '#ce1126'], sign: 'roundel', link: E('romania-1944-1948'),
+            name: '루마니아군', short: '루마니아군', kind: 'axis', flag: ['#002b7f', '#fcd116', '#ce1126'], sign: 'mihai', link: E('romania-1944-1948'),
             note: '안토네스쿠의 루마니아는 독일 다음으로 많은 병력을 동부전선에 보냈다. 오데사를 포위했고, 스탈린그라드에서 독일 제6군의 양옆을 맡았다가 무너졌다. 1944년 8월 23일 편을 바꿨다.',
             trait: { name: '약한 옆구리', motion: 'march', when: { leader: true }, by: -2, rule: '스타프카 대표가 있으면 적의 힘 −2', text: '루마니아군은 대전차포와 전차가 모자랐다. 스타프카는 독일군의 정면이 아니라 동맹군이 맡은 옆구리를 골라 쳤다(천왕성 작전).' },
             cries: { beaten: '전선이 무너졌다. 부쿠레슈티가 흔들린다.', surging: '오데사는 우리 것이다!' },
@@ -1124,7 +1124,7 @@
             { id: 's308', editions: { 3: { at: [1, 4], arrive: 3 } }, tag: '308', side: 'red', name: '제308소총사단', sub: '공장 지구', kind: 'inf', at: [1, 3], hp: 9, atk: 5, def: 3, mv: 3, need: 0 },
             { id: 's10', tag: '내무', side: 'red', name: '제10내무군 사단', sub: '중앙역', kind: 'inf', at: [4, 3], hp: 8, atk: 4, def: 3, mv: 3 },
             { id: 's92', editions: { 3: { at: [7, 5] } }, tag: '해병', side: 'red', name: '제92해군보병여단', sub: '곡물 창고', kind: 'inf', at: [7, 2], hp: 8, atk: 5, def: 3, mv: 3, look: 'sailor' },
-            { id: 'spv', editions: { 3: { at: [3, 5] } }, tag: '파블로프', side: 'red', name: '파블로프의 집 수비대', sub: '제42근위연대', kind: 'inf', at: [5, 4], hp: 6, atk: 4, def: 3, mv: 2,
+            { id: 'spv', editions: { 3: { at: [3, 5] } }, tag: '파블로프', pic: 'mg', side: 'red', name: '파블로프의 집 수비대', sub: '제42근위연대', kind: 'inf', at: [5, 4], hp: 6, atk: 4, def: 3, mv: 2,
                 feat: { id: 'pavlov-house', name: '집을 요새로', kind: 'brace', def: 3, text: '다음 내 차례까지 방어 +3. 맞으면 반드시 되받아친다.', history: '파블로프 하사와 스물네 명이 1월 9일 광장의 4층 아파트를 58일 동안 지켰다. 추이코프는 이 집 앞에서 죽은 독일군이 파리를 차지하며 죽은 독일군보다 많다고 썼다.' } },
             { id: 'shq', tag: '사령부', pic: 'hq', side: 'red', name: '제62군 사령부', sub: '추이코프', kind: 'inf', at: [4, 6], hp: 6, atk: 3, def: 3, mv: 2, person: ['바실리 추이코프', 'chuikov'],
                 feat: { id: 'hugging', name: '포옹 전술', kind: 'order', plus: 2, text: '이번 턴의 모든 협공에 피해 +2(협공: 치려는 적의 곁에 다른 붉은 부대가 있는 공격). 사령부는 이번 턴 다른 행동을 하지 않는다.', history: '추이코프는 작은 돌격조가 적 진지에 바짝 붙어 싸우게 했다. 독일 비행기와 포병은 제 편이 맞을까 봐 쏘지 못했다.' } },
@@ -1789,6 +1789,9 @@
         "moscow-defence": { w: 1127, h: 688, sm: true, caption: '모스크바 「프라우다」 인쇄소 앞의 대전차 장애물과 바리케이드, 1941년', credit: ['미하일 칼라시니코프', C('Противотанковые_ежи_и_баррикады_у_комбината_«Правда».jpg')] },
         "moscow-counter": { w: 1311, h: 816, sm: true, caption: '되찾은 클린을 지나 행군하는 붉은 군대, 1941년 12월', credit: ['레오니트 벨리크자닌', C('Битва_за_Москву._Советские_войска_на_марше_проходят_через_освобожденный_город_Клин.jpg')] },
         "general-offensive": { w: 1024, h: 682, sm: true, caption: '공격에 나선 붉은 군대 보병, 1942년 2월', credit: ['막시모프 · RIA 노보스티 · CC BY-SA 3.0', C('RIAN_archive_301_An_attack.jpg')] },
+        kuban: { w: 654, h: 1080, caption: '1943년 여름의 근위 소령 알렉산드르 포크리시킨. 가슴의 금별은 쿠반 하늘의 싸움으로 받은 소련 영웅 칭호', credit: ['러시아 국방부 · CC BY 4.0', C('Alexander_Pokryshkin_1.jpg')] },
+        korsun: { w: 1500, h: 972, sm: true, caption: '셴데롭카 곁에 부서져 늘어선 독일군의 차량과 짐수레를 지나는 붉은 군대 기병, 1944년 2월', credit: ['이스라일 오제르스키', C('Разбитая_немецкая_техника_и_обозы_у_села_Шендеровка_во_время_Корсунь_—_Шевченковской_операции.jpg')] },
+        budapest: { w: 1600, h: 1008, sm: true, caption: '부다페스트 시가전의 제3우크라이나 전선군 병사들, 1945년 1월', credit: ['레오니트 레오니도프', C('Войска_3-го_Украинского_фронта_в_боях_за_Будапешт.jpg')] },
         kharkov1942: { w: 800, h: 600, caption: '테르노바야 역 부근의 전투, 남서전선군, 1942년 5월', credit: ['세묜 알페린', C('Семён_Альперин._Бой_в_районе_станции_Терновая._Юго-Западный_фронт._1942_год.jpg')] },
         blau: { w: 800, h: 523, caption: '스탈린그라드로 진격하는 독일군, 1942년 8월', credit: ['헤르버 · 독일 연방문서고 · CC BY-SA 3.0 de', C('Bundesarchiv_Bild_183-B28114,_Russland,_Kampf_um_Stalingrad,_Vormarsch.jpg')] },
         order227: { w: 671, h: 1024, caption: '스탈린그라드의 폐허에서 싸우는 붉은 군대 병사들, 1942년', credit: ['게오르기 젤마 · RIA 노보스티 · CC BY-SA 3.0', C('RIAN_archive_602770_Battle_of_Stalingrad.jpg')] },
@@ -2291,7 +2294,7 @@
     // (`wins`) sends a second attack wing to Kursk.
     battles.kuban = {
         id: 'kuban', sides: SIDES, ground: 'summer', front: 'caucasus', final: false, prisoners: true, when: { edition: ['>=', 9] }, wins: 'kubanWon',
-        scene: { picture: 'kursk' }, title: '쿠반 공중전: 크림스카야', date: '1943년 4월 29일–5월 5일', settle: '쿠반으로 →', board: '크림스카야와 「푸른 선」', enemyName: '독일군',
+        scene: { picture: 'kuban' }, title: '쿠반 공중전: 크림스카야', date: '1943년 4월 29일–5월 5일', settle: '쿠반으로 →', board: '크림스카야와 「푸른 선」', enemyName: '독일군',
         legend: [['steppe', '쿠반 평야'], ['marsh', '갈대 늪 (이동 2)'], ['hill', '언덕 (방어 +1)'], ['trench', '「푸른 선」의 참호 (방어 +2, 이동 2, 포격으로 깎임)'], ['town', '크림스카야 (방어 +1)']],
         map: ['..t.t.m..', '.Kt.t....', '.Kt.th...', '..t.t....', '..tht....', '..t.t.m..', '.........'],
         terrain: {
@@ -2366,7 +2369,7 @@
             history: '개전 전날 색맹으로 비행 불합격 판정을 받은 레치칼로프는 1942년 원대로 돌아와 에어라코브라를 탔다. 쿠반 공중전의 첫 두 주에 열아홉 대를 떨어뜨렸고, 5월 24일 소비에트 연방 영웅이 되었다.' } },
     ]) } };
     Object.assign(portraits, { 'grigory-rechkalov': { side: 'red', cap: 'pilotka', face: 'long', brows: 'heavy', dress: 'leather' } });
-    promo.battles.kuban = { picture: 'kursk', pitch: '1943년 봄, 쿠반의 좁은 하늘에 이천 대의 비행기가 몰린다. 포크리시킨의 「쿠반 계단」과 밤의 마녀들로 하늘을 되찾아 크림스카야로 간다.' };
+    promo.battles.kuban = { picture: 'kuban', pitch: '1943년 봄, 쿠반의 좁은 하늘에 이천 대의 비행기가 몰린다. 포크리시킨의 「쿠반 계단」과 밤의 마녀들로 하늘을 되찾아 크림스카야로 간다.' };
 
     // Edition 10: two battles history lost, in the seasons that had none.
     // Each pays only a win (reward.wonBy); lost, the season goes as it did.
@@ -2593,7 +2596,7 @@
     // breaks for the hill.
     battles.korsun = {
         id: 'korsun', sides: SIDES, front: 'southwest', final: false, outlast: true, prisoners: true, when: { edition: ['>=', 10] },
-        scene: { picture: 'dnieper' },
+        scene: { picture: 'korsun' },
         title: '코르순–셰프첸콥스키 포위전', date: '1944년 2월 3–17일',
         settle: '코르순으로 →', board: '코르순의 포위망', enemyName: '독일군', weatherCalm: '언 땅',
         weather: [{ from: 2, name: '진창', note: '들판 이동 2', tiles: { '.': 'm' } }],
@@ -2691,7 +2694,7 @@
         history: '1월 24–26일 코네프와 바투틴의 두 전선군이 돌출부의 밑동을 양쪽에서 쳤고, 28일 즈베니고롭카에서 만났다. 2월 3일 안쪽 고리가 이어졌다. 4일 독일 제3기갑군단이 구원에 나섰지만 진창 속에서 멈췄고, 11일 다시 쳐서 리샨카에 닿았다. 12일 코르순 비행장이 버려졌고 14일 코르순이 떨어졌다. 16일 밤 포위된 독일군은 중장비를 버리고 239고지 쪽으로 뚫고 나왔다. 고지에는 붉은 전차가 서 있었고, 대열은 남쪽 그닐로이티키치강으로 몰렸다. 슈테머만은 죽었다. 소련 쪽은 적 5만 5천이 죽고 1만 8천이 잡혔다고 했고, 독일 쪽은 3만여 명이 빠져나왔다고 적는다.',
     };
     turns.find(t => t.id === 'korsun').battle = 'korsun';
-    promo.battles.korsun = { picture: 'dnieper', pitch: '1944년 2월, 코르순의 포위망은 두 겹이다. 안쪽은 조이고, 바깥은 진창 속에서 독일 기갑을 막는다. 239고지를 내주면 고리가 열린다.' };
+    promo.battles.korsun = { picture: 'korsun', pitch: '1944년 2월, 코르순의 포위망은 두 겹이다. 안쪽은 조이고, 바깥은 진창 속에서 독일 기갑을 막는다. 239고지를 내주면 고리가 열린다.' };
 
     // Budapest, 26 December 1944–13 February 1945: the ring is shut. The
     // Danube runs down column 5: Pest (flat, east) and Buda (hills, west)
@@ -2702,7 +2705,7 @@
     // the corps that storm Buda.
     battles.budapest = {
         id: 'budapest', sides: SIDES, front: 'south', final: false, prisoners: true, when: { edition: ['>=', 10] },
-        scene: { picture: 'vistula-oder' },
+        scene: { picture: 'budapest' },
         title: '부다페스트 포위전', date: '1944년 12월 26일–1945년 2월 13일',
         settle: '부다페스트로 →', board: '부다와 페스트', enemyName: '독일·헝가리군', weatherCalm: '다리가 서 있다',
         weather: [{ from: 5, name: '다리 폭파', note: '도나우강의 다리가 끊긴다', tiles: { '=': 'x' } }],
@@ -2805,7 +2808,7 @@
         history: '12월 26일 제18전차군단이 에스테르곰에서 제2우크라이나 전선군과 만나 부다페스트의 고리가 닫혔다. 1월 1일 밤 길레의 제4친위기갑군단이 타타에서 쳐서 비치케까지 왔고(콘라트 1), 7일 에스테르곰 쪽에서 다시 쳤다. 18일 페스트가 떨어졌고 독일군은 도나우강의 다리를 모두 끊고 부다로 건너갔다. 같은 날 벌러톤호 북쪽에서 시작된 셋째 공격(콘라트 3)은 도나우강에 닿아 제3우크라이나 전선군을 둘로 갈랐지만 26일 부다 남쪽 25킬로미터에서 멈췄다. 2월 11일 겔레르트 언덕이 떨어졌고 그날 밤 수비대 2만 8천이 북서쪽으로 뚫고 나갔지만 독일군 선에 닿은 것은 600–800명이었다. 13일 부다 성이 항복했다.',
     };
     turns.find(t => t.id === 'vistula').battle = 'budapest';
-    promo.battles.budapest = { picture: 'vistula-oder', pitch: '1945년 1월, 도나우강이 가른 도시. 페스트를 밀고 부다의 언덕을 오르는 동안 등 뒤로 친위 기갑 군단이 세 번 온다.' };
+    promo.battles.budapest = { picture: 'budapest', pitch: '1945년 1월, 도나우강이 가른 도시. 페스트를 밀고 부다의 언덕을 오르는 동안 등 뒤로 친위 기갑 군단이 세 번 온다.' };
 
     // The enemy's commanders (edition 7): on a front a threat names as his
     // (`lead`), his rule stands in for his army group's trait. Each works

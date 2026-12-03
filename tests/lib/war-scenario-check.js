@@ -11,7 +11,7 @@ const path = require('path');
 
 // What the screen can draw, read from its sources (war/ui/glyphs.js needs
 // a browser to load): the map marks (MAP_MARKS keys), the battle units'
-// looks (LOOKS) and headgear (CAPS keys), and the palettes war.css has
+// looks (LOOKS), own pictures (PICS) and headgear (CAPS keys), and the palettes war.css has
 // (.cw-theme-*).
 const read = file => require('node:fs').readFileSync(require('node:path').join(__dirname, '../../public', file), 'utf8');
 const GLYPHS = read('js/war/ui/glyphs.js');
@@ -22,6 +22,7 @@ const keysOf = name => {
 const MAP_MARKS = keysOf('MAP_MARKS');
 const CAPS = keysOf('CAPS');
 const LOOKS = JSON.parse(GLYPHS.match(/const LOOKS = (\[[^\]]*\]);/)[1].replace(/'/g, '"'));
+const PICS = JSON.parse(GLYPHS.match(/const PICS = (\[[^\]]*\]);/)[1].replace(/'/g, '"'));
 const THEMES = [...read('css/war.css').matchAll(/\.cw-theme-([\w-]+)/g)].map(m => m[1]);
 // The faction kinds war.css colours (k-*, is-*).
 const FACTION_KINDS = ['white', 'interv', 'central', 'national', 'axis'];
@@ -297,6 +298,7 @@ function checkScenario(D) {
             for (const [n, over] of Object.entries(u.rules || {})) need(Number(n) >= 1 && (!over.role || Battle.ROLES[over.role]), `${at}: ${u.id} rules ${n}`);
             // The pictures war/ui/glyphs.js draws for a unit's look.
             if (u.look) need(LOOKS.includes(u.look), `${at}: ${u.id} look ${u.look}`);
+            if (u.pic) need(PICS.includes(u.pic), `${at}: ${u.id} pic ${u.pic}`);
             if (u.line) need(def.lines[u.line], `${at}: ${u.id} line ${u.line}`);
             if (u.feat) need(Battle.FEATS[u.feat.kind], `${at}: ${u.id} feat kind ${u.feat.kind}`);
             if (u.card) need(cards[u.card], `${at}: ${u.id} card ${u.card}`);

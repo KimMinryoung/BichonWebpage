@@ -141,10 +141,12 @@
     // A unit's picture in a 22×13 box at (x, y), its headgear rising a
     // little above: a soldier with his rifle, a rider, Makhno's machine-gun
     // cart, a gun, an anti-tank gun behind its shield, a tank, a boat or the
-    // armoured train; a unit's pic names a picture of its own (rocket: a
-    // rocket launcher's lorry, hq: a commander under the staff's flag).
+    // armoured train; a unit's pic names a picture of its own (PICS: rocket,
+    // a rocket launcher's lorry; mortar, a mortar and its crewman; mg, a
+    // machine gun and its gunner; hq, a commander under the staff's flag).
     // side ('red' or 'white') chooses the headgear a unit
     // without a look wears, from caps (the scenario's ui.caps) if given.
+    const PICS = ['rocket', 'mortar', 'mg', 'hq'];
     function unitPicture(u, x, y, side, caps) {
         const g = svg('g', { class: 'cw-pic', 'aria-hidden': 'true' });
         if (u.rail) {
@@ -157,6 +159,24 @@
             add(`M${x + 1.5} ${y + 8.6}h18.4v2.2h-18.4zM${x + 14.4} ${y + 8.6}v-3.6h3.4l2.1 1.9v1.7z`, 'cw-pic-fill');
             add(`M${x + 1.6} ${y + 7.4}l13.6 -6.6M${x + 1.6} ${y + 5}l11 -5.3`, 'cw-pic-line');
             for (const cx of [4.6, 9, 17]) g.append(svg('circle', { cx: x + cx, cy: y + 11.6, r: 1.5, class: 'cw-pic-wheel' }));
+        } else if (u.pic === 'mortar') {
+            // A mortar: the tube steep over its base plate on the bipod, its
+            // crewman kneeling beside it.
+            add(`M${x + 11.6} ${y + 11.4}l-6.4 -10.4`, 'cw-pic-barrel');
+            add(`M${x + 7.6} ${y + 5.2}l-4.4 7.6M${x + 7.6} ${y + 5.2}l-1.6 7.8M${x + 8.6} ${y + 12.8}h6`, 'cw-pic-line');
+            add(`M${x + 13.4} ${y + 13}q.3 -4 4.3 -4.3q4 .3 4.3 4.3z`, 'cw-pic-fill');
+            g.append(svg('circle', { cx: x + 17.7, cy: y + 5.6, r: 2.4, class: 'cw-pic-fill' }));
+            g.append(cap(capOf(u, side, caps), x + 17.7, y + 5.6, .9));
+        } else if (u.pic === 'mg') {
+            // A machine gun: the Maxim's fat water jacket over its little
+            // wheels, the shield, and the gunner low behind the grips.
+            add(`M${x + 11.4} ${y + 6.6}h6.4`, 'cw-pic-barrel');
+            add(`M${x + 17.8} ${y + 5.2}l2 .8v1.2l-2 .8zM${x + 9.4} ${y + 1.4}h2.4v8.8h-2.4z`, 'cw-pic-fill');
+            add(`M${x + 19.8} ${y + 6.6}h1.8M${x + 15.5} ${y + 8.2}v3.4M${x + 14.4} ${y + 4.8}v-1.4`, 'cw-pic-line');
+            add(`M${x + 1.4} ${y + 13}q.3 -4 4 -4.3q3.7 .3 4 4.3z`, 'cw-pic-fill');
+            g.append(svg('circle', { cx: x + 5.4, cy: y + 6, r: 2.3, class: 'cw-pic-fill' }));
+            for (const cx of [13.6, 17.4]) g.append(svg('circle', { cx: x + cx, cy: y + 11.6, r: 1.3, class: 'cw-pic-wheel' }));
+            g.append(cap(capOf(u, side, caps), x + 5.4, y + 6, .85));
         } else if (u.pic === 'hq') {
             // A headquarters: its commander under the staff's flag.
             add(`M${x + 16} ${y + 13}v-13.6`, 'cw-pic-line');
@@ -220,5 +240,5 @@
     };
     const markOf = card => (card && (card.glyph || (card.onRail ? 'train' : null))) || null;
 
-    root.WarGlyphs = { CELL, star, trainGlyph, trainIcon, starIcon, cavalryGlyph, cavalryIcon, tankGlyph, tankIcon, planeGlyph, planeIcon, unitPicture, MAP_MARKS, markOf, LOOKS, CAPS };
+    root.WarGlyphs = { CELL, star, trainGlyph, trainIcon, starIcon, cavalryGlyph, cavalryIcon, tankGlyph, tankIcon, planeGlyph, planeIcon, unitPicture, PICS, MAP_MARKS, markOf, LOOKS, CAPS };
 })(window);
