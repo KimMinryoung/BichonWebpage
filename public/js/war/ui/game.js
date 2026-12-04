@@ -3845,6 +3845,8 @@
         const verdict = verdictBanner(b);
         const cheer = verdict && b.result === 'won' && !stillMotion() ? Math.round(performance.now() - verdictAt) : null;
         let cheered = 0;
+        // The pocket's line lies under the counters: the 「포위 −n」 tag at a counter's foot is read over it (2026-12-04, the owner).
+        board.append(pocketMarks(b));
         for (const u of b.units.filter(x => x.hp > 0)) {
             const x = u.c * CELL, y = u.r * CELL;
             const leap = cheer !== null && B.isPlayer(b, u) ? cheered++ : null;
@@ -4003,7 +4005,6 @@
         }
         board.append(postMark(b));
         board.append(areaMarks(b));
-        board.append(pocketMarks(b));
         // Fog (def.grounded): banks of mist drifting over the board; nothing flies.
         if (B.grounded(b) && !battleEnded) {
             const blur = svg('filter', { id: 'cwFogBlur', x: '-20%', y: '-50%', width: '140%', height: '200%' });

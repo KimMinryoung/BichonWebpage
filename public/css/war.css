@@ -2597,3 +2597,25 @@
 :is(.cw-card-row strong, .cw-card h4, .cw-card-read h4, .cw-card-mark) svg { width: auto; height: 1em; flex: none; vertical-align: -.12em; margin-right: 5px; }
 .cw-card-mark { margin: 2px 0 0; font-size: .8rem; color: var(--text-secondary); }
 .cw-card-mark svg { margin: 0 2px; color: var(--text-primary); }
+/* The board's own keys (「다음 부대」, 위협, 대사, 소리, 보급선, the edge's pointers) are raised ink keys like the rest of the game's;
+   a toggle that is on sits pressed in, filled with ink (2026-12-04, the owner: 「너무 못생겼음」 of the thin flat boxes). */
+.games-shell .cw-battle-actions .cw-act-views > button,
+.games-shell .cw-battle-actions button[data-key="next-unit"],
+.games-shell .cw-edge { border: 2px solid var(--text-primary); background: var(--bg-surface); color: var(--text-primary); font-weight: 800; box-shadow: 2px 2px 0 var(--text-primary); transition: transform .06s, box-shadow .06s; }
+.games-shell .cw-edge { line-height: 18px; }
+@media (hover: hover) {
+    .games-shell .cw-battle-actions .cw-act-views > button:hover,
+    .games-shell .cw-battle-actions button[data-key="next-unit"]:hover,
+    .games-shell .cw-edge:hover { transform: translate(-1px, -1px); box-shadow: 3px 3px 0 var(--cw-red); }
+}
+.games-shell .cw-battle-actions .cw-act-views > button:active,
+.games-shell .cw-battle-actions button[data-key="next-unit"]:active,
+.games-shell .cw-edge:active,
+.games-shell .cw-battle-actions .cw-act-views > button[aria-pressed="true"] { transform: translate(2px, 2px); box-shadow: none; }
+.games-shell .cw-battle-actions .cw-act-views > button[aria-pressed="true"] { background: var(--text-primary); border-color: var(--text-primary); color: var(--bg-surface); }
+@media (max-width: 720px) { .cw-battle .cw-act-views { padding: 0 3px 4px 0; } .cw-edges { padding: 0 2px 2px 0; height: 26px; } }
+/* (A wide screen: the keys are low and wide, not tall boxes. The owner, the same day.) */
+@media (min-width: 721px) {
+    .games-shell .cw-battle-actions .cw-act-views > button,
+    .games-shell .cw-battle-actions button[data-key="next-unit"] { min-height: 34px; padding: 4px 14px; font-size: .88rem; }
+}
