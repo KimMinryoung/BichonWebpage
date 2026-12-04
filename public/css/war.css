@@ -907,6 +907,17 @@
    buttons that use it. */
 .cw-feat-star { fill: var(--cw-gold); stroke: var(--cw-gold-rim); stroke-width: 1; pointer-events: none; }
 .cw-feat-star.is-waiting { fill-opacity: .4; stroke-opacity: .5; }
+/* What a unit cannot do now (game.js statusMarks): a dark square on its corner,
+   the barred thing in white (an arrow: moving; a triangle: striking) under a red bar. */
+.cw-status { pointer-events: none; }
+.cw-status rect { fill: #14110d; stroke: #faf2da; stroke-width: 1; }
+.cw-status path { fill: none; stroke: #faf2da; stroke-width: 1.6; stroke-linecap: square; }
+.cw-status path.is-solid { fill: #faf2da; stroke: none; }
+.cw-status .cw-status-bar { stroke: var(--cw-star); stroke-width: 2; }
+.cw-terrain-key i:is(.k-stuck, .k-mute) { position: relative; width: 15px; height: 15px; background: #14110d; border: 1px solid #faf2da; outline: 1px solid #14110d; color: #faf2da; font: 800 10px/13px var(--font-body, sans-serif); font-style: normal; text-align: center; }
+.cw-terrain-key i.k-stuck::before { content: '→'; }
+.cw-terrain-key i.k-mute::before { content: '▲'; font-size: 8px; }
+.cw-terrain-key i:is(.k-stuck, .k-mute)::after { content: ''; position: absolute; inset: 0; background: linear-gradient(to top right, transparent 42%, var(--cw-star) 42% 58%, transparent 58%); }
 .cw-feat { margin-top: 8px; padding-top: 6px; border-top: 1px dashed var(--border); }
 .cw-feat.is-used { color: var(--text-secondary); }
 .cw-feat { cursor: pointer; }

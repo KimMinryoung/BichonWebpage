@@ -595,6 +595,12 @@
     // the guns' reach does not answer the blows of the side that follows the fire.
     const curtained = (b, a, d) => Boolean(b.creep) && b.creep.turn === b.turn && a.side === b.creep.side && dist(d, b.creep) <= b.creep.reach;
 
+    // What a unit cannot do now, for the screen's marks: move in the turn
+    // of its side now coming (pinned by a spoiling bombardment), answer a
+    // blow this turn (under a creeping barrage).
+    const stuck = (b, u) => u.pinned === b.turn;
+    const muted = (b, u) => Boolean(b.creep) && b.creep.turn === b.turn && u.side !== b.creep.side && dist(u, b.creep) <= b.creep.reach;
+
     // Damage the attack would deal, the counter it would draw, whether its
     // shells wear the target's fortification, and whether the target
     // surrenders (and so does not strike back).
@@ -1630,7 +1636,7 @@
     const api = {
         start, tagOf, joins, act, reachable, fogged, rangeNow, skyOf, raidDue, wingOf, wingBlock, wingTargets, wingPreview, grounded, cutOff, wouldCut, cutRule, supplyMap, supplyRoad, supplyShut, postsOf, aimOf, enterCost, targets, preview, hitParts, halts, menace, marching, dangers, reserveSector, behind,
         terrain, groundOf, tileAt, weatherOf, raidsOf, raidTurns, kindOf, unitAt, byId, defenseOf, fordOpen, onRail, isPlayer, isEnemy, alone, preyOf,
-        canMove, hugging, giftsDue, raidUnits, raidDmg, shieldOf, featBlock, featTargets, featMod, featAimed, featPreview, featReach, musterSpot, yields, lost, YIELD_RING, FEATS, ROLES, KINDS,
+        canMove, hugging, stuck, muted, giftsDue, raidUnits, raidDmg, shieldOf, featBlock, featTargets, featMod, featAimed, featPreview, featReach, musterSpot, yields, lost, YIELD_RING, FEATS, ROLES, KINDS,
     };
     if (typeof module === 'object' && module.exports) module.exports = api;
     else root.WarBattle = api;

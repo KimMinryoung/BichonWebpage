@@ -270,6 +270,8 @@ op: `< <= > >= == !=`. 모르는 키·연산자는 예외를 던지고, 검사�
   | `trail` | 그 턴 그 편의 부대가 험한 땅을 이동 1로 지난다(`b.trail`, `enterCost`). 쓴 부대는 그 턴 끝 | — |
   | `parley` | 그 턴 꺾인 적은 곁에 `ring` 부대만 있어도 항복한다(`b.parley`, `yields`) | `ring` |
 
+  **못 하는 것의 표시(2026-12-04, 소유자: 「그래픽으로 표시해. 이동 불가 표시와 공격 불가 표시를 만들어두면 좋겠군」).** 말의 왼쪽 위 모서리에 검은 네모와 붉은 사선(`game.js` `statusMarks`·`STATUS`, `war.css` `.cw-status`): 화살표 = 이동 불가(`B.stuck`: `spoil`에 묶인 적), 세모 = 공격 불가(`B.muted`: `creep` 아래 반격 못 하는 적). 여럿이면 옆으로 나란히, 범례에도 그 한 수가 있는 판에서 나온다. 새 금지 상태는 `STATUS`에 그림을 더하고 `battle.js`에 판정 함수를 둔다.
+
   한 수의 `keeps: true`: 싸우는 부대가 내리는 명령형 한 수(`drive`·`twin`·`regroup`)가 그 부대의 행동을 쓰지 않는다(차파예프·티모셴코·미로노프). 적 기술 `airlift`(`at` 칸을 적이 쥐고 있는 동안 적 차례마다 병력 +`heal`, 항복 없음: 페퍼빌덴브루흐), 에이스 `low`(폭격이 땅의 방어를 1 덜 셈함: 베를린의 포크리시킨, `escort`가 코제두프와 겹쳤다). 측정 봇은 `prep`·`spoil`을 둘 이상 맞을 때, `creep`을 둘 이상이 그 아래서 칠 수 있을 때, `parley`를 꺾인 적 둘 곁에 우리 부대가 있을 때 쓰고, `trail`은 2턴부터 턴 처음에(그 길로 적 곁에 닿는 부대가 둘 늘 때) 쓴다: 1턴에 쓰면 남쪽 집단이 따로따로 닿아 승률이 떨어졌다.
 
 새 행동이 필요하면 `ROLES`에 `{ marches(b, u), act(b, u, turn) }`, 새 한 수는 `FEATS`에 `{ blow | use, targets, beforeMove, block }`을 더한다. 대사의 `with`·`without`(부대 id 하나나 목록): 그 부대들이 출전했을 때만·하지 않았을 때만 말한다(갈림길이 판에서 뺀 부대를 가리키는 대사). 한 수의 `flag`: 그 선택이 없으면 그 부대에 한 수가 없다. 대사 `when`: `start`·`goal`·`flood`·`reserve`·`surrender`·`air`·`turn:N`·`turned:<line>`·`feat:<id>`.

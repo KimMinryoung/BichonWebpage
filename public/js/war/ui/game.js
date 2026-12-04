@@ -3255,6 +3255,22 @@
         return k => paint(k, 'is-counter');
     }
 
+    // A unit's bans as marks on its top left corner, one beside another: a
+    // dark square with what is barred in white (an arrow: moving; the
+    // attack's triangle: striking) under a red bar.
+    const STATUS = {
+        move: { name: '이동 불가', d: 'M3 7.5h8M8 4.5l3 3-3 3' },
+        strike: { name: '공격 불가', d: 'M7.5 3.2l4.3 7.8h-8.6z', solid: true },
+    };
+    function statusMarks(g, x, y, kinds) {
+        kinds.forEach((kind, i) => {
+            const k = STATUS[kind], mx = x - 9 + i * 16, my = y - 9;
+            const m = svg('g', { class: 'cw-status is-' + kind, transform: `translate(${mx} ${my})` });
+            m.append(svg('title', {}, k.name), svg('rect', { width: 15, height: 15 }), svg('path', { d: k.d, class: k.solid ? 'is-solid' : null }), svg('path', { d: 'M2 13L13 2', class: 'cw-status-bar' }));
+            g.append(m);
+        });
+    }
+
     function badge(x, y, text, cls) {
         // Hangul is about half as wide again as the digits and signs.
         const w = [...text].reduce((a, ch) => a + (/[가-힣]/.test(ch) ? 10.5 : 6.5), 8);
@@ -3891,8 +3907,8 @@
             }
             // A unit lying in wait, and one the enemy's guns and planes spare this turn.
             if (!ghost && !battleEnded && B.isPlayer(b, u) && (u.ambush || B.hugging(b, u))) g.append(badge(x + CELL + 2, y - 17, u.ambush ? '매복 중' : '포격 면함', 'is-feat'));
-            // An enemy unit a spoiling bombardment has pinned for the enemy turn now coming.
-            if (!ghost && !battleEnded && B.isEnemy(b, u) && u.pinned === b.turn) g.append(badge(x + CELL + 2, y - 17, '발 묶임', 'is-feat'));
+            // What the unit cannot do now, as marks on its corner: move (pinned), strike back (under the curtain of fire).
+            if (!battleEnded) statusMarks(g, x, y, [B.stuck(b, u) ? 'move' : null, B.muted(b, u) ? 'strike' : null].filter(Boolean));
             // An enemy's gift that will work in the enemy turn now coming: told on its counter beforehand.
             if (!ghost && !battleEnded && giftsNow.has(u.id)) g.append(badge(x + CELL + 2, y - 17, `◆ ${GIFT_SOON[u.gift.kind] || u.gift.name}`, 'is-foe-gift'));
             if (ghost && ghost.kind === 'brace' && u.id === unit.id) g.append(badge(x + CELL + 2, y - 17, `방어 ${B.defenseOf(b, u)}→${B.defenseOf(b, u) + (ghost.def || 0)}`, 'is-feat'));
@@ -4062,7 +4078,7 @@
             ...(battleEnded ? [] : [battleBrief(b)]),
             ...(lesson ? [lesson] : []),
             el('div', { class: 'cw-battle-layout' },
-                el('div', { class: 'cw-grid-wrap' }, battleEnded ? null : fieldBar(b, posts, empty), battleEnded ? null : skyBar(b), battleEnded ? null : el('p', { class: 'visually-hidden' }, `${U.playerUnits}: 행동할 수 있는 부대 ${reds.filter(u => !u.acted).length} / ${reds.length}`), el('div', { class: 'cw-grid-scroll', 'data-pane': 'field', onscroll: keepVoiceInView, style: `--cw-board-ar:${(cols / rows).toFixed(3)};--cw-cols:${cols}` }, board, moment, verdict, tilePicked ? tileCard(b, tilePicked.r, tilePicked.c, 'cw-tile-info' + (tilePicked.c >= cols / 2 ? ' is-left' : '') + (tilePicked.r < rows / 2 ? ' is-bottom' : '')) : null), battleEnded ? null : el('div', { class: 'cw-edges', 'data-pane': 'field' }), battleEnded ? null : terrainKey(b, ...def.legend.concat([def.rails ? ['track', `철도 (${josa((def.units.find(u => u.rail) || { name: '열차' }).name, '은', '는')} 철길로만)`] : null, ['counter', '말: ▲ 공격 · 방패 방어(땅 포함) · 큰 숫자 병력'], ['move', '갈 수 있는 칸 (숫자: 이동력)'], ['halt', `${foeName()} 곁: 이동 끝`], B.postsOf(def).length ? ['post', `${B.postsOf(def).map(x => x.name).join('·')}: ${josa(foeName(), '이', '가')} 들어서면 패배`] : null, def.supply ? ['supply', `보급선 (붉은 띠 ${U.player}, 회색 띠 ${foeName()}, 「보급」 표가 보급 기지 · 붉은 빗금은 내 부대가 막은 칸)`] : null, def.supply && def.supply.enemy ? ['pocket', '「포위 n」: 그 칸에 서면 끊기는 적 부대 수 · 붉은 테두리: 포위된 적'] : null, B.raidsOf(def).some(r => r.against !== 'enemy') ? ['raid', `✈ −n: 이번 턴 끝에 ${foeName()} 공습을 맞을 부대`] : null, Object.keys(def.lines).length ? ['flank', '점선 칸: 부대가 서면 그 방어선의 방어가 +1로 준다'] : null, ['danger', `${josa(foeName(), '이', '가')} 칠 수 있는 칸`]].filter(Boolean))
+                el('div', { class: 'cw-grid-wrap' }, battleEnded ? null : fieldBar(b, posts, empty), battleEnded ? null : skyBar(b), battleEnded ? null : el('p', { class: 'visually-hidden' }, `${U.playerUnits}: 행동할 수 있는 부대 ${reds.filter(u => !u.acted).length} / ${reds.length}`), el('div', { class: 'cw-grid-scroll', 'data-pane': 'field', onscroll: keepVoiceInView, style: `--cw-board-ar:${(cols / rows).toFixed(3)};--cw-cols:${cols}` }, board, moment, verdict, tilePicked ? tileCard(b, tilePicked.r, tilePicked.c, 'cw-tile-info' + (tilePicked.c >= cols / 2 ? ' is-left' : '') + (tilePicked.r < rows / 2 ? ' is-bottom' : '')) : null), battleEnded ? null : el('div', { class: 'cw-edges', 'data-pane': 'field' }), battleEnded ? null : terrainKey(b, ...def.legend.concat([def.rails ? ['track', `철도 (${josa((def.units.find(u => u.rail) || { name: '열차' }).name, '은', '는')} 철길로만)`] : null, ['counter', '말: ▲ 공격 · 방패 방어(땅 포함) · 큰 숫자 병력'], ['move', '갈 수 있는 칸 (숫자: 이동력)'], ['halt', `${foeName()} 곁: 이동 끝`], B.postsOf(def).length ? ['post', `${B.postsOf(def).map(x => x.name).join('·')}: ${josa(foeName(), '이', '가')} 들어서면 패배`] : null, def.supply ? ['supply', `보급선 (붉은 띠 ${U.player}, 회색 띠 ${foeName()}, 「보급」 표가 보급 기지 · 붉은 빗금은 내 부대가 막은 칸)`] : null, def.supply && def.supply.enemy ? ['pocket', '「포위 n」: 그 칸에 서면 끊기는 적 부대 수 · 붉은 테두리: 포위된 적'] : null, B.raidsOf(def).some(r => r.against !== 'enemy') ? ['raid', `✈ −n: 이번 턴 끝에 ${foeName()} 공습을 맞을 부대`] : null, Object.keys(def.lines).length ? ['flank', '점선 칸: 부대가 서면 그 방어선의 방어가 +1로 준다'] : null, ['danger', `${josa(foeName(), '이', '가')} 칠 수 있는 칸`], def.units.some(u => u.feat && u.feat.kind === 'spoil') ? ['stuck', '이동 불가: 다음 차례에 움직이지 못함'] : null, def.units.some(u => u.feat && u.feat.kind === 'creep') ? ['mute', '공격 불가: 이번 턴 반격하지 못함'] : null].filter(Boolean))
                         .map(([k, label]) => el('span', {}, el('i', { class: 'k-' + k }), label)))),
                 el('aside', { class: 'cw-battle-side' },
                     el('dl', { class: 'cw-battle-status', 'data-pane': 'status' }, ...status.map(x => el('div', { class: x.tone || null }, el('dt', {}, x.label), el('dd', {}, x.text)))),
