@@ -5419,5 +5419,10 @@
     $('cwHistoryToggle').addEventListener('click', () => { historyMap = !historyMap; renderControlPhase(); });
 
     initSetup();
+    // The page came with a loading placeholder in place of the intro (the
+    // war's .ejs): now the save is read, the intro shows only when no game
+    // opened (a save's 이어하기 already on it), never before.
+    if ($('cwLoading')) $('cwLoading').remove();
+    if (!s) $('cwSetup').hidden = false;
     showBest();
 })();

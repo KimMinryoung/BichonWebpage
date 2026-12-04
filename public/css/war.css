@@ -39,6 +39,9 @@
 .cw-shell p { line-height: var(--leading-relaxed); }
 
 /* Intro */
+/* While the game's scripts load: the intro's frame with the site's loading bars. */
+.cw-loading { border: 1px solid var(--border); background: var(--bg-surface); padding: var(--space-6) var(--content-inset); min-height: 340px; }
+.cw-loading ~ .cw-battle-pick { display: none; }
 .cw-intro { display: grid; grid-template-columns: 1.4fr 1fr; border: 1px solid var(--border); background: var(--bg-surface); }
 .cw-intro-copy { padding: var(--space-6) var(--content-inset); }
 .cw-intro-copy h2 { font-size: clamp(1.3rem, 3vw, 1.9rem); line-height: var(--leading-tight); margin: 10px 0 22px; }

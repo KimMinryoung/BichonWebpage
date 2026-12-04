@@ -21,7 +21,11 @@
     <% } %>
     <noscript><p>플레이하려면 브라우저에서 JavaScript를 켜 주세요.</p></noscript>
 
-    <section id="cwSetup" class="cw-intro"<%= onBattle ? " hidden" : "" %>>
+    <%# Until the game's scripts have read this browser's save, neither the
+        intro nor the board is shown: the intro with 「새 게임 시작」 read as a
+        lost game to one who came back to a save (game.js takes this away). %>
+    <div id="cwLoading" class="cw-loading"><%- include('../partials/loading-bars', { count: 6, head: true, label: '게임을 불러오는 중…' }) %></div>
+    <section id="cwSetup" class="cw-intro" hidden>
       <div class="cw-intro-copy">
         <div class="cw-setup-actions"><button id="cwContinue" type="button" class="cw-primary" hidden>저장된 게임 이어하기</button><button id="cwStart" type="button" class="cw-primary">새 게임 시작</button></div>
         <p class="games-note" id="cwSaveNote">한 판 50–60분 · 로그인 없이 · 이 브라우저에 자동 저장 · 처음이면 첫 시기를 한 단계씩 안내합니다<% if (!onBattle && war.battles.length) { %> · 짧게는 아래에서 전투 하나만(10분 안팎)<% } %></p>
