@@ -30,3 +30,4 @@
 | `feat.sortie-v1.mp3` | [OLD ARMY RADIO STATIC.WAV](https://freesound.org/people/metrostock99/sounds/203255/) | metrostock99 | CC0 |
 | `feat.ride-v1.mp3` | [Charge in G.wav](https://freesound.org/people/GeraRamirez/sounds/539587/) | GeraRamirez | CC0 |
 | `aim-v1.mp3` | [22 Bolt.wav](https://freesound.org/people/Danwardvs/sounds/204204/) | Danwardvs | CC0 |
+| `feat.charge-v1.mp3`, `feat.trail-v1.mp3`, `feat.parley-v1.mp3`, `feat.direct-v1.mp3` | 합성(`scripts/content/gpw-sounds/synth_feat.py`, 2026-12-04) | — | — |

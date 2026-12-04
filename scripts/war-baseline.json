@@ -14,9 +14,9 @@
      "runs": 200,
      "turns": 6.9
     },
-    "kazan:2.7:train": {
+    "kazan:2.2:train": {
      "battle": "kazan",
-     "margin": 2.7,
+     "margin": 2.2,
      "cards": [
       "train"
      ],
@@ -24,9 +24,9 @@
      "runs": 200,
      "turns": 6.3
     },
-    "kazan:2.7:": {
+    "kazan:2.2:": {
      "battle": "kazan",
-     "margin": 2.7,
+     "margin": 2.2,
      "cards": [],
      "wins": 20,
      "runs": 200,
@@ -95,9 +95,9 @@
      "runs": 200,
      "turns": null
     },
-    "perekop:17.8:mironov,train": {
+    "perekop:13.7:mironov,train": {
      "battle": "perekop",
-     "margin": 17.8,
+     "margin": 13.7,
      "cards": [
       "mironov",
       "train"
@@ -106,17 +106,17 @@
      "runs": 200,
      "turns": 9.4
     },
-    "perekop:17.8:": {
+    "perekop:13.7:": {
      "battle": "perekop",
-     "margin": 17.8,
+     "margin": 13.7,
      "cards": [],
      "wins": 36,
      "runs": 200,
      "turns": 9.4
     },
-    "yegorlyk:0.6:cavalry": {
+    "yegorlyk:-0.3:cavalry": {
      "battle": "yegorlyk",
-     "margin": 0.6,
+     "margin": -0.3,
      "cards": [
       "cavalry"
      ],
@@ -124,9 +124,9 @@
      "runs": 200,
      "turns": 6.5
     },
-    "yegorlyk:0.6:": {
+    "yegorlyk:-0.3:": {
      "battle": "yegorlyk",
-     "margin": 0.6,
+     "margin": -0.3,
      "cards": [],
      "wins": 105,
      "runs": 200,
@@ -137,7 +137,7 @@
   "great-patriotic-war": {
    "scenario": "great-patriotic-war",
    "rules": 16,
-   "edition": 15,
+   "edition": 16,
    "results": {
     "yelnya:0.5:reserve": {
      "battle": "yelnya",
@@ -250,15 +250,15 @@
       "tankarmy",
       "reserve"
      ],
-     "wins": 129,
+     "wins": 144,
      "runs": 200,
-     "turns": 8.3
+     "turns": 8.2
     },
     "berlin:0.1:": {
      "battle": "berlin",
      "margin": 0.1,
      "cards": [],
-     "wins": 68,
+     "wins": 69,
      "runs": 200,
      "turns": 8.6
     },
@@ -288,9 +288,9 @@
      "runs": 200,
      "turns": 4.8
     },
-    "vyazma:2.3:guards,reserve": {
+    "vyazma:0:guards,reserve": {
      "battle": "vyazma",
-     "margin": 2.3,
+     "margin": 0,
      "cards": [
       "guards",
       "reserve"
@@ -299,9 +299,9 @@
      "runs": 200,
      "turns": 5.5
     },
-    "vyazma:2.3:": {
+    "vyazma:0:": {
      "battle": "vyazma",
-     "margin": 2.3,
+     "margin": 0,
      "cards": [],
      "wins": 17,
      "runs": 200,

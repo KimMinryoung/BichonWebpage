@@ -683,9 +683,10 @@
         //   parry    (`when`) no pursuit of him
         //   defect   a fight held (history's line kept or better): `by` divisions more the season after
         //   reel     the pursuit of him counts twice
+        //   scorch   a strength short of his pressure costs `food` (he burns what he leaves)
         //   divert   (shiftsOf) `by` more pressure here, `by` less on front `to` this season
         //   encircle a fight lost: `by` divisions fewer the season after
-        //   weary    a fight held: the next pressure here less `by`
+        //   weary    a strength `over` (0) or more above his pressure: the next pressure here less `by`
         //   wane     from season `from` on his pressure is `by` less, a season more each season (forecastWith)
         //   hollow   the cards sent here weigh half
         function leadOf(s, threat) {
@@ -705,7 +706,7 @@
                     : tr.kind === 'overreach' ? { overreach: tr.by } : tr.kind === 'brittle' ? { brittle: tr.by } : tr.kind === 'pocket' ? { pocket: tr.by } : tr.kind === 'riposte' ? { riposte: tr.by }
                     : tr.kind === 'snowball' ? { up: tr.up, down: tr.down } : tr.kind === 'hollow' ? { hollow: true }
                     : tr.kind === 'drain' ? { drain: { stat: tr.stat, by: tr.by } } : tr.kind === 'parry' ? { stubborn: true } : tr.kind === 'defect' ? { defect: tr.by || 1 }
-                    : tr.kind === 'encircle' ? { encircle: tr.by || 1 } : tr.kind === 'weary' ? { weary: tr.by } : tr.kind === 'reel' ? { reel: true } : {});
+                    : tr.kind === 'encircle' ? { encircle: tr.by || 1 } : tr.kind === 'weary' ? { weary: tr.by, over: tr.over || 0 } : tr.kind === 'reel' ? { reel: true } : tr.kind === 'scorch' ? { scorch: tr.food } : {});
         }
 
         // The pressure a commander moves to the thinner of his fronts this season: [{ from, to, by, name }].
@@ -806,7 +807,7 @@
                 if (fx.drain && bonus < 0) { more.toll = { stat: fx.drain.stat, by: fx.drain.by }; more.note = fx.name; }
                 if (fx.encircle && bonus < 0) { more.toll = { divisions: -fx.encircle }; more.note = fx.name; }
                 if (fx.defect && margin >= 0) { more.toll = { divisions: fx.defect }; more.note = fx.name; }
-                if (fx.weary && margin >= 0) { more.pursuit = fx.weary; more.note = fx.name; }
+                if (fx.weary && margin >= fx.over) { more.pursuit = fx.weary; more.note = fx.name; }
                 if (fx.pocket && bonus > 0) { more.pursuit = fx.pocket; more.note = fx.name; }
                 if (fx.riposte && bonus > 0) { more.momentum = fx.riposte; more.note = fx.name; }
                 if (fx.up && bonus < 0) { more.momentum = fx.up; more.note = fx.name; }
@@ -818,6 +819,7 @@
             const overflow = bonus < 0 ? Math.min(-bonus, Math.max(0, -raw)) : 0;
             const pursuit = fx && fx.stubborn ? 0 : clamp(Math.floor(margin / O.step) - 1, 0, O.chase);
             if (fx && fx.reel && pursuit) { more.pursuit = pursuit * O.pursuit; more.note = fx.name; }
+            if (fx && fx.scorch && margin < 0) { more.toll = { food: fx.scorch }; more.note = fx.name; }
             // A front's last cities may be out of reach (cap.reach): only the
             // choice that unlocks them reaches them, with its margin or by
             // winning its battle.

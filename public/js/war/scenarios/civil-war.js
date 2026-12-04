@@ -893,6 +893,9 @@
         // turn:N); unit, the speakers in order of preference; by / who /
         // face, the picture. src as for a season's voices; without it 각색.
         voices: [
+            { when: 'feat:into-crimea', unit: 'r2c', who: ['필리프 미로노프', 'filipp-mironov'], text: '대열을 다시 모아라. 크림 안으로 들어간다!' },
+            { when: 'feat:konarmia-pursuit', unit: 'r1c', who: ['세묜 부됸니', 'semyon-budyonny'], text: '기병군, 앞으로! 항구에 닿기 전에 따라잡는다!' },
+            { when: 'feat:tachanka-wall', unit: 'rmk', who: ['세묜 카레트니크', 'semyon-karetnik'], text: '수레를 돌려세워라. 기병은 기관총으로 맞는다!' },
             { when: 'start', unit: ['r15', 'r52'], face: 'red-soldier', text: '서풍이 시바시의 물을 밀어냈다. 오늘 밤 석호 바닥을 걸어서 건넌다.' },
             { when: 'start', unit: ['w1', 'w2'], by: 'wrangel', text: '터키 방벽은 높이 10미터다. 볼셰비키는 여기서 멈춘다.' },
             { when: 'start', unit: ['r51a', 'r51g'], who: ['바실리 블류헤르', 'vasily-blyukher'], text: '방벽을 정면으로 칠 거면 포병이 먼저 깎아야 한다.' },
@@ -1162,6 +1165,7 @@
             '............',
         ],
         voices: [
+            { when: 'feat:arsk-storm', unit: 'k2a', who: ['블라디미르 아진', 'vladimir-azin'], text: '아르스크 쪽에서 들어간다. 카잔은 오늘 우리 것이다!' },
             { when: 'start', unit: ['ktr', 'k5l'], who: ['레프 트로츠키', 'trotsky'], text: '이제 너희 차례다, 제5군 병사들이여! 제2군과 함께 카잔의 반혁명의 숨통을 끊어라.', src: ['트로츠키의 명령 「카잔은 반드시 되찾아야 한다!」, 1918년 8월 24일', TR(710)] },
             { when: 'start', unit: 'kfl', who: ['표도르 라스콜니코프', 'fyodor-raskolnikov'], text: '소함대는 부두 밑으로 들어간다. 포대부터 잠재운다.' },
             { when: 'start', unit: 'wkp', who: ['블라디미르 카펠', 'vladimir-kappel'], by: 'komuch', text: '스비야시스크만 차지하면 트로츠키의 열차도 끝이다.' },
@@ -1262,6 +1266,7 @@
             '.......t..~~',
         ],
         voices: [
+            { when: 'feat:drive-off', unit: 'tdm', who: ['보리스 두멘코', 'boris-dumenko'], text: '말에 올라라! 초원 끝까지 몰아낸다!' },
             { when: 'start', unit: ['tvr', 'tkh'], who: ['이오시프 스탈린', 'stalin'], text: '붉은 깃발을 높이 들고 두려움 없이 앞으로 나아가라. 사회주의 러시아는 무너지지 않는다는 것을 온 세계에 보여 주라.', src: ['레닌·스탈린이 차리친 전선 사령관 보로실로프에게 보낸 전보, 1918년 9월 19일', ST('telegram_voroshilov')] },
             { when: 'start', unit: 'wd1', who: ['콘스탄틴 마몬토프', 'konstantin-mamontov'], by: 'don', text: '보로포노보에 모여 단숨에 친다. 역을 차지하면 볼가는 우리 것이다.' },
             { when: 'start', unit: 'wmm', by: 'don', text: '북쪽 철길을 따라 역으로 달린다. 놈들의 장갑열차가 서기 전에.' },
@@ -1377,6 +1382,7 @@
             '...f......ff',
         ],
         voices: [
+            { when: 'feat:train-reserve', unit: 'otr', who: ['레프 트로츠키', 'trotsky'], text: '열차의 예비대를 내려라. 오룔 앞에서 더는 물러서지 않는다.' },
             { when: 'start', unit: ['wo1', 'wo2'], by: 'denikin', text: '오룔은 우리 것이다. 다음은 툴라, 그다음은 모스크바다.' },
             { when: 'start', unit: 'ol1', face: 'red-soldier', text: '라트비아 소총병은 정면으로 가지 않는다. 크로미 길로 돌아 옆구리를 친다.' },
             { when: 'start', unit: 'opr', who: ['비탈리 프리마코프', 'vitaly-primakov'], text: '붉은 카자크는 백군의 뒤로 돌아간다. 쿠르스크로 가는 길을 끊는다.' },
@@ -1480,6 +1486,7 @@
         // The planes over the bridgehead on 8 June (the end of the second White turn).
         air: { turn: 2, units: ['u25', 'u73'], dmg: 3 },
         voices: [
+            { when: 'feat:chapayev-leads', unit: 'u25', who: ['바실리 차파예프', 'vasily-chapayev'], text: '지휘는 내가 한다. 나를 따라 강을 건너라!' },
             { when: 'start', unit: 'u25', who: ['바실리 차파예프', 'vasily-chapayev'], text: '우파 정면은 놈들이 파 놓은 참호투성이다. 우리는 북쪽 크라스니야르에서 밤에 건넌다.' },
             { when: 'start', unit: 'u73', who: ['이반 쿠탸코프', 'ivan-kutyakov'], text: '기병이 빼앗아 온 기선 두 척과 바지선이 있다. 여단의 선두는 배로 간다.' },
             { when: 'start', unit: ['wf1', 'wf2'], by: 'kolchak', text: '철교는 날려 버렸다. 벨라야를 건너는 놈은 강물에 묻힌다.' },
@@ -1771,6 +1778,8 @@
         'anton-denikin': { side: 'white', cap: 'peaked', beard: 'pointed', moustache: true, grey: true, dress: 'epaulets', photo: { file: 'Denikin1.PNG', by: '미상', licence: 'Public domain', v: 2 } },
         'pyotr-wrangel': { side: 'white', cap: 'papakha', face: 'long', dress: 'cherkeska', photo: { file: 'Pyotr Wrangel 1920, painting.jpg', by: '미상', licence: 'Public domain' } },
         'nikolai-yudenich': { side: 'white', cap: 'peaked', face: 'square', moustache: 'great', dress: 'epaulets', photo: { file: 'Nikolai N. Yudenich.jpg', by: '미상', licence: 'Public domain' } },
+        'vladimir-mai-maevsky': { side: 'white', cap: 'peaked', glasses: 'pince', moustache: true, dress: 'epaulets', photo: { file: 'May-Maevski.jpg', by: '미상', licence: 'Public domain' } },
+        'radola-gajda': { side: 'white', cap: 'peaked', face: 'long', dress: 'epaulets', photo: { file: 'Gajda-portret.JPG', by: '미상', licence: 'CC BY-SA 3.0' } },
         'frederick-poole': { side: 'white', cap: 'peaked', face: 'square', moustache: true, dress: 'field', photo: { file: 'Frederick Cuthbert Poole (c.1918).jpg', by: '미 육군 통신대', licence: 'Public domain' } },
         'yevgeny-miller': { side: 'white', face: 'long', beard: 'pointed', moustache: 'great', grey: true, dress: 'epaulets', photo: { file: 'Evgenij Miller.jpg', by: '미상', licence: 'Public domain' } },
         'alexander-kutepov': { side: 'white', cap: 'peaked', beard: 'full', moustache: true, dress: 'epaulets', photo: { file: 'Alexander Kutepov.jpg', by: '미상', licence: 'Public domain', v: 2 } },
@@ -1822,6 +1831,8 @@
         'anton-denikin': '남러시아군 총사령관',
         'pyotr-wrangel': [['directive', '캅카스군 사령관'], ['poland', '러시아군 총사령관']],
         'nikolai-yudenich': '북서군 총사령관',
+        'vladimir-mai-maevsky': '의용군 사령관',
+        'radola-gajda': '시베리아군 사령관',
         'frederick-poole': '북러시아 연합군 사령관',
         'yevgeny-miller': '북부 정부 총독·총사령관',
         'alexander-kutepov': '의용군 제1군단장',
@@ -2341,14 +2352,23 @@
         miller: { who: ['예브게니 밀러', 'yevgeny-miller'], faction: 'north', trait: { name: '버려진 정부', motion: 'march', kind: 'defect', by: 1,
             rule: '힘이 적보다 적지 않으면 다음 시기 사단 +1',
             text: '영국군이 떠나자 밀러의 병사들은 장교를 버리고 붉은 군대로 넘어왔다. 1920년 2월 밀러는 배로 달아났다.' } },
+        maimaevsky: { who: ['블라디미르 마이마옙스키', 'vladimir-mai-maevsky'], faction: 'denikin', trait: { name: '돈바스의 철도 기동', motion: 'rail', kind: 'stubborn',
+            rule: '크게 이겨도 추격이 없다',
+            text: '1919년 봄 마이마옙스키는 돈바스의 촘촘한 철도로 같은 연대를 하루에 몇 번씩 옮겨 가며 몇 배의 붉은 군대를 막았다. 밀려도 무너지지 않는다.' } },
+        gajda: { who: ['라돌라 가이다', 'radola-gajda'], faction: 'kolchak', trait: { name: '무너지는 시베리아군', motion: 'march', kind: 'brittle', by: 2,
+            rule: '보낸 카드의 힘 +2',
+            text: '가이다의 시베리아군은 징집한 농민으로 채운 군대였다. 1919년 여름 물러나기 시작하자 연대가 통째로 넘어오고 흩어졌다. 7월 콜차크는 가이다를 해임했다.' } },
+        petliura: { who: ['시몬 페틀류라', 'symon-petliura'], faction: 'unr', trait: { name: '아타만의 농민군', motion: 'march', kind: 'drain', stat: 'peasants', by: -4,
+            rule: '역사보다 도시를 더 잃으면 농민 지지 −4',
+            text: '페틀류라는 폴란드군과 함께 키예프로 돌아왔다. 그의 군대가 들어온 마을에서는 우크라이나 농민이 소비에트에서 등을 돌린다.' } },
     };
     const leads = {
         // (Krasnov's arms run out from the Tsaritsyn season on, a point more each season: his pressure before that is as much more.)
         czech: { east: 'kappel', volga: 'krasnov', north: 'poole' }, kazan: { east: 'kappel', volga: { lead: 'krasnov', pressure: 3 } },
-        tsaritsyn: { east: 'kolchak', volga: { lead: 'krasnov', pressure: 6 } }, kolchak: { east: 'kolchak', volga: { lead: 'krasnov', pressure: 5 } },
-        directive: { south: 'denikin', volga: 'wrangel', northwest: 'yudenich' },
-        orel: { south: 'kutepov', volga: 'wrangel', northwest: 'yudenich', west: 'pilsudski' }, counter: { north: 'miller' },
-        poland: { west: 'pilsudski', crimea: 'wrangel' }, perekop: { crimea: 'wrangel' },
+        tsaritsyn: { east: 'kolchak', volga: { lead: 'krasnov', pressure: 6 } }, kolchak: { east: 'kolchak', volga: { lead: 'krasnov', pressure: 5 }, south: 'maimaevsky' },
+        directive: { south: 'denikin', volga: 'wrangel', northwest: 'yudenich', east: { lead: 'gajda', pressure: 7 } },
+        orel: { south: 'kutepov', volga: 'wrangel', northwest: 'yudenich', west: 'pilsudski' }, counter: { north: 'miller', northwest: 'yudenich' },
+        poland: { west: 'pilsudski', crimea: 'wrangel', southwest: { lead: 'petliura', pressure: 9 } }, perekop: { crimea: 'wrangel' },
     };
     texts.tollNote = '{front}: {name}. 식량 {n}.';
 
@@ -2390,6 +2410,8 @@
             '............',
         ],
         voices: [
+            { when: 'feat:gai-again', unit: 'rgai', who: ['가이크 브지시캰', 'hayk-bzhishkyan'], text: '쉬지 마라. 한 번 더 친다!' },
+            { when: 'feat:out-of-the-gully', unit: 'r6c', who: ['세묜 티모셴코', 'timoshenko'], text: '골짜기에서 나간다. 두 여단이 한꺼번에 친다!' },
             { when: 'start', unit: ['r4c', 'r6c'], who: ['세묜 부됸니', 'semyon-budyonny'], text: '파블로프가 기병을 다 모아 벨라야글리나로 온다. 들판에서 만나 친다.' },
             { when: 'start', unit: ['w4d', 'w2d'], by: 'denikin', who: ['알렉산드르 파블로프', 'alexander-pavlov'], text: '여기서는 버텨야 한다.', src: ['포로가 된 백군 참모의 말, 부됸니 『지나온 길』 1권 14장', 'https://militera.lib.ru/memo/russian/budenny_sm/1_14.html'] },
             { when: 'start', unit: 'r6c', who: ['세묜 티모셴코', 'timoshenko'], text: '사단은 골짜기에 숨는다. 놈들이 정찰도 없이 대열로 걸어온다.' },
