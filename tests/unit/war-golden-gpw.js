@@ -8,7 +8,9 @@
 // engine generation or a new edition of the scenario, and its wars are
 // recorded beside the old ones (--add), never over them.
 //
-//   node tests/unit/war-golden-gpw.js         replay and compare
+//   node tests/unit/war-golden-gpw.js         replay and compare: the newest edition's wars and
+//                                             three of each older one (tests/lib/war-golden-sample.js)
+//   node tests/unit/war-golden-gpw.js --full  every recorded war (after an engine or scenario change)
 //   node tests/unit/war-golden-gpw.js --add   record wars of the newest generation and
 //                                             edition beside those already recorded
 // @group game
@@ -19,6 +21,7 @@ const path = require('node:path');
 const B = require('../../public/js/war/battle.js');
 const D = require('../../public/js/war/scenarios/great-patriotic-war.js');
 const G = require('../../public/js/war/engine.js').create(D);
+const { sample, FULL } = require('../lib/war-golden-sample.js');
 
 const FIXTURE = path.join(__dirname, '..', 'fixtures', 'great-patriotic-war-golden.json');
 const EDITION = D.edition || 1;
@@ -221,13 +224,14 @@ if (process.argv.includes('--add')) {
     fs.writeFileSync(FIXTURE, JSON.stringify({ wars }) + '\n');
     console.log(`recorded ${wars.length - kept.length} wars of ${tag} (${wars.length} in all)`);
 } else {
-    const wars = recorded();
-    assert.ok(wars.length, 'no recording: run with --add');
+    const all = recorded();
+    assert.ok(all.length, 'no recording: run with --add');
+    const wars = sample(all);
     for (const w of wars) {
         const { steps } = replay(w);
         for (let i = 0; i < w.steps.length; i++) {
             if (steps[i] !== w.steps[i]) assert.fail(`${w.name}: order ${i} ${JSON.stringify(w.log[i] || 'restore')} differs (${steps[i]} ≠ ${w.steps[i]})`);
         }
     }
-    console.log(`war-golden-gpw: ${wars.length} wars replay as recorded`);
+    console.log(`war-golden-gpw: ${wars.length} of ${all.length} wars replay as recorded${FULL ? '' : ' (older editions sampled; --full for all)'}`);
 }

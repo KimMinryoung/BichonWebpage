@@ -43,7 +43,7 @@ if [[ "${NODE_MAJOR:-0}" -lt 24 && -z "${TEST_IN_DOCKER:-}" ]]; then
         # The settings a run is pointed with (an isolated test database:
         # tests/README.md) cross into the container.
         PASS=
-        for name in DB_HOST DB_PORT DB_NAME DB_USER DB_PASSWORD COMMULINGO_ISOLATED_TEST COMMULINGO_LINK_REVIEWS_SNAPSHOT TEST_TIMEOUT_S; do
+        for name in DB_HOST DB_PORT DB_NAME DB_USER DB_PASSWORD COMMULINGO_ISOLATED_TEST COMMULINGO_LINK_REVIEWS_SNAPSHOT TEST_TIMEOUT_S WAR_GOLDEN; do
             if env | grep -q "^$name="; then PASS="$PASS -e $name"; fi
         done
         # shellcheck disable=SC2086 # PASS is a list of flags
