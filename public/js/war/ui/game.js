@@ -2519,7 +2519,10 @@
             el('p', { class: 'cw-effect' }, effectText(card, id)), markGuide(card),
             el('p', {}, card.text), card.witness ? witness(card.witness) : null, card.note ? el('p', { class: 'cw-note' }, card.note) : null,
             card.link ? el('p', { class: 'cw-note' }, link(card.link)) : null);
-        box.replaceChildren(head, list, read, foot);
+        // The order sits right under the rows it acts on (at the bottom it
+        // was too far from the picked row: the owner, 2026-12-04); the
+        // card's words follow.
+        box.replaceChildren(head, list, foot, read);
     }
 
     // A card that stands on the map (the reserve, an air or tank army, the
