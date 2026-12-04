@@ -307,7 +307,7 @@ function ordinaryTurn(b, slip = SLIP) {
     // most, the goal's holder and the nearest to the goals before others.
     const wings = (b.wings || []).filter(w => !B.wingBlock(b, w));
     const strikers = wings.filter(w => w.kind === 'strike');
-    const raid = B.raidsOf(def).some(r => r.against !== 'enemy' && B.raidTurns(r).includes(b.turn));
+    const raid = B.raidsOf(def).some(r => r.against !== 'enemy' && B.raidOn(b, r) && B.raidTurns(r).includes(b.turn));
     for (const w of wings.filter(w => w.kind === 'fighter')) if (raid || (B.skyOf(b) && strikers.length)) play(b, 'cover', w.id);
     for (const w of strikers) {
         const best = B.wingTargets(b, w).map(e => ({ e, v: B.wingPreview(b, w, e).dmg * 3 + (at(goals, e) ? 6 : 0) - (goals.length ? near(e, goals) : 0) * .5 + rand() })).sort((x, y) => y.v - x.v)[0];

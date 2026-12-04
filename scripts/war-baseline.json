@@ -137,7 +137,7 @@
   "great-patriotic-war": {
    "scenario": "great-patriotic-war",
    "rules": 16,
-   "edition": 16,
+   "edition": 17,
    "results": {
     "yelnya:0.5:reserve": {
      "battle": "yelnya",
@@ -210,9 +210,9 @@
       "reserve",
       "tankarmy"
      ],
-     "wins": 140,
+     "wins": 161,
      "runs": 200,
-     "turns": 6.3
+     "turns": 6
     },
     "bagration:1.6:tankarmy,reserve": {
      "battle": "bagration",

@@ -175,11 +175,14 @@
         // its fighters (def.sky with def.skyWing: { name, tag, sub, hp }).
         // The fighters lose a plane each turn the player's cover; with
         // none left the sky is open. Without skyWing the sky does not wear.
-        const foeWings = raidsOf(def).map((raid, i) => ({ raid, i })).filter(x => x.raid.against !== 'enemy')
+        // A raid may hang on the campaign's flags like a unit (raid.flag,
+        // raid.noFlag): one that does not come is kept by its index.
+        const raidsOff = raidsOf(def).map((raid, i) => ((raid.flag && !(flags && flags[raid.flag])) || (raid.noFlag && flags && flags[raid.noFlag]) ? i : -1)).filter(i => i >= 0);
+        const foeWings = raidsOf(def).map((raid, i) => ({ raid, i })).filter(x => x.raid.against !== 'enemy' && !raidsOff.includes(x.i))
             .map(({ raid, i }) => ({ id: 'raid' + i, kind: 'strike', name: raid.name || '', tag: raid.tag || raid.name || '', sub: raid.sub || '', raid: i, hp: raidTurns(raid).length, maxHp: raidTurns(raid).length }));
         if (def.sky && def.skyWing) foeWings.push({ id: 'sky', kind: 'fighter', name: def.skyWing.name, tag: def.skyWing.tag || def.skyWing.name, sub: def.skyWing.sub || '', hp: def.skyWing.hp, maxHp: def.skyWing.hp });
         return {
-            def, sides, turn: 1, units, pending, wings, foeWings, cover: false,
+            def, sides, turn: 1, units, pending, wings, foeWings, raidsOff, cover: false,
             // Fog (def.fog: { turns }): on its turns a gun strikes only what stands beside it and nothing flies.
             fog: def.fog ? def.fog.turns : [], result: null, turned, wear: {}, reserve: null,
             feats: {}, fortBlows: 0, captured: 0, order: null,
@@ -200,6 +203,8 @@
     // or on each of its turns.
     const raidsOf = def => [].concat(def.air || []);
     const raidTurns = raid => [].concat(raid.turns || raid.turn);
+    // A raid of the board that comes in this battle (start: raidsOff).
+    const raidOn = (b, raid) => !(b.raidsOff || []).includes(raidsOf(b.def).indexOf(raid));
     const inside = (b, r, c) => r >= 0 && c >= 0 && r < b.def.map.length && c < b.def.map[0].length;
     const alive = b => b.units.filter(u => u.hp > 0);
     const unitAt = (b, r, c) => b.units.find(u => u.hp > 0 && u.r === r && u.c === c) || null;
@@ -1094,7 +1099,7 @@
         return w && w.hp <= 0 ? 0 : b.def.sky || 0;
     }
     // The enemy's raids due at the end of this turn, with the player's units they come for.
-    const raidDue = b => raidsOf(b.def).filter(r => r.against !== 'enemy' && raidTurns(r).includes(b.turn))
+    const raidDue = b => raidsOf(b.def).filter(r => r.against !== 'enemy' && raidOn(b, r) && raidTurns(r).includes(b.turn))
         .map(raid => ({ raid, units: b.raidOff || !raidDmg(b, raid) ? [] : raidUnits(b, raid).filter(u => u.hp > 1) }));
     const wingOf = (b, id) => (b.wings || []).find(w => w.id === id) || null;
     const grounded = b => (b.def.grounded || []).includes(b.turn) || fogged(b);
@@ -1500,7 +1505,7 @@
         // raid against: 'enemy' (the player's own planes) the enemy's.
         // Planes wound, never finish a unit.
         for (const [n, raid] of raidsOf(b.def).entries()) {
-            if (!raidTurns(raid).includes(b.turn)) continue;
+            if (!raidOn(b, raid) || !raidTurns(raid).includes(b.turn)) continue;
             const mine = raid.against === 'enemy';
             // The raid flown (or driven off): its wing has one flight fewer left.
             const wing = mine ? null : (b.foeWings || []).find(w => w.raid === n);
@@ -1635,7 +1640,7 @@
 
     const api = {
         start, tagOf, joins, act, reachable, fogged, rangeNow, skyOf, raidDue, wingOf, wingBlock, wingTargets, wingPreview, grounded, cutOff, wouldCut, cutRule, supplyMap, supplyRoad, supplyShut, postsOf, aimOf, enterCost, targets, preview, hitParts, halts, menace, marching, dangers, reserveSector, behind,
-        terrain, groundOf, tileAt, weatherOf, raidsOf, raidTurns, kindOf, unitAt, byId, defenseOf, fordOpen, onRail, isPlayer, isEnemy, alone, preyOf,
+        terrain, groundOf, tileAt, weatherOf, raidsOf, raidTurns, raidOn, kindOf, unitAt, byId, defenseOf, fordOpen, onRail, isPlayer, isEnemy, alone, preyOf,
         canMove, hugging, stuck, muted, giftsDue, raidUnits, raidDmg, shieldOf, featBlock, featTargets, featMod, featAimed, featPreview, featReach, musterSpot, yields, lost, YIELD_RING, FEATS, ROLES, KINDS,
     };
     if (typeof module === 'object' && module.exports) module.exports = api;

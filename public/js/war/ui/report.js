@@ -157,7 +157,8 @@
         // After every order: send when a battle turn has passed or it is over.
         function track(s) {
             if (!run) return;
-            const over = s.phase !== 'battle';
+            // Over, too, when the season's next battle has opened (a prelude ended).
+            const over = s.phase !== 'battle' || s.battle.def.id !== battle;
             const now = over ? 'over' : String(s.battle.turn);
             if (now === mark) return;
             mark = now;

@@ -1300,7 +1300,7 @@
             ['독일 전차', '곁에 부대를 세워도 막아 세울 수 없다(돌파 특성). 방어 지대에 선 부대로 길 자체를 막는다.'],
             ['티거', '정면에서 잘 뚫리지 않는다. 대전차포(전차에 피해 +3)와 협공으로 잡는다.'],
             ['4턴', '로트미스트로프의 제5근위전차군이 프로호롭카에 온다.'],
-            ['하늘', '독일 급강하 폭격기가 1·2턴 끝에 대전차포를 노린다(피해 2). 전투기가 그 턴을 맡으면 쫓아낸다. 독일 전투기가 있다.'],
+            ['하늘', '독일 급강하 폭격기가 1·2턴 끝에 대전차포를 노린다(피해 2). 쿠반에서 이겼으면 1턴 끝 한 번뿐이다(피해 1). 전투기가 그 턴을 맡으면 쫓아낸다. 독일 전투기가 있다.'],
         ],
         history: '7월 5일 시작된 공세에서 제48기갑군단은 오보얀 길에서 카투코프의 묻힌 전차에 막혔다. 친위 기갑 군단은 동쪽으로 돌아 프로호롭카로 갔고, 7월 12일 로트미스트로프의 제5근위전차군과 부딪혔다. 그날 북쪽에서 오룔을 향한 반격이 시작되었고, 연합군은 이틀 전 시칠리아에 상륙해 있었다. 7월 13일 히틀러는 성채 작전을 멈췄다.',
     };
@@ -2330,7 +2330,7 @@
             '6턴 안에 크림스카야 역에 서면 이긴다. 이기면 하늘을 되찾은 습격기 한 비행대가 쿠르스크에 더 온다. 져도 잃는 것은 없다.',
         ],
         orders: [
-            ['보상', '이기면 쿠르스크 전투에 습격기 비행대가 하나 더 온다.'],
+            ['보상', '이기면 쿠르스크 전투에 습격기 비행대(기체 4)가 하나 더 오고, 독일 급강하 폭격이 1턴 한 번(피해 1)으로 준다.'],
             ['하늘', ['독일 급강하 폭격기가 1–6턴 끝마다 앞선 부대 넷을 친다(피해 3). 전투기가 그 턴을 맡으면 쫓아낸다.', '독일 전투기 아래에서 습격기는 피해 −2에 기체를 2 더 잃는다. 엄호를 띄우거나 적 전투기를 바닥내야 한다.']],
             ['포크리시킨', '그의 연대가 엄호하면 적 전투기가 기체를 둘씩 잃는다. 두 번이면 하늘이 열린다.'],
             ['밤의 마녀들', '야간폭격 연대는 적 전투기와 상관없이 뜬다. 피해는 작지만 매 턴 참호를 두드린다.'],
@@ -2338,13 +2338,16 @@
         history: '4월 29일 제56군이 크림스카야를 쳤고 독일군은 5월 3일 밤 크림스카야를 버렸고 4일 소련군이 들어갔다. 그 위에서는 4월 중순부터 6월 초까지 양쪽 합쳐 이천 대가 넘는 비행기가 폭 30킬로미터 남짓한 하늘에서 싸웠다. 소련 공군은 이 싸움에서 처음으로 독일 공군과 대등하게 맞섰고, 여기서 다듬은 편대 전술을 쿠르스크로 가져갔다. 「푸른 선」 자체는 9월에야 뚫렸다.',
     };
     turns.find(t => t.id === 'kursk').prelude = 'kuban';
+    // What the win carries on, said on the won board (def.gain).
+    battles.kuban.gain = '쿠르스크에 습격기 비행대(기체 4)가 더 오고, 독일 급강하 폭격은 1턴 한 번(피해 1)으로 준다.';
     {
-        // Kursk, the Kuban won: a second attack wing; and Kozhedub, who shot down his first there, with the attack wing he covered.
+        // Kursk, the Kuban won: a second attack wing as large as the Kuban's own, and the dive bombers, worn down there, come once and lighter; and Kozhedub, who shot down his first there, with the attack wing he covered.
         const def = battles.kursk;
         def.wings = def.wings.map(w => (w.id === 'w2s' ? Object.assign({}, w, { ace: { id: 'kozhedub-first', name: '코제두프의 첫 격추', kind: 'escort', plus: 1, who: ['이반 코제두프', 'ivan-kozhedub'],
             text: '이 비행대의 폭격 피해 +1.',
             history: '7월 6일 쿠르스크 남쪽 면, 제240전투비행연대의 신참 코제두프는 마흔 번째 출격에서 Ju 87 한 대를 떨어뜨렸다. 전쟁이 끝날 때 그의 격추는 예순둘이었다.' } }) : w))
-            .concat({ id: 'w4s', tag: '습격기', name: '쿠반에서 온 습격기', sub: '제4항공군에서, Il-2', kind: 'strike', hp: 2, atk: 4, flag: 'kubanWon' });
+            .concat({ id: 'w4s', tag: '습격기', name: '쿠반에서 온 습격기', sub: '제4항공군에서, Il-2', kind: 'strike', hp: 4, atk: 4, flag: 'kubanWon' });
+        def.air = [Object.assign({}, def.air, { noFlag: 'kubanWon' }), Object.assign({}, def.air, { turns: [1], dmg: 1, flag: 'kubanWon' })];
     }
     Object.assign(portraits, { 'yevdokiya-bershanskaya': { side: 'red', cap: 'pilotka', face: 'square', dress: 'leather', photo: { file: 'Евдокия Давыдовна Бершанская.jpg', by: '미상', licence: 'Public domain' } } });
     Object.assign(portraits, { 'karl-pfeffer-wildenbruch': { side: 'axis', cap: 'peaked', glasses: 'round', face: 'square', dress: 'feldgrau', photo: { file: 'Bundesarchiv Bild 101III-Ege-237-06A, Karl Pfeffer-Wildenbruch.jpg', by: '독일 연방기록원 (Ege, Hermann)', licence: 'CC BY-SA 3.0 de' } } });
@@ -2902,7 +2905,7 @@
     texts.tollNote = '{front}: {name}. 보급 {n}.';
 
     const data = {
-        id: 'great-patriotic-war', title: '조국 전선 1941–1945', saveVersion: 1, edition: 16, factions, troops, fronts, frontOrder, startLines, cards, turns, battles, epilogue,
+        id: 'great-patriotic-war', title: '조국 전선 1941–1945', saveVersion: 1, edition: 17, factions, troops, fronts, frontOrder, startLines, cards, turns, battles, epilogue,
         map, ui, portraits, pictures, pictureDir: '/images/great-patriotic-war/', roles, glossary,
         commanders, leads, texts, economy, command, leaders, quality, mobilize, unrest, outcome, spoils, frontMoves, verdict, modifiers, extraThreats, scoring, rehearsal, promo,
     };

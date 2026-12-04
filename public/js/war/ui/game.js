@@ -77,6 +77,14 @@
     // When the ended battle's verdict first showed on its board, so the
     // stamp plays once however often the board is redrawn.
     let verdictAt = null;
+    // A season's prelude just ended (Kuban before Kursk): the engine has
+    // already opened the season's own battle, kept here while the ended
+    // board stays as s.battle for its verdict (act, leaveBattle).
+    let upNext = null;
+    // The log's length when that battle opened: the prelude's last order
+    // is not the new board's to take back.
+    let backFloor = 0;
+    const canBack = () => G.canTakeBack(s) && s.log.length > backFloor;
     const FALL_MS = 1300;
     const LUNGE_MS = 600;
     // The player's own blow stays drawn this long, then the board is drawn
@@ -258,8 +266,10 @@
     }
 
     function act(name, ...args) {
+        const was = s.battle;
         const ok = G.act(s, name, ...args);
         if (ok) save();
+        if (ok && was && was.result && s.phase === 'battle' && s.battle !== was) { upNext = s.battle; s.battle = was; backFloor = s.log.length; }
         if (ok) heard(name, args);
         if (ok && PLAN_ORDERS.includes(name)) brief.read = true;
         return ok;
@@ -332,7 +342,7 @@
         if (skipReplay()) return;
         if (s.phase === 'battle' && !battleEnded && !$('cwBattle').hidden) {
             if (wingArmed) { wingArmed = null; renderBattle(); return; }
-            if (featArmed || selected || inspected || G.canTakeBack(s)) { cancel(); return; }
+            if (featArmed || selected || inspected || canBack()) { cancel(); return; }
         }
         notice('되돌릴 것이 없다 · 게임을 나가려면 위의 「나가기」');
     }
@@ -360,6 +370,8 @@
         s = state;
         reviewSeen = Boolean(seen);
         battleEnded = false;
+        upNext = null;
+        backFloor = 0;
         selected = null;
         inspected = null;
         $('cwSetup').hidden = true;
@@ -1037,7 +1049,7 @@
         if (when.startsWith('turn:')) return b.turn >= Number(when.slice(5));
         if (when.startsWith('feat:')) return Boolean(b.feats && b.feats[when.slice(5)]);
         if (when === 'surrender') return b.captured > 0;
-        if (when === 'air') return B.raidsOf(def).some(raid => B.raidTurns(raid).some(t => b.turn > t)) || (b.wings || []).some(w => w.kind === 'strike' && w.hp < w.maxHp);
+        if (when === 'air') return B.raidsOf(def).some(raid => B.raidOn(b, raid) && B.raidTurns(raid).some(t => b.turn > t)) || (b.wings || []).some(w => w.kind === 'strike' && w.hp < w.maxHp);
         if (when === 'weather') return Boolean(B.weatherOf(b));
         if (when === 'cut') return Boolean(b.pocketed);
         if (when === 'arrive') return Boolean(b.arrived);
@@ -4112,7 +4124,7 @@
                             S.has ? el('button', { type: 'button', 'data-key': 'sound', class: 'cw-toggle', 'aria-pressed': String(S.isOn()), onclick: () => { S.toggle(); renderBattle(); } }, '소리') : null,
                             def.supply ? el('button', { type: 'button', 'data-key': 'supply', class: 'cw-toggle', 'aria-pressed': String(supplyShown), onclick: () => { supplyShown = !supplyShown; renderBattle(); } }, '보급선') : null),
                         el('div', { class: 'cw-act-orders' },
-                        G.canTakeBack(s) ? el('button', { type: 'button', 'data-key': 'undo', title: 'Esc · 우클릭', onclick: takeBackOrder }, `${(ORDER_WORDS[lastOrder()[0]] || '명령').replace('결정적 ', '')} 되돌리기`) : null,
+                        canBack() ? el('button', { type: 'button', 'data-key': 'undo', title: 'Esc · 우클릭', onclick: takeBackOrder }, `${(ORDER_WORDS[lastOrder()[0]] || '명령').replace('결정적 ', '')} 되돌리기`) : null,
                         unit && !unit.acted ? el('button', { type: 'button', 'data-key': 'wait', onclick: () => { if (act('b:wait', unit.id)) afterBattleAct(`${unit.name} 대기`); } }, el('span', { class: 'cw-wide-only' }, '이 부대 '), '대기') : null,
                         ready && !(unit && !unit.acted && ready === 1) ? el('button', { type: 'button', class: 'cw-wide-only', 'data-key': 'next-unit', title: 'N', onclick: nextUnit }, '다음 부대') : null,
                         el('button', { type: 'button', class: 'cw-primary' + (endArmed ? ' is-armed' : ''), 'data-key': 'end', title: 'E', onclick: endTurn },
@@ -4131,7 +4143,7 @@
             gridScroll.turn = turnKey;
             frameReds(b);
             // A wide screen opens the battle on its board (the season's HUD and the battle's head above it scrolled away).
-            if (!PHONE.matches && b.turn === 1 && !G.canTakeBack(s)) window.requestAnimationFrame(() => {
+            if (!PHONE.matches && b.turn === 1 && !canBack()) window.requestAnimationFrame(() => {
                 const at = box.querySelector('.cw-lesson') || box.querySelector('.cw-grid-wrap');
                 if (at && !box.hidden) at.scrollIntoView({ block: 'start', behavior: stillMotion() ? 'auto' : 'smooth' });
             });
@@ -4234,7 +4246,7 @@
     function battleScene(b, box) {
         const def = b.def;
         const key = `${s.turn}:${def.id}`;
-        if (!def.scene || scenesShown.has(key) || battleEnded || G.canTakeBack(s) || b.turn > 1) return false;
+        if (!def.scene || scenesShown.has(key) || battleEnded || canBack() || b.turn > 1) return false;
         box.replaceChildren(el('div', { class: 'cw-scene cw-battle-scene' },
             el('header', { class: 'cw-battle-head' }, el('p', { class: 'games-kicker' }, def.date), el('h2', { id: 'cwBattleTitle' }, def.title)),
             el('div', { class: 'cw-scene-pictures' }, figure(def.scene.picture, 'cw-scene-photo')),
@@ -4504,7 +4516,7 @@
         // The fighters side by side, before the attack wings: apart, two
         // fighter wings read as two different things (the owner, 2026-12-04).
         const wings = (b.wings || []).filter(w => w.kind === 'fighter').concat((b.wings || []).filter(w => w.kind !== 'fighter'));
-        const raids = B.raidsOf(b.def).filter(r => r.against !== 'enemy');
+        const raids = B.raidsOf(b.def).filter(r => r.against !== 'enemy' && B.raidOn(b, r));
         if (!wings.length && !raids.length) return null;
         const press = w => {
             selected = null; inspected = null; endArmed = false;
@@ -5026,7 +5038,7 @@
     // A battle just ended: the war's outcome, or the season it was fought
     // in, settled.
     function battleOver() {
-        if (s.phase === 'battle') return false;
+        if (s.phase === 'battle' && !upNext) return false;
         selected = null;
         inspected = null;
         battleEnded = true;
@@ -5054,6 +5066,8 @@
         const final = s.phase === 'done';
         const said = el('p', {}, el('strong', {}, foughtText({ result: b.result, turns: b.turn, held: b.held })), b.result === 'won' ? null : ` · ${lostWhy(b)}`);
         if (left > 0) return el('div', { class: 'cw-battle-actions cw-battle-close' }, said);
+        // What the win carries into the war (def.gain), under the result.
+        if (b.result === 'won' && b.def.gain) said.append(el('br'), b.def.gain);
         const share = el('button', { type: 'button', 'data-key': 'share', onclick: () => shareBattle(b) }, '결과 공유');
         // A battle played alone ends here: again, another, the whole war.
         if (battleOnly) return el('div', { class: 'cw-battle-actions cw-battle-close' }, said,
@@ -5062,7 +5076,7 @@
             el('a', { class: b.result === 'won' ? 'cw-close-link cw-primary' : 'cw-close-link', href: `/games/${D.id}/` }, '전쟁 전체 하기'),
             share);
         return el('div', { class: 'cw-battle-actions cw-battle-close' }, said,
-            el('button', { type: 'button', class: 'cw-primary', 'data-key': 'leave', onclick: leaveBattle }, final ? '결과 보기 →' : '전선의 움직임 →'),
+            el('button', { type: 'button', class: 'cw-primary', 'data-key': 'leave', onclick: leaveBattle }, upNext ? `${upNext.def.title} →` : final ? '결과 보기 →' : '전선의 움직임 →'),
             share);
     }
 
@@ -5099,6 +5113,15 @@
 
     function leaveBattle() {
         battleEnded = false;
+        // A prelude's verdict read: the season's own battle, already opened.
+        if (upNext) {
+            s.battle = upNext;
+            upNext = null;
+            render();
+            $('cwBattle').scrollIntoView({ block: 'start' });
+            announce(s.battle.def.title);
+            return;
+        }
         if (s.phase === 'done') {
             render();
             $('cwOutcome').scrollIntoView({ block: 'start' });
@@ -5113,7 +5136,7 @@
     // at once; taking back its move takes the halt back with it.
     function autoHalt(u) {
         const b = s.battle;
-        if (s.phase !== 'battle' || !u || u.hp <= 0 || u.acted || !u.moved || B.targets(b, u).length) return false;
+        if (s.phase !== 'battle' || b.result || !u || u.hp <= 0 || u.acted || !u.moved || B.targets(b, u).length) return false;
         if (featLeft(b, u) && !B.featBlock(b, u)) return false;
         return act('b:wait', u.id, 'auto');
     }
@@ -5122,7 +5145,7 @@
     // The state is the log replayed, so the events left on it are old: they
     // show without playing again. The unit whose order it was is picked.
     function takeBackOrder() {
-        let back = G.takeBack(s);
+        let back = canBack() ? G.takeBack(s) : null;
         if (!back) return false;
         // A march's feat and its move went in one press: they come back together.
         if (marchPair(back.state.log, back.order)) back = G.takeBack(back.state) || back;
@@ -5197,7 +5220,7 @@
         if (!act('b:end')) return;
         selected = null;
         inspected = null;
-        if (s.phase !== 'battle') soundAll(fought);
+        if (s.phase !== 'battle' || upNext) soundAll(fought);
         if (battleOver()) return;
         if (s.battle === fought) startReplay(fought, snap);
         if (!replay) soundAll(fought);
