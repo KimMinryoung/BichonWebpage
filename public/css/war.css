@@ -50,9 +50,13 @@
 /* The start comes first, under the headline; what the game is follows. */
 .cw-intro-copy #cwSaveNote { margin: 10px 0 22px; padding-bottom: 18px; border-bottom: 1px solid var(--border); }
 .games-shell .cw-setup-actions button { min-height: 48px; padding-inline: 26px; font-size: 1.05rem; }
+/* The red start lifts under the pointer and sinks when pressed. */
+.games-shell .cw-setup-actions .cw-primary { transition: transform .08s, box-shadow .08s, filter .08s; }
+.games-shell .cw-setup-actions .cw-primary:hover:enabled { transform: translate(-2px, -2px); box-shadow: 6px 6px 0 var(--text-primary); filter: brightness(1.12); }
+.games-shell .cw-setup-actions .cw-primary:active:enabled { transform: translate(3px, 3px); box-shadow: 1px 1px 0 var(--text-primary); }
 /* (The start beside 「이어하기」 is not the red one: raised all the same, so it reads as a button.) */
 .games-shell .cw-setup-actions button:not(.cw-primary) { border: 2px solid var(--text-primary); background: var(--bg-surface); color: var(--text-primary); font-weight: 700; box-shadow: 3px 3px 0 var(--text-primary); transition: transform .08s, box-shadow .08s; }
-.games-shell .cw-setup-actions button:not(.cw-primary):hover { transform: translate(-1px, -1px); box-shadow: 4px 4px 0 var(--text-primary); }
+.games-shell .cw-setup-actions button:not(.cw-primary):hover { transform: translate(-2px, -2px); box-shadow: 5px 5px 0 var(--cw-red); }
 .games-shell .cw-setup-actions button:not(.cw-primary):active { transform: translate(2px, 2px); box-shadow: 1px 1px 0 var(--text-primary); }
 .cw-steps { list-style: none; counter-reset: step; padding: 0; margin: 0 0 18px; display: grid; gap: 14px; }
 .cw-steps li { counter-increment: step; display: grid; grid-template-columns: 30px 1fr; column-gap: 12px; line-height: var(--leading-normal); }

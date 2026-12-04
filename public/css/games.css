@@ -63,8 +63,15 @@
 .mini-puzzle i { width: 16px; height: 16px; background: #faf2da; }
 .mini-puzzle .ink { background: #111c16; }
 .game-card-actions { margin-top: var(--space-4); }
+/* The start on a war's card: the red, raised button of the war's own page
+   (war.css .cw-primary), not the site's green. */
+.games-home .game-card-actions .game-cta { background: #a21e2a; border: 2px solid #a21e2a; color: #fff; font-weight: 700; min-height: 46px; padding-inline: 22px; box-shadow: 4px 4px 0 var(--text-primary); transition: transform .08s, box-shadow .08s; }
+.games-home .game-card-actions .game-cta:hover { background: #a21e2a; border-color: #a21e2a; color: #fff; filter: brightness(1.12); transform: translate(-2px, -2px); box-shadow: 6px 6px 0 var(--text-primary); }
+.games-home .game-card-actions .game-cta:active { transform: translate(3px, 3px); box-shadow: 1px 1px 0 var(--text-primary); }
+.games-home .game-card-actions { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; padding-bottom: 4px; }
+.games-home .game-card-actions [hidden] { display: none; }
 /* 「이어하기」 beside the start: paper and a dark edge, not the grey of a plain .btn. */
-.games-home .game-card-actions .btn:not(.btn-primary) { background: var(--bg-surface); border: 2px solid var(--text-primary); color: var(--text-primary); font-weight: 700; box-shadow: 3px 3px 0 var(--text-primary); }
+.games-home .game-card-actions .btn:not(.btn-primary) { background: var(--bg-surface); border: 2px solid var(--text-primary); color: var(--text-primary); font-weight: 700; min-height: 46px; box-shadow: 3px 3px 0 var(--text-primary); }
 .games-home .game-card-actions .btn:not(.btn-primary):hover { background: var(--bg-surface); box-shadow: 4px 4px 0 #a21e2a; }
 /* A war's card in the list: its poster across the top, the battles to play
    one at a time in a strip of picture tiles under the copy. */
@@ -76,7 +83,7 @@
 .game-battles ul { list-style: none; margin: 0; padding: 0 4px 4px 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(104px, 1fr)); gap: 10px; }
 .game-battles li { min-width: 0; }
 .game-battle { display: grid; grid-template-rows: auto 1fr auto; gap: 4px; height: 100%; padding: 6px; border: 2px solid var(--text-primary); background: var(--bg-surface); color: var(--text-primary); text-decoration: none; box-shadow: 3px 3px 0 var(--text-primary); transition: transform .08s, box-shadow .08s; }
-.game-battle:hover, .game-battle:focus-visible { transform: translate(-1px, -1px); box-shadow: 4px 4px 0 #a21e2a; text-decoration: none; }
+.game-battle:hover, .game-battle:focus-visible { color: var(--text-primary); transform: translate(-2px, -2px); box-shadow: 5px 5px 0 #a21e2a; text-decoration: none; }
 .game-battle:active { transform: translate(2px, 2px); box-shadow: 1px 1px 0 var(--text-primary); }
 .game-battle img { display: block; width: 100%; aspect-ratio: 4 / 3; height: auto; object-fit: cover; }
 .game-battle { min-width: 0; }
