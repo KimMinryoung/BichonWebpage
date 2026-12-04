@@ -29,7 +29,11 @@ for (const D of promoted) {
         assert.ok(onDisk(page.image), `${D.id}/${id}: ${page.image} (scripts/war-og-images.py)`);
         for (const key of Object.keys(promo)) assert.ok(['pitch', 'picture', 'terms', 'events'].includes(key), `${D.id}/${id}: unknown promo key ${key}`);
     }
-    assert.deepEqual(P.battlesOf(D.id).map(b => b.id), Object.keys(D.promo.battles), 'the battles in the promo\'s order');
+    // Every offered battle, in the order they were fought (not the promo's).
+    const offered = P.battlesOf(D.id);
+    assert.deepEqual(offered.map(b => b.id).sort(), Object.keys(D.promo.battles).sort(), 'every battle of the promo, once');
+    const day = b => { const m = /(\d{4})년\s*(\d{1,2})월/.exec(b.date); return Number(m[1]) * 100 + Number(m[2]); };
+    for (let i = 1; i < offered.length; i++) assert.ok(day(offered[i - 1]) <= day(offered[i]), `${D.id}: ${offered[i - 1].id} before ${offered[i].id}`);
 }
 
 assert.equal(P.battlePage('civil-war', 'no-such-battle'), null);
