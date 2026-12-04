@@ -2391,8 +2391,79 @@
         return out.join(' · ');
     }
 
+    // A phone's 「카드」 holds still in one screen as 「결정」 does (the
+    // owner's call, 2026-12-04): the cards as a list of rows (the row is the
+    // button: its name, what it does cut to the row, its cost or state), the
+    // one picked read whole under it in a box that scrolls alone, and what
+    // it can do at the foot: play it, take it back, or the fronts to send it
+    // to; why it cannot be played shows once it is picked (fitDeck sizes it).
+    let cardAt = null;              // phone: the card picked in the list (screen state)
+    let cardTurn = null;            // the season it was picked in
+    function renderCardDeck(offered) {
+        const box = $('cwCards');
+        if (cardTurn !== s.turn || !offered.includes(cardAt)) { cardAt = offered[0] || null; cardTurn = s.turn; }
+        const head = el('h3', { id: 'cwCardsTitle' }, `조언자의 카드 · 지휘력 ${s.plan.command}`);
+        if (!cardAt) return box.replaceChildren(head);
+        const stateOf = id => {
+            const played = s.plan.cards.find(c => c.id === id);
+            if (played) return ['is-played', played.target ? `✓ ${D.fronts[played.target].short}` : '✓ 씀'];
+            const card = D.cards[id];
+            const can = card.target === 'front' ? G.activeFronts(s).some(f => (!card.fronts || card.fronts.includes(f)) && G.canPlay(s, id, f)) : G.canPlay(s, id);
+            return can ? ['', `지휘력 ${card.cost}`] : ['is-off', '못 씀'];
+        };
+        const list = el('div', { class: 'cw-card-rows', role: 'group', 'aria-label': '카드 고르기' }, ...offered.map(id => {
+            const [cls, tag] = stateOf(id);
+            return el('button', {
+                type: 'button', class: 'cw-card-row' + (cls ? ' ' + cls : ''), 'data-key': `card-${id}`, 'aria-pressed': String(id === cardAt),
+                onclick: () => { if (id === cardAt) return; cardAt = id; render(); },
+            }, el('strong', {}, D.cards[id].title), el('span', {}, effectText(D.cards[id], id)), el('em', {}, tag));
+        }));
+        const id = cardAt;
+        const card = D.cards[id];
+        const played = s.plan.cards.find(c => c.id === id);
+        const unplay = () => { if (!act('unplay', id)) notice(`이미 전선에 보낸 ${josa(U.unit, '이', '가')} 있어 되돌릴 수 없습니다. 먼저 ${josa(U.unit, '을', '를')} 빼세요.`); render(); };
+        let foot;
+        if (card.target === 'front') {
+            // The fronts it may go to, the one it is on pressed (pressed again, it comes back).
+            const fronts = G.activeFronts(s).filter(f => !card.fronts || card.fronts.includes(f));
+            foot = el('div', { class: 'cw-card-foot', role: 'group', 'aria-label': `${card.title}${josa(card.title, '을', '를')} 보낼 전선` }, el('span', { class: 'cw-card-foot-label', 'aria-hidden': 'true' }, '보낼 전선'), ...fronts.map(f => {
+                const here = played && played.target === f;
+                const blocked = !played && !G.canPlay(s, id, f);
+                return el('button', {
+                    type: 'button', 'data-key': `send-${id}-${f}`, 'aria-pressed': String(Boolean(here)), 'aria-disabled': blocked ? 'true' : null, class: blocked ? 'is-off' : null,
+                    onclick: () => {
+                        if (here) return unplay();
+                        if (blocked) { notice(s.plan.command < card.cost ? `지휘력 ${card.cost}이 필요하다 (남은 지휘력 ${s.plan.command})` : '이 전선에는 보낼 수 없다'); return; }
+                        if (played) act('unplay', id);
+                        act('play', id, f);
+                        render();
+                    },
+                }, here ? `✓ ${D.fronts[f].short}` : D.fronts[f].short);
+            }));
+        } else if (played) {
+            foot = el('div', { class: 'cw-card-foot' }, el('button', { type: 'button', 'data-key': `unplay-${id}`, onclick: unplay }, '사용함 · 취소'));
+        } else {
+            const idle = card.needs === 'unrest' && !s.unrest;
+            const why = G.canPlay(s, id) ? null
+                : idle ? card.idle || null
+                : s.plan.command < card.cost ? `지휘력 ${card.cost}이 필요하다 (남은 지휘력 ${s.plan.command})`
+                : card.divisions < 0 ? `${U.unit} ${-card.divisions}개가 있어야 한다` : null;
+            foot = el('div', { class: 'cw-card-foot' + (why ? ' is-blocked' : '') },
+                el('button', { type: 'button', class: 'cw-primary', 'data-key': `play-${id}`, disabled: !G.canPlay(s, id), onclick: () => { act('play', id); render(); } }, idle ? `${josa(U.unrest, '이', '가')} 없어 못 씀` : `쓰기 (지휘력 ${card.cost})`),
+                why ? el('p', { class: 'cw-note' }, why) : null);
+        }
+        const read = el('div', { class: 'cw-deck-read cw-card-read' + (played ? ' is-played' : ''), tabindex: '0', role: 'region', 'aria-label': card.title },
+            el('h4', {}, card.title, ' ', el('small', { class: 'cw-advisor' }, person(card.advisor))),
+            el('p', { class: 'cw-effect' }, effectText(card, id)),
+            el('p', {}, card.text), card.witness ? witness(card.witness) : null, card.note ? el('p', { class: 'cw-note' }, card.note) : null,
+            card.link ? el('p', { class: 'cw-note' }, link(card.link)) : null);
+        box.replaceChildren(head, list, read, foot);
+    }
+
     function renderCards() {
         const t = G.turnData(s);
+        $('cwCards').classList.toggle('is-deck', PHONE.matches);
+        if (PHONE.matches) return renderCardDeck(t.cards.filter(id => G.cardOffered(s, id)));
         const items = [el('h3', { id: 'cwCardsTitle' }, `조언자의 카드 · 지휘력 ${s.plan.command}`)];
         const grid = el('div', { class: 'cw-card-grid' });
         for (const id of t.cards) {
@@ -2515,13 +2586,15 @@
         return [deckSteps(), ...head, el('div', { class: 'cw-deck-read', tabindex: '0', role: 'region', 'aria-label': '사연과 조언' }, ...read), options].filter(Boolean);
     }
 
-    // The shown decision fills the room between the pinned crumb bar (the
-    // season's stats in one line under it) and the order bar.
+    // The shown decision (or the cards) fills the room between the pinned
+    // crumb bar (the season's stats in one line under it) and the order bar.
     function fitDeck(again) {
         const boxes = [$('cwIncident'), $('cwChoice')];
         boxes.forEach(b => { b.style.height = ''; });
-        const box = s && s.phase === 'plan' && PHONE.matches && campTab === 'state' && !$('cwCampaign').hidden
-            ? boxes.find(b => !b.hidden && b.classList.contains('is-deck')) : null;
+        $('cwCards').style.height = '';
+        const on = s && s.phase === 'plan' && PHONE.matches && !$('cwCampaign').hidden;
+        const box = on && campTab === 'state' ? boxes.find(b => !b.hidden && b.classList.contains('is-deck'))
+            : on && campTab === 'cards' && $('cwCards').classList.contains('is-deck') ? $('cwCards') : null;
         // The page held still (war.css); a class, not :has(), so it is in force when measured.
         document.documentElement.classList.toggle('cw-deck-lock', Boolean(box));
         if (!box) return;

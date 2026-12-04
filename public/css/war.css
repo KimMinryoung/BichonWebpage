@@ -2353,7 +2353,7 @@
    scrolling in their own box, and the answers at its foot. */
 @media (max-width: 720px) {
     html.cw-deck-lock { overflow: hidden; }
-    .cw-shell.is-playing .cw-choice.is-deck { display: flex; flex-direction: column; min-height: 0; margin: 0; padding: 6px 10px 8px; overflow: hidden; }
+    .cw-shell.is-playing .cw-campaign[data-tab="state"] .cw-choice.is-deck { display: flex; flex-direction: column; min-height: 0; margin: 0; padding: 6px 10px 8px; overflow: hidden; }
     .cw-shell.is-playing .cw-choice.is-deck[hidden] { display: none; }
     .cw-shell.is-playing .cw-choice.is-deck .games-kicker { flex: none; align-self: flex-start; margin: 0; font-size: .74rem; }
     .cw-shell.is-playing .cw-choice.is-deck h3 { flex: none; margin: 4px 0 6px; font-size: 1.1rem; line-height: 1.3; }
@@ -2373,6 +2373,31 @@
     .cw-choice.is-deck .cw-option > strong { font-size: .95rem; }
     .cw-choice.is-deck .cw-option > span:last-child { flex: 1 0 100%; font-size: .78rem; line-height: 1.4; }
     .cw-choice.is-deck .cw-option .cw-chip { font-size: .76rem; }
+    /* 「카드」 the same way: the rows, the picked card's words, what it can do. */
+    .cw-shell.is-playing .cw-campaign[data-tab="cards"] .cw-cards.is-deck { display: flex; flex-direction: column; min-height: 0; margin: 0; padding: 6px 10px 8px; overflow: hidden; }
+    .cw-shell.is-playing .cw-cards.is-deck[hidden] { display: none; }
+    .cw-cards.is-deck h3 { flex: none; margin: 0 0 6px; font-size: .95rem; }
+    .cw-card-rows { flex: none; max-height: 50%; overflow-y: auto; overscroll-behavior: contain; display: grid; gap: 4px; padding: 0 2px 2px 0; }
+    .games-shell .cw-card-row { display: flex; align-items: baseline; gap: 8px; min-width: 0; min-height: 36px; padding: 4px 8px; border: var(--cw-rule-w) solid var(--text-primary); background: var(--bg-canvas); color: var(--text-primary); text-align: left; font-size: .86rem; }
+    .cw-card-row > strong { flex: none; font-weight: 800; }
+    .cw-card-row > span { flex: 1 1 auto; min-width: 0; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; font-size: .76rem; color: var(--text-secondary); }
+    .cw-card-row > em { flex: none; font-style: normal; font-size: .76rem; font-weight: 800; }
+    .games-shell .cw-card-row[aria-pressed="true"] { background: var(--text-primary); color: var(--bg-canvas); }
+    .games-shell .cw-card-row[aria-pressed="true"] > span { color: inherit; opacity: .8; }
+    .games-shell .cw-card-row.is-played { border-color: var(--cw-red); box-shadow: inset 5px 0 0 var(--cw-red); }
+    .games-shell .cw-card-row.is-played > em { color: var(--cw-red); }
+    .games-shell .cw-card-row.is-played[aria-pressed="true"] > em { color: inherit; }
+    .games-shell .cw-card-row.is-off:not([aria-pressed="true"]) { opacity: .6; }
+    .cw-card-read { margin-top: 8px; padding-top: 2px; display: grid; align-content: start; gap: 6px; }
+    .cw-card-read h4 { margin: 0; font-size: 1rem; }
+    .cw-card-read p { margin: 0; font-size: .88rem; line-height: 1.55; }
+    .cw-card-read.is-played { box-shadow: inset 0 4px 0 var(--cw-red); padding-top: 8px; }
+    .cw-card-foot { flex: none; display: flex; flex-wrap: wrap; align-items: center; gap: 6px; padding-top: 8px; }
+    .games-shell .cw-card-foot button { min-height: 38px; padding: 4px 12px; font-size: .88rem; font-weight: 700; }
+    .games-shell .cw-card-foot button[aria-pressed="true"] { background: var(--cw-red); border-color: var(--cw-red); color: var(--cw-paper-ink); }
+    .games-shell .cw-card-foot button.is-off { opacity: .55; }
+    .cw-card-foot .cw-note { flex: 1 1 100%; margin: 0; }
+    .cw-card-foot-label { font-size: .78rem; font-weight: 700; color: var(--text-secondary); }
 }
 
 /* ── A phone's battle screen in single rows (2026-12-02) ──
