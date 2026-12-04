@@ -38,7 +38,9 @@
         note(`이전 판으로 이어 하는 중입니다. ${until.getMonth() + 1}월 ${until.getDate()}일까지 이어 할 수 있고, 새 전쟁은 고쳐진 판으로 시작합니다.`);
         // A new war belongs to the running version.
         document.addEventListener('click', e => {
-            if (!e.target.closest || !e.target.closest('#cwStart')) return;
+            // (Its opening screen's button, and the ending's 「새 게임 시작」 of the versions that had one.)
+            const again = e.target.closest && e.target.closest('#cwOutcome button');
+            if (!e.target.closest || !(e.target.closest('#cwStart') || (again && again.textContent === '새 게임 시작'))) return;
             e.stopImmediatePropagation();
             e.preventDefault();
             try { localStorage.removeItem(gate.key); localStorage.removeItem(gate.key + '-play'); } catch (_) { /* nothing kept */ }

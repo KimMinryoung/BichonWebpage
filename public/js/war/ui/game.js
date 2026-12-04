@@ -5191,12 +5191,13 @@
                 el('p', { class: 'cw-links' }, ...D.epilogue.links.map(link))));
         }
         // A war lost on the way offers its battle or its season again,
-        // right under the verdict; a war that reached its end, a new one.
+        // right under the verdict; a new war is begun from the game's
+        // opening screen, where the ending leads back to.
         const actions = [];
         if (G.canRetryBattle(s)) actions.push(el('button', { type: 'button', class: 'cw-primary', 'data-key': 'retry', onclick: () => retryBattle(s) }, `${s.battle.def.title} 처음부터 다시`));
         const replan = G.canRetrySeason(s);
         if (replan) actions.push(el('button', { type: 'button', class: G.canRetryBattle(s) ? '' : 'cw-primary', 'data-key': 'replan', onclick: () => retrySeason(s) }, `${D.turns[s.turn].date} 다시 계획하기`));
-        actions.push(el('button', { type: 'button', class: G.canRetryBattle(s) || replan ? '' : 'cw-primary', onclick: () => { if (!practice) try { localStorage.removeItem(KEY); } catch (_) { /* ignore */ } startGame(G.start()); report.begin(); save(); } }, '새 게임 시작'));
+        actions.push(el('button', { type: 'button', class: G.canRetryBattle(s) || replan ? '' : 'cw-primary', 'data-key': 'menu', onclick: () => { location.href = `/games/${D.id}/`; } }, '메인 메뉴로'));
         if (replan) items.push(el('p', { class: 'cw-note' }, `그 시기의 계획으로 돌아가 ${U.unit}·카드·선택을 다시 짤 수 있습니다. 전선 카드가 패배를 미리 알려 줍니다.`));
         if (!o.stars) items.push(el('div', { class: 'cw-outcome-actions' }, ...actions));
         items.push(...retrospect());
