@@ -79,6 +79,22 @@
 
     const HORSE = 'c2 -3 6 -3 10 -2l4 -3 2 1-1 3c2 1 3 3 3 5h-2l-1 -2-1 4h-2v-4h-7l-1 4h-2v-4c-2 0-3-1-2-2z';
 
+    // The Stavka's reserve (2026-12-04, the owner's pick): three unit
+    // marks stacked one behind another, the front one an infantry box with
+    // its cross, in a 22×15 box whose top-left is (x, y), w wide.
+    function reserveGlyph(x, y, w) {
+        const g = svg('g', { class: 'cw-reserve', transform: `translate(${x} ${y}) scale(${w / 22})` });
+        g.append(svg('path', { d: 'M9 4.5V1H21V9H17.5M5 8.5V5H17V13H13.5', class: 'cw-reserve-back' }));
+        g.append(svg('rect', { x: 1, y: 9, width: 12, height: 5.5, class: 'cw-reserve-front' }));
+        g.append(svg('path', { d: 'M1 9L13 14.5M13 9L1 14.5', class: 'cw-reserve-x' }));
+        return g;
+    }
+    function reserveIcon() {
+        const node = svg('svg', { viewBox: '0 0 22 15', class: 'cw-mk-reserve', 'aria-hidden': 'true' });
+        node.append(reserveGlyph(0, 0, 22));
+        return node;
+    }
+
     // A cavalry army on the map (the 1st, Mironov's 2nd): a horse and its
     // rider in a budenovka, sabre up, in a 22×15 box whose top-left is
     // (x, y), w wide.
@@ -237,8 +253,9 @@
         cavalry: { draw: p => cavalryGlyph(p.x - 15, p.y - 20.5, 30), icon: cavalryIcon },
         tank: { draw: p => tankGlyph(p.x - 14, p.y - 17, 28), icon: tankIcon },
         plane: { draw: p => planeGlyph(p.x - 13, p.y - 24, 26), icon: planeIcon },
+        reserve: { draw: p => reserveGlyph(p.x - 13, p.y - 20, 26), icon: reserveIcon },
     };
     const markOf = card => (card && (card.glyph || (card.onRail ? 'train' : null))) || null;
 
-    root.WarGlyphs = { CELL, star, trainGlyph, trainIcon, starIcon, cavalryGlyph, cavalryIcon, tankGlyph, tankIcon, planeGlyph, planeIcon, unitPicture, PICS, MAP_MARKS, markOf, LOOKS, CAPS };
+    root.WarGlyphs = { CELL, star, trainGlyph, trainIcon, starIcon, cavalryGlyph, cavalryIcon, tankGlyph, tankIcon, planeGlyph, planeIcon, reserveGlyph, reserveIcon, unitPicture, PICS, MAP_MARKS, markOf, LOOKS, CAPS };
 })(window);

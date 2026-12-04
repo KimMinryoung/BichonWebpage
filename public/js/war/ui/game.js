@@ -650,6 +650,9 @@
                     [U.unit, `${G.free(s)}/${plan.divisions}`, false],
                     ['지휘력', String(plan.command), false],
                     [U.leader, String(plan.commissars - G.commissarsUsed(s)), false, starIcon()],
+                    // The Stavka's reserve, its stacked marks, while it is offered (2026-12-04, the owner).
+                    ...G.turnData(s).cards.filter(cid => markOf(D.cards[cid]) === 'reserve' && G.cardOffered(s, cid))
+                        .map(cid => [D.cards[cid].title, s.plan.cards.some(c => c.id === cid) ? '0' : '1', false, MAP_MARKS.reserve.icon()]),
                     [U.food, supply.have >= supply.need ? String(supply.have - supply.need) : `−${supply.need - supply.have}`, supply.ratio < 1],
                 ].map(cell)),
             el('dl', { class: 'cw-crumb-hud', 'aria-label': '나라의 형편' },
@@ -2204,18 +2207,19 @@
             const name = card.title.replace(/^.*의 /, '');
             const away = played && !here ? D.fronts[played.target].short : null;
             const blocked = !played && !G.canPlay(s, cid, id);
+            const mark = markOf(card);
             return el('button', {
                 type: 'button', class: 'cw-seat ' + (here ? 'is-on' : blocked ? 'is-off' : 'is-open') + (away ? ' is-elsewhere' : ''), 'data-key': `${cid}-${id}`, 'aria-pressed': String(Boolean(here)),
                 'aria-disabled': blocked ? 'true' : null,
                 'data-hint': away ? `${away}에서 이리로` : blocked && s.plan.command < card.cost ? '지휘력이 모자랍니다' : null,
-                'aria-label': `${name}, ${W.strength} +${card.bonus}` + (away ? `, ${away}에서 이리로` : ''),
+                'aria-label': `${name}, ${W.strength} +${card.bonus}` + (away ? `, ${away}에서 이리로` : ''), title: `${card.title}, ${W.strength} +${card.bonus}`,
                 onclick: () => {
                     if (blocked) { if (s.plan.command < card.cost) notice('지휘력이 모자랍니다'); return; }
                     if (played) act('unplay', cid);
                     if (!here) act('play', cid, id);
                     render();
                 },
-            }, seatMark(here ? 'on' : blocked ? 'off' : 'open'), el('span', {}, name), away ? el('small', {}, `${away}에서`) : null);
+            }, seatMark(here ? 'on' : blocked ? 'off' : 'open'), mark ? MAP_MARKS[mark].icon() : null, el('span', mark ? { class: 'visually-hidden' } : {}, name), mark ? el('b', { 'aria-hidden': 'true' }, `+${card.bonus}`) : null, away ? el('small', {}, `${away}에서`) : null);
         });
     }
 

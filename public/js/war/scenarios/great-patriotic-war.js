@@ -150,7 +150,7 @@
     // ── Advisers' cards ──
     const cards = {
         reserve: {
-            title: '스타프카 예비군', short: '예비군', onRail: true, advisor: ['보리스 샤포시니코프', 'boris-shaposhnikov'], cost: 1, target: 'front', bonus: 3,
+            title: '스타프카 예비군', short: '예비군', glyph: 'reserve', onRail: true, advisor: ['보리스 샤포시니코프', 'boris-shaposhnikov'], cost: 1, target: 'front', bonus: 3,
             text: '최고사령부가 손에 쥔 예비군을 열차에 실어 위기의 전선으로 보낸다. 뚫린 자리를 메우고, 반격의 주먹이 된다.',
             note: '스타프카는 전쟁 내내 예비 전선군과 예비군을 따로 쥐고 있다가 결정적인 곳에 풀었다. 1941년 12월 모스크바, 1942년 11월 스탈린그라드, 1943년 7월 쿠르스크의 초원 전선군이 그랬다.',
             link: ['스타프카', T('stavka')],

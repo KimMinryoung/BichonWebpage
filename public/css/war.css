@@ -1137,6 +1137,7 @@
 .cw-crumb-hud { display: none !important; }
 .cw-crumb-status div { display: flex; align-items: baseline; gap: 5px; }
 .cw-crumb-status dt svg { width: 1.05em; height: 1.05em; vertical-align: -.15em; }
+.cw-crumb-status dt svg.cw-mk-reserve { width: 1.4em; height: .95em; vertical-align: -.1em; }
 .cw-crumb-status dt { color: var(--text-secondary); }
 .cw-crumb-status dd { margin: 0; font-weight: 800; font-variant-numeric: tabular-nums; }
 .cw-crumb-status .is-warn dd { color: var(--bg-surface); background: var(--text-primary); padding: 0 4px; }
@@ -1144,8 +1145,8 @@
     .cw-shell .games-crumb.has-status .games-crumb-item:last-child { display: none; }
     /* Too long for the row it takes a second line in the bar's height, never widening the page (a phone then zoomed the whole game out). */
     .cw-crumb-status { font-size: .74rem; line-height: 1.3; }
-    .cw-crumb-status dl { flex-wrap: wrap; gap: 0 8px; }
-    .cw-crumb-status div { gap: 3px; }
+    .cw-crumb-status dl { flex-wrap: wrap; gap: 0 7px; }
+    .cw-crumb-status div { gap: 2px; }
 }
 /* A phone: the gauges are the bar's second row, the HUD box under it goes
    (the season's title and calendar already gave way). */
@@ -1882,6 +1883,13 @@
 [data-theme="dark"] .cw-cavalry .cw-cav-sabre { stroke: #faf2da; }
 .cw-cavalry .cw-pic-cap { fill: var(--cw-red); stroke: #14110d; stroke-width: .6; }
 .cw-mk-cav { width: 20px; height: 14px; }
+.cw-mk-reserve { width: 22px; height: 15px; }
+.cw-reserve :is(.cw-reserve-back, .cw-reserve-front, .cw-reserve-x) { fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linejoin: miter; }
+.cw-reserve .cw-reserve-x { stroke-width: 1.1; }
+.cw-train-on-rail .cw-reserve { color: var(--cw-red); }
+.cw-train-on-rail .cw-reserve-front { fill: #faf2da; }
+.cw-seg .cw-mk-reserve { width: 18px; height: 12px; color: #faf2da; }
+.games-shell .cw-seat .cw-mk-reserve, .games-shell .cw-seat :is(.cw-mk-plane, .cw-mk-tank, .cw-mk-train, .cw-mk-cav) { flex: none; }
 .cw-seg .cw-mk-cav :is(.cw-cav-horse, .cw-cav-head, .cw-pic-cap) { fill: #faf2da; stroke: none; }
 .cw-seg .cw-mk-cav :is(.cw-cav-rider, .cw-cav-sabre) { stroke: #faf2da; }
 .cw-seg .cw-mk-cav .cw-cav-rider-under { stroke: none; }
@@ -2531,3 +2539,10 @@
 .cw-cmd-pips { display: inline-flex; gap: 3px; margin-left: 2px; }
 .cw-cmd-pips i { width: 11px; height: 11px; border: 1.5px solid var(--cw-red); background: var(--cw-red); }
 .cw-cmd-pips i.is-spent { background: transparent; border-color: var(--cw-ink); opacity: .35; }
+.games-shell .cw-seat.is-on .cw-mk-reserve :is(.cw-reserve-back, .cw-reserve-front, .cw-reserve-x) { fill: none; stroke: #fff; }
+/* The narrowest phones (360): the resources row keeps to one line beside 「?」 and 「나가기」. */
+@media (max-width: 374px) {
+    .cw-shell .games-crumb.has-status { gap: 0 6px; }
+    .cw-shell .games-crumb.has-status :is(.cw-exit, .cw-help-open) { margin-left: 0; }
+    .cw-crumb-status dl { gap: 0 6px; }
+}
