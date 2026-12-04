@@ -53,6 +53,7 @@
     const PHONE = window.matchMedia('(max-width: 720px)');
     // A season is read in steps at every width: its scene, its decisions,
     // its operations (a phone splits the cards off them).
+    let peek = false;               // the dev preview's ?at= (peekAt): nothing saved
     let campTab = 'scene';          // plan: 장면 · 결정 · 작전 · 카드
     let tabTurn = null;             // the season the tab was set in (a new one opens on 상황)
     let battleTab = 'field';        // battle: 전장 · 현황 · 지시
@@ -250,7 +251,7 @@
 
     function save() {
         if (battleReport) battleReport.track(s);
-        if (practice) return;
+        if (practice || peek) return;
         const text = G.serialize(s);
         try { localStorage.setItem(KEY, text); } catch (_) { /* play continues unsaved */ }
         report.track(s, text);
@@ -411,6 +412,30 @@
             save();
         };
         if (new URLSearchParams(location.search).get('resume') === '1' && saved && saved.phase !== 'done') $('cwContinue').click();
+        peekAt();
+    }
+
+    // The dev preview only (the server marks #cwPlay data-dev): ?at=<season
+    // id> opens that season's plan, played there by history's road, and
+    // ?tab= its tab, so a link shows a change at once (2026-12-04, the
+    // owner: a bare link opened their own save's battle). Nothing is saved.
+    function peekAt() {
+        const q = new URLSearchParams(location.search), at = q.get('at');
+        if (!$('cwPlay').dataset.dev || !at || !D.turns.some(t => t.id === at)) return;
+        const state = G.start();
+        for (let i = 0; i < 200 && state.phase !== 'done'; i++) {
+            if (state.phase === 'battle') { G.act(state, 'assume'); continue; }
+            if (state.phase === 'review') { G.act(state, 'next'); continue; }
+            const t = G.turnData(state);
+            G.act(state, 'choose', t.choice.history);
+            for (const inc of G.incidentsOf(state)) G.act(state, 'respond', inc.history);
+            if (t.id === at) break;
+            G.rehearsalPlan(state);
+            G.act(state, 'settle');
+        }
+        peek = true;
+        if (q.get('tab')) { campTab = q.get('tab'); tabTurn = state.turn; }
+        startGame(state, true);
     }
 
     // ?battle=<id> opens that battle at once; ?battle alone lists them.

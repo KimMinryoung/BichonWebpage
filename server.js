@@ -49,6 +49,8 @@ Object.assign(app.locals, (({ localDate, localDateShort }) => ({ localDate, loca
 if (env.DEV_MODE) {
     app.disable('view cache');
 }
+// The dev preview only: pages may offer jumps that a live site must not (the war games' ?at=).
+app.locals.devPreview = Boolean(env.DEV_MODE);
 
 // cookieParser + session must run before the backend proxy so logged-in
 // users' bound fingerprints can be stamped onto proxied LeninBot requests.
