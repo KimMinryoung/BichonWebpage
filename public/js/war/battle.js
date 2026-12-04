@@ -64,7 +64,8 @@
    A battle has its decisive moments: a player unit
    may carry a feat, used once a battle (FEATS: strike, assault, muster,
    ride, ferry, order, brace, and those that are one commander's own:
-   drive, again, hug, ambush, regroup, twin, rally, raid, charge, close);
+   drive, again, hug, ambush, regroup, twin, rally, raid, charge, close,
+   rout, trail, parley, and the guns' prep, creep, spoil, direct);
    a skirmisher may still move after it strikes; and an enemy
    unit beaten below half its men, with three player units beside it, lays
    down its arms and joins the player (surrender). */
@@ -376,6 +377,8 @@
         if (u && u.ferrying && t.water) return 1;
         if (t.cost >= 99) return Infinity;
         if (t.ford && !fordOpen(b)) return Infinity;
+        // A trail laid (b.trail, a feat): this turn that side crosses rough ground as open ground.
+        if (b.trail && b.trail.turn === b.turn && u && u.side === b.trail.side) return Math.min(t.cost, 1);
         return t.cost;
     }
 
@@ -579,12 +582,18 @@
     // half its strength with YIELD_RING player units beside it.
     function yields(b, d, hp) {
         if (!isEnemy(b, d) || hp <= 0 || hp * 2 >= d.maxHp) return false;
-        if (giftOf(d, 'fanatic') || giftOf(d, 'stand')) return false;
+        if (giftOf(d, 'fanatic') || giftOf(d, 'stand') || giftOf(d, 'airlift')) return false;
         // Cut off since before this turn (the pocket has held through a
         // turn of the enemy's) and broken, a unit gives up with no ring about it.
         if (cutOff(b, d) && d.cutSince !== null && d.cutSince !== undefined && d.cutSince < b.turn) return true;
-        return alive(b).filter(o => isPlayer(b, o) && dist(o, d) === 1).length >= YIELD_RING;
+        // A summons to surrender (b.parley, a feat): this turn fewer units beside it are enough.
+        const ring = b.parley && b.parley.turn === b.turn ? b.parley.ring : YIELD_RING;
+        return alive(b).filter(o => isPlayer(b, o) && dist(o, d) === 1).length >= ring;
     }
+
+    // A creeping barrage (b.creep, a feat): this turn an enemy unit within
+    // the guns' reach does not answer the blows of the side that follows the fire.
+    const curtained = (b, a, d) => Boolean(b.creep) && b.creep.turn === b.turn && a.side === b.creep.side && dist(d, b.creep) <= b.creep.reach;
 
     // Damage the attack would deal, the counter it would draw, whether its
     // shells wear the target's fortification, and whether the target
@@ -593,7 +602,7 @@
         const parts = hitParts(b, a, d, mod);
         const dmg = Math.min(d.hp, parts.total);
         const surrender = isPlayer(b, a) && yields(b, d, d.hp - dmg);
-        const counters = d.hp > dmg && dist(a, d) === 1 && d.counter && !surrender && !(mod && mod.noCounter);
+        const counters = d.hp > dmg && dist(a, d) === 1 && d.counter && !surrender && !(mod && mod.noCounter) && !curtained(b, a, d);
         const t = terrain(b, d.r, d.c);
         return {
             dmg, surrender, parts,
@@ -627,6 +636,14 @@
                 d.fellBack = b.turn;
                 b.events.push({ type: 'fallback', id: d.id, from: [d.r, d.c], r: step.r, c: step.c, gift: fb.id });
                 d.r = step.r; d.c = step.c;
+            }
+        }
+        // A blow that drives its target off (a feat): standing, it is thrown a tile straight back when that tile is free.
+        if (mod && mod.push && d.hp > 0 && d.side !== a.side && dist(a, d) === 1) {
+            const r = d.r + (d.r - a.r), c = d.c + (d.c - a.c);
+            if (inside(b, r, c) && !unitAt(b, r, c) && Number.isFinite(enterCost(b, d, r, c))) {
+                b.events.push({ type: 'fallback', id: d.id, from: [d.r, d.c], r, c, pushed: true });
+                d.r = r; d.c = c;
             }
         }
         // A barrage falls on the target's neighbours too, at half weight.
@@ -754,6 +771,9 @@
 
     // Whom a rally reaches: the side's thinned units within its reach.
     const rallied = (b, u, f) => alive(b).filter(o => o !== u && o.side === u.side && o.hp < o.maxHp && dist(o, u) <= (f.reach || 2));
+
+    // Whom a spoiling bombardment reaches: the enemy within its reach.
+    const spoiled = (b, u, f) => alive(b).filter(o => isEnemy(b, o) && dist(o, u) <= (f.reach || u.range));
 
     // Feat kinds. blow: the feat is a strike at a target, with these
     // modifiers (plus damage comes from the feat). targets: whom it may
@@ -895,6 +915,69 @@
                 u.acted = true; u.moved = true; u.prev = null;
             },
         },
+        // A preparatory bombardment: every enemy unit within the guns' reach
+        // loses feat.dmg men (never its last) and the fortification under
+        // it is worn; a broken unit may give up. The guns do nothing else.
+        prep: {
+            block: (b, u) => (targets(b, u).length ? null : 'no-target'),
+            use(b, u, f) {
+                for (const o of targets(b, u)) {
+                    const dmg = Math.min(o.hp - 1, f.dmg || 0);
+                    o.hp -= dmg;
+                    if (dmg > 0) b.events.push({ type: 'splash', from: u.id, to: o.id, dmg, prep: true });
+                    if (terrain(b, o.r, o.c).fort && groundOf(b, o.r, o.c) > 0) {
+                        b.wear[key(o.r, o.c)] = (b.wear[key(o.r, o.c)] || 0) + 1;
+                        b.events.push({ type: 'wear', r: o.r, c: o.c });
+                    }
+                    if (yields(b, o, o.hp)) giveUp(b, o);
+                }
+                u.acted = true; u.moved = true; u.prev = null;
+            },
+        },
+        // A creeping barrage: this turn the enemy within feat.reach of the
+        // guns does not answer the side's blows (curtained). The guns do nothing else.
+        creep: {
+            block: (b, u, f) => (alive(b).some(o => isEnemy(b, o) && dist(o, u) <= (f.reach || 2)) ? null : 'no-target'),
+            use(b, u, f) {
+                b.creep = { turn: b.turn, side: u.side, r: u.r, c: u.c, reach: f.reach || 2 };
+                u.acted = true; u.moved = true; u.prev = null;
+            },
+        },
+        // A spoiling bombardment on the enemy's start lines: every enemy
+        // unit within feat.reach loses feat.dmg men (never its last) and
+        // does not move in the enemy turn now coming (enemyTurn, u.pinned).
+        spoil: {
+            block: (b, u, f) => (spoiled(b, u, f).length ? null : 'no-target'),
+            use(b, u, f) {
+                for (const o of spoiled(b, u, f)) {
+                    const dmg = Math.min(o.hp - 1, f.dmg || 0);
+                    o.hp -= dmg; o.pinned = b.turn;
+                    b.events.push({ type: 'splash', from: u.id, to: o.id, dmg, prep: true });
+                }
+                u.acted = true; u.moved = true; u.prev = null;
+            },
+        },
+        // Guns laid over open sights: the blow takes no account of the
+        // target's ground and is not answered.
+        direct: { blow: { noCounter: true, noGround: true }, targets: (b, u) => targets(b, u) },
+        // A blow that throws its target a tile back (strike, mod.push), answered like any blow.
+        rout: { blow: { push: true }, targets: (b, u) => targets(b, u).filter(t => dist(u, t) === 1) },
+        // A trail laid over bad ground: this turn the side's units cross
+        // rough ground as open ground (enterCost). The unit that lays it does nothing else.
+        trail: {
+            use(b, u) {
+                b.trail = { turn: b.turn, side: u.side };
+                u.acted = true; u.moved = true; u.prev = null;
+            },
+        },
+        // A summons to surrender: this turn a broken enemy unit gives up
+        // with feat.ring units beside it (yields). The staff does nothing else.
+        parley: {
+            use(b, u, f) {
+                b.parley = { turn: b.turn, side: u.side, ring: f.ring || 2 };
+                u.acted = true; u.moved = true; u.prev = null;
+            },
+        },
         // The unit stands to: until its side's next turn its defence rises
         // by feat.def and it strikes back when struck in melee (guns too).
         brace: {
@@ -924,7 +1007,7 @@
         const kind = f && FEATS[f.kind];
         if (!kind || !kind.blow) return null;
         const plus = typeof kind.blow.plus === 'function' ? kind.blow.plus(u, f) : f.plus || 0;
-        return { id: f.id, plus, noCounter: Boolean(kind.blow.noCounter), noGround: Boolean(kind.blow.noGround), splash: Boolean(kind.blow.splash), halfDef: Boolean(kind.blow.halfDef) };
+        return Object.assign({ id: f.id, plus, noCounter: Boolean(kind.blow.noCounter), noGround: Boolean(kind.blow.noGround), splash: Boolean(kind.blow.splash), halfDef: Boolean(kind.blow.halfDef) }, kind.blow.push ? { push: true } : {});
     }
 
     // Whether a feat is aimed at a target, and what it would do to one: a
@@ -977,7 +1060,10 @@
             b.events = [];
             b.feats[f.id] = true;
             b.events.push({ type: 'feat', id: u.id, feat: f.id });
+            // (feat.keeps: a fighting unit's word costs it nothing: it moves and strikes as it could before.)
+            const was = f.keeps ? { acted: u.acted, moved: u.moved, prev: u.prev } : null;
             kind.use(b, u, f, t);
+            if (was) Object.assign(u, was);
         }
         updateTurned(b);
         tellSupply(b);
@@ -1020,7 +1106,9 @@
     function wingPreview(b, w, t) {
         const sky = skyOf(b);
         const bare = sky > 0 && !b.cover && !(w.ace && w.ace.kind === 'night');
-        const weight = w.atk - Math.max(0, groundOf(b, t.r, t.c)) + (t.kind === 'tank' ? 1 : 0) - (bare ? sky : 0) + (w.ace && w.ace.kind === 'escort' ? w.ace.plus : 0);
+        // (An ace who brings the wing in low: the target's ground counts one less.)
+        const ground = Math.max(0, groundOf(b, t.r, t.c) - (w.ace && w.ace.kind === 'low' ? 1 : 0));
+        const weight = w.atk - ground + (t.kind === 'tank' ? 1 : 0) - (bare ? sky : 0) + (w.ace && w.ace.kind === 'escort' ? w.ace.plus : 0);
         return { dmg: Math.min(t.hp - 1, Math.max(1, weight)), counter: 0, wears: false, surrender: false, loss: Math.min(w.hp, 1 + (bare ? sky : 0)), bare };
     }
     function sortie(b, id, targetId) {
@@ -1352,8 +1440,21 @@
             if (sector) b.events.push({ type: 'reserve', sector });
         }
         const turn = { sector };
+        // A garrison fed from the air (a gift): while the enemy holds the strip, it gets men back.
+        for (const u of alive(b).filter(o => isEnemy(b, o) && giftOf(o, 'airlift'))) {
+            const holder = unitAt(b, u.gift.at[0], u.gift.at[1]);
+            const heal = holder && isEnemy(b, holder) ? Math.min(u.gift.heal || 1, u.maxHp - u.hp) : 0;
+            if (heal > 0) { u.hp += heal; b.events.push({ type: 'gift', id: u.id, gift: u.gift.id, heal }); }
+        }
         for (const u of alive(b).filter(o => isEnemy(b, o))) {
             if (u.hp <= 0 || b.result) continue;
+            // Pinned by a spoiling bombardment: it strikes what is in reach and does not move.
+            if (u.pinned === b.turn) {
+                if (sprung(b, u)) continue;
+                const t = bestTarget(b, u);
+                if (t) strike(b, u, t);
+                continue;
+            }
             // Before its hour a counterattack only strikes what comes near.
             if (u.wake && b.turn < u.wake) {
                 if (sprung(b, u)) continue;

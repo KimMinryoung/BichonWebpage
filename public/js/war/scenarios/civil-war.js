@@ -952,10 +952,13 @@
             { id: 'rcz', tag: '증원', side: 'red', name: '증원 사단', sub: '서부에서 온', kind: 'inf', at: [0, 2], hp: 10, atk: 4, def: 3, mv: 3, flag: 'curzon' },
             { id: 'rwz', tag: '서부', side: 'red', name: '서부전선 사단', sub: '바르샤바에서 온', kind: 'inf', at: [0, 4], hp: 10, atk: 5, def: 3, mv: 3, flag: 'warsawTaken' },
             { id: 'r15', tag: '15', side: 'red', name: '제15사단', sub: '시바시 도하', kind: 'inf', at: [1, 5], hp: 10, atk: 4, def: 3, mv: 3, lead: true },
-            { id: 'rmk', tag: '마흐노', look: 'tachanka', side: 'red', name: '마흐노 부대', sub: '카레트니크', kind: 'cav', at: [1, 6], hp: 8, atk: 5, def: 2, mv: 5, flag: 'makhno', person: ['세묜 카레트니크', 'semyon-karetnik'], skirmish: true },
+            { id: 'rmk', tag: '마흐노', look: 'tachanka', side: 'red', name: '마흐노 부대', sub: '카레트니크', kind: 'cav', at: [1, 6], hp: 8, atk: 5, def: 2, mv: 5, flag: 'makhno', person: ['세묜 카레트니크', 'semyon-karetnik'], skirmish: true,
+                feat: { id: 'tachanka-wall', name: '기관총 수레를 돌려세운다', kind: 'brace', def: 3, text: '다음 내 차례까지 방어 +3. 맞으면 반드시 되받아친다.', history: '시바시를 건넌 마흐노 부대는 기관총 수레를 줄지어 끌고 왔다. 리톱스키 반도와 유슌 앞에서 달려드는 브란겔 기병을 이 기관총이 받아냈다.' } },
             { id: 'r52', tag: '52', side: 'red', name: '제52사단', sub: '시바시 도하', kind: 'inf', at: [1, 7], hp: 10, atk: 4, def: 3, mv: 3 },
-            { id: 'r1c', tag: '1기병', side: 'red', name: '제1기병군', sub: '부됸니 · 촌가르 쪽', kind: 'cav', at: [0, 12], hp: 12, atk: 6, def: 2, mv: 5, need: 0, person: ['세묜 부됸니', 'semyon-budyonny'] },
-            { id: 'r2c', tag: '2기병', look: 'cossack', side: 'red', name: '제2기병군', sub: '미로노프 · 페레코프 쪽', kind: 'cav', at: [0, 1], hp: 10, atk: 5, def: 2, mv: 5, card: 'mironov', person: ['필리프 미로노프', 'filipp-mironov'], arrive: 7 },
+            { id: 'r1c', tag: '1기병', side: 'red', name: '제1기병군', sub: '부됸니 · 촌가르 쪽', kind: 'cav', at: [0, 12], hp: 12, atk: 6, def: 2, mv: 5, need: 0, person: ['세묜 부됸니', 'semyon-budyonny'],
+                feat: { id: 'konarmia-pursuit', name: '기병군의 추격', kind: 'charge', plus: 4, text: '달려와서 친다. 이번 턴에 출발한 칸에서 멀어진 한 칸마다 피해 +1(최대 +4). 반격은 그대로 받는다. 움직인 뒤에 쓴다.', history: '지협이 뚫리자 제1기병군은 크림 안으로 들어가 항구로 달아나는 브란겔군을 쫓았다. 11월 15일 세바스토폴에 들어갔다.' } },
+            { id: 'r2c', tag: '2기병', look: 'cossack', side: 'red', name: '제2기병군', sub: '미로노프 · 페레코프 쪽', kind: 'cav', at: [0, 1], hp: 10, atk: 5, def: 2, mv: 5, card: 'mironov', person: ['필리프 미로노프', 'filipp-mironov'], arrive: 7,
+                feat: { id: 'into-crimea', name: '크림 안으로', kind: 'regroup', mv: 2, keeps: true, text: '이번 턴 아직 움직이지 않은 다른 붉은 부대의 이동 +2. 제2기병군은 이어서 행동할 수 있다.', history: '11월 11일 제2기병군은 유슌 남쪽에서 바르보비치의 기병을 깨뜨렸고, 쉬지 않고 달려 13일 심페로폴에 들어갔다.' } },
             { id: 'r30', tag: '30', side: 'red', name: '제30사단', sub: '제4군', kind: 'inf', at: [1, 11], hp: 10, atk: 4, def: 3, mv: 3 },
             { id: 'r30b', tag: '30여단', side: 'red', name: '제30사단 여단', sub: '제4군', kind: 'inf', at: [1, 12], hp: 10, atk: 4, def: 3, mv: 3, need: 3 },
             { id: 'rtr', tag: '열차', side: 'red', name: '장갑열차', sub: '트로츠키의 열차', kind: 'art', rail: true, at: [0, 10], hp: 6, atk: 4, def: 2, mv: 2, railMv: 6, range: 2, card: 'train' },
@@ -1195,7 +1198,8 @@
             { id: 'kfl', tag: '소함대', side: 'red', name: '볼가 소함대', sub: '라스콜니코프', kind: 'art', naval: true, at: [4, 3], hp: 8, atk: 4, def: 2, mv: 4, range: 2, person: ['표도르 라스콜니코프', 'fyodor-raskolnikov'],
                 feat: { id: 'night-raid', name: '야간 기습', kind: 'strike', plus: 3, text: '불을 끈 배들이 어둠을 타고 부두 밑까지 들어가 쏜다. 이번 공격 피해 +3, 반격 없음.', history: '8월 30일 밤 라스콜니코프의 수뢰정과 무장 기선이 트로츠키를 태우고 카잔 부두로 들어가 백군 포대와 함정·바지선을 불태우고 빠져나왔다.' } },
             { id: 'ksl', tag: '수병', look: 'sailor', side: 'red', name: '발트함대 수병 분견대', sub: '모스크바에서 온', kind: 'inf', at: [7, 3], hp: 9, atk: 5, def: 2, mv: 3, need: 0 },
-            { id: 'k2a', tag: '2군', side: 'red', name: '제2군 아르스크 집단', sub: '아진', kind: 'inf', at: [1, 11], hp: 10, atk: 5, def: 3, mv: 3, need: 3, person: ['블라디미르 아진', 'vladimir-azin'] },
+            { id: 'k2a', tag: '2군', side: 'red', name: '제2군 아르스크 집단', sub: '아진', kind: 'inf', at: [1, 11], hp: 10, atk: 5, def: 3, mv: 3, need: 3, person: ['블라디미르 아진', 'vladimir-azin'],
+                feat: { id: 'arsk-storm', name: '아르스크 쪽의 강습', kind: 'close', plus: 2, text: '바짝 붙어 친다. 적의 방어를 절반만 셈하고 피해 +2. 반격은 그대로 받는다.', history: '스물두 살의 아진이 이끈 제2군 아르스크 집단은 북동쪽에서 카잔을 쳐 9월 10일 제5군과 함께 시내로 들어갔다. 두 달 뒤 그의 사단은 이젭스크를 강습으로 빼앗았다.' } },
             { id: 'kcp', tag: '당원', look: 'worker', side: 'red', name: '공산당원·사관생도 분견대', sub: '모스크바에서 온', kind: 'inf', at: [7, 1], hp: 8, atk: 4, def: 3, mv: 3, need: 6 },
             { id: 'ktr', tag: '열차', side: 'red', name: '장갑열차', sub: '트로츠키의 열차', kind: 'art', rail: true, at: [5, 1], hp: 6, atk: 4, def: 2, mv: 2, railMv: 6, range: 2, card: 'train', person: ['레프 트로츠키', 'trotsky'],
                 feat: {
@@ -1315,7 +1319,8 @@
                     text: '배에서 연대 하나를 강가에 내려놓는다. 소함대 곁에 상륙 연대가 생긴다(이번 턴은 행동하지 않음).',
                     history: '10월 15일 베케톱카 쪽 반격에서 볼가 소함대가 연대 하나를 강가에 내려놓고 함포로 받쳤다.',
                 } },
-            { id: 'tdm', tag: '두멘코', look: 'cossack', side: 'red', name: '두멘코 기병', sub: '부됸니가 부지휘관', kind: 'cav', at: [2, 7], hp: 8, atk: 5, def: 2, mv: 5, need: 3, person: ['보리스 두멘코', 'boris-dumenko'] },
+            { id: 'tdm', tag: '두멘코', look: 'cossack', side: 'red', name: '두멘코 기병', sub: '부됸니가 부지휘관', kind: 'cav', at: [2, 7], hp: 8, atk: 5, def: 2, mv: 5, need: 3, person: ['보리스 두멘코', 'boris-dumenko'],
+                feat: { id: 'drive-off', name: '초원으로 몰아낸다', kind: 'rout', plus: 2, text: '곁의 적을 쳐서 한 칸 뒤로 밀어낸다(뒤가 막혀 있으면 밀리지 않는다). 이번 공격 피해 +2. 반격은 그대로 받는다.', history: '두멘코는 1918년 여름 돈의 농민 유격대를 묶어 기병 여단을 만들었고, 가을에 그것은 제10군의 기병 사단이 되었다. 부됸니가 그의 부지휘관이었다. 이 기병이 차리친 둘레에서 돈군 기병을 거듭 몰아냈다.' } },
             { id: 'twk', tag: '공장', look: 'worker', side: 'red', name: '대포 공장 노동자 분견대', kind: 'inf', at: [1, 9], hp: 7, atk: 3, def: 3, mv: 3, need: 6 },
             { id: 'wmm', tag: '마몬토프', look: 'cossack', side: 'white', name: '돈 카자크 기병', sub: '마몬토프', kind: 'cav', at: [0, 3], hp: 12, atk: 6, def: 3, mv: 4, role: 'raid', person: ['콘스탄틴 마몬토프', 'konstantin-mamontov'] },
             { id: 'wd1', tag: '돈군', look: 'cossack', side: 'white', name: '돈군 보병', sub: '보로포노보', kind: 'inf', at: [5, 5], hp: 12, atk: 6, def: 3, mv: 3, role: 'push', wake: 3 },
@@ -1415,7 +1420,8 @@
             { id: 'o13g', tag: '13군포', side: 'red', name: '제13군 포병', kind: 'art', at: [1, 7], hp: 7, atk: 5, def: 1, mv: 2, range: 2 },
             { id: 'opv', tag: '에스토니아', side: 'red', name: '에스토니아 소총사단', sub: '17일 투입', kind: 'inf', at: [2, 5], hp: 9, atk: 4, def: 3, mv: 3, need: 3 },
             { id: 'otw', tag: '툴라', look: 'worker', side: 'red', name: '툴라 노동자 연대', sub: '당 주간의 입당자', kind: 'inf', at: [0, 7], hp: 8, atk: 4, def: 3, mv: 3, need: 6 },
-            { id: 'otr', tag: '열차', side: 'red', name: '장갑열차', sub: '트로츠키의 열차', kind: 'art', rail: true, at: [2, 4], hp: 6, atk: 4, def: 2, mv: 2, railMv: 6, range: 2, card: 'train', person: ['레프 트로츠키', 'trotsky'] },
+            { id: 'otr', tag: '열차', side: 'red', name: '장갑열차', sub: '트로츠키의 열차', kind: 'art', rail: true, at: [2, 4], hp: 6, atk: 4, def: 2, mv: 2, railMv: 6, range: 2, card: 'train', person: ['레프 트로츠키', 'trotsky'],
+                feat: { id: 'train-reserve', name: '열차의 예비대', kind: 'rally', heal: 2, reach: 2, text: '열차에서 두 칸 안에 있는 붉은 부대들이 잃은 병력을 2씩 되찾는다. 열차는 이번 턴 다른 행동을 하지 않는다.', history: '트로츠키의 열차는 내전 내내 위태로운 전선으로 달려가 장화와 탄약, 기관총과 당원 분견대를 내려놓았다. 1919년 10월 실제 열차는 유데니치가 다가온 페트로그라드로 갔다.' } },
             { id: 'wo1', tag: '코르닐', look: 'officer', side: 'white', name: '코르닐로프 제3충격연대', sub: '오룔 수비', kind: 'inf', at: [3, 6], hp: 9, atk: 4, def: 3, mv: 3, role: 'field', reach: 2 },
             { id: 'wo2', tag: '코르닐', look: 'officer', side: 'white', name: '코르닐로프 제3충격연대', sub: '오룔 역', kind: 'inf', at: [4, 6], hp: 9, atk: 4, def: 3, mv: 3, role: 'field', reach: 0 },
             // The station is ringed: the third regiment west of it.
@@ -1520,7 +1526,8 @@
                     text: '기관총이 대열이 가까이 올 때까지 기다렸다가 한꺼번에 쏜다. 이번 공격 피해 +3, 반격 없음.',
                     history: '9일 백군 제4·8사단과 시베리아 카자크가 교두보를 되치러 왔다. 제220연대 정치위원 카푸스탼스키는 병사들이 「사자처럼 싸웠다」고 적었다.',
                 } },
-            { id: 'u25', tag: '차파예프', look: 'cossack', side: 'red', name: '제25사단 기병대대', sub: '차파예프', kind: 'cav', at: [3, 0], hp: 8, atk: 5, def: 2, mv: 5, lead: true, person: ['바실리 차파예프', 'vasily-chapayev'] },
+            { id: 'u25', tag: '차파예프', look: 'cossack', side: 'red', name: '제25사단 기병대대', sub: '차파예프', kind: 'cav', at: [3, 0], hp: 8, atk: 5, def: 2, mv: 5, lead: true, person: ['바실리 차파예프', 'vasily-chapayev'],
+                feat: { id: 'chapayev-leads', name: '지휘는 내가 한다', kind: 'drive', cost: 1, keeps: true, text: '행동을 마친 붉은 부대 하나가 병력 1을 잃고 이번 턴에 한 번 더 행동한다. 기병대대는 이어서 행동할 수 있다.', history: '6월 8일 크라스니야르 도하장에서 차파예프는 비행기의 기관총에 머리를 다쳤다. 그는 붕대를 감고 지휘를 놓지 않았고, 이튿날 사단은 우파에 들어갔다.' } },
             { id: 'u25g', tag: '25포병', side: 'red', name: '제25사단 포병', kind: 'art', at: [3, 2], hp: 7, atk: 5, def: 1, mv: 2, range: 2 },
             { id: 'u31', tag: '31', side: 'red', name: '제31사단', sub: '8일 왼쪽으로 옮김', kind: 'inf', at: [2, 1], hp: 10, atk: 4, def: 3, mv: 3, need: 6 },
             { id: 'u24', tag: '24', side: 'red', name: '제24사단', sub: '철교 정면', kind: 'inf', at: [7, 2], hp: 10, atk: 4, def: 3, mv: 3, need: 3 },
@@ -1989,6 +1996,11 @@
                 'feat.barrage': 'great-patriotic-war/feat.barrage-v1.mp3',
                 'feat.raid': 'great-patriotic-war/feat.ride-v1.mp3',
                 'feat.charge': 'great-patriotic-war/feat.ride-v1.mp3',
+                'feat.close': 'great-patriotic-war/feat.assault-v1.mp3',
+                'feat.rout': 'great-patriotic-war/feat.ride-v1.mp3',
+                'feat.drive': 'great-patriotic-war/feat.order-v1.mp3',
+                'feat.twin': 'great-patriotic-war/feat.order-v1.mp3',
+                'feat.regroup': 'great-patriotic-war/feat.ride-v1.mp3',
                 aim: 'great-patriotic-war/aim-v1.mp3',
                 arrive: 'great-patriotic-war/arrive-v1.mp3',
                 air: 'great-patriotic-war/cover-v1.mp3',
@@ -2239,6 +2251,11 @@
         'vitaly-primakov': '붉은 카자크의 지휘관. 적의 후방을 휘젓는다.',
         'semyon-budyonny': '기병군 사령관. 멀리서 달려올수록 세게 친다.',
         'vasily-blyukher': '제51사단장. 두 번 막혀도 세 번째에 넘는다.',
+        'vladimir-azin': '스물두 살의 집단 사령관. 앞장서서 강습한다.',
+        'boris-dumenko': '붉은 기병을 처음 만든 사람. 적 기병을 초원으로 몰아낸다.',
+        'vasily-chapayev': '제25사단장. 다쳐도 지휘를 놓지 않는다.',
+        'semyon-karetnik': '마흐노 부대의 지휘관. 기관총 수레로 기병을 받아낸다.',
+        'filipp-mironov': '돈 카자크 출신의 기병군 사령관. 이기면 쉬지 않고 쫓는다.',
     };
     for (const [battle, lines] of Object.entries(OWN_VOICES)) battles[battle].voices.push(...lines);
 
@@ -2384,7 +2401,8 @@
             I: { name: '일로바이스키', cost: 1, def: 1, cls: 'town' },
         },
         units: [
-            { id: 'r6c', tag: '6기병', side: 'red', name: '제6기병사단', sub: '티모셴코', kind: 'cav', at: [7, 1], hp: 10, atk: 5, def: 2, mv: 5, person: ['세묜 티모셴코', 'timoshenko'] },
+            { id: 'r6c', tag: '6기병', side: 'red', name: '제6기병사단', sub: '티모셴코', kind: 'cav', at: [7, 1], hp: 10, atk: 5, def: 2, mv: 5, person: ['세묜 티모셴코', 'timoshenko'],
+                feat: { id: 'out-of-the-gully', name: '골짜기에서 뛰쳐나온다', kind: 'twin', plus: 3, blows: 2, keeps: true, text: '이번 턴 붉은 부대의 첫 두 공격에 피해 +3. 사단은 이어서 행동할 수 있다.', history: '2월 25일 제6기병사단은 골짜기에 숨어 정찰도 없이 내려오는 돈 기병의 대열을 기다렸다. 포가 먼저 쏘았고 사단이 한꺼번에 돌격했다.' } },
             { id: 'r4c', tag: '4기병', side: 'red', name: '제4기병사단', sub: '고로도비코프', kind: 'cav', at: [9, 4], hp: 10, atk: 5, def: 2, mv: 5, lead: true, person: ['오카 고로도비코프', 'oka-gorodovikov'],
                 feat: { id: 'tachanka', name: '타찬카의 덫', kind: 'ambush', plus: 3,
                     text: '기관총 수레와 기마포가 숨어 기다린다. 적의 차례에 두 칸 안에 들어온 첫 적을 그 적이 치기 전에 먼저 친다(피해 +3). 걸릴 때까지 이어진다.',
@@ -2432,12 +2450,12 @@
     });
     Object.assign(ui.characters, {
         'oka-gorodovikov': '칼미크인 기병 사단장. 숨어서 기다렸다가 가까이서 쏟는다.',
-        timoshenko: '제6기병사단장. 골짜기에 숨었다가 먼저 친다.',
+        timoshenko: '제6기병사단장. 골짜기에 숨었다가 한꺼번에 친다.',
     });
 
 
     const data = {
-        id: 'civil-war', title: '붉은 전선 1918–1920', saveVersion: 1, edition: 10, factions, troops, fronts, frontOrder, startLines, cards, turns, battles, epilogue,
+        id: 'civil-war', title: '붉은 전선 1918–1920', saveVersion: 1, edition: 11, factions, troops, fronts, frontOrder, startLines, cards, turns, battles, epilogue,
         map, ui, portraits, pictures, pictureDir: '/images/civil-war/', roles, glossary,
         commanders, leads, texts, economy, command, leaders, quality, mobilize, unrest, outcome, spoils, frontMoves, verdict, modifiers, extraThreats, scoring, rehearsal, promo,
     };

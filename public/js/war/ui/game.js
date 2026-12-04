@@ -3870,10 +3870,18 @@
             if (note) g.append(badge(x + CELL + 2, y - 17, note, isTarget && armed ? 'is-feat' : 'is-preview'));
             // An order's weight on the enemies a flanking blow can reach; a stand's on the unit itself.
             if (ghost && ghost.kind === 'order' && B.isEnemy(b, u) && b.units.some(o => o.hp > 0 && B.isPlayer(b, o) && beside(u, o))) g.append(badge(x + CELL + 2, y - 17, `협공 +${ghost.plus}`, 'is-feat'));
+            if (ghost && B.isEnemy(b, u) && u.hp > 0) {
+                const far = Math.abs(u.r - unit.r) + Math.abs(u.c - unit.c);
+                const text = ghost.kind === 'prep' ? (B.targets(b, unit).includes(u) ? `−${Math.min(u.hp - 1, ghost.dmg)}` : null)
+                    : ghost.kind === 'spoil' ? (far <= ghost.reach ? `−${Math.min(u.hp - 1, ghost.dmg)} · 발 묶임` : null)
+                    : ghost.kind === 'creep' ? (far <= (ghost.reach || 2) ? '반격 못 함' : null) : null;
+                if (text) g.append(badge(x + CELL + 2, y - 17, text, 'is-feat'));
+            }
             if (ghost && B.isPlayer(b, u)) {
                 const near = b.units.some(o => o.hp > 0 && B.isEnemy(b, o) && beside(u, o));
                 const text = ghost.kind === 'hug' ? (near ? '포격·폭격 면함' : null)
                     : ghost.kind === 'regroup' ? (u.id !== unit.id && !u.moved ? `이동 ${u.mv}→${u.mv + (ghost.mv || 0)}` : null)
+                    : ghost.kind === 'trail' ? (u.id !== unit.id && !u.moved ? '험한 땅 이동 1' : null)
                     : ghost.kind === 'rally' ? (u.id !== unit.id && u.hp < u.maxHp && Math.abs(u.r - unit.r) + Math.abs(u.c - unit.c) <= (ghost.reach || 2) ? `병력 +${Math.min(ghost.heal || 0, u.maxHp - u.hp)}` : null)
                     : u.id !== unit.id ? null
                     : ghost.kind === 'ambush' ? `매복 +${ghost.plus}`
@@ -3883,6 +3891,8 @@
             }
             // A unit lying in wait, and one the enemy's guns and planes spare this turn.
             if (!ghost && !battleEnded && B.isPlayer(b, u) && (u.ambush || B.hugging(b, u))) g.append(badge(x + CELL + 2, y - 17, u.ambush ? '매복 중' : '포격 면함', 'is-feat'));
+            // An enemy unit a spoiling bombardment has pinned for the enemy turn now coming.
+            if (!ghost && !battleEnded && B.isEnemy(b, u) && u.pinned === b.turn) g.append(badge(x + CELL + 2, y - 17, '발 묶임', 'is-feat'));
             // An enemy's gift that will work in the enemy turn now coming: told on its counter beforehand.
             if (!ghost && !battleEnded && giftsNow.has(u.id)) g.append(badge(x + CELL + 2, y - 17, `◆ ${GIFT_SOON[u.gift.kind] || u.gift.name}`, 'is-foe-gift'));
             if (ghost && ghost.kind === 'brace' && u.id === unit.id) g.append(badge(x + CELL + 2, y - 17, `방어 ${B.defenseOf(b, u)}→${B.defenseOf(b, u) + (ghost.def || 0)}`, 'is-feat'));
@@ -4748,6 +4758,13 @@
         raid: f => `이동 +${f.mv} · ${(D.glossary || []).some(g => g.term === '돌파') ? '돌파' : '적 곁에서 멈추지 않음'} · 홀로 선 적에 +${f.flank}`,
         charge: f => `달린 칸마다 피해 +1 (최대 +${f.plus})`,
         close: f => `적 방어 절반 · 피해 +${f.plus}`,
+        prep: f => `사거리 안 모든 적에 피해 ${f.dmg} · 진지 방어 −1`,
+        creep: f => `이번 턴 ${f.reach || 2}칸 안의 적은 반격 못 함`,
+        spoil: f => `${f.reach}칸 안 모든 적에 피해 ${f.dmg} · 이번 적 차례 이동 못 함`,
+        direct: f => `땅 방어 무시 · 피해 +${f.plus} · 반격 없음`,
+        rout: f => `한 칸 밀어냄 · 피해 +${f.plus}`,
+        trail: () => '이번 턴 다른 부대가 늪·숲을 들판처럼',
+        parley: f => `이번 턴 꺾인 적은 곁에 ${f.ring}부대로 항복`,
     };
     const featBrief = f => (FEAT_BRIEF[f.kind] ? FEAT_BRIEF[f.kind](f) : '');
     // A feat still to use, as its button. The first press arms it and the
@@ -4903,15 +4920,15 @@
             if (e.type === 'feat') return `결정적 한 수: ${name(e.id)}의 「${b.units.find(u => u.id === e.id).feat.name}」.`;
             if (e.type === 'driven') return `${josa(name(e.id), '이', '가')} 재행동한다 (병력 ${e.dmg} 희생).`;
             if (e.type === 'rally') return `${name(e.id)}: 흩어진 병사들이 돌아왔다. 병력 +${e.heal}`;
-            if (e.type === 'gift') return `◆ ${name(e.id)}의 「${b.units.find(u => u.id === e.id).gift.name}」${e.to ? `: ${josa(name(e.to), '을', '를')} 먼저 쏜다` : e.from ? ': 돌아서 나타났다' : ': 한 번 더 움직인다'}.`;
-            if (e.type === 'fallback') return `${josa(name(e.id), '이', '가')} 싸우며 한 칸 물러났다.`;
+            if (e.type === 'gift') return `◆ ${name(e.id)}의 「${b.units.find(u => u.id === e.id).gift.name}」${e.heal ? `: 병력 +${e.heal}` : e.to ? `: ${josa(name(e.to), '을', '를')} 먼저 쏜다` : e.from ? ': 돌아서 나타났다' : ': 한 번 더 움직인다'}.`;
+            if (e.type === 'fallback') return e.pushed ? `${josa(name(e.id), '이', '가')} 한 칸 밀려났다.` : `${josa(name(e.id), '이', '가')} 싸우며 한 칸 물러났다.`;
             if (e.type === 'ace') { const w = (b.wings || []).find(x => x.id === e.wing); return `◆ ${w.ace.who[0]}: 「${w.ace.name}」.`; }
             if (e.type === 'ambush') return `매복: ${josa(name(e.id), '이', '가')} 다가온 ${josa(name(e.to), '을', '를')} 먼저 쳤다.`;
             if (e.type === 'surrender') return e.gone ? `${josa(name(e.id), '이', '가')} 총을 내려놓았다. 포로가 뒤로 간다.` : `${josa(name(e.id), '이', '가')} 총을 내려놓고 ${josa(U.player, '으로', '로')} 넘어왔다.`;
             if (e.type === 'cut') return `${josa(name(e.id), '이', '가')} 포위되었다. 보급이 끊겼다.`;
             if (e.type === 'relieved') return `${name(e.id)}의 보급선이 다시 이어졌다.`;
             if (e.type === 'starve') return `${name(e.id)}: 포위 속에서 병력 ${e.dmg}을 잃었다.`;
-            if (e.type === 'splash') return `${name(e.to)}: 곁에 떨어진 포탄에 피해 ${e.dmg}`;
+            if (e.type === 'splash') return e.prep ? `${name(e.to)}: 포격에 피해 ${e.dmg}` : `${name(e.to)}: 곁에 떨어진 포탄에 피해 ${e.dmg}`;
             if (e.type === 'arrive') return `${josa(name(e.id), '이', '가')} 전장에 도착했다.`;
             if (e.type === 'cover') return `${josa(e.by, '이', '가')} 하늘을 맡았다. 이번 턴 끝의 공습을 쫓아내고 습격기를 엄호한다.`;
             if (e.type === 'dogfight') return e.left > 0 ? `${foeName()} ${e.foe}: 기체 1을 잃었다.` : `${foeName()} ${josa(e.foe, '이', '가')} 하늘에서 사라졌다. 습격기가 엄호 없이도 온전히 친다.`;

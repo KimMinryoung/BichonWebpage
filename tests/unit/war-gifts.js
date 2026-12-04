@@ -225,10 +225,46 @@ for (const kind of ['stand', 'fanatic']) {
     assert.ok(!l.flags.kubanWon && !l.battle.wings.some(w => w.id === 'w4s'));
 }
 
+// airlift: while the enemy holds the strip the garrison gets a man back each enemy turn, and it does not give up; the strip lost, no more.
+{
+    const lift = { id: 'lift', name: 'lift', kind: 'airlift', at: [3, 7], heal: 1, who: ['x', 'x'] };
+    const b = B.start({
+        id: 'test', sides: { player: 'red', enemy: 'grey' }, map: ['........', '........', '........', '........'],
+        terrain: { '.': { name: '들', cost: 1, def: 0, cls: 'steppe' } }, goals: [], lines: {}, sectors: {}, turnLimit: 6,
+        units: [
+            { id: 'a', side: 'red', name: 'a', kind: 'inf', at: [0, 0], hp: 10, atk: 6, def: 2, mv: 3 },
+            { id: 'hq', side: 'grey', name: 'hq', kind: 'inf', at: [3, 6], hp: 10, atk: 4, def: 2, mv: 2, role: 'field', reach: 0, gift: lift },
+            { id: 'strip', side: 'grey', name: 'strip', kind: 'inf', at: [3, 7], hp: 10, atk: 4, def: 2, mv: 2, role: 'field', reach: 0 },
+        ],
+    }, {}, null);
+    const hq = B.byId(b, 'hq');
+    hq.hp = 4;
+    assert.ok(!B.yields(b, hq, 2), 'it does not give up');
+    B.act(b, 'end');
+    assert.equal(hq.hp, 5);
+    assert.ok(b.events.some(e => e.type === 'gift' && e.heal === 1));
+    B.byId(b, 'strip').hp = 0;
+    B.act(b, 'end');
+    assert.equal(hq.hp, 5, 'the strip lost, nothing lands');
+}
+
+// low: a wing brought in low counts the target's ground one less.
+{
+    const mk = ace => B.start({
+        id: 'test', sides: { player: 'red', enemy: 'grey' }, map: ['.C......', '........'],
+        terrain: { '.': { name: '들', cost: 1, def: 0, cls: 'steppe' }, C: { name: '시가', cost: 2, def: 3, cls: 'town' } }, goals: [], lines: {}, sectors: {}, turnLimit: 6,
+        units: [{ id: 'a', side: 'red', name: 'a', kind: 'inf', at: [1, 7], hp: 10, atk: 6, def: 2, mv: 3 }, { id: 'x', side: 'grey', name: 'x', kind: 'inf', at: [0, 1], hp: 20, atk: 4, def: 2, mv: 2 }],
+        wings: [{ id: 's', name: 's', kind: 'strike', hp: 4, atk: 5, ace }],
+    }, {}, null);
+    const dmg = bb => B.wingPreview(bb, bb.wings[0], B.byId(bb, 'x')).dmg;
+    assert.equal(dmg(mk(null)), 2);
+    assert.equal(dmg(mk({ id: 'p', kind: 'low', who: ['p', 'p'] })), 3);
+}
+
 // 「조국 전선」: every gift and ace is of a kind the engine knows and names a man with a face.
 {
     const D = require('../../public/js/war/scenarios/great-patriotic-war.js');
-    const KINDS = ['fanatic', 'stand', 'fortress', 'mutual', 'fallback', 'twice', 'snipe'], WINGS = ['hunter', 'nine', 'escort', 'again', 'stairs', 'night', 'tally'];
+    const KINDS = ['fanatic', 'stand', 'fortress', 'mutual', 'fallback', 'twice', 'snipe', 'airlift'], WINGS = ['hunter', 'nine', 'escort', 'again', 'stairs', 'night', 'tally', 'low'];
     let gifts = 0, aces = 0;
     for (const [id, def] of Object.entries(D.battles)) {
         const b = B.start(def, { twoBlows: true }, null);

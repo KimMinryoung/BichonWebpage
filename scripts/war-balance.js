@@ -315,9 +315,16 @@ function ordinaryTurn(b, slip = SLIP) {
     }
     // The staffs whose word weighs on the turn's blows go first; the one
     // that drives a unit on (drive) waits for the others to have acted.
-    const FIRST = ['order', 'twin', 'regroup', 'hug', 'rally'];
+    const FIRST = ['order', 'twin', 'regroup', 'hug', 'rally', 'prep', 'creep', 'spoil', 'parley'];
     const order = reds(b).map(u => ({ id: u.id, k: (u.feat && FIRST.includes(u.feat.kind) && !B.featBlock(b, u) ? 0 : u.feat && u.feat.kind === 'drive' && !b.feats[u.feat.id] ? 3 : u.range > 1 ? 1 : 2) + rand() * .5 })).sort((x, y) => x.k - y.k).map(x => x.id);
     const beside = o => foes(b).some(e => Math.abs(e.r - o.r) + Math.abs(e.c - o.c) === 1);
+    // A trail over bad ground, before anyone moves (it costs its unit nothing, so the unit keeps its place in the
+    // order): laid when it brings two more units beside an enemy this turn than could come there without it.
+    for (const u of reds(b).filter(o => b.turn > 1 && o.feat && o.feat.kind === 'trail' && !B.featBlock(b, o))) {
+        const x = clone(b);
+        const touch = y => reds(y).filter(o => !o.moved && B.reachable(y, o).some(t => foes(y).some(e => Math.abs(e.r - t.r) + Math.abs(e.c - t.c) === 1))).length;
+        if (play(x, 'feat', u.id) && touch(x) >= touch(b) + 2) play(b, 'feat', u.id);
+    }
     const turnOf = id => {
         if (b.result) return;
         let u = B.byId(b, id);
@@ -329,10 +336,20 @@ function ordinaryTurn(b, slip = SLIP) {
         // bombs are due on them, a regrouping while most have yet to move,
         // a rally of three men or more, a unit driven on that can strike again.
         const others = reds(b).filter(o => o.id !== id);
-        if (usable === 'twin' && others.filter(o => !o.acted && B.targets(b, o).length).length >= 2) { play(b, 'feat', id); return; }
+        // (A feat that keeps the unit's turn (feat.keeps) is used and the unit plays on.)
+        const keeps = Boolean(u.feat && u.feat.keeps);
+        if (usable === 'twin' && others.filter(o => !o.acted && B.targets(b, o).length).length >= 2) { play(b, 'feat', id); if (!keeps) return; u = B.byId(b, id); }
         if (usable === 'hug' && others.filter(beside).length >= 2 && (B.raidDue(b).some(x => x.units.some(beside)) || them.some(e => e.range > 1 && B.targets(b, e).some(beside)))) { play(b, 'feat', id); return; }
-        if (usable === 'regroup' && goals.length && others.filter(o => !o.moved).length >= 3 && !others.some(o => B.targets(b, o).length)) { play(b, 'feat', id); return; }
+        if (usable === 'regroup' && goals.length && others.filter(o => !o.moved).length >= 3 && !others.some(o => B.targets(b, o).length)) { play(b, 'feat', id); if (!keeps) return; u = B.byId(b, id); }
         if (usable === 'rally' && others.reduce((n, o) => n + (Math.abs(o.r - u.r) + Math.abs(o.c - u.c) <= (u.feat.reach || 2) ? Math.min(u.feat.heal, o.maxHp - o.hp) : 0), 0) >= 3) { play(b, 'feat', id); return; }
+        // The guns' kinds and the rest of the turn's words: a bombardment on two units or more, a curtain
+        // before two units that can strike under it, a spoiling fire on two that would march, a trail when
+        // it widens the side's reach, a summons when two worn enemy units have a unit beside them.
+        const far = (o, e) => Math.abs(e.r - o.r) + Math.abs(e.c - o.c);
+        if (usable === 'prep' && B.targets(b, u).length >= 2) { play(b, 'feat', id); return; }
+        if (usable === 'creep' && others.filter(o => !o.acted && B.targets(b, o).some(e => far(u, e) <= (u.feat.reach || 2) && far(o, e) === 1)).length >= 2) { play(b, 'feat', id); return; }
+        if (usable === 'spoil' && them.filter(e => far(u, e) <= u.feat.reach).length >= 2) { play(b, 'feat', id); return; }
+        if (usable === 'parley' && them.filter(e => e.hp * 3 < e.maxHp * 2 && reds(b).some(o => far(o, e) === 1)).length >= 2) { play(b, 'feat', id); return; }
         if (usable === 'drive') {
             const best = B.featTargets(b, u).map(o => {
                 const was = o.acted;
@@ -341,7 +358,7 @@ function ordinaryTurn(b, slip = SLIP) {
                 o.acted = was;
                 return { o, dmg };
             }).sort((x, y) => y.dmg - x.dmg)[0];
-            if (best && best.dmg >= 4) { play(b, 'feat', id, best.o.id); turnOf(best.o.id); return; }
+            if (best && best.dmg >= 4) { play(b, 'feat', id, best.o.id); turnOf(best.o.id); if (!keeps) return; u = B.byId(b, id); if (!u || b.result) return; }
         }
         // A feat used before moving (a ride, a ferry) when it brings the goal within reach.
         if (u.feat && !B.featBlock(b, u) && B.FEATS[u.feat.kind].beforeMove && goals.length) {
