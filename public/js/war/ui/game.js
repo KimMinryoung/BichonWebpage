@@ -4017,7 +4017,9 @@
         const whiteMoved = b.events.some(e => e.type === 'attack' ? B.isEnemy(b, b.units.find(u => u.id === e.from)) : e.type === 'air' ? !e.wing : !['fall', 'turned', 'wear', 'feat', 'surrender', 'raised', 'cut', 'relieved', 'splash', 'cover', 'dogfight', 'driven', 'rally'].includes(e.type));
         const reds = b.units.filter(u => B.isPlayer(b, u) && u.hp > 0);
         const ready = reds.filter(u => hasWork(b, u)).length;
-        const airReady = battleEnded ? 0 : (b.wings || []).filter(w => !B.wingBlock(b, w)).length;
+        // (A fighter wing in a turn already covered is not work left: 「항공 1
+        // 남음」 on the end button sent the owner's second fighter up, 2026-12-04.)
+        const airReady = battleEnded ? 0 : (b.wings || []).filter(w => !B.wingBlock(b, w) && !(w.kind === 'fighter' && b.cover)).length;
         // The units that could shut the enemy's supply this turn and have not moved.
         const closers = battleEnded || !(def.supply && def.supply.enemy) ? [] : reds.filter(u => !u.moved && !u.acted && B.canMove(b, u) && B.reachable(b, u).some(m => B.wouldCut(b, u, m.r, m.c).length));
         // What winning takes, and what stands in the way now: a checklist of
@@ -4484,11 +4486,16 @@
         const why = B.wingBlock(b, w);
         return why === 'spent' ? '기체가 다했다' : why === 'grounded' ? `${b.def.groundedName || '안개'}로 뜨지 못한다` : why === 'flown' ? (w.kind === 'fighter' ? '이번 턴의 하늘을 맡고 있다' : '이번 턴에 출격했다') : why === 'no-target' ? '칠 적이 없다' : why ? '뜰 수 없다' : '뜰 수 있다';
     }
+    // An attack wing that would fly now under the enemy's fighters (battle.js
+    // wingPreview's `bare`: weaker, and more planes lost).
+    const wingBare = (b, w) => w.kind === 'strike' && !B.wingBlock(b, w) && B.skyOf(b) > 0 && !b.cover && !(w.ace && w.ace.kind === 'night');
     // The sky over the board, in one strip: the player's wings (pressed to
     // fly: a fighter goes up at once, an attack wing picks its target on
     // the board), the enemy's fighters, fog, and the enemy's raids by turn.
     function skyBar(b) {
-        const wings = b.wings || [];
+        // The fighters side by side, before the attack wings: apart, two
+        // fighter wings read as two different things (the owner, 2026-12-04).
+        const wings = (b.wings || []).filter(w => w.kind === 'fighter').concat((b.wings || []).filter(w => w.kind !== 'fighter'));
         const raids = B.raidsOf(b.def).filter(r => r.against !== 'enemy');
         if (!wings.length && !raids.length) return null;
         const press = w => {
@@ -4521,6 +4528,12 @@
             el('span', { class: 'cw-sky-pips', 'aria-hidden': 'true' }, ...Array.from({ length: w.maxHp }, (_, i) => el('i', { class: i < w.hp ? 'is-on' : null }))),
             el('b', { class: 'cw-sky-n', 'aria-hidden': 'true' }, (w.ace ? '◆' : '') + w.hp),
             w.flown ? el('small', {}, w.kind === 'fighter' ? '엄호 중' : '출격함') : null,
+            // What pressing it now would waste (the owner's lost Kuban games,
+            // 2026-12-04: both fighters up in one turn, an attack wing before
+            // its cover): a second cover in a covered turn, a flight under
+            // the enemy's fighters. A phone keeps these two tags.
+            !B.wingBlock(b, w) && w.kind === 'fighter' && b.cover ? el('small', { class: 'cw-sky-warn' }, '엄호됨') : null,
+            wingBare(b, w) ? el('small', { class: 'cw-sky-warn is-bare' }, '엄호 없음') : null,
             B.wingBlock(b, w) === 'grounded' ? el('span', { class: 'cw-sky-off', 'aria-hidden': 'true' }, '⊘') : null)),
             wings.length && B.grounded(b) ? el('span', { class: 'cw-sky-fog', title: `${b.def.groundedName || '안개'}: 이번 턴에는 아무도 뜨지 못한다` }, el('span', { 'aria-hidden': 'true' }, '☁☁☁'), b.def.groundedName || '안개') : null,
             // The enemy's planes on the right, drawn as the player's are: its
@@ -4551,9 +4564,10 @@
             el('p', { class: 'cw-info-hp' }, el('strong', {}, `기체 ${w.hp}/${w.maxHp}`), el('span', { class: 'cw-info-bar is-red', style: `--hp:${(100 * w.hp / w.maxHp).toFixed(0)}%`, 'aria-hidden': 'true' })),
             w.ace ? giftInfo(w.ace, b.gifts && b.gifts[w.ace.id] && w.ace.kind !== 'escort' ? '(이미 썼다)' : null, true) : null,
             // (A phone's card says each in a few words, so it takes two or three short rows: war.css.)
-            strike && B.skyOf(b) && !b.cover && !why ? el('p', { class: 'cw-note cw-note-cut' }, el('span', { class: 'cw-wide-only' }, `엄호 없음: ${foeName()} 전투기 아래에서 피해 −${b.def.sky}, 기체 ${b.def.sky} 더 잃음.`), el('span', { class: 'cw-narrow-only' }, `엄호 없음: 피해 −${b.def.sky} · 기체 −${b.def.sky} 더`)) : null,
-            strike && B.skyOf(b) && !b.cover && !why && escort ? el('div', { class: 'cw-coach-actions' }, el('button', { type: 'button', class: 'cw-primary', 'data-key': 'escort', onclick: () => { if (act('b:cover', escort.id)) afterBattleAct(`${escort.name}: 엄호에 나섰다`); } }, el('span', { class: 'cw-wide-only' }, '전투기를 먼저 띄운다 (엄호)'), el('span', { class: 'cw-narrow-only' }, '전투기 먼저 (엄호)'))) : null,
+            wingBare(b, w) ? el('p', { class: 'cw-note cw-note-cut' }, el('span', { class: 'cw-wide-only' }, `엄호 없음: ${foeName()} 전투기 아래에서 피해 −${b.def.sky}, 기체 ${b.def.sky} 더 잃음.`), el('span', { class: 'cw-narrow-only' }, `엄호 없음: 피해 −${b.def.sky} · 기체 −${b.def.sky} 더`)) : null,
+            wingBare(b, w) && escort ? el('div', { class: 'cw-coach-actions' }, el('button', { type: 'button', class: 'cw-primary', 'data-key': 'escort', onclick: () => { if (act('b:cover', escort.id)) afterBattleAct(`${escort.name}: 엄호에 나섰다`); } }, el('span', { class: 'cw-wide-only' }, '전투기를 먼저 띄운다 (엄호)'), el('span', { class: 'cw-narrow-only' }, '전투기 먼저 (엄호)'))) : null,
             why ? el('p', { class: 'cw-note' }, josa(wingState(b, w), '', '') + '.') : strike ? el('p', { class: 'cw-note' }, el('span', { class: 'cw-wide-only' }, '판에서 칠 적을 고른다. 숫자는 이 출격의 피해다.'), el('span', { class: 'cw-narrow-only' }, '판에서 칠 적을 고른다')) : null,
+            !strike && !why && b.cover ? el('p', { class: 'cw-note cw-note-cut' }, el('span', { class: 'cw-wide-only' }, '이번 턴의 하늘은 이미 맡았다. 더 띄워도 공습을 더 막지 못하고 기체만 든다.'), el('span', { class: 'cw-narrow-only' }, '이미 엄호됨: 더 띄우면 기체만 든다')) : null,
             !strike && !why ? el('div', { class: 'cw-coach-actions' }, el('button', { type: 'button', class: 'cw-primary', 'data-key': 'cover', onclick: () => { const id = w.id; wingArmed = null; if (act('b:cover', id)) afterBattleAct(`${w.name}: 이번 턴의 하늘을 맡았다`); } }, el('span', { class: 'cw-wide-only' }, '이번 턴의 하늘을 맡는다'), el('span', { class: 'cw-narrow-only' }, '출격 (엄호)'))) : null,
             // What the wing does and the ace's story, folded: the card keeps its numbers and its buttons.
             el('details', { class: 'cw-info-fold' }, el('summary', {}, '설명'),

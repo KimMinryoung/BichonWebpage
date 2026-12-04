@@ -2291,7 +2291,7 @@
             '.': { name: '평야', cost: 1, def: 0, cls: 'steppe' }, m: { name: '갈대 늪', cost: 2, def: 0, cls: 'marsh' }, h: { name: '언덕', cost: 1, def: 1, cls: 'hill' },
             t: { name: '「푸른 선」', cost: 2, def: 2, fort: 'belt', cls: 'trench' }, K: { name: '크림스카야', cost: 1, def: 1, cls: 'town' },
         },
-        goals: [{ at: [1, 1], name: '크림스카야 역' }], towns: [['크림스카야', 1, 1]], places: [['← 노보로시스크', 6, 0.6], ['크라스노다르 →', 3, 8.4]], areas: [],
+        goals: [{ at: [1, 1], name: '크림스카야 역' }], towns: [['크림스카야', 1, 1]], places: [], areas: [],
         turnLimit: 6, lines: {}, sectors: {}, supply: { player: [[2, 8], [3, 8], [4, 8]], enemy: [[1, 0], [2, 0], [3, 0]] },
         sky: 2, skyWing: { name: '제52전투비행단', tag: '전투기', sub: 'Bf 109', hp: 4 },
         air: { turns: [1, 2, 3, 4, 5, 6], units: ['q55', 'q383', 'q61', 'qtk'], dmg: 3, name: '급강하 폭격기', tag: '폭격기', sub: '제1항공군단, Ju 87' },

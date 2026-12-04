@@ -1651,7 +1651,7 @@
 /* The battle: its one-line orders and the turn's end armed by a first press. */
 .cw-battle-brief summary span { font-weight: 400; color: var(--text-secondary); }
 /* The sky: one strip over the board, the wings as buttons, the enemy's planes as chips. */
-.cw-sky { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; margin-bottom: 6px; padding: 5px 8px; border: 1px solid var(--cw-steel-rim, var(--border-color)); background: color-mix(in srgb, #8fb3d6 22%, var(--bg-surface)); font-size: .78rem; white-space: nowrap; }
+.cw-sky { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; margin-bottom: 6px; padding: 5px 8px; border: 1px solid var(--cw-steel-rim, var(--border-color)); background: color-mix(in srgb, #4fb4f5 40%, var(--bg-surface)); font-size: .78rem; white-space: nowrap; }
 .cw-sky-label { flex: 0 0 auto; font-size: .76rem; letter-spacing: .06em; }
 .games-shell .cw-sky-wing { flex: 0 0 auto; display: inline-flex; gap: 5px; align-items: center; min-height: 30px; padding: 3px 9px; font-size: .78rem; font-weight: 700; }
 /* A wing that can fly now reads as a thing to press: filled, raised, lifting under the pointer; its plane rocks (the cue on a phone, where nothing hovers). */
@@ -1665,6 +1665,7 @@
 .games-shell .cw-sky-wing.is-done { border-style: dashed; color: var(--text-secondary); }
 .games-shell .cw-sky-wing.is-done { cursor: default; }
 .cw-sky-wing small { font-weight: 400; color: var(--text-secondary); }
+.cw-sky-wing small.cw-sky-warn.is-bare { color: inherit; font-weight: 800; text-decoration: underline; }
 .cw-sky-pips { display: inline-flex; gap: 2px; }
 .cw-sky-pips i { width: 6px; height: 10px; border: 1px solid currentColor; }
 .cw-sky-pips i.is-on { background: currentColor; }
@@ -1691,7 +1692,7 @@
 .cw-raid-mark.is-off { opacity: .45; }
 .cw-raid-off { fill: none; stroke: var(--cw-red); stroke-width: 3; stroke-linecap: round; pointer-events: none; }
 /* The fighters covering the turn: the strip brightens, their button stands filled, the enemy's fighters are barred, and a pair of planes patrols over the board. */
-.cw-sky.is-covered { background: color-mix(in srgb, #5d9ad6 45%, var(--bg-surface)); border-color: var(--cw-red); box-shadow: inset 0 -3px 0 var(--cw-red); }
+.cw-sky.is-covered { background: color-mix(in srgb, #2f9cf0 58%, var(--bg-surface)); border-color: var(--cw-red); box-shadow: inset 0 -3px 0 var(--cw-red); }
 .games-shell .cw-sky-wing.is-up { border: 2px solid var(--cw-red); border-style: solid; color: var(--cw-red); background: var(--bg-surface); font-weight: 800; }
 .cw-sky-foe.is-held { background: linear-gradient(to top right, transparent calc(50% - 1.5px), var(--cw-red) calc(50% - 1.5px), var(--cw-red) calc(50% + 1.5px), transparent calc(50% + 1.5px)), var(--cw-foe-paper); opacity: .75; }
 /* Fog: mist drifting over the board, the strip greyed under cloud, every plane on it dim. */
@@ -2503,7 +2504,7 @@
 .cw-sky-n { display: none; }
 @media (max-width: 720px) {
     .cw-battle[data-tab="field"] .cw-sky { gap: 3px; padding: 2px 3px; font-size: .74rem; }
-    .cw-battle[data-tab="field"] .cw-sky-label, .cw-battle[data-tab="field"] .cw-sky-wing .cw-sky-pips, .cw-battle[data-tab="field"] .cw-sky-ace, .cw-battle[data-tab="field"] .cw-sky-wing small, .cw-battle[data-tab="field"] .cw-sky-wing > span:first-child { display: none; }
+    .cw-battle[data-tab="field"] .cw-sky-label, .cw-battle[data-tab="field"] .cw-sky-wing .cw-sky-pips, .cw-battle[data-tab="field"] .cw-sky-ace, .cw-battle[data-tab="field"] .cw-sky-wing small:not(.cw-sky-warn), .cw-battle[data-tab="field"] .cw-sky-wing > span:first-child { display: none; }
     .cw-battle[data-tab="field"] .cw-sky-n { display: inline; font-variant-numeric: tabular-nums; }
     .games-shell .cw-battle[data-tab="field"] .cw-sky-wing { gap: 3px; padding: 0 5px; font-size: .74rem; box-shadow: 2px 2px 0 var(--text-primary); }
     .games-shell .cw-battle[data-tab="field"] .cw-sky-wing.is-done { box-shadow: none; }
