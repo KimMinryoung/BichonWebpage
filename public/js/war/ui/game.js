@@ -615,7 +615,7 @@
         const items = [];
         if (s.phase === 'plan') {
             items.push(...stat(U.unit, `${G.free(s)} / ${plan.divisions}`, `보낼 ${U.unit} / 전체`, false, true));
-            items.push(...stat('지휘력', String(plan.command), `${U.cardStats[D.command.stat]} ${s.stats[D.command.stat]}에 따름 · 다음 시기로 안 넘어감`, plan.command < 3, true));
+            items.push(...stat('지휘력', `${plan.command} / ${commandTotal()}`, `남음 / 전체 · ${U.cardStats[D.command.stat]} ${s.stats[D.command.stat]}에 따름 · 다음 시기로 안 넘어감`, plan.command < 3, true));
             items.push(...stat(U.leader, `${plan.commissars - G.commissarsUsed(s)} / ${plan.commissars}`, '남음 / 전체', false, true));
             items.push(...stat(U.food, String(s.food), `이번 시기 +${supply.income}, 필요 ${supply.need}`, supply.ratio < 1, true));
         } else {
@@ -639,7 +639,7 @@
         crumb.classList.toggle('has-status', planning);
         crumbStatus.replaceChildren(...(planning ? [
             [`남은 ${U.unit}`, `${G.free(s)}/${plan.divisions}`, false],
-            ['지휘력', String(plan.command), false],
+            ['지휘력', `${plan.command}/${commandTotal()}`, false],
             [U.leader, String(plan.commissars - G.commissarsUsed(s)), false],
             [U.food, supply.have >= supply.need ? `${supply.have - supply.need} 남음` : `${supply.need - supply.have} 모자람`, supply.ratio < 1],
         ].map(([label, value, warn]) => el('div', { class: warn ? 'is-warn' : '' }, el('dt', {}, label), el('dd', {}, value))) : []));
@@ -2397,12 +2397,24 @@
     // one picked read whole under it in a box that scrolls alone, and what
     // it can do at the foot: play it, take it back, or the fronts to send it
     // to; why it cannot be played shows once it is picked (fitDeck sizes it).
+    // The season's command: what is left of it, and a box for each point,
+    // the spent ones hollow.
+    function commandTotal() {
+        return s.plan.command + s.plan.cards.reduce((n, c) => n + (D.cards[c.id].cost || 0), 0);
+    }
+    function cardsHead() {
+        const left = s.plan.command, total = commandTotal();
+        const pips = el('span', { class: 'cw-cmd-pips', 'aria-hidden': 'true' },
+            ...Array.from({ length: total }, (_, i) => el('i', { class: i < left ? 'is-left' : 'is-spent' })));
+        return el('h3', { id: 'cwCardsTitle', 'aria-label': `조언자의 카드, 지휘력 ${total} 가운데 ${left} 남음` },
+            `조언자의 카드 · 지휘력 ${left} 남음`, total ? pips : null);
+    }
     let cardAt = null;              // phone: the card picked in the list (screen state)
     let cardTurn = null;            // the season it was picked in
     function renderCardDeck(offered) {
         const box = $('cwCards');
         if (cardTurn !== s.turn || !offered.includes(cardAt)) { cardAt = offered[0] || null; cardTurn = s.turn; }
-        const head = el('h3', { id: 'cwCardsTitle' }, `조언자의 카드 · 지휘력 ${s.plan.command}`);
+        const head = cardsHead();
         if (!cardAt) return box.replaceChildren(head);
         const stateOf = id => {
             const played = s.plan.cards.find(c => c.id === id);
@@ -2464,7 +2476,7 @@
         const t = G.turnData(s);
         $('cwCards').classList.toggle('is-deck', PHONE.matches);
         if (PHONE.matches) return renderCardDeck(t.cards.filter(id => G.cardOffered(s, id)));
-        const items = [el('h3', { id: 'cwCardsTitle' }, `조언자의 카드 · 지휘력 ${s.plan.command}`)];
+        const items = [cardsHead()];
         const grid = el('div', { class: 'cw-card-grid' });
         for (const id of t.cards) {
             if (!G.cardOffered(s, id)) continue;

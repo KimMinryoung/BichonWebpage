@@ -2514,3 +2514,8 @@
     /* The strip below carries an armed feat's buttons too. */
     .cw-battle[data-tab="field"] .cw-feat-head :is(.cw-feat-cancel, .cw-feat-aim) { display: none; }
 }
+
+/* The command left this season: a box a point, the spent ones hollow. */
+.cw-cmd-pips { display: inline-flex; gap: 3px; margin-left: 2px; }
+.cw-cmd-pips i { width: 11px; height: 11px; border: 1.5px solid var(--cw-red); background: var(--cw-red); }
+.cw-cmd-pips i.is-spent { background: transparent; border-color: var(--cw-ink); opacity: .35; }
