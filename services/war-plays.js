@@ -14,8 +14,12 @@ const engineOf = id => {
     return engines.get(id);
 };
 
+// The browser's own id (report.js 'war-device'), or null: an older page's
+// report has none.
+const deviceOf = body => (typeof body.device === 'string' && UUID.test(body.device) ? body.device.toLowerCase() : null);
+
 // A play report, or null when it is not one: { runId, attempt, seq,
-// scenario, save: { version, rules, edition?, log }, narrow }. A save of
+// scenario, save: { version, rules, edition?, log }, narrow, device }. A save of
 // another version than the running one (services/war-frozen.js isCurrent)
 // is a report too; the route keeps only the running version's. The
 // scenario's data edition (engine.js) has no column: the replay keeps it in
@@ -30,7 +34,7 @@ function normalize(body) {
     if (save.edition !== undefined && !Number.isInteger(save.edition)) return null;
     if (save.log.length > MAX_DECISIONS || !save.log.every(e => Array.isArray(e) && typeof e[0] === 'string' && e.length <= 8)) return null;
     return { runId: body.runId, attempt: body.attempt, seq: body.seq, scenario: body.scenario,
-        save: Object.assign({ version: save.version, rules: save.rules }, save.edition !== undefined ? { edition: save.edition } : {}, { log: save.log }), narrow: body.narrow === true };
+        save: Object.assign({ version: save.version, rules: save.rules }, save.edition !== undefined ? { edition: save.edition } : {}, { log: save.log }), narrow: body.narrow === true, device: deviceOf(body) };
 }
 
 // What the rules make of the log: null when it does not replay at all (a
@@ -79,7 +83,7 @@ function normalizeBattle(body) {
     if (!Array.isArray(moves) || moves.length > MAX_MOVES
         || !moves.every(e => Array.isArray(e) && typeof e[0] === 'string' && e[0].startsWith('b:') && e.length <= 8)) return null;
     return Object.assign({ runId: body.runId, seq: body.seq, scenario: body.scenario, battle: body.battle, rules: body.rules },
-        body.edition !== undefined ? { edition: body.edition } : {}, { moves, narrow: body.narrow === true });
+        body.edition !== undefined ? { edition: body.edition } : {}, { moves, narrow: body.narrow === true, device: deviceOf(body) });
 }
 
 // The moves played on the battle's rehearsal: null when the report is of

@@ -20,6 +20,11 @@ const body = { runId: crypto.randomUUID(), attempt: 0, seq: 1, scenario: 'civil-
 
 const play = normalize(body);
 assert.ok(play, 'a report from the game');
+// The browser's own id rides along when it is one; anything else is dropped.
+assert.equal(play.device, null);
+const dev = crypto.randomUUID();
+assert.equal(normalize(Object.assign({}, body, { device: dev.toUpperCase() })).device, dev);
+assert.equal(normalize(Object.assign({}, body, { device: 'me' })).device, null);
 const r = replay(play);
 assert.equal(r.replayed, s.log.length);
 assert.equal(r.turn, s.turn);

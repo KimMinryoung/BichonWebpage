@@ -23,6 +23,18 @@
         return `${h.slice(0, 8)}-${h.slice(8, 12)}-${h.slice(12, 16)}-${h.slice(16, 20)}-${h.slice(20)}`;
     }
 
+    // The browser's own id (localStorage 'war-device', one for both games and
+    // the battle pages): a visitor's games stay told apart from another's
+    // when the address changes. '' where storage is closed.
+    const DEVICE = 'war-device';
+    function device() {
+        try {
+            let id = localStorage.getItem(DEVICE);
+            if (!UUID.test(id || '')) { id = uuid(); localStorage.setItem(DEVICE, id); }
+            return id;
+        } catch (_) { return ''; }
+    }
+
     // scenario: its id; key: the save's localStorage key (the run is kept
     // under key + '-play').
     function create(scenario, key) {
@@ -49,7 +61,7 @@
             let save;
             try { save = JSON.parse(saveText); } catch (_) { return Promise.resolve(true); }
             const body = JSON.stringify({
-                runId: m.run, attempt: m.attempt, seq: m.seq, scenario, save,
+                runId: m.run, attempt: m.attempt, seq: m.seq, scenario, save, device: device(),
                 narrow: root.matchMedia('(max-width: 900px)').matches,
             });
             try {
@@ -127,7 +139,7 @@
             try { save = JSON.parse(serialize(s)); } catch (_) { return Promise.resolve(true); }
             const body = JSON.stringify(Object.assign({ runId: run, seq, scenario, battle, rules: s.rules },
                 save.edition !== undefined ? { edition: save.edition } : {},
-                { moves: s.log.slice(from), narrow: root.matchMedia('(max-width: 900px)').matches }));
+                { moves: s.log.slice(from), device: device(), narrow: root.matchMedia('(max-width: 900px)').matches }));
             sentLength = s.log.length;
             try {
                 return root.fetch(URL + '/battle', {
