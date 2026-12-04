@@ -444,6 +444,7 @@
         // before the settlement opens straight away.
         const inBattle = battleEnded || s.phase === 'battle' && (reviewSeen || !s.battle.def.final);
         $('cwCampaign').hidden = inBattle || s.phase === 'done';
+        if (inBattle || s.phase === 'done') document.documentElement.classList.remove('cw-deck-lock');
         $('cwBattle').hidden = !inBattle;
         $('cwOutcome').hidden = s.phase !== 'done' || inBattle;
         if (inBattle) return renderBattle();
@@ -465,6 +466,7 @@
         renderUnveil();
         if (planning) { renderCards(); renderIncident(); renderChoice(); renderCommand(); } else renderReview();
         renderCoach(planning);
+        fitDeck();
     }
 
     // ── The first game's guide ──
@@ -2461,10 +2463,18 @@
         return next ? next[0] : null;
     }
 
-    // Chosen: on to the next decision still open, brought under the bar.
+    // Chosen: on to the next decision still open, brought under the bar
+    // (a phone shows it in place of the one just decided).
     function decidedNow() {
-        render();
         const now = decideNow();
+        if (PHONE.matches) {
+            if (now) deckAt = now;
+            render();
+            const step = now && document.querySelector(`[data-key="deck-${now}"]`);
+            if (step) step.focus({ preventScroll: true });
+            return;
+        }
+        render();
         if (!now) return;
         const next = now === 'choice' ? $('cwChoice') : $('cwIncident').querySelector(`[data-decision="${now}"]`);
         if (!next) return;
@@ -2472,21 +2482,86 @@
         window.scrollBy({ top: next.getBoundingClientRect().top - pin - 8 });
     }
 
+    // A phone shows the season's decisions one at a time in the screen's
+    // height, the page held still (the owner's call, 2026-12-04: no
+    // scrolling up and down between the story and the answers). A row of
+    // steps over it moves between them (✓ on those decided), the story
+    // and the voices scroll inside a box of their own, the answers sit at
+    // its foot over the order bar; one chosen moves on to the next still
+    // open (war.css 「A phone's decisions」, fitDeck).
+    let deckAt = null;              // phone: the decision shown, an incident's id or 'choice' (screen state)
+    let deckTurn = null;            // the season it was set in
+    function deckShown() {
+        const ids = G.incidentsOf(s).map(inc => inc.id).concat('choice');
+        if (deckTurn !== s.turn || !ids.includes(deckAt)) { deckAt = decideNow() || ids[0]; deckTurn = s.turn; }
+        return deckAt;
+    }
+    function deckSteps() {
+        const incs = G.incidentsOf(s);
+        const list = incs.map((inc, i) => [inc.id, incs.length > 1 ? `사건 ${i + 1}` : '사건', inc.title, Boolean(G.responseOf(s, inc))])
+            .concat([['choice', '갈림길', G.turnData(s).choice.title, Boolean(s.plan.choice)]]);
+        const done = decideNow() === null;
+        if (list.length < 2 && !done) return null;
+        const shown = deckShown();
+        return el('div', { class: 'cw-deck-steps', role: 'group', 'aria-label': '이 시기의 결정' },
+            ...(list.length > 1 ? list.map(([id, label, title, chosen]) => el('button', {
+                type: 'button', 'data-key': `deck-${id}`, 'aria-pressed': String(id === shown), 'aria-label': `${label}: ${title}${chosen ? ', 고름' : ''}`,
+                onclick: () => { if (id === deckAt) return; deckAt = id; render(); },
+            }, chosen ? `✓ ${label}` : label)) : []),
+            done ? el('button', { type: 'button', class: 'cw-primary', 'data-key': 'decide-next', onclick: () => stepTo('ops') }, '작전으로 →') : null);
+    }
+    // A decision's parts as a phone lays them out.
+    function deckParts(head, read, options) {
+        return [deckSteps(), ...head, el('div', { class: 'cw-deck-read', tabindex: '0', role: 'region', 'aria-label': '사연과 조언' }, ...read), options].filter(Boolean);
+    }
+
+    // The shown decision fills the room between the pinned crumb bar (the
+    // season's stats in one line under it) and the order bar.
+    function fitDeck(again) {
+        const boxes = [$('cwIncident'), $('cwChoice')];
+        boxes.forEach(b => { b.style.height = ''; });
+        const box = s && s.phase === 'plan' && PHONE.matches && campTab === 'state' && !$('cwCampaign').hidden
+            ? boxes.find(b => !b.hidden && b.classList.contains('is-deck')) : null;
+        // The page held still (war.css); a class, not :has(), so it is in force when measured.
+        document.documentElement.classList.toggle('cw-deck-lock', Boolean(box));
+        if (!box) return;
+        const hud = $('cwPlay').querySelector('.cw-hud');
+        const pin = crumb.classList.contains('has-status') ? crumb.offsetHeight : 0;
+        window.scrollBy({ top: (hud.offsetHeight ? hud : box).getBoundingClientRect().top - pin - 6, behavior: 'instant' });
+        const room = window.innerHeight - box.getBoundingClientRect().top - $('cwCommand').offsetHeight;
+        box.style.height = `${Math.max(220, Math.floor(room))}px`;
+        // A bar still moving to its folded size (the reduced-motion rule gives every change a
+        // transition) is measured again once it stops.
+        const moving = again ? [] : [hud, $('cwCommand')].flatMap(x => (x.getAnimations ? x.getAnimations() : []));
+        if (moving.length) Promise.all(moving.map(a => a.finished.catch(() => null))).then(() => fitDeck(true));
+    }
+    window.addEventListener('resize', () => window.requestAnimationFrame(() => fitDeck()));
+    // The bars around it change height as the plan, a warning or a late font changes them.
+    if (window.ResizeObserver) {
+        const watch = new ResizeObserver(() => fitDeck());
+        [$('cwCommand'), $('cwPlay').querySelector('.cw-hud'), crumb].filter(Boolean).forEach(x => watch.observe(x));
+    }
+
+    function choiceOptions(c) {
+        return el('div', { class: 'cw-options', role: 'group', 'aria-label': c.title }, ...c.options.map(o => optionButton(o, `choice-${o.id}`, s.plan.choice === o.id,
+            () => { if (!act('choose', o.id)) { notice(tooMany()); return render(); } decidedNow(); })));
+    }
+
     function renderChoice() {
         const c = G.turnData(s).choice;
         const now = decideNow();
         const box = $('cwChoice');
-        const waits = now !== 'choice' && !s.plan.choice;
+        const deck = PHONE.matches;
+        box.classList.toggle('is-deck', deck);
+        if (deck && deckShown() !== 'choice') { box.hidden = true; return box.replaceChildren(); }
+        const waits = !deck && now !== 'choice' && !s.plan.choice;
         box.classList.toggle('is-folded', waits);
         if (waits) return box.replaceChildren();
+        const head = [el('p', { class: 'games-kicker' }, s.plan.choice ? '이 시기의 갈림길' : '이 시기의 갈림길 · 반드시 하나를 고릅니다'), el('h3', { id: 'cwChoiceTitle' }, c.title)];
+        const read = [...(c.picture ? [figure(c.picture, 'cw-choice-picture')] : []), ...setting(c)];
+        if (deck) return box.replaceChildren(...deckParts(head, read, choiceOptions(c)));
         // replaceChildren writes a null as the text "null".
-        box.replaceChildren(...[
-            el('p', { class: 'games-kicker' }, s.plan.choice ? '이 시기의 갈림길' : '이 시기의 갈림길 · 반드시 하나를 고릅니다'),
-            el('h3', { id: 'cwChoiceTitle' }, c.title),
-            ...(c.picture ? [figure(c.picture, 'cw-choice-picture')] : []),
-            ...setting(c),
-            el('div', { class: 'cw-options', role: 'group', 'aria-label': c.title }, ...c.options.map(o => optionButton(o, `choice-${o.id}`, s.plan.choice === o.id,
-                () => { if (!act('choose', o.id)) { notice(tooMany()); return render(); } decidedNow(); }))),
+        box.replaceChildren(...[...head, ...read, choiceOptions(c),
             now === null ? el('button', { type: 'button', class: 'cw-primary cw-step-next', 'data-key': 'decide-next', onclick: () => stepTo('ops') }, '작전으로 →') : null].filter(Boolean));
     }
 
@@ -2496,21 +2571,32 @@
         const list = G.incidentsOf(s);
         if (!list.length) return;
         const now = decideNow();
-        const shown = list.filter(inc => now === inc.id || G.responseOf(s, inc));
-        $('cwIncident').replaceChildren(...shown.map((inc, i) => {
+        const box = $('cwIncident');
+        const deck = PHONE.matches;
+        box.classList.toggle('is-deck', deck);
+        const parts = (inc, i) => {
             const kicker = `돌발 사건${list.length > 1 ? ` ${list.indexOf(inc) + 1}/${list.length}` : ''}`;
-            return el('div', { class: i ? 'cw-incident-next' : null, 'data-decision': inc.id },
-                el('p', { class: 'games-kicker' }, G.responseOf(s, inc) ? kicker : `${kicker} · 대응을 하나 고릅니다`),
-                el('h3', { id: i ? null : 'cwIncidentTitle' }, inc.title),
-                ...setting(inc),
-                el('div', { class: 'cw-options', role: 'group', 'aria-label': inc.title }, ...inc.options.map(o => optionButton(o, `respond-${o.id}`, s.plan.responses[inc.id] === o.id, () => {
-                    if (!act('respond', o.id)) {
-                        const card = (o.bars || []).map(id => D.cards[id]).find(Boolean);
-                        notice(card && s.plan.cards.some(c => o.bars.includes(c.id)) ? `먼저 「${card.title}」 카드를 거두세요.` : tooMany());
-                        return render();
-                    }
-                    decidedNow();
-                }))));
+            return [[el('p', { class: 'games-kicker' }, G.responseOf(s, inc) ? kicker : `${kicker} · 대응을 하나 고릅니다`),
+                el('h3', { id: i ? null : 'cwIncidentTitle' }, inc.title)],
+            setting(inc),
+            el('div', { class: 'cw-options', role: 'group', 'aria-label': inc.title }, ...inc.options.map(o => optionButton(o, `respond-${o.id}`, s.plan.responses[inc.id] === o.id, () => {
+                if (!act('respond', o.id)) {
+                    const card = (o.bars || []).map(id => D.cards[id]).find(Boolean);
+                    notice(card && s.plan.cards.some(c => o.bars.includes(c.id)) ? `먼저 「${card.title}」 카드를 거두세요.` : tooMany());
+                    return render();
+                }
+                decidedNow();
+            })))];
+        };
+        if (deck) {
+            const inc = list.find(x => x.id === deckShown());
+            if (!inc) { box.hidden = true; return box.replaceChildren(); }
+            return box.replaceChildren(...deckParts(...parts(inc, 0)));
+        }
+        const shown = list.filter(inc => now === inc.id || G.responseOf(s, inc));
+        box.replaceChildren(...shown.map((inc, i) => {
+            const [head, read, options] = parts(inc, i);
+            return el('div', { class: i ? 'cw-incident-next' : null, 'data-decision': inc.id }, ...head, ...read, options);
         }));
     }
 
@@ -2542,6 +2628,13 @@
     // A jump to where a step of the season is done. The fronts: their row
     // just under the map pinned on a phone, the open card below it.
     function go(target) {
+        // A phone's decisions are shown one at a time in place: the first still open there.
+        if (PHONE.matches && (target === 'cwIncident' || target === 'cwChoice')) {
+            const open = target === 'cwChoice' ? 'choice' : (G.incidentsOf(s).find(inc => !G.responseOf(s, inc)) || {}).id;
+            if (open) deckAt = open;
+            campTab = 'state';
+            return render();
+        }
         showPane(target);
         const card = target === 'cwFronts' && $(target).querySelector('article.cw-front');
         if (card) return revealCard(card);
