@@ -23,14 +23,13 @@
 
     <section id="cwSetup" class="cw-intro"<%= onBattle ? " hidden" : "" %>>
       <div class="cw-intro-copy">
-        <h2>잃을 수 있는 것은 땅,<br>잃을 수 없는 것은 시간과 사람.</h2>
         <div class="cw-setup-actions"><button id="cwContinue" type="button" class="cw-primary" hidden>저장된 게임 이어하기</button><button id="cwStart" type="button" class="cw-primary">새 게임 시작</button></div>
         <p class="games-note" id="cwSaveNote">한 판 50–60분 · 로그인 없이 · 이 브라우저에 자동 저장 · 처음이면 첫 시기를 한 단계씩 안내합니다<% if (!onBattle && war.battles.length) { %> · 짧게는 아래에서 전투 하나만(10분 안팎)<% } %></p>
         <ol class="cw-steps">
-          <li><strong>정세를 읽는다</strong><span>1941년 6월 22일, 국경이 무너집니다. 시기마다 무슨 일이 났는지 짧게 알려 줍니다.</span></li>
-          <li><strong>결단한다</strong><span>스탈린과 주코프, 바실렙스키, 로코솝스키가 실제로 다툰 문제에서 한 길을 고릅니다. 끝나면 역사의 선택과 견줍니다.</span></li>
+          <li><strong>정세를 읽는다</strong><span>시기마다 무슨 일이 났는지 짧게 알려 줍니다.</span></li>
+          <li><strong>결단한다</strong><span>스탈린과 주코프, 바실렙스키, 로코솝스키가 실제로 다툰 문제에서 한 길을 고릅니다.</span></li>
           <li><strong>군을 보낸다</strong><span>방면마다 우리 힘이 적의 힘에 닿도록 군을 나눠 보냅니다. 모자라면 도시를 더 잃고, 남으면 더 되찾습니다.</span></li>
-          <li><strong>전투를 지휘한다</strong><span>모스크바·스탈린그라드·쿠르스크·베를린의 전투는 칸 위에서 부대를 직접 움직입니다. 보급선을 끊어 포위하는 쪽이 이깁니다.</span></li>
+          <li><strong>전투를 지휘한다</strong><span>칸 위에서 부대를 직접 움직입니다. 보급선을 끊어 포위하는 쪽이 이깁니다.</span></li>
         </ol>
         <p class="games-note">역사 서술은 공산링고 사건 문서 <a href="/commulingo/events/great-patriotic-war" target="_blank" rel="noopener">「대조국전쟁」</a>을 따릅니다. 수치는 게임을 위한 근사치입니다.</p>
       </div>
@@ -38,7 +37,7 @@
       <% if (cover) { %>
       <figure class="cw-intro-art">
         <img src="<%= sc.pictureDir + sc.promo.picture %>-v1.webp"<% if (cover.sm) { %> srcset="<%= sc.pictureDir + sc.promo.picture %>-v1-sm.webp <%= Math.round(cover.w / 2) %>w, <%= sc.pictureDir + sc.promo.picture %>-v1.webp <%= cover.w %>w" sizes="(max-width: 720px) 100vw, 40vw"<% } %> width="<%= cover.w %>" height="<%= cover.h %>" alt="<%= cover.caption %>">
-        <figcaption><strong>1941–1945</strong><span>열두 번의 시기 · 다섯 방면 · 열세 번의 전투</span><small><%= cover.caption %> · <a href="<%= cover.credit[1] %>" target="_blank" rel="noopener"><%= cover.credit[0] %></a></small></figcaption>
+        <figcaption><strong>1941–1945</strong><span>열두 번의 시기 · 다섯 방면 · 열세 번의 전투</span><small><a href="<%= cover.credit[1] %>" target="_blank" rel="noopener"><%= cover.caption %></a></small></figcaption>
       </figure>
       <% } %>
     </section>
