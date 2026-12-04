@@ -125,11 +125,17 @@ const LESSON = 'capital-v1-ch01-basic';
             assert.equal(await page.locator('#commuPassage .commu-passage-context').count(), 1, 'the scene line is shown');
             assert.equal(await next.isDisabled(), true);
             await shot('cloze');
+            // The particle after the blank does not tell which words fit:
+            // both forms while empty, then the form for the word put in.
+            const clozeText = () => page.locator('.commu-cloze p').first().textContent();
+            assert.match(await clozeText(), /1을\/를 단순히/);
             await page.locator('.commu-cloze-word', { hasText: '생산수단' }).click();
+            assert.match(await clozeText(), /생산수단을 단순히/);
             assert.equal(await next.isDisabled(), false);
             await page.locator('.commu-cloze-blank').click();
             assert.equal(await next.isDisabled(), true, 'a cleared blank blocks the check again');
             await page.locator('.commu-cloze-word', { hasText: '국가기구' }).click();
+            assert.match(await clozeText(), /국가기구를 단순히/);
             await next.click();
             assert.equal(await page.locator('.commu-cloze-blank.is-correct').count(), 1);
             assert.equal(await page.locator('#commuFeedback .commu-source a').count(), 1, 'the source link follows the explanation');

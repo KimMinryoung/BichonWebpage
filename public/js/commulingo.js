@@ -1919,8 +1919,20 @@
             }
             openBox();
             var expected = graded ? expectedWords() : answers;
+            // The word a blank's neighbours are fitted to: what the learner
+            // put in, or none (both forms). Graded, the text is as written.
+            function wordAt(blank) {
+                if (graded || blank < 0 || blank >= answers.length) return null;
+                var filled = wordIn(blank);
+                return filled ? filled.word : '';
+            }
             pieces.forEach(function(piece, index) {
                 if (index % 2 === 0) {
+                    var particles = window.CommuClozeParticles;
+                    var prev = wordAt(index / 2 - 1);
+                    var next = wordAt(index / 2);
+                    if (particles && lang !== 'en' && prev !== null) piece = particles.after(piece, prev);
+                    if (particles && lang === 'en' && next !== null) piece = particles.before(piece, next);
                     piece.split(/\n{2,}/).forEach(function(block, blockIndex) {
                         if (blockIndex) openBox();
                         block.split(' … ').forEach(function(part, partIndex) {
