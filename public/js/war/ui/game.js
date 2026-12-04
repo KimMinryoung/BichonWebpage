@@ -4472,7 +4472,27 @@
                 el('span', { class: 'cw-verdict-title' }, b.def.title),
                 el('strong', {}, won ? '승리' : '패배'),
                 // How it went is said once, in the closing row under the board.
-                won && s.battles[b.def.id] ? el('span', { class: 'cw-verdict-merits' }, meritStars(meritsOf(b.def, b, s.battles[b.def.id]))) : null));
+                won && s.battles[b.def.id] ? el('span', { class: 'cw-verdict-merits' }, meritStars(meritsOf(b.def, b, s.battles[b.def.id]))) : null),
+            // What the win carries into the war (def.gain), a card of its own right under the verdict.
+            gainOf(b) ? el('div', { class: 'cw-verdict-gain', style: `--since:${Math.round(performance.now() - verdictAt)}ms` },
+                // (A line breaks by meaning: what it is, then after 「:」 its numbers on a row of their own; never inside a word.)
+                el('b', {}, gainOf(b).title), ...gainOf(b).lines.map(line => el('span', {}, ...line.split(': ').map(part => el('i', {}, part))))) : null);
+    }
+    // What a won battle brings: its own words (def.gain, a prelude's gift to
+    // the season's battle), or in a war the strength its reward gives its
+    // front this season (engine battleResult). Nothing for a win that earned
+    // none (not within its quick turns) or a battle played alone.
+    function gainOf(b) {
+        if (b.result !== 'won') return null;
+        if (b.def.gain) return b.def.gain;
+        // The war's last battle won: the war is. (Not a battle played alone.)
+        if (!practice && b.def.final && s.phase === 'done' && s.outcome && s.outcome.kind === 'won') return { title: D.title, lines: ['전쟁에서 승리했다'] };
+        if (practice || s.phase === 'battle' || !b.def.reward || (G.battleOf(s) || {}).id !== b.def.id) return null;
+        const v = G.battleResult(s, b.def.front);
+        if (!v || v.v <= 0) return null;
+        // (A quick win's carry into the next season, as the merit says it.)
+        const carry = b.def.reward.quick && b.def.reward.carry ? [`다음 시기 ${W.pressure} ${signed(b.def.reward.carry.pressure)}`] : [];
+        return { title: '승리 보상', lines: [`${D.fronts[b.def.front].name} ${W.strength} ${signed(v.v)}`, ...carry] };
     }
 
     // A won battle's objective (or the post held) bursts in red and gold.
@@ -5051,7 +5071,7 @@
         render();
         // The verdict shows on the board: bring it into view (a phone was scrolled to the actions).
         window.requestAnimationFrame(() => { const w = document.querySelector('#cwBattle .cw-grid-scroll'); if (w && !$('cwBattle').hidden) w.scrollIntoView({ block: PHONE.matches ? 'center' : 'nearest' }); });
-        announce(`${s.battle.def.title}: ${s.battle.result === 'won' ? '이겼다' : '졌다'}. ` + eventLines(s.battle).join(' '));
+        announce(`${s.battle.def.title}: ${s.battle.result === 'won' ? '이겼다' : '졌다'}. ` + (gainOf(s.battle) ? `${gainOf(s.battle).title}: ${gainOf(s.battle).lines.join(', ')}. ` : '') + eventLines(s.battle).join(' '));
         return true;
     }
 
@@ -5069,14 +5089,15 @@
         const final = s.phase === 'done';
         const said = el('p', {}, el('strong', {}, foughtText({ result: b.result, turns: b.turn, held: b.held })), b.result === 'won' ? null : ` · ${lostWhy(b)}`);
         if (left > 0) return el('div', { class: 'cw-battle-actions cw-battle-close' }, said);
-        // What the win carries into the war (def.gain), under the result.
-        if (b.result === 'won' && b.def.gain) said.append(el('br'), b.def.gain);
         const share = el('button', { type: 'button', 'data-key': 'share', onclick: () => shareBattle(b) }, '결과 공유');
         // A battle played alone ends here: again, another, the whole war.
+        // (A prelude won goes on to the season's battle it leads to, as in the war: the two are one fight. 「다시 하기」 there starts from the prelude.)
+        const on = battleOnly && upNext && b.result === 'won';
         if (battleOnly) return el('div', { class: 'cw-battle-actions cw-battle-close' }, said,
+            on ? el('button', { type: 'button', class: 'cw-primary', 'data-key': 'leave', onclick: leaveBattle }, `${upNext.def.title} →`) : null,
             el('button', { type: 'button', class: b.result === 'won' ? '' : 'cw-primary', 'data-key': 'again', onclick: () => { const again = G.rehearse(battleOnly); battleReport.begin(again); startGame(again, true); announce(`${b.def.title}: 처음부터 다시`); } }, '다시 하기'),
             el('a', { class: 'cw-close-link', href: `/games/${D.id}/#cwBattlePick` }, '다른 전투'),
-            el('a', { class: b.result === 'won' ? 'cw-close-link cw-primary' : 'cw-close-link', href: `/games/${D.id}/` }, '전쟁 전체 하기'),
+            el('a', { class: b.result === 'won' && !on ? 'cw-close-link cw-primary' : 'cw-close-link', href: `/games/${D.id}/` }, '전쟁 전체 하기'),
             share);
         return el('div', { class: 'cw-battle-actions cw-battle-close' }, said,
             el('button', { type: 'button', class: 'cw-primary', 'data-key': 'leave', onclick: leaveBattle }, upNext ? `${upNext.def.title} →` : final ? '결과 보기 →' : '전선의 움직임 →'),

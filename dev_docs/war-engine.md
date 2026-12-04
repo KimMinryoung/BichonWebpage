@@ -361,7 +361,7 @@ op: `< <= > >= == !=`. 모르는 키·연산자는 예외를 던지고, 검사�
 
 **판을 올리는 순서.** ① 고치기 전에(이미 고쳤으면 `--rev=<배포된 리비전>`으로) `node scripts/war-freeze.js`. ② 엔진·시나리오를 고치고 `edition`이나 `RULES`를 올린다. 옛 값은 남기지 않는다(조건 `rules`·`edition`, 덧씌움 `editions`·`generations`·부대의 `rules`·`from`·`fromEdition`·`untilEdition`, `commandersFrom`·`peopleWhen`은 없어졌고 검사기 `tests/lib/war-scenario-check.js`가 다시 쓰이면 막는다). ③ 골든 마스터를 다시 기록한다(7절). ④ 기한이 지난 사본은 `prune`. 글·그림·화면만 바꾸는 변경은 판을 올리지 않는다(골든 마스터가 그대로 통과한다).
 
-**깃발을 보는 공습과 승리의 한 줄(2026-12-04, 「조국 전선」 판 17).** `air`의 공습에도 부대처럼 `flag`·`noFlag`를 쓴다: 오지 않는 공습은 전투 상태의 `raidsOff`(번호)에 적히고 `Battle.raidOn(b, raid)`로 묻는다. 전투의 `gain: '글'`은 이긴 판의 결과 줄 아래에 그 승리가 전쟁에 남기는 것을 보인다.
+**깃발을 보는 공습과 승리의 한 줄(2026-12-04, 「조국 전선」 판 17).** `air`의 공습에도 부대처럼 `flag`·`noFlag`를 쓴다: 오지 않는 공습은 전투 상태의 `raidsOff`(번호)에 적히고 `Battle.raidOn(b, raid)`로 묻는다. 전투의 `gain: { title, lines[] }`는 이긴 판의 「승리」 카드 바로 아래에 금빛 보상 카드로 그 승리가 전쟁에 남기는 것을 보인다.
 
 **답이 전투판을 바꾸는 길(2026-12-03, 「조국 전선」 판 12).** 둘이 있다. ① 부대의 `noFlag: 'x'`: 그 깃발이 서지 않은 길에서만 출전한다(`flag`의 반대, `battle.js` `joins`·엔진 `musterOf`). ② 그 시기 갈림길의 답은 그 시기 전투에만 깃발 `choice:<선택지 id>`로 건너간다(엔진 `choiceFlags`, `s.flags`에는 남지 않는다). 같은 시기의 전투(뱌지마·바그라티온·부다페스트)는 `flag: 'choice:concentrate'`처럼 쓴다. 지난 시기의 답은 그 답이 세운 깃발(`flag`)이나 그 깃발이 없음(`noFlag`)으로 본다.
 

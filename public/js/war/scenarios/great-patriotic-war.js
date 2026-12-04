@@ -2330,7 +2330,7 @@
             '6턴 안에 크림스카야 역에 서면 이긴다. 이기면 하늘을 되찾은 습격기 한 비행대가 쿠르스크에 더 온다. 져도 잃는 것은 없다.',
         ],
         orders: [
-            ['보상', '이기면 쿠르스크 전투에 습격기 비행대(기체 4)가 하나 더 오고, 독일 급강하 폭격이 1턴 한 번(피해 1)으로 준다.'],
+            ['보상', '이기면 쿠르스크 전투에 습격기 비행대(기체 4)가 하나 더 오고, 독일 급강하 폭격이 두 번(피해 2)에서 한 번(피해 1)으로 준다.'],
             ['하늘', ['독일 급강하 폭격기가 1–6턴 끝마다 앞선 부대 넷을 친다(피해 3). 전투기가 그 턴을 맡으면 쫓아낸다.', '독일 전투기 아래에서 습격기는 피해 −2에 기체를 2 더 잃는다. 엄호를 띄우거나 적 전투기를 바닥내야 한다.']],
             ['포크리시킨', '그의 연대가 엄호하면 적 전투기가 기체를 둘씩 잃는다. 두 번이면 하늘이 열린다.'],
             ['밤의 마녀들', '야간폭격 연대는 적 전투기와 상관없이 뜬다. 피해는 작지만 매 턴 참호를 두드린다.'],
@@ -2338,8 +2338,8 @@
         history: '4월 29일 제56군이 크림스카야를 쳤고 독일군은 5월 3일 밤 크림스카야를 버렸고 4일 소련군이 들어갔다. 그 위에서는 4월 중순부터 6월 초까지 양쪽 합쳐 이천 대가 넘는 비행기가 폭 30킬로미터 남짓한 하늘에서 싸웠다. 소련 공군은 이 싸움에서 처음으로 독일 공군과 대등하게 맞섰고, 여기서 다듬은 편대 전술을 쿠르스크로 가져갔다. 「푸른 선」 자체는 9월에야 뚫렸다.',
     };
     turns.find(t => t.id === 'kursk').prelude = 'kuban';
-    // What the win carries on, said on the won board (def.gain).
-    battles.kuban.gain = '쿠르스크에 습격기 비행대(기체 4)가 더 오고, 독일 급강하 폭격은 1턴 한 번(피해 1)으로 준다.';
+    // What the win carries on, a card under the won board's verdict (def.gain: { title, lines }).
+    battles.kuban.gain = { title: '승리 보상 · 쿠르스크 전투', lines: ['습격기 비행대 +1 추가', '독일 급강하 폭격 감소: 2번 → 1번 · 피해 2 → 1'] };
     {
         // Kursk, the Kuban won: a second attack wing as large as the Kuban's own, and the dive bombers, worn down there, come once and lighter; and Kozhedub, who shot down his first there, with the attack wing he covered.
         const def = battles.kursk;
