@@ -11,7 +11,9 @@
     ];
     const tag = document.currentScript;
     function show(id, text) {
-        const el = document.getElementById(id); el.textContent = text; el.hidden = false;
+        const el = document.getElementById(id);
+        if (!el) return; // a game hidden from the catalogue has no card
+        el.textContent = text; el.hidden = false;
     }
     function stored(key) {
         try { return localStorage.getItem(key); } catch (_) { return null; }
@@ -29,7 +31,7 @@
     }
 
     const strikeSave = stored(STRIKE_SAVE);
-    if (strikeSave) load([tag.dataset.strike], guarded(() => {
+    if (strikeSave && tag.dataset.strike) load([tag.dataset.strike], guarded(() => {
         const game = window.StrikeGame;
         const saved = game.restore(strikeSave);
         if (saved && saved.phase !== 'done') {

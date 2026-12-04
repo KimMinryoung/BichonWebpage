@@ -16,7 +16,10 @@ async function main() {
         await page.route('**/*', r => r.request().url().startsWith(origin) ? r.continue() : r.abort());
         await page.goto(origin + '/games/');
         const choices = page.locator('.game-cta');
-        assert.equal(await choices.count(), 4);
+        // The strike game and the nonogram are hidden from the catalogue for now
+        // (games.ejs showUnfinishedGames); their pages stay open.
+        assert.equal(await choices.count(), 2);
+        assert.equal(await page.locator('.strike-preview, .puzzle-preview').count(), 0);
         // With four games the list runs past one phone screen; the first
         // screen only has to offer a game to start.
         const boxes = await Promise.all((await choices.all()).map(choice => choice.boundingBox()));
@@ -64,8 +67,6 @@ async function main() {
         assert.equal(await page.locator('#complete').isVisible(), true);
         await page.reload(); await page.waitForSelector('#complete:not([hidden])');
         assert.equal(await page.locator('.nono-answer.correct').count(), 2);
-        await page.goto(origin + '/games/');
-        assert.match(await page.locator('#gamesNonogramProgress').textContent(), /1개 완료/);
         // Last unfinished is used unless an explicit deep link is provided.
         await page.goto(origin + '/nonogram/?p=workers-banner'); await page.waitForSelector('#grid .cell');
         await cell(0, 0).click();
@@ -112,7 +113,7 @@ async function main() {
         await page.locator('[data-map-job="rest"]').click({ position: { x: 16, y: 12 } });
         await page.reload(); await page.click('#strikeContinue');
         assert.match(await page.locator('[data-crew="0"]').textContent(), /휴식처/);
-        await page.goto(origin + '/games/'); await page.click('#gamesStrikeResume');
+        await page.goto(origin + '/games/strike/?resume=1');
         await page.waitForSelector('#strikePlay:not([hidden])');
         assert.match(await page.locator('#strikeDay').textContent(), /1일차.*다시 모이는 동료들/);
         await page.goto(origin + '/games/strike/');
@@ -129,8 +130,7 @@ async function main() {
         const noScript = await browser.newContext({ javaScriptEnabled: false });
         const staticPage = await noScript.newPage();
         await staticPage.route('**/*', r => r.request().url().startsWith(origin) ? r.continue() : r.abort());
-        await staticPage.goto(origin + '/games/'); await staticPage.locator('.game-cta').last().click();
-        assert.ok(staticPage.url().endsWith('/nonogram/'));
+        await staticPage.goto(origin + '/nonogram/');
         assert.match(await staticPage.locator('noscript').textContent(), /JavaScript/);
         await noScript.close();
         // Touch mode and disabled storage are checked in an isolated context.
