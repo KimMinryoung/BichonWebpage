@@ -752,15 +752,18 @@
 .cw-supply-road { fill: none; stroke-linecap: round; stroke-linejoin: round; }
 /* A supply road: a soft ribbon, and on it short strokes that travel from the base to the units. */
 .cw-supply-bed { stroke-width: 5; stroke-opacity: .2; }
-.cw-supply-flow { stroke-width: 2; stroke-dasharray: 5 9; stroke-opacity: .8; animation: cw-supply-flow 1.4s linear infinite; }
+.cw-supply-flow { stroke-width: 2.4; stroke-dasharray: 5 9; stroke-opacity: .8; animation: cw-supply-flow 1.4s linear infinite; }
 .cw-supply-road.is-bold.cw-supply-bed { stroke-width: 7; stroke-opacity: .38; }
-.cw-supply-road.is-bold.cw-supply-flow { stroke-width: 2.6; stroke-opacity: 1; }
+.cw-supply-road.is-bold.cw-supply-flow { stroke-width: 3.2; stroke-opacity: 1; }
 @keyframes cw-supply-flow { to { stroke-dashoffset: 14; } }
 @media (prefers-reduced-motion: reduce) { .cw-supply-flow { animation: none; } }
 .cw-supply-base rect { stroke: var(--text-primary); stroke-width: 1; }
 .cw-supply-base.is-red rect { fill: var(--cw-red); }
 .cw-supply-base.is-white rect { fill: var(--cw-foe-accent); }
 .cw-supply-base text { fill: #fff; font-size: 9px; font-weight: 800; }
+/* The pale rim under each travelling stroke, so a dark road is seen on forest and grey ground. */
+.cw-supply-road.cw-supply-rim { stroke: #fbf4dc; stroke-width: 4.6; stroke-opacity: .9; }
+.cw-supply-road.cw-supply-rim.is-bold { stroke-width: 5.6; stroke-opacity: 1; }
 .cw-supply-road.is-red { stroke: var(--cw-red); }
 .cw-supply-road.is-white { stroke: var(--cw-foe-accent); }
 .cw-supply-shut { fill: none; stroke-width: 1.4; stroke-linecap: round; stroke-opacity: .38; }

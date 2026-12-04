@@ -3490,7 +3490,8 @@
         // from the base to the unit (the path runs unit → base, the strokes
         // the other way).
         const ribbon = (d, cls, bold) => {
-            g.append(svg('path', { d, class: `cw-supply-road cw-supply-bed ${cls}${bold ? ' is-bold' : ''}` }), svg('path', { d, class: `cw-supply-road cw-supply-flow ${cls}${bold ? ' is-bold' : ''}` }));
+            // (A pale rim under the travelling strokes: a dark road reads on forest and grey ground too. 2026-12-04, the owner.)
+            g.append(svg('path', { d, class: `cw-supply-road cw-supply-bed ${cls}${bold ? ' is-bold' : ''}` }), svg('path', { d, class: `cw-supply-road cw-supply-flow cw-supply-rim${bold ? ' is-bold' : ''}` }), svg('path', { d, class: `cw-supply-road cw-supply-flow ${cls}${bold ? ' is-bold' : ''}` }));
         };
         for (const [is, cls] of [[B.isEnemy, 'is-white'], [B.isPlayer, 'is-red']]) {
             const seen = new Set();
@@ -3917,7 +3918,9 @@
                 const far = Math.abs(u.r - unit.r) + Math.abs(u.c - unit.c);
                 const text = ghost.kind === 'prep' ? (B.targets(b, unit).includes(u) ? `−${Math.min(u.hp - 1, ghost.dmg)}` : null)
                     : ghost.kind === 'spoil' ? (far <= ghost.reach ? `−${Math.min(u.hp - 1, ghost.dmg)} · 발 묶임` : null)
-                    : ghost.kind === 'creep' ? (far <= (ghost.reach || 2) ? '반격 못 함' : null) : null;
+                    : ghost.kind === 'creep' ? (far <= (ghost.reach || 2) ? '반격 못 함' : null)
+                    // A summons: on every broken enemy that can give up, the units beside it of the ring it would take.
+                    : ghost.kind === 'parley' ? (u.hp * 2 < u.maxHp && !(u.gift && ['fanatic', 'stand', 'airlift'].includes(u.gift.kind)) ? `항복 ${b.units.filter(o => o.hp > 0 && B.isPlayer(b, o) && beside(u, o)).length}/${ghost.ring || 2}` : null) : null;
                 if (text) { touched = true; g.append(badge(x + CELL + 2, y - 17, text, 'is-feat')); }
             }
             if (ghost && B.isPlayer(b, u)) {
@@ -4810,7 +4813,7 @@
     // Feats aimed at no one target: those that cover ground (any tile of it uses them, B.featField), those that
     // touch units across the board (any unit carrying their badge does), and the rest, used at the unit itself.
     const FIELD_FEATS = new Set(['prep', 'spoil', 'creep', 'rally', 'ambush']);
-    const SIDE_FEATS = new Set(['order', 'hug', 'regroup', 'trail']);
+    const SIDE_FEATS = new Set(['order', 'hug', 'regroup', 'trail', 'parley']);
     const featMarches = u => Boolean(u.feat && MARCH_FEATS.has(u.feat.kind));
     const aimWord = u => (B.featAimed(u) ? (u.feat.kind === 'drive' ? '아군을 누르면 재행동' : '적을 누르면 친다')
         : featMarches(u) ? '넓어진 칸을 누르면 쓴다'
