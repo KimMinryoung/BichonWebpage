@@ -2561,3 +2561,11 @@
 :is(.cw-card-row strong, .cw-card h4, .cw-card-read h4, .cw-card-mark) svg { width: auto; height: 1em; flex: none; vertical-align: -.12em; margin-right: 5px; }
 .cw-card-mark { margin: 2px 0 0; font-size: .8rem; color: var(--text-secondary); }
 .cw-card-mark svg { margin: 0 2px; color: var(--text-primary); }
+/* Added after the freeze (2026-12-04, the owner): the opening screen's
+   buttons raised like the running version's, so the start reads as a button. */
+.games-shell .cw-setup-actions button { min-height: 48px; padding-inline: 26px; font-size: 1.05rem; border: 2px solid var(--text-primary); font-weight: 700; box-shadow: 4px 4px 0 var(--text-primary); transition: transform .08s, box-shadow .08s, filter .08s; }
+.games-shell .cw-setup-actions .cw-primary { border-color: var(--cw-red); }
+.games-shell .cw-setup-actions button:not(.cw-primary) { background: var(--bg-surface); color: var(--text-primary); }
+.games-shell .cw-setup-actions button:hover:enabled { transform: translate(-2px, -2px); box-shadow: 6px 6px 0 var(--text-primary); }
+.games-shell .cw-setup-actions .cw-primary:hover:enabled { filter: brightness(1.12); }
+.games-shell .cw-setup-actions button:active:enabled { transform: translate(3px, 3px); box-shadow: 1px 1px 0 var(--text-primary); }
