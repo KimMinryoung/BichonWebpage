@@ -1,0 +1,11 @@
+<%# A war's battles to play one at a time, on its card in the games list:
+    the first four as picture tiles, the rest on the war's own page. %>
+<div class="game-battles">
+  <h3>전투 한 판만 <small>10분 안팎 · 저장 없이 바로</small></h3>
+  <ul>
+    <% war.battles.slice(0, 4).forEach(function (b) { %>
+    <li><a class="game-battle" href="<%= b.url %>"><% if (b.picture) { %><img src="<%= b.picture.src %>" alt="" width="<%= b.picture.w %>" height="<%= b.picture.h %>" loading="lazy" decoding="async"><% } %><strong><%= b.title.replace(/^.*: /, '') %></strong><small><%= b.turns %>턴</small></a></li>
+    <% }) %>
+    <% if (war.battles.length > 4) { %><li><a class="game-battle game-battle-more" href="<%= war.page.url %>#cwBattlePick"><strong>전투 <%= war.battles.length %>개 모두 →</strong></a></li><% } %>
+  </ul>
+</div>

@@ -56,6 +56,9 @@ const warLocals = (id, battle = null) => () => {
         warGate: battle ? null : gateOf(id),
     };
 };
+// The games list: each war with its poster and its battles to play one at a
+// time (the list offers the first few, the war's page all of them).
+const listLocals = () => ({ wars: Object.fromEntries(['civil-war', 'great-patriotic-war'].map(id => [id, { page: gamePage(id), battles: battlesOf(id) }])) });
 const gameLocals = { '/games/civil-war/': warLocals('civil-war'), '/games/great-patriotic-war/': warLocals('great-patriotic-war') };
 // One battle on its own (services/war-promos.js): the war before it as
 // history went, nothing saved; the page a CommuLingo card or a shared link
@@ -91,7 +94,7 @@ for (const [path, view] of [['/games/', 'games'], ['/games/strike/', 'strike'], 
             res.setHeader('X-Robots-Tag', 'noindex');
             return res.render(frozen.view, Object.assign({ pagePath: path, hasEnglishVersion: false, canonicalUrl: res.locals.siteOrigin + path }, frozen.locals, { warGate: gateOf(view, req.query.v) }));
         }
-        res.render('public/' + view, Object.assign({ pagePath: path, hasEnglishVersion: false, canonicalUrl: res.locals.siteOrigin + path }, gameLocals[path] ? gameLocals[path]() : {}));
+        res.render('public/' + view, Object.assign({ pagePath: path, hasEnglishVersion: false, canonicalUrl: res.locals.siteOrigin + path }, gameLocals[path] ? gameLocals[path]() : path === '/games/' ? listLocals() : {}));
     });
 }
 

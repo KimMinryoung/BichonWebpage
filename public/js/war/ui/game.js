@@ -478,7 +478,12 @@
         const planning = s.phase === 'plan';
         if (planning) unveiling = false;
         $('cwCampaign').classList.toggle('is-unveiling', unveiling);
-        if (planning && tabTurn !== s.turn) { campTab = G.turnData(s).scene ? 'scene' : 'state'; tabTurn = s.turn; }
+        // (A newcomer's first season opens on its first decision, not on
+        // the scene: three of five visitors who started a war left that
+        // first screen without a choice, 2026-12-04. The scene is a tab away.)
+        const firstSeason = coach.on && planning && s.turn === G.calendar(s)[0];
+        if (planning && tabTurn !== s.turn) { campTab = G.turnData(s).scene && !firstSeason ? 'scene' : 'state'; tabTurn = s.turn; }
+        $('cwPlay').classList.toggle('is-first-season', firstSeason);
         campTab = tabOf(campTab);
         markTab($('cwCampaign'), planning ? campTab : null);
         $('cwTabs').querySelector('[data-tab="scene"]').hidden = !G.turnData(s).scene;

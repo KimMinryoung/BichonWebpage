@@ -44,6 +44,12 @@
 .cw-intro-copy h2 { font-size: clamp(1.3rem, 3vw, 1.9rem); line-height: var(--leading-tight); margin: 10px 0 22px; }
 .cw-setup-actions { display: flex; flex-wrap: wrap; gap: 10px; }
 .cw-setup-actions [hidden] { display: none; }
+/* A newcomer's first season (game.js is-first-season): the decision first,
+   the war's calendar and the army's list kept for the next season. */
+#cwPlay.is-first-season .cw-calendar, #cwPlay.is-first-season .cw-army { display: none; }
+/* The start comes first, under the headline; what the game is follows. */
+.cw-intro-copy #cwSaveNote { margin: 10px 0 22px; padding-bottom: 18px; border-bottom: 1px solid var(--border); }
+.games-shell .cw-setup-actions button { min-height: 48px; padding-inline: 26px; font-size: 1.05rem; }
 .cw-steps { list-style: none; counter-reset: step; padding: 0; margin: 0 0 18px; display: grid; gap: 14px; }
 .cw-steps li { counter-increment: step; display: grid; grid-template-columns: 30px 1fr; column-gap: 12px; line-height: var(--leading-normal); }
 .cw-steps li::before { content: counter(step); grid-row: span 2; display: grid; place-items: center; width: 30px; height: 30px; background: var(--cw-red); color: #fff; font-weight: 800; }

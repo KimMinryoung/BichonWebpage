@@ -63,6 +63,20 @@
 .mini-puzzle i { width: 16px; height: 16px; background: #faf2da; }
 .mini-puzzle .ink { background: #111c16; }
 .game-card-actions { margin-top: var(--space-4); }
+/* A war's card in the list: its poster across the top, the battles to play
+   one at a time in a strip of picture tiles under the copy. */
+.game-art { display: block; height: 220px; overflow: hidden; border-bottom: 1px solid var(--border); background: #14110d; }
+.game-art img { display: block; width: 100%; height: 100%; object-fit: cover; }
+.game-battles { margin-top: auto; padding: 14px 26px 22px; border-top: 1px solid var(--border); }
+.game-battles h3 { font-size: var(--text-sm); margin: 0 0 10px; }
+.game-battles h3 small { font-weight: 400; color: var(--text-secondary); margin-left: 6px; }
+.game-battles ul { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 8px; }
+.game-battle { display: grid; grid-template-rows: auto 1fr auto; gap: 4px; height: 100%; padding: 6px; border: 1px solid var(--border); background: var(--btn-bg); color: var(--text-primary); text-decoration: none; }
+.game-battle:hover, .game-battle:focus-visible { background: var(--btn-hover); border-color: var(--text-primary); text-decoration: none; }
+.game-battle img { display: block; width: 100%; aspect-ratio: 4 / 3; height: auto; object-fit: cover; }
+.game-battle strong { font-size: var(--text-meta); line-height: var(--leading-tight); word-break: keep-all; }
+.game-battle small { font-size: var(--text-2xs); color: var(--text-secondary); }
+.game-battle.game-battle-more { grid-template-rows: 1fr; align-items: center; justify-items: center; text-align: center; }
 .game-progress { font-size: var(--text-meta); color: var(--text-secondary); margin: 6px 0 0; }
 .game-guide { border: 1px solid var(--border); background: var(--bg-surface); padding: 12px 16px; margin: 12px 0 18px; line-height: var(--leading-relaxed); }
 .game-guide summary { cursor: pointer; font-weight: 700; }
@@ -84,6 +98,11 @@
   .games-home .game-card-copy p { font-size: var(--text-meta); margin: 4px 0; line-height: var(--leading-normal); }
   .games-home .game-card-copy .games-kicker { font-size: var(--text-2xs); letter-spacing: .02em; }
   .games-home .game-card-actions { margin-top: 4px; font-size: var(--text-sm); }
+  .games-home .game-art { height: 132px; }
+  .games-home .game-battles { padding: 10px 0 14px 18px; }
+  /* The tiles in one row that slides sideways. */
+  .games-home .game-battles ul { display: flex; overflow-x: auto; padding-right: 18px; scrollbar-width: none; }
+  .games-home .game-battles li { flex: 0 0 112px; }
 }
 
 /* Keep text readable inside full-width sections without insetting their borders. */
