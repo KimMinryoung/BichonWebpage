@@ -144,7 +144,7 @@ assert.ok(hist.stats.peasants < 60, 'requisition costs the countryside');
     };
     assert.equal(traitAt('directive', 'volga').name, D.commanders.wrangel.trait.name);
     assert.equal(traitAt('directive', 'south').kind, 'snowball');
-    assert.equal(traitAt('orel', 'south').kind, 'reel', "Mai-Maevsky's army at Orel");
+    assert.equal(traitAt('orel', 'south').kind, 'reel', "Kutepov's corps at Orel");
 }
 
 // Traits: each faction's own, with the lever against it.

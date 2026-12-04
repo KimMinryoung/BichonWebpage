@@ -1771,7 +1771,6 @@
         'anton-denikin': { side: 'white', cap: 'peaked', beard: 'pointed', moustache: true, grey: true, dress: 'epaulets', photo: { file: 'Denikin1.PNG', by: '미상', licence: 'Public domain', v: 2 } },
         'pyotr-wrangel': { side: 'white', cap: 'papakha', face: 'long', dress: 'cherkeska', photo: { file: 'Pyotr Wrangel 1920, painting.jpg', by: '미상', licence: 'Public domain' } },
         'nikolai-yudenich': { side: 'white', cap: 'peaked', face: 'square', moustache: 'great', dress: 'epaulets', photo: { file: 'Nikolai N. Yudenich.jpg', by: '미상', licence: 'Public domain' } },
-        'vladimir-mai-maevsky': { side: 'white', cap: 'peaked', glasses: 'pince', moustache: true, dress: 'epaulets', photo: { file: 'May-Maevski.jpg', by: '미상', licence: 'Public domain' } },
         'frederick-poole': { side: 'white', cap: 'peaked', face: 'square', moustache: true, dress: 'field', photo: { file: 'Frederick Cuthbert Poole (c.1918).jpg', by: '미 육군 통신대', licence: 'Public domain' } },
         'yevgeny-miller': { side: 'white', face: 'long', beard: 'pointed', moustache: 'great', grey: true, dress: 'epaulets', photo: { file: 'Evgenij Miller.jpg', by: '미상', licence: 'Public domain' } },
         'alexander-kutepov': { side: 'white', cap: 'peaked', beard: 'full', moustache: true, dress: 'epaulets', photo: { file: 'Alexander Kutepov.jpg', by: '미상', licence: 'Public domain', v: 2 } },
@@ -1823,7 +1822,6 @@
         'anton-denikin': '남러시아군 총사령관',
         'pyotr-wrangel': [['directive', '캅카스군 사령관'], ['poland', '러시아군 총사령관']],
         'nikolai-yudenich': '북서군 총사령관',
-        'vladimir-mai-maevsky': '의용군 사령관',
         'frederick-poole': '북러시아 연합군 사령관',
         'yevgeny-miller': '북부 정부 총독·총사령관',
         'alexander-kutepov': '의용군 제1군단장',
@@ -2334,9 +2332,9 @@
         krasnov: { who: ['표트르 크라스노프', 'pyotr-krasnov'], faction: 'don', trait: { name: '독일의 무기', motion: 'charge', kind: 'wane', from: 'tsaritsyn', by: 1,
             rule: '1918년 10월부터 시기마다 적의 힘이 1씩 더 준다',
             text: '크라스노프의 돈군은 우크라이나를 점령한 독일군에게서 소총과 포탄을 받았다. 1918년 11월 독일이 항복하자 보급이 끊겼다.' } },
-        maimaevsky: { who: ['블라디미르 마이마옙스키', 'vladimir-mai-maevsky'], faction: 'denikin', trait: { name: '모스크바 가도', motion: 'charge', kind: 'reel',
+        kutepov: { who: ['알렉산드르 쿠테포프', 'alexander-kutepov'], faction: 'denikin', trait: { name: '모스크바 가도', motion: 'charge', kind: 'reel',
             rule: '크게 이기면 추격이 두 배',
-            text: '마이마옙스키의 의용군은 오룔까지 왔지만 뒤를 받칠 예비가 없었다. 한 번 꺾이자 하리코프까지 멈추지 못했다.' } },
+            text: '쿠테포프의 제1군단은 오룔까지 왔지만 뒤를 받칠 예비가 없었다. 한 번 꺾이자 하리코프까지 멈추지 못했다.' } },
         poole: { who: ['프레더릭 풀', 'frederick-poole'], faction: 'allies', trait: { name: '지친 원정군', motion: 'sail', kind: 'weary', by: 2,
             rule: '힘이 적보다 적지 않으면 다음 싸움에서 적의 힘 −2',
             text: '풀이 이끈 영국·미국·프랑스 병사들은 세계대전이 끝나자 남의 내전에 남을 뜻이 없었다. 1919년 가을 간섭군은 아르한겔스크를 떠났다.' } },
@@ -2349,7 +2347,7 @@
         czech: { east: 'kappel', volga: 'krasnov', north: 'poole' }, kazan: { east: 'kappel', volga: { lead: 'krasnov', pressure: 3 } },
         tsaritsyn: { east: 'kolchak', volga: { lead: 'krasnov', pressure: 6 } }, kolchak: { east: 'kolchak', volga: { lead: 'krasnov', pressure: 5 } },
         directive: { south: 'denikin', volga: 'wrangel', northwest: 'yudenich' },
-        orel: { south: 'maimaevsky', volga: 'wrangel', northwest: 'yudenich', west: 'pilsudski' }, counter: { north: 'miller' },
+        orel: { south: 'kutepov', volga: 'wrangel', northwest: 'yudenich', west: 'pilsudski' }, counter: { north: 'miller' },
         poland: { west: 'pilsudski', crimea: 'wrangel' }, perekop: { crimea: 'wrangel' },
     };
     texts.tollNote = '{front}: {name}. 식량 {n}.';
@@ -2476,7 +2474,7 @@
 
 
     const data = {
-        id: 'civil-war', title: '붉은 전선 1918–1920', saveVersion: 1, edition: 12, factions, troops, fronts, frontOrder, startLines, cards, turns, battles, epilogue,
+        id: 'civil-war', title: '붉은 전선 1918–1920', saveVersion: 1, edition: 13, factions, troops, fronts, frontOrder, startLines, cards, turns, battles, epilogue,
         map, ui, portraits, pictures, pictureDir: '/images/civil-war/', roles, glossary,
         commanders, leads, texts, economy, command, leaders, quality, mobilize, unrest, outcome, spoils, frontMoves, verdict, modifiers, extraThreats, scoring, rehearsal, promo,
     };

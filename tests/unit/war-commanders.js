@@ -157,7 +157,7 @@ const walker = (D, G) => {
     assert.ok(G.forecast(s).fronts.volga.pressureParts.includes('독일의 무기 −1'));
     w.to('kolchak');
     assert.ok(G.forecast(s).fronts.volga.pressureParts.includes('독일의 무기 −2'));
-    // Mai-Maevsky: the pursuit of him counts twice.
+    // Kutepov (Orel): the pursuit of him counts twice.
     w.to('orel');
     fc = G.forecast(s).fronts.south;
     b = w.bands('south', fc.fx);

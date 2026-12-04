@@ -4,7 +4,7 @@
   "civil-war": {
    "scenario": "civil-war",
    "rules": 16,
-   "edition": 12,
+   "edition": 13,
    "results": {
     "simbirsk:0.1:": {
      "battle": "simbirsk",
