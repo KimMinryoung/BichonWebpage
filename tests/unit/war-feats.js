@@ -187,7 +187,10 @@ const gun = (kind, more = {}) => unit('gun', 'red', [3, 0], { kind: 'art', range
     const b = board([gun('prep', { dmg: 3 }), unit('x', 'grey', [3, 1], { hp: 2 }), unit('y', 'grey', [2, 1]), unit('z', 'grey', [0, 7])],
         { map: ['........', '........', '.t......', '........'], terrain: FORT, lines: { line: { name: '선', rear: { rows: [0, 0], cols: [0, 0] } } } });
     const before = B.groundOf(b, 2, 1);
+    // The ground it covers, any tile of which the screen takes as the press that uses it: the guns' reach on the board.
+    assert.deepEqual(B.featField(b, B.byId(b, 'gun')).map(t => `${t.r},${t.c}`).sort(), ['1,0', '2,0', '2,1', '3,1', '3,2']);
     assert.ok(B.act(b, 'feat', 'gun'));
+    assert.deepEqual(B.featField(b, B.byId(b, 'gun')), []);
     assert.equal(B.byId(b, 'x').hp, 1);
     assert.equal(B.byId(b, 'y').hp, 7);
     assert.equal(B.byId(b, 'z').hp, 10);

@@ -1012,6 +1012,25 @@
         try { return reachable(b, u); } finally { u[flag] = false; u.mv -= f.mv || 0; }
     }
 
+    // The ground a feat aimed at no one target covers, for the screen (its
+    // tiles are pressed to use it): a bombardment's reach, a rally's, the
+    // reach an ambush watches. Empty for any other feat.
+    function featField(b, u) {
+        const f = u.feat;
+        const reach = !f || featBlock(b, u) ? 0
+            : f.kind === 'prep' || f.kind === 'ambush' ? rangeNow(b, u)
+            : f.kind === 'spoil' ? f.reach || u.range
+            : f.kind === 'creep' || f.kind === 'rally' ? f.reach || 2 : 0;
+        const tiles = [];
+        for (let r = u.r - reach; r <= u.r + reach; r++) {
+            for (let c = u.c - reach; c <= u.c + reach; c++) {
+                const d = Math.abs(r - u.r) + Math.abs(c - u.c);
+                if (d >= 1 && d <= reach && inside(b, r, c)) tiles.push({ r, c });
+            }
+        }
+        return tiles;
+    }
+
     // The blow a feat strikes with, for preview and strike.
     function featMod(u) {
         const f = u.feat;
@@ -1641,7 +1660,7 @@
     const api = {
         start, tagOf, joins, act, reachable, fogged, rangeNow, skyOf, raidDue, wingOf, wingBlock, wingTargets, wingPreview, grounded, cutOff, wouldCut, cutRule, supplyMap, supplyRoad, supplyShut, postsOf, aimOf, enterCost, targets, preview, hitParts, halts, menace, marching, dangers, reserveSector, behind,
         terrain, groundOf, tileAt, weatherOf, raidsOf, raidTurns, raidOn, kindOf, unitAt, byId, defenseOf, fordOpen, onRail, isPlayer, isEnemy, alone, preyOf,
-        canMove, hugging, stuck, muted, giftsDue, raidUnits, raidDmg, shieldOf, featBlock, featTargets, featMod, featAimed, featPreview, featReach, musterSpot, yields, lost, YIELD_RING, FEATS, ROLES, KINDS,
+        canMove, hugging, stuck, muted, giftsDue, raidUnits, raidDmg, shieldOf, featBlock, featTargets, featMod, featAimed, featPreview, featReach, featField, musterSpot, yields, lost, YIELD_RING, FEATS, ROLES, KINDS,
     };
     if (typeof module === 'object' && module.exports) module.exports = api;
     else root.WarBattle = api;

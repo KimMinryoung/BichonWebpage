@@ -3746,8 +3746,9 @@
         // An armed feat without a target, used at the unit itself (or a muster's tile).
         const useFeat = () => { featArmed = null; if (act('b:feat', unit.id)) afterBattleAct(`${unit.name}의 ${unit.feat.name}`); };
         if (ghost) {
+            // (label null: one tile of a wide field, pressed by pointer only; the keyboard uses the feat at the unit.)
             const press = (r, c, label, go) => {
-                const hit = svg('rect', { x: c * CELL + 3, y: r * CELL + 3, width: CELL - 6, height: CELL - 6, class: 'cw-hit is-feat', tabindex: '0', role: 'button', 'aria-label': label });
+                const hit = svg('rect', Object.assign({ x: c * CELL + 3, y: r * CELL + 3, width: CELL - 6, height: CELL - 6, class: 'cw-hit is-feat' }, label ? { tabindex: '0', role: 'button', 'aria-label': label } : { 'aria-hidden': 'true' }));
                 hit.addEventListener('click', go);
                 hit.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); go(); } });
                 board.append(hit);
@@ -3767,7 +3768,8 @@
                     afterBattleAct(`${unit.name}의 ${ghost.name}` + (moved ? ', 이동' + (autoHalt(unit) ? ', 칠 적이 없어 대기' : '') : ''));
                 });
             }
-            if (ghost.kind === 'rally') for (const o of b.units) if (o.hp > 0 && o !== unit && B.isPlayer(b, o) && Math.abs(o.r - unit.r) + Math.abs(o.c - unit.c) <= (ghost.reach || 2)) mark(o.r, o.c, null);
+            // A feat that covers ground (a bombardment's reach, a rally's, an ambush's): any tile of it uses the feat (2026-12-04, the owner).
+            for (const m of B.featField(b, unit)) { mark(m.r, m.c, null); press(m.r, m.c, null, useFeat); }
             const spot = ghost.kind === 'muster' && B.musterSpot(b, unit);
             if (spot) { mark(spot.r, spot.c, ghost.unit.tag || ghost.unit.name); press(spot.r, spot.c, `${ghost.name}: ${ghost.unit.name} 합류`, useFeat); }
         }
@@ -3904,17 +3906,19 @@
                 }
             }
             // What the number cannot say: a surrender, a fortification worn.
+            // An armed feat aimed at no one target touches this unit (it carries the feat's gold badge): pressing it uses the feat.
+            let touched = false;
             const note = p && [p.surrender ? '투항' : null, p.wears ? '포격' : null].filter(Boolean).join(' ');
             // (An armed feat's blow shows where any blow does, on the strength cells, in gold: .is-feat-target.)
             if (note) g.append(badge(x + CELL + 2, y - 17, note, isTarget && armed ? 'is-feat' : 'is-preview'));
             // An order's weight on the enemies a flanking blow can reach; a stand's on the unit itself.
-            if (ghost && ghost.kind === 'order' && B.isEnemy(b, u) && b.units.some(o => o.hp > 0 && B.isPlayer(b, o) && beside(u, o))) g.append(badge(x + CELL + 2, y - 17, `협공 +${ghost.plus}`, 'is-feat'));
+            if (ghost && ghost.kind === 'order' && B.isEnemy(b, u) && b.units.some(o => o.hp > 0 && B.isPlayer(b, o) && beside(u, o))) { touched = true; g.append(badge(x + CELL + 2, y - 17, `협공 +${ghost.plus}`, 'is-feat')); }
             if (ghost && B.isEnemy(b, u) && u.hp > 0) {
                 const far = Math.abs(u.r - unit.r) + Math.abs(u.c - unit.c);
                 const text = ghost.kind === 'prep' ? (B.targets(b, unit).includes(u) ? `−${Math.min(u.hp - 1, ghost.dmg)}` : null)
                     : ghost.kind === 'spoil' ? (far <= ghost.reach ? `−${Math.min(u.hp - 1, ghost.dmg)} · 발 묶임` : null)
                     : ghost.kind === 'creep' ? (far <= (ghost.reach || 2) ? '반격 못 함' : null) : null;
-                if (text) g.append(badge(x + CELL + 2, y - 17, text, 'is-feat'));
+                if (text) { touched = true; g.append(badge(x + CELL + 2, y - 17, text, 'is-feat')); }
             }
             if (ghost && B.isPlayer(b, u)) {
                 const near = b.units.some(o => o.hp > 0 && B.isEnemy(b, o) && beside(u, o));
@@ -3926,7 +3930,7 @@
                     : ghost.kind === 'ambush' ? `매복 +${ghost.plus}`
                     : ghost.kind === 'twin' ? `첫 ${ghost.blows || 2}공격 +${ghost.plus}`
                     : ghost.kind === 'again' ? '재행동' : null;
-                if (text) g.append(badge(x + CELL + 2, y - 17, text, 'is-feat'));
+                if (text) { touched = true; g.append(badge(x + CELL + 2, y - 17, text, 'is-feat')); }
             }
             // A unit lying in wait, and one the enemy's guns and planes spare this turn.
             if (!ghost && !battleEnded && B.isPlayer(b, u) && (u.ambush || B.hugging(b, u))) g.append(badge(x + CELL + 2, y - 17, u.ambush ? '매복 중' : '포격 면함', 'is-feat'));
@@ -3947,7 +3951,7 @@
                     if (act('b:feat', unit.id, u.id)) afterBattleAct(p.own ? `${unit.name}의 ${unit.feat.name}: ${josa(u.name, '이', '가')} 재행동 (병력 ${p.dmg} 희생)` : `${unit.name}의 ${unit.feat.name}: ${u.name}에 피해 ${p.dmg}`);
                 } else if (isTarget) {
                     if (act('b:attack', unit.id, u.id)) afterBattleAct(`${josa(unit.name, '이', '가')} ${josa(u.name, '을', '를')} 공격: 피해 ${p.dmg}` + (p.counter ? `, 반격 ${p.counter}` : ''));
-                } else if (armed && u.id === unit.id && !B.featAimed(unit) && !featMarches(unit)) {
+                } else if (ghost && !featMarches(unit) && (u.id === unit.id || touched)) {
                     useFeat();
                 } else if (B.isPlayer(b, u)) {
                     wingArmed = null;
@@ -4803,9 +4807,15 @@
     // tile of its wider reach, any other at the unit itself. What to press,
     // in a few words.
     const MARCH_FEATS = new Set(['ride', 'ferry', 'raid']);
+    // Feats aimed at no one target: those that cover ground (any tile of it uses them, B.featField), those that
+    // touch units across the board (any unit carrying their badge does), and the rest, used at the unit itself.
+    const FIELD_FEATS = new Set(['prep', 'spoil', 'creep', 'rally', 'ambush']);
+    const SIDE_FEATS = new Set(['order', 'hug', 'regroup', 'trail']);
     const featMarches = u => Boolean(u.feat && MARCH_FEATS.has(u.feat.kind));
     const aimWord = u => (B.featAimed(u) ? (u.feat.kind === 'drive' ? '아군을 누르면 재행동' : '적을 누르면 친다')
-        : featMarches(u) ? '넓어진 칸을 누르면 쓴다' : '부대를 다시 누르면 쓴다');
+        : featMarches(u) ? '넓어진 칸을 누르면 쓴다'
+        : FIELD_FEATS.has(u.feat.kind) ? '금색 범위를 누르면 쓴다'
+        : SIDE_FEATS.has(u.feat.kind) ? '이 부대나 금색 표시 부대를 누르면 쓴다' : '부대를 다시 누르면 쓴다');
     const featWait = (b, u) => {
         const why = B.featBlock(b, u);
         if (why === 'no-target' && u.feat.kind === 'drive') return '행동을 마친 부대가 아직 없다.';
