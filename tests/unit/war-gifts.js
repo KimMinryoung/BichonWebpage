@@ -172,8 +172,6 @@ for (const kind of ['stand', 'fanatic']) {
             assert.ok(KINDS.includes(u.gift.kind) && D.portraits[u.gift.who[1]] && u.gift.text && u.gift.history && u.side === b.sides.enemy, `${id} ${u.id}`);
             if (u.gift.to) assert.ok(B.inside ? B.inside(b, ...u.gift.to) : def.map[u.gift.to[0]][u.gift.to[1]], `${id} ${u.id}: where it appears`);
         }
-        const old = B.start(def, {}, null, { edition: 5 });
-        assert.ok(!old.units.concat(old.pending).some(u => u.gift), `${id}: edition 5 has none`);
     }
     assert.deepEqual([...seen].sort(), KINDS.slice().sort());
 }
@@ -208,7 +206,7 @@ for (const kind of ['stand', 'fanatic']) {
     assert.equal(B.byId(b, 'a').hp, 7, 'the next raid is a point lighter');
 }
 
-// A season's prelude (engine.js): the Kuban is fought before Kursk; its win sends a wing more to Kursk; an edition-8 war has no such battle.
+// A season's prelude (engine.js): the Kuban is fought before Kursk; its win sends a wing more to Kursk.
 {
     const D = require('../../public/js/war/scenarios/great-patriotic-war.js');
     const G = require('../../public/js/war/engine.js').create(D);
@@ -226,12 +224,9 @@ for (const kind of ['stand', 'fanatic']) {
     assert.equal(l.battle.def.id, 'kursk');
     assert.equal(l.battles.kuban.result, 'lost');
     assert.ok(!l.flags.kubanWon && !l.battle.wings.some(w => w.id === 'w4s'));
-    const old = G.start(G.RULES, 8);
-    assert.equal(D.battles.kuban.when.edition[1], 9);
-    assert.equal(G.preludeOf(old), null);
 }
 
-// 「조국 전선」: every gift and ace is of a kind the engine knows, names a man with a face, and an edition-7 board has none.
+// 「조국 전선」: every gift and ace is of a kind the engine knows and names a man with a face.
 {
     const D = require('../../public/js/war/scenarios/great-patriotic-war.js');
     const KINDS = ['fanatic', 'stand', 'fortress', 'mutual', 'fallback', 'twice', 'snipe'], WINGS = ['hunter', 'nine', 'escort', 'again', 'stairs', 'night', 'tally'];
@@ -245,9 +240,6 @@ for (const kind of ['stand', 'fanatic']) {
             for (const o of u.gift.units || []) assert.ok(def.units.some(x => x.id === o), `${id} ${u.id}: ${o}`);
         }
         for (const w of b.wings.filter(x => x.ace)) { aces++; assert.ok(WINGS.includes(w.ace.kind) && D.portraits[w.ace.who[1]] && w.ace.text, `${id} ${w.id}`); }
-        if (def.when && def.when.edition && def.when.edition[1] > 7) continue;  // a board that came later
-        const old = B.start(def, { twoBlows: true }, null, { edition: 7 });
-        assert.ok(!old.units.concat(old.pending).some(u => u.gift) && !old.wings.some(w => w.ace) && !B.raidsOf(old.def).some(r => r.ace), `${id}: edition 7 has none`);
     }
     assert.equal(gifts, 8);
     assert.equal(aces, 8);

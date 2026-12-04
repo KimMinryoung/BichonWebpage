@@ -130,7 +130,7 @@ for (const rules of [14, G.RULES]) {
     assert.equal(Math.round((G.forecast(s).fronts.west.strength - halted) * 10) / 10, rules >= 15 ? 3 : 0, `rules ${rules}: Warsaw stormed`);
 }
 
-// A battle won quickly still tells the season after (its reward's carry, edition 3):
+// A battle won quickly still tells the season after (its reward's carry):
 // the enemy's strength on its front is 2 lower than after the same battle taken as history won it.
 {
     const reach = quick => {
@@ -168,37 +168,28 @@ for (const [id, def] of Object.entries(D.battles)) {
 {
     const def = D.battles.moscow;
     assert.equal(B.start(def, { reservesKept: true }, null).pending.filter(u => u.side === 'red' && u.arrive === 4).length, 3);
-    // Without them only the 30th Army comes down from the north (edition 2), on turn 5.
+    // Without them only the 30th Army comes down from the north, on turn 5.
     assert.deepEqual(B.start(def, {}, null).pending.filter(u => u.side === 'red').map(u => u.id), ['m30']);
-    assert.equal(B.start(def, {}, null, { edition: 1 }).pending.filter(u => u.side === 'red').length, 0);
 }
-// Moscow's edition 5: the corps guns, the 252nd and the 5th Panzer are gone, Klin's mobile divisions
-// march from turn 3, and the 1st Shock Army comes down from the north; an edition-4 save keeps its board.
+// Moscow: Klin's mobile divisions march from turn 3, and the 1st Shock Army comes down from the north.
 {
     const def = D.battles.moscow;
     const all = b => b.units.concat(b.pending);
-    const now = all(B.start(def, { reservesKept: true }, null)), old = all(B.start(def, { reservesKept: true }, null, { edition: 4 }));
-    for (const id of ['gart', 'i252', 'p5']) assert.ok(!now.some(u => u.id === id) && old.some(u => u.id === id), id);
+    const now = all(B.start(def, { reservesKept: true }, null));
     for (const id of ['i14m', 'p6']) {
-        const u = now.find(x => x.id === id), was = old.find(x => x.id === id);
-        assert.ok(u.role === 'push' && u.wake === 3 && was.role === 'field' && !was.wake, id);
+        const u = now.find(x => x.id === id);
+        assert.ok(u.role === 'push' && u.wake === 3, id);
     }
     assert.deepEqual(now.filter(u => u.id === 'm1s' || u.id === 'm1b').map(u => [u.r, u.c]), [[0, 7], [0, 8]]);
-    assert.deepEqual(old.filter(u => u.id === 'm1s' || u.id === 'm1b').map(u => [u.r, u.c]), [[0, 9], [0, 10]]);
 }
-// Stalingrad's edition 5: two landings, lost only when both are entered; the Germans start a column
-// nearer and three divisions are gone; an edition-4 save keeps the one landing.
+// Stalingrad: two landings, lost only when both are entered.
 {
     const def = D.battles.stalingrad;
-    const now = B.start(def, {}, null), old = B.start(def, {}, null, { edition: 4 });
+    const now = B.start(def, {}, null);
     assert.deepEqual(B.postsOf(now.def).map(p => p.at), [[4, 6], [1, 6]]);
     assert.equal(now.def.breach, 2);
-    assert.deepEqual(B.postsOf(old.def).map(p => p.at), [[4, 6]]);
-    assert.ok(!old.def.breach);
     const all = b => b.units.concat(b.pending);
-    for (const id of ['a305', 'a16', 'a79']) assert.ok(!all(now).some(u => u.id === id) && all(old).some(u => u.id === id), id);
     assert.equal(all(now).find(u => u.id === 'a71').c, 2);
-    assert.equal(all(old).find(u => u.id === 'a71').c, 1);
     // One landing entered is not yet the battle lost.
     const foe = now.units.find(u => u.id === 'a71'), holder = now.units.find(u => u.r === 4 && u.c === 6 && u.side === 'red');
     holder.hp = 0; foe.r = 4; foe.c = 6;
@@ -226,21 +217,17 @@ for (const [id, def] of Object.entries(D.battles)) {
     assert.ok(!B.start(def, {}, null).units.some(south));
 }
 
-// Bagration's edition 5: two German supply roads, the two divisions about the city gone, and the
-// divisions east of the river leaving their trenches for Bobruisk on turn 3; an edition-4 save keeps its board.
+// Bagration: two German supply roads, and the divisions east of the river leaving their trenches
+// for Bobruisk on turn 3.
 {
     const def = D.battles.bagration;
-    const now = B.start(def, { twoBlows: true }, null), old = B.start(def, { twoBlows: true }, null, { edition: 4 });
+    const now = B.start(def, { twoBlows: true }, null);
     assert.deepEqual(now.def.supply.enemy, [[3, 0], [0, 0]]);
-    assert.deepEqual(old.def.supply.enemy, [[3, 0]]);
-    assert.ok(!now.units.some(u => u.id === 'b383' || u.id === 'b707') && old.units.some(u => u.id === 'b383') && old.units.some(u => u.id === 'b707'));
     const east = b => b.units.filter(u => u.side === 'axis' && u.c === 7);
     assert.ok(east(now).length === 5 && east(now).every(u => u.role === 'push' && u.wake === 3 && u.aim[0] === 3 && u.aim[1] === 3));
-    assert.ok(east(old).every(u => u.role === 'field' && !u.wake));
-    // One corps on the western road no longer pockets the whole army.
+    // One corps on the western road does not pocket the whole army.
     const tank = now.units.find(u => u.id === 'b1g');
     assert.equal(B.wouldCut(now, tank, 3, 0).length, 0);
-    assert.ok(B.wouldCut(old, old.units.find(u => u.id === 'b1g'), 3, 0).length >= 10);
 }
 
 // ── The first battle teaches the pocket: its lesson, and the move that shuts the neck foretold ──

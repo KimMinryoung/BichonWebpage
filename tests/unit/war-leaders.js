@@ -1,8 +1,7 @@
 #!/usr/bin/env node
 // Named leaders (engine.js personOf, the scenario's leaders.people): 「조국
-// 전선」's Stavka representatives from edition 13 — who serves when, what
-// each does on his front, Mekhlis's pinned seat — and that older editions
-// keep the nameless token. Also the plan's 「결과 그대로」 step (stepOf):
+// 전선」's Stavka representatives — who serves when, what each does on his
+// front, Mekhlis's pinned seat. Also the plan's 「결과 그대로」 step (stepOf):
 // a division it spares must leave the front's result as it is even when the
 // leader goes with the last one (2026-12-03 bug).
 // @group game
@@ -39,16 +38,6 @@ for (const t of D.turns) {
     const people = Object.keys(D.leaders.people).filter(id => D.leaders.people[id].turns.includes(t.id));
     assert.ok(people.length >= t.commissars, `${t.id}: ${people.length} people for ${t.commissars} seats`);
     assert.ok(s);
-}
-
-// ── Older editions keep the nameless token ──
-{
-    const s = at('stalingrad', 12);
-    assert.deepEqual(G.peopleOf(s), []);
-    seat(s, 'south');
-    assert.ok(G.act(s, 'commissar', 'south', true));
-    assert.equal(s.plan.commissar.south, true);
-    assert.equal(bonus(s, 'south', D.texts.leader), D.leaders.strength);
 }
 
 // ── Mekhlis: pinned on the Crimea's front while it fights, else placed and movable, never recalled ──
@@ -171,11 +160,9 @@ for (const t of D.turns) {
         for (const id of people) assert.ok(CW.portraits[id], `${id}: a portrait`);
         if (seats[t.id] === undefined) assert.ok(people.length >= t.commissars, `${t.id}: ${people.length} for ${t.commissars}`);
     }
-    const s = at('kazan', 10, C);
+    const s = at('kazan', C.EDITION, C);
     assert.deepEqual(C.peopleOf(s), ['smilga']);
     assert.equal(C.namelessSeats(s), 1, 'Kazan: Smilga and a nameless commissar');
-    const old = at('kazan', 9, C);
-    assert.deepEqual(C.peopleOf(old), []);
     // Smilga: the battle's lead units defend one more.
     const front = CW.battles.kazan.front;
     C.act(s, 'alloc', front, Math.max(2, s.plan.alloc[front]));
@@ -183,13 +170,13 @@ for (const t of D.turns) {
     const m = C.musterOf(s);
     assert.equal(m.muster.steady, 1);
     const lead = CW.battles.kazan.units.find(u => u.lead && u.side === 'red');
-    const with1 = B.start(CW.battles.kazan, s.flags, Object.assign({}, m.muster, { steady: undefined }), { rules: s.rules, edition: 10 });
-    const with2 = B.start(CW.battles.kazan, s.flags, m.muster, { rules: s.rules, edition: 10 });
+    const with1 = B.start(CW.battles.kazan, s.flags, Object.assign({}, m.muster, { steady: undefined }), { rules: s.rules, edition: s.edition });
+    const with2 = B.start(CW.battles.kazan, s.flags, m.muster, { rules: s.rules, edition: s.edition });
     const u1 = with1.units.find(u => u.id === lead.id), u2 = with2.units.find(u => u.id === lead.id);
     assert.ok(u1 && u2, 'the lead unit takes the field');
     assert.equal(u2.def, u1.def + 1);
     // Stalin's cost and Ordzhonikidze's south.
-    const t = at('orel', 10, C);
+    const t = at('orel', C.EDITION, C);
     for (const f of C.activeFronts(t)) C.act(t, 'alloc', f, Math.max(2, t.plan.alloc[f]));
     C.activeFronts(t).forEach(f => C.act(t, 'commissar', f, false));
     assert.ok(C.act(t, 'commissar', 'south', 'ordzhonikidze'));
@@ -205,7 +192,7 @@ for (const [scenario, ids] of [[D, ['barbarossa', 'typhoon', 'stalingrad', 'kurs
     const turns = ids || g.calendar(g.start()).map(i => scenario.turns[i].id);
     let caught = 0;
     for (const id of turns) {
-        for (const ed of scenario === D ? [12, 13] : [g.EDITION]) {
+        for (const ed of [g.EDITION]) {
             const s = at(id, ed, g);
             g.rehearsalPlan(s);
             // Each front with its leader and one division: the naive step would spare it.

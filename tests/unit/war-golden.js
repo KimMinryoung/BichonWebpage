@@ -34,10 +34,13 @@ function stats(s) { return { peasants: s.stats.peasants, workers: s.stats.worker
 // The engine's generic names, back in the names the recording was made
 // with (the only renames allowed between them).
 const asGrain = ({ food, ...rest }) => Object.assign(rest, { grain: food });
-// Seasons are indices into the scenario's list, which since 2026-10-17
-// also holds the newer calendar's split seasons: the old count.
-const OLD_CALENDAR = G.calendar(G.start(1));
-const oldTurn = t => OLD_CALENDAR.indexOf(t);
+// Seasons are indices into the scenario's list; the recording counted them
+// on the first calendar (czech, volga, kolchak … perekop), where Kazan and
+// Tsaritsyn, which split volga, had no place (-1). The list now holds the
+// current calendar alone (czech, kazan, tsaritsyn, kolchak … perekop): each
+// season's place in the old count, by its index now.
+const OLD_TURN = [0, -1, -1, 2, 3, 4, 5, 6, 7];
+const oldTurn = t => (OLD_TURN[t] === undefined ? -1 : OLD_TURN[t]);
 function oldFlags(flags) {
     const out = {};
     for (const [k, v] of Object.entries(flags)) out[k === 'calm:propaganda' ? 'calm' : k] = k === 'calm:propaganda' ? oldTurn(v) : v;

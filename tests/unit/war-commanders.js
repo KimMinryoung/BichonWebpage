@@ -3,7 +3,6 @@
 // edition 7, 「붉은 전선」 edition 5): on the fronts the scenario's `leads`
 // names as his, a commander's rule stands in for his army's trait. Each
 // works another way; none is pressure under a condition except Wrangel's.
-// An earlier edition's war has none of it.
 // @group game
 const assert = require('node:assert/strict');
 const Engine = require('../../public/js/war/engine.js');
@@ -62,12 +61,6 @@ for (const id of ['great-patriotic-war', 'civil-war']) {
     const bands = G.outcomeBands('north', s.lines.north, s.turn, fc.north.pressure, s.plan.choice, G.capBattle(s, 'north'), s.rules, fc.north.fx);
     assert.equal(bands[0].change, fc.north.change);
     assert.ok(bands[0].toll && !bands[bands.length - 1].toll);
-    // The same war in the edition before: the army group's trait, no rule of a commander's.
-    const old = G.start(G.RULES, 6);
-    G.act(old, 'choose', G.turnData(old).choice.history);
-    assert.equal(G.leadOf(old, G.threatsOf(old).north), null);
-    assert.equal(G.traitOf(old, 'agn', G.threatsOf(old).north), D.factions.agn.trait);
-    assert.ok(!('fx' in G.forecast(old).fronts.north));
 }
 
 // Hoth strikes the thinner of the two southern fronts; Heinrici's emptied trench halves a card.
