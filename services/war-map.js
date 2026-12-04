@@ -16,9 +16,15 @@ const cached = new Map();
 function warMap(id) {
     const scenario = SCENARIOS[id];
     if (!scenario) throw new Error(`unknown war scenario ${id}`);
+    return mapOf(scenario);
+}
+
+// The map of a scenario's data (the running one's, or an older one's when
+// scripts/war-freeze.js keeps it: services/war-frozen.js).
+function mapOf(scenario) {
     const { box, control: controlId, title, hub, railways = [] } = scenario.map;
     const control = loadEventControl(controlId);
-    const hit = cached.get(id);
+    const hit = cached.get(scenario);
     if (hit && hit.control === control) return hit.map;
     const region = renderRegionMapSvg(box, control, title);
     const at = ([name, lat, lng]) => {
@@ -67,8 +73,8 @@ function warMap(id) {
         svg, width: region.width, height: region.height, points,
         phases: presented ? presented.phases : [], sides: presented ? presented.sides : [],
     };
-    cached.set(id, { control, map });
+    cached.set(scenario, { control, map });
     return map;
 }
 
-module.exports = { warMap, SCENARIOS };
+module.exports = { warMap, mapOf, SCENARIOS };

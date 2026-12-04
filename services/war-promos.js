@@ -102,4 +102,7 @@ function gamePage(scenarioId) {
     return D && D.promo ? wholeOf(D) : null;
 }
 
-module.exports = { promosFor, promosForAll, battlesOf, battlePage, gamePage, buildIndex, MAX_CARDS };
+// The same of a scenario's data in hand (an older version kept by scripts/war-freeze.js).
+const pagesOf = D => ({ battles: D.promo ? Object.keys(D.promo.battles).map(id => battleOf(D, id)) : [], warPage: D.promo ? wholeOf(D) : null });
+
+module.exports = { pagesOf, promosFor, promosForAll, battlesOf, battlePage, gamePage, buildIndex, MAX_CARDS };

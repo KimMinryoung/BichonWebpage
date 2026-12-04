@@ -43,6 +43,7 @@ router.get('/nonogram/index.html', (req, res) => {
 // from the event-control document cached in memory.
 const { warMap, SCENARIOS } = require('../services/war-map');
 const { battlesOf, battlePage, gamePage } = require('../services/war-promos');
+const { gateOf, frozenPage } = require('../services/war-frozen');
 // A war's page: the whole war, or one battle of it (battle: its id) played
 // on its own. Each with its title, words and share image.
 const warLocals = (id, battle = null) => () => {
@@ -51,6 +52,8 @@ const warLocals = (id, battle = null) => () => {
         war: { id, map: warMap(id), scenario: SCENARIOS[id], battle, battles: battlesOf(id) },
         warPage: page,
         pageImage: page ? page.image : null,
+        // The whole war keeps a save: the gate sends it to the version that plays it.
+        warGate: battle ? null : gateOf(id),
     };
 };
 const gameLocals = { '/games/civil-war/': warLocals('civil-war'), '/games/great-patriotic-war/': warLocals('great-patriotic-war') };
@@ -80,6 +83,13 @@ for (const [path, view] of [['/games/', 'games'], ['/games/strike/', 'strike'], 
         if (res.locals.isAuthenticated) {
             req.session.csrfToken = req.session.csrfToken || crypto.randomBytes(32).toString('hex');
             res.locals.csrfToken = req.session.csrfToken;
+        }
+        // ?v=<tag>: an older version of a war, kept for the saves made on it
+        // (services/war-frozen.js); an unknown or expired one is the running page.
+        const frozen = gameLocals[path] && req.query.v ? frozenPage(view, req.query.v) : null;
+        if (frozen) {
+            res.setHeader('X-Robots-Tag', 'noindex');
+            return res.render(frozen.view, Object.assign({ pagePath: path, hasEnglishVersion: false, canonicalUrl: res.locals.siteOrigin + path }, frozen.locals, { warGate: gateOf(view, req.query.v) }));
         }
         res.render('public/' + view, Object.assign({ pagePath: path, hasEnglishVersion: false, canonicalUrl: res.locals.siteOrigin + path }, gameLocals[path] ? gameLocals[path]() : {}));
     });

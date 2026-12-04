@@ -3,6 +3,7 @@ const rateLimit = require('express-rate-limit');
 const db = require('../config/database');
 const { excludedSource, sameOrigin } = require('../services/measurement-exclusion');
 const { normalize, replay, normalizeBattle, replayBattle } = require('../services/war-plays');
+const { isCurrent } = require('../services/war-frozen');
 const router = express.Router();
 
 router.use((req, res, next) => {
@@ -22,6 +23,8 @@ router.post('/', limit(), async (req, res) => {
     if (excludedSource(req)) return res.status(204).end();
     const play = normalize(req.body);
     if (!play) return res.status(400).json({ error: 'invalid play' });
+    // A war on a kept older version (services/war-frozen.js): not replayed, not kept.
+    if (!isCurrent(play.scenario, play.save)) return res.status(204).end();
     const r = replay(play);
     if (!r) return res.status(400).json({ error: 'log does not replay' });
     const operator = operatorOf(req);

@@ -31,6 +31,8 @@ const rules = {
 module.exports = [
     { ignores: ['node_modules/**', 'public/fonts/**', 'public/puzzles/**', 'data/commulingo/docs/**', 'docs/**', 'temp_dev/**', 'tools/**',
         // Gitignored work dirs (one-off data and browser-check scripts), not site code.
+        // Older versions of the war games, kept as they were (scripts/war-freeze.js).
+        'public/js/war-frozen/**',
         'scripts/content/**', 'scripts/reviews/**', 'scripts/migrations/data/**'] },
     {
         files: ['public/js/**/*.js'],

@@ -13,7 +13,8 @@ const errors = [];
 function walk(directory, extension) {
     return fs.readdirSync(directory, { withFileTypes: true }).flatMap((entry) => {
         const fullPath = path.join(directory, entry.name);
-        if (entry.isDirectory()) return walk(fullPath, extension);
+        // Older versions of the war games are kept as they were (scripts/war-freeze.js).
+        if (entry.isDirectory()) return entry.name === 'war-frozen' ? [] : walk(fullPath, extension);
         return fullPath.endsWith(extension) ? [fullPath] : [];
     });
 }
