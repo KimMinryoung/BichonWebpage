@@ -95,9 +95,10 @@
     // The resources left this season ride in the page's crumb bar, which
     // pins to the top while a season is being planned.
     const crumb = document.querySelector('.games-crumb');
-    const crumbStatus = document.createElement('dl');
+    // On a phone the country's gauges ride in it too, as its second row
+    // (the HUD box below then gives way).
+    const crumbStatus = document.createElement('div');
     crumbStatus.className = 'cw-crumb-status';
-    crumbStatus.setAttribute('aria-label', '이번 시기에 남은 자원');
     crumb.appendChild(crumbStatus);
 
     // ── Helpers ──
@@ -637,12 +638,23 @@
         $('cwStats').replaceChildren(...items);
         const planning = s.phase === 'plan';
         crumb.classList.toggle('has-status', planning);
+        // 「남은 자원」 heads the row: what is left of the season's divisions
+        // (of all), its command and leaders (the leader as his star), the
+        // grain over what the sent divisions eat.
+        const cell = ([label, value, warn, icon]) => el('div', { class: warn ? 'is-warn' : '' },
+            el('dt', icon ? { title: label } : {}, icon || label, icon ? el('span', { class: 'visually-hidden' }, label) : null), el('dd', {}, value));
         crumbStatus.replaceChildren(...(planning ? [
-            [`남은 ${U.unit}`, `${G.free(s)}/${plan.divisions}`, false],
-            ['지휘력', `${plan.command}/${commandTotal()}`, false],
-            [U.leader, String(plan.commissars - G.commissarsUsed(s)), false],
-            [U.food, supply.have >= supply.need ? `${supply.have - supply.need} 남음` : `${supply.need - supply.have} 모자람`, supply.ratio < 1],
-        ].map(([label, value, warn]) => el('div', { class: warn ? 'is-warn' : '' }, el('dt', {}, label), el('dd', {}, value))) : []));
+            el('dl', { class: 'cw-crumb-left', 'aria-label': '이번 시기에 남은 자원' },
+                el('span', { class: 'cw-crumb-kicker', 'aria-hidden': 'true' }, '남은 자원'),
+                ...[
+                    [U.unit, `${G.free(s)}/${plan.divisions}`, false],
+                    ['지휘력', String(plan.command), false],
+                    [U.leader, String(plan.commissars - G.commissarsUsed(s)), false, starIcon()],
+                    [U.food, supply.have >= supply.need ? String(supply.have - supply.need) : `−${supply.need - supply.have}`, supply.ratio < 1],
+                ].map(cell)),
+            el('dl', { class: 'cw-crumb-hud', 'aria-label': '나라의 형편' },
+                ...U.hud.map(h => cell([h.label, String(s.stats[h.stat]), h.warnBelow !== undefined && s.stats[h.stat] < h.warnBelow]))),
+        ] : []));
         $('cwArmy').hidden = s.phase !== 'plan';
         if (s.phase === 'plan') renderArmy();
     }

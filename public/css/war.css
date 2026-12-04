@@ -1129,17 +1129,30 @@
    divisions to send, command, commissars, the grain over what the sent
    divisions eat. The jump to the other game gives up its place. */
 .cw-shell .games-crumb.has-status { position: sticky; top: 0; z-index: 50; flex-wrap: nowrap; }
-.cw-crumb-status { display: none; margin: 0 0 0 auto; gap: 14px; font-size: .8rem; white-space: nowrap; }
-.games-crumb.has-status .cw-crumb-status { display: flex; }
+.cw-crumb-status { display: none; margin: 0 0 0 auto; font-size: .8rem; white-space: nowrap; min-width: 0; }
+.games-crumb.has-status .cw-crumb-status { display: flex; flex-direction: column; justify-content: center; }
+.cw-crumb-status dl { display: flex; align-items: baseline; gap: 14px; margin: 0; }
+.cw-crumb-kicker { color: var(--text-secondary); font-size: .9em; }
+.cw-crumb-hud { display: none !important; }
 .cw-crumb-status div { display: flex; align-items: baseline; gap: 5px; }
+.cw-crumb-status dt svg { width: 1.05em; height: 1.05em; vertical-align: -.15em; }
 .cw-crumb-status dt { color: var(--text-secondary); }
 .cw-crumb-status dd { margin: 0; font-weight: 800; font-variant-numeric: tabular-nums; }
 .cw-crumb-status .is-warn dd { color: var(--bg-surface); background: var(--text-primary); padding: 0 4px; }
 @media (max-width: 560px) {
     .cw-shell .games-crumb.has-status .games-crumb-item:last-child { display: none; }
     /* Too long for the row it takes a second line in the bar's height, never widening the page (a phone then zoomed the whole game out). */
-    .cw-crumb-status { flex-wrap: wrap; gap: 0 8px; min-width: 0; font-size: .74rem; line-height: 1.25; }
+    .cw-crumb-status { font-size: .74rem; line-height: 1.3; }
+    .cw-crumb-status dl { flex-wrap: wrap; gap: 0 8px; }
     .cw-crumb-status div { gap: 3px; }
+}
+/* A phone: the gauges are the bar's second row, the HUD box under it goes
+   (the season's title and calendar already gave way). */
+@media (max-width: 720px) {
+    .cw-shell .games-crumb.has-status .games-crumb-trail { display: none; }
+    .games-crumb.has-status .cw-crumb-status { margin-left: 0; flex: 1 1 auto; }
+    .cw-shell:has(#cwCampaign[data-tab]:not([data-tab="scene"]):not([hidden])) .cw-crumb-hud { display: flex !important; }
+    #cwPlay:has(> #cwCampaign[data-tab]:not([data-tab="scene"]):not([hidden])) > .cw-hud { display: none; }
 }
 
 /* Density while playing: the page heading gives way to the crumb bar,
