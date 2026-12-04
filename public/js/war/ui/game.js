@@ -1931,7 +1931,7 @@
             const card = el('article', { class: 'cw-front', id: 'cwFront-' + id, tabindex: '-1' },
                 el('header', {}, el('h4', {}, D.fronts[id].name, trendMark(after - hist)), hint),
                 doomNote(id, look),
-                el('div', { class: 'cw-front-controls' }, stepper, commissarToggle(id), ...frontCards(id), ...stepButtons(id, step)),
+                el('div', { class: 'cw-front-controls' }, stepper, ...stepButtons(id, step), ...frontCards(id), commissarToggle(id)),
                 seatPanel(id),
                 railRow(f),
                 meter(id, f, line, s.turn, s.plan.choice, '예상', shortNote(step)),
@@ -1945,7 +1945,10 @@
         box.replaceChildren(...items);
     }
 
-    // The steps to the next result and back, after the front's own buttons
+    // The steps to the next result and back, right after the stepper and
+    // as short as it (2026-12-04, the owner: the long 「군 +3 → 더 나은 결과」
+    // sat between the leader's seat and its chooser): 「+3 ▲」, 「−1 =」, the
+    // words in the hint and title. Formerly after the front's own buttons
     // (on a phone they wrap to a row of their own and the buttons keep
     // theirs): as many divisions as the next better result takes, and as
     // many as can go without a worse one. When the next result needs more
@@ -1955,14 +1958,14 @@
         const out = [];
         if (step.more && step.more <= G.free(s)) out.push(el('button', {
             type: 'button', class: 'cw-step is-more', 'data-key': `step-${id}`,
-            'aria-label': `${U.unit} ${step.more}개 더 보내 다음 결과로`,
+            'aria-label': `${U.unit} ${step.more}개 더 보내 다음 결과로`, title: `${U.unit} +${step.more}: 더 나은 결과`, 'data-hint': `${U.unit} +${step.more}: 더 나은 결과`,
             onclick: () => { act('alloc', id, n + step.more); render(); },
-        }, `${U.unit} +${step.more} → 더 나은 결과`));
+        }, `+${step.more} ▲`));
         if (step.spare) out.push(el('button', {
             type: 'button', class: 'cw-step is-spare', 'data-key': `spare-${id}`,
-            'aria-label': `결과는 그대로, ${U.unit} ${step.spare}개 빼기`,
+            'aria-label': `결과는 그대로, ${U.unit} ${step.spare}개 빼기`, title: `${U.unit} −${step.spare}: 결과 그대로`, 'data-hint': `${U.unit} −${step.spare}: 결과 그대로`,
             onclick: () => { act('alloc', id, n - step.spare); render(); },
-        }, `${U.unit} −${step.spare} → 결과 그대로`));
+        }, `−${step.spare} =`));
         return out;
     }
 
@@ -2132,7 +2135,8 @@
                 render();
             },
         }, p ? el('span', { class: 'cw-seat-face' }, picture(A.portrait(p.who[1]))) : seatMark(here ? 'on' : why ? 'off' : 'open'),
-        p ? null : starIcon(), el('span', {}, p ? p.who[0].split(' ').pop() : U.leader), p && p.pin ? el('small', {}, '고정') : null);
+        p ? null : starIcon(), el('span', {}, p ? p.who[0].split(' ').pop() : U.leader), p && p.pin ? el('small', {}, '고정') : null,
+        why ? null : el('b', { class: 'cw-seat-caret', 'aria-hidden': 'true' }, open ? '▴' : '▾'));
     }
 
     // The season's leaders for this front, a row each (the row is the
@@ -2767,12 +2771,14 @@
     let doomArmed = null;
     const planKey = () => JSON.stringify(s.plan);
 
-    // The doomed front's card, and the battle's that could doom it, say so.
+    // The doomed front's card, and the battle's that could doom it, say so,
+    // in one line (2026-12-04, the owner: no wrap, the city named once):
+    // 「이대로면 레닌그라드 함락 · 생산 −10 · 지휘 −10」.
     function doomNote(id, look) {
         const front = D.fronts[id];
-        if (look.doom === id) return el('p', { class: 'cw-doom', role: 'note' }, el('strong', {}, `이대로면 ${josa(lastCity(id, front.defeat.at), '이', '가')} 떨어져 전쟁에서 진다`), ` · ${josa(U.unit, '을', '를')} 더 보내거나 다른 전선에서 옮겨 온다`);
-        if (look.risk === id) return el('p', { class: 'cw-doom is-risk', role: 'note' }, el('strong', {}, `${josa(G.battleOf(s).title, '을', '를')} 지면 ${josa(lastCity(id, front.defeat.at), '이', '가')} 떨어져 전쟁에서 진다`));
-        if (look.falls.includes(id)) return el('p', { class: 'cw-doom is-fall', role: 'note' }, el('strong', {}, `이대로면 ${josa(lastCity(id, front.onLost.at), '이', '가')} 떨어진다`), ` · ${front.onLost.label || ''} ${Object.entries(front.onLost.effects || {}).map(([k, v]) => `${U.cardStats[k] || k} ${signed(v)}`).join(' · ')}`);
+        if (look.doom === id) return el('p', { class: 'cw-doom', role: 'note' }, el('strong', {}, `이대로면 ${lastCity(id, front.defeat.at)} 함락`), ' · 전쟁에서 진다');
+        if (look.risk === id) return el('p', { class: 'cw-doom is-risk', role: 'note' }, el('strong', {}, `${josa(G.battleOf(s).title, '을', '를')} 지면 ${lastCity(id, front.defeat.at)} 함락`), ' · 전쟁에서 진다');
+        if (look.falls.includes(id)) return el('p', { class: 'cw-doom is-fall', role: 'note' }, el('strong', {}, `이대로면 ${lastCity(id, front.onLost.at)} 함락`), (fx => fx.length ? ` · ${fx.map(([k, v]) => `${U.cardStats[k] || k} ${signed(v)}`).join(' · ')}` : null)(Object.entries(front.onLost.effects || {})));
         return null;
     }
 
