@@ -2,7 +2,7 @@
 
 작성: 2026-12-03. 세 설계 문서(`civil-war-game.md`, `great-patriotic-war-game.md`, `war-engine.md`)의 남은 일·보류 칸과 소유자 요청 중 아직 안 한 것을 모았다. 착수 전에 코드로 아직 열려 있는지 확인하고, 끝내면 지우고 해당 설계 문서에 기록한다.
 
-공통 규칙: 전투판·수치 변경은 시나리오 판(`edition`)을 올리되 옛 값은 남기지 않고, 바꾸기 전 판을 `node scripts/war-freeze.js`로 얼린 뒤 골든 마스터를 `--write`로 다시 기록([war-engine.md](war-engine.md) 5·7절; 엔진 규칙 세대는 엔진 코드를 바꿀 때만), 난이도는 적 병력 부풀리기가 아니라 부대·배치·공격력으로, 측정은 `war-balance.js`·`war-shape.js`·`war-campaign.js`, 골든 마스터 갱신. 배포는 소유자가 말할 때.
+공통 규칙: 전투판·수치 변경은 시나리오 판(`edition`)을 올리되 옛 값은 남기지 않고, 바꾸기 전 판을 `node scripts/war-freeze.js`로 얼린 뒤 골든 마스터를 `--write`로 다시 기록([war-engine.md](war-engine.md) 5·7절; 엔진 규칙 세대는 엔진 코드를 바꿀 때만), 난이도는 적 병력 부풀리기가 아니라 부대·배치·공격력으로, 측정은 `war-baseline.js`(기준표, 다른 판이 덩달아 변했는지)·`war-balance.js`·`war-shape.js`·`war-campaign.js`, 골든 마스터 갱신. 배포는 소유자가 말할 때.
 
 측정 작업 스크립트(`scripts/content/war-shape/`·`war-oob/rush.js`, gitignored)는 2026-12-04에 지금 판의 납작한 데이터에 맞게 고쳤다(판 인자·`editions` 덧씌움 없이 부대와 판을 직접 바꿈).
 

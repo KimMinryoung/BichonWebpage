@@ -9,6 +9,7 @@
 //   node scripts/war-balance.js --runs=40 --width=24 the ordinary player's runs, the strong one's beam
 //   node scripts/war-balance.js --jobs=4             worker threads (default: the cores less one)
 //   node scripts/war-balance.js --quick --runs=40    the ordinary player alone, in seconds
+//   node scripts/war-balance.js --json=out.json      the ordinary player's record as data too (scripts/war-baseline.js)
 //
 // Each muster of each battle is one job; the jobs run in worker threads,
 // one per core but one, and the report keeps the battles' order.
@@ -70,6 +71,8 @@ const TURN_KEEP = Number(opt('keep', 6));   // positions carried to the next tur
 const ENDS = Number(opt('ends', 8));        // complete turns whose enemy reply is played
 const ids = args.filter(a => !a.startsWith('--'));
 const TRACE = args.includes('--trace');
+// --json=path: the ordinary player's record of every muster, as data (scripts/war-baseline.js).
+const JSON_OUT = opt('json', '');
 const QUICK = args.includes('--quick');      // the ordinary player alone (seconds, not minutes)
 const battles = ids.length ? ids : Object.keys(D.battles);
 
@@ -487,7 +490,8 @@ function measure({ id, margin, cards, flags, arms }) {
     const label = `여유 ${String(margin).padStart(4)}${cardsOf(def).length ? (cards.length ? ` · 카드 ${cards.join(',')}` : ' · 카드 없음') : ''}`;
     const sw = strongs.filter(r => r.result === 'won');
     const strongText = !strongs.length ? '-' : !sw.length ? '0/3 패배' : `${sw.length}/3 · ` + (sw.every(r => r.held) ? '버팀' : `${Math.min(...sw.filter(r => !r.held).map(r => r.turns))}턴 승`);
-    return `  ${label.padEnd(36)} 강한 봇 ${strongText.padEnd(11)} · 보통 봇 ${pct(wins.length, RUNS).padStart(4)} 승 (평균 ${avg}턴) · ${((Date.now() - t0) / 1000).toFixed(1)}s`;
+    const line = `  ${label.padEnd(36)} 강한 봇 ${strongText.padEnd(11)} · 보통 봇 ${pct(wins.length, RUNS).padStart(4)} 승 (평균 ${avg}턴) · ${((Date.now() - t0) / 1000).toFixed(1)}s`;
+    return { line, data: { battle: id, margin, cards, wins: wins.length, runs: RUNS, turns: wins.length ? Number(avg) : null } };
 }
 
 const pct = (n, of) => `${Math.round(100 * n / of)}%`;
@@ -496,7 +500,7 @@ const pct = (n, of) => `${Math.round(100 * n / of)}%`;
 module.exports = { strongBattle, ordinaryBattle, clone, score, historyOf, reseed: n => { seed = n; } };
 
 if (!isMainThread) {
-    parentPort.on('message', job => parentPort.postMessage({ key: job.key, line: measure(job) }));
+    parentPort.on('message', job => parentPort.postMessage(Object.assign({ key: job.key }, measure(job))));
 } else if (require.main === module) {
     // ── Report ──
     const heads = [], jobs = [];
@@ -524,6 +528,7 @@ if (!isMainThread) {
     console.log(`war-balance: ${D.title} · beam ${WIDTH}/${TURN_KEEP}, ordinary ×${RUNS} · ${jobs.length} jobs on ${Math.min(JOBS, jobs.length)} threads`);
     const t0 = Date.now();
     const lines = new Map();
+    const results = {};
     // Prints each battle as soon as all its lines are in, in the battles' order.
     let shown = 0;
     const flush = () => {
@@ -540,8 +545,8 @@ if (!isMainThread) {
     const workers = Array.from({ length: Math.min(JOBS, jobs.length) }, () => new Worker(__filename, { workerData: { argv: args } }));
     let open = workers.length;
     for (const w of workers) {
-        const next = () => { const job = queue.shift(); if (job) w.postMessage(job); else { w.terminate(); if (--open === 0) console.log(`\n${((Date.now() - t0) / 1000).toFixed(0)}s`); } };
-        w.on('message', ({ key, line }) => { lines.set(key, line); flush(); next(); });
+        const next = () => { const job = queue.shift(); if (job) w.postMessage(job); else { w.terminate(); if (--open === 0) { console.log(`\n${((Date.now() - t0) / 1000).toFixed(0)}s`); if (JSON_OUT) require('node:fs').writeFileSync(JSON_OUT, JSON.stringify({ scenario: scenarioId, rules: G.RULES, edition: G.EDITION, results: Object.fromEntries(jobs.map(j => [j.key, results[j.key]])) }, null, 1) + '\n'); } } };
+        w.on('message', ({ key, line, data }) => { lines.set(key, line); results[key] = data; flush(); next(); });
         w.on('error', e => { console.error(e); process.exitCode = 1; });
         next();
     }

@@ -1,0 +1,333 @@
+{
+ "runs": 200,
+ "scenarios": {
+  "civil-war": {
+   "scenario": "civil-war",
+   "rules": 16,
+   "edition": 10,
+   "results": {
+    "simbirsk:0.1:": {
+     "battle": "simbirsk",
+     "margin": 0.1,
+     "cards": [],
+     "wins": 14,
+     "runs": 200,
+     "turns": 6.9
+    },
+    "kazan:2.7:train": {
+     "battle": "kazan",
+     "margin": 2.7,
+     "cards": [
+      "train"
+     ],
+     "wins": 87,
+     "runs": 200,
+     "turns": 6.3
+    },
+    "kazan:2.7:": {
+     "battle": "kazan",
+     "margin": 2.7,
+     "cards": [],
+     "wins": 20,
+     "runs": 200,
+     "turns": 6.3
+    },
+    "tsaritsyn:1.3:": {
+     "battle": "tsaritsyn",
+     "margin": 1.3,
+     "cards": [],
+     "wins": 71,
+     "runs": 200,
+     "turns": 5.3
+    },
+    "ufa:3.1:train": {
+     "battle": "ufa",
+     "margin": 3.1,
+     "cards": [
+      "train"
+     ],
+     "wins": 46,
+     "runs": 200,
+     "turns": 7.4
+    },
+    "ufa:3.1:": {
+     "battle": "ufa",
+     "margin": 3.1,
+     "cards": [],
+     "wins": 57,
+     "runs": 200,
+     "turns": 7.4
+    },
+    "orel:-0.7:train": {
+     "battle": "orel",
+     "margin": -0.7,
+     "cards": [
+      "train"
+     ],
+     "wins": 59,
+     "runs": 200,
+     "turns": 5.3
+    },
+    "orel:-0.7:": {
+     "battle": "orel",
+     "margin": -0.7,
+     "cards": [],
+     "wins": 7,
+     "runs": 200,
+     "turns": 5.7
+    },
+    "warsaw:-1.4:train,konarmia": {
+     "battle": "warsaw",
+     "margin": -1.4,
+     "cards": [
+      "train",
+      "konarmia"
+     ],
+     "wins": 0,
+     "runs": 200,
+     "turns": null
+    },
+    "warsaw:-1.4:": {
+     "battle": "warsaw",
+     "margin": -1.4,
+     "cards": [],
+     "wins": 0,
+     "runs": 200,
+     "turns": null
+    },
+    "perekop:17.8:mironov,train": {
+     "battle": "perekop",
+     "margin": 17.8,
+     "cards": [
+      "mironov",
+      "train"
+     ],
+     "wins": 79,
+     "runs": 200,
+     "turns": 9
+    },
+    "perekop:17.8:": {
+     "battle": "perekop",
+     "margin": 17.8,
+     "cards": [],
+     "wins": 32,
+     "runs": 200,
+     "turns": 9.4
+    },
+    "yegorlyk:0.6:cavalry": {
+     "battle": "yegorlyk",
+     "margin": 0.6,
+     "cards": [
+      "cavalry"
+     ],
+     "wins": 154,
+     "runs": 200,
+     "turns": 6.1
+    },
+    "yegorlyk:0.6:": {
+     "battle": "yegorlyk",
+     "margin": 0.6,
+     "cards": [],
+     "wins": 125,
+     "runs": 200,
+     "turns": 6.6
+    }
+   }
+  },
+  "great-patriotic-war": {
+   "scenario": "great-patriotic-war",
+   "rules": 16,
+   "edition": 13,
+   "results": {
+    "yelnya:0.5:reserve": {
+     "battle": "yelnya",
+     "margin": 0.5,
+     "cards": [
+      "reserve"
+     ],
+     "wins": 186,
+     "runs": 200,
+     "turns": 2.6
+    },
+    "yelnya:0.5:": {
+     "battle": "yelnya",
+     "margin": 0.5,
+     "cards": [],
+     "wins": 190,
+     "runs": 200,
+     "turns": 2.6
+    },
+    "moscow:1.8:reserve": {
+     "battle": "moscow",
+     "margin": 1.8,
+     "cards": [
+      "reserve"
+     ],
+     "wins": 55,
+     "runs": 200,
+     "turns": 8
+    },
+    "moscow:1.8:": {
+     "battle": "moscow",
+     "margin": 1.8,
+     "cards": [],
+     "wins": 33,
+     "runs": 200,
+     "turns": 7.9
+    },
+    "stalingrad:1.7:reserve": {
+     "battle": "stalingrad",
+     "margin": 1.7,
+     "cards": [
+      "reserve"
+     ],
+     "wins": 82,
+     "runs": 200,
+     "turns": 7
+    },
+    "uranus:2:reserve": {
+     "battle": "uranus",
+     "margin": 2,
+     "cards": [
+      "reserve"
+     ],
+     "wins": 178,
+     "runs": 200,
+     "turns": 4.7
+    },
+    "uranus:2:": {
+     "battle": "uranus",
+     "margin": 2,
+     "cards": [],
+     "wins": 112,
+     "runs": 200,
+     "turns": 4.9
+    },
+    "kursk:1.9:reserve,tankarmy": {
+     "battle": "kursk",
+     "margin": 1.9,
+     "cards": [
+      "reserve",
+      "tankarmy"
+     ],
+     "wins": 130,
+     "runs": 200,
+     "turns": 6.2
+    },
+    "bagration:1.6:tankarmy,reserve": {
+     "battle": "bagration",
+     "margin": 1.6,
+     "cards": [
+      "tankarmy",
+      "reserve"
+     ],
+     "wins": 76,
+     "runs": 200,
+     "turns": 6
+    },
+    "bagration:1.6:": {
+     "battle": "bagration",
+     "margin": 1.6,
+     "cards": [],
+     "wins": 52,
+     "runs": 200,
+     "turns": 6.4
+    },
+    "kiev:1.1:tankarmy": {
+     "battle": "kiev",
+     "margin": 1.1,
+     "cards": [
+      "tankarmy"
+     ],
+     "wins": 109,
+     "runs": 200,
+     "turns": 6.6
+    },
+    "berlin:0.1:tankarmy,reserve": {
+     "battle": "berlin",
+     "margin": 0.1,
+     "cards": [
+      "tankarmy",
+      "reserve"
+     ],
+     "wins": 115,
+     "runs": 200,
+     "turns": 8.2
+    },
+    "berlin:0.1:": {
+     "battle": "berlin",
+     "margin": 0.1,
+     "cards": [],
+     "wins": 52,
+     "runs": 200,
+     "turns": 8.7
+    },
+    "kuban:1.9:": {
+     "battle": "kuban",
+     "margin": 1.9,
+     "cards": [],
+     "wins": 105,
+     "runs": 200,
+     "turns": 5.4
+    },
+    "kharkov:0.5:reserve": {
+     "battle": "kharkov",
+     "margin": 0.5,
+     "cards": [
+      "reserve"
+     ],
+     "wins": 48,
+     "runs": 200,
+     "turns": 4.7
+    },
+    "kharkov:0.5:": {
+     "battle": "kharkov",
+     "margin": 0.5,
+     "cards": [],
+     "wins": 17,
+     "runs": 200,
+     "turns": 4.7
+    },
+    "vyazma:2.3:guards,reserve": {
+     "battle": "vyazma",
+     "margin": 2.3,
+     "cards": [
+      "guards",
+      "reserve"
+     ],
+     "wins": 56,
+     "runs": 200,
+     "turns": 5.5
+    },
+    "vyazma:2.3:": {
+     "battle": "vyazma",
+     "margin": 2.3,
+     "cards": [],
+     "wins": 17,
+     "runs": 200,
+     "turns": 5.5
+    },
+    "korsun:0:tankarmy": {
+     "battle": "korsun",
+     "margin": 0,
+     "cards": [
+      "tankarmy"
+     ],
+     "wins": 114,
+     "runs": 200,
+     "turns": 6.9
+    },
+    "budapest:0.2:tankarmy": {
+     "battle": "budapest",
+     "margin": 0.2,
+     "cards": [
+      "tankarmy"
+     ],
+     "wins": 135,
+     "runs": 200,
+     "turns": 6.5
+    }
+   }
+  }
+ }
+}

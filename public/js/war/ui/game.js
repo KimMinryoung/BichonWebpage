@@ -2909,7 +2909,6 @@
         // Pressed before the season is ready, it says what is missing and goes there.
         $('cwSettle').classList.toggle('is-waiting', !G.canSettle(s));
         $('cwSettle').classList.toggle('is-armed', doomArmed !== null);
-        const battle = G.battleOf(s);
         $('cwSettle').textContent = doomArmed !== null ? '그래도 보낸다 →' : G.nextBattleOf(s) ? G.nextBattleOf(s).settle : '이 시기를 보낸다 →';
         if (doomArmed !== null) $('cwCommand').prepend(el('p', { class: 'cw-settle-alert', role: 'alert' },
             `이대로 보내면 ${josa(lastCity(look.doom, D.fronts[look.doom].defeat.at), '이', '가')} 떨어져 전쟁에서 진다. 한 번 더 누르면 보낸다.`));
@@ -4463,7 +4462,6 @@
         const wings = b.wings || [];
         const raids = B.raidsOf(b.def).filter(r => r.against !== 'enemy');
         if (!wings.length && !raids.length) return null;
-        const chip = (text, cls) => el('span', { class: 'cw-sky-chip' + (cls ? ' ' + cls : '') }, text);
         const press = w => {
             selected = null; inspected = null; endArmed = false;
             // A fighter goes up at one press; one with an ace opens its card
