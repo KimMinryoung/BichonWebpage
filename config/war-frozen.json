@@ -1,1 +1,22 @@
-{ "snapshots": [] }
+{
+  "snapshots": [
+    {
+      "tag": "20261204-13c25e45",
+      "rev": "13c25e45",
+      "frozen": "2026-12-04T04:33:23.926Z",
+      "until": "2026-12-11T04:33:23.926Z",
+      "scenarios": {
+        "civil-war": {
+          "rules": 16,
+          "edition": 10,
+          "older": true
+        },
+        "great-patriotic-war": {
+          "rules": 16,
+          "edition": 13,
+          "older": true
+        }
+      }
+    }
+  ]
+}

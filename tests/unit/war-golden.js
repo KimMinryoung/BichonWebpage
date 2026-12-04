@@ -5,9 +5,7 @@
 // rules decide (and the screen reads) after each one. Any refactoring of
 // the engine, the battle or the scenario must leave every hash as it was.
 //
-//   node tests/unit/war-golden.js           replay and compare: the newest edition's wars and
-//                                            three of each older one (tests/lib/war-golden-sample.js)
-//   node tests/unit/war-golden.js --full    every recorded war (after an engine or scenario change)
+//   node tests/unit/war-golden.js           replay and compare
 //   node tests/unit/war-golden.js --add     record wars of the newest generation and edition
 //                                            beside those already recorded
 //   node tests/unit/war-golden.js --write   record anew (only when a rule
@@ -19,7 +17,6 @@ const fs = require('node:fs');
 const path = require('node:path');
 const D = require('../../public/js/war/scenarios/civil-war.js');
 const G = require('../../public/js/war/engine.js').create(D);
-const { sample, FULL } = require('../lib/war-golden-sample.js');
 
 const FIXTURE = path.join(__dirname, '..', 'fixtures', 'civil-war-golden.json');
 
@@ -415,8 +412,7 @@ if (process.argv.includes('--add')) {
     const battles = wars.reduce((a, w) => a + w.log.filter(e => e[0].startsWith('b:')).length, 0);
     console.log(`recorded ${wars.length} wars, ${orders} orders (${battles} battle orders)`);
 } else {
-    const { wars: all, saves } = JSON.parse(fs.readFileSync(FIXTURE, 'utf8'));
-    const wars = sample(all);
+    const { wars, saves } = JSON.parse(fs.readFileSync(FIXTURE, 'utf8'));
     for (const o of saves) assert.equal(restoreHash(o.save), o.hash, `old save: ${o.name}`);
     for (const w of wars) {
         const { steps } = replay(w);
@@ -424,5 +420,5 @@ if (process.argv.includes('--add')) {
             if (steps[i] !== w.steps[i]) assert.fail(`${w.name}: order ${i} ${JSON.stringify(w.log[i] || 'restore')} differs (${steps[i]} ≠ ${w.steps[i]})`);
         }
     }
-    console.log(`test-war-golden: ${wars.length} of ${all.length} wars${FULL ? '' : ' (older editions sampled; --full for all)'} and ${saves.length} old saves replay as recorded`);
+    console.log(`test-war-golden: ${wars.length} wars and ${saves.length} old saves replay as recorded`);
 }
