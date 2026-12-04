@@ -2448,7 +2448,7 @@
             return el('button', {
                 type: 'button', class: 'cw-card-row' + (cls ? ' ' + cls : ''), 'data-key': `card-${id}`, 'aria-pressed': String(id === cardAt),
                 onclick: () => { if (id === cardAt) return; cardAt = id; render(); },
-            }, el('strong', {}, D.cards[id].title), el('span', {}, effectText(D.cards[id], id)), el('em', {}, tag));
+            }, el('strong', {}, cardMark(D.cards[id]), D.cards[id].title), el('span', {}, effectText(D.cards[id], id)), el('em', {}, tag));
         }));
         const id = cardAt;
         const card = D.cards[id];
@@ -2485,12 +2485,19 @@
                 why ? el('p', { class: 'cw-note' }, why) : null);
         }
         const read = el('div', { class: 'cw-deck-read cw-card-read' + (played ? ' is-played' : ''), tabindex: '0', role: 'region', 'aria-label': card.title },
-            el('h4', {}, card.title, ' ', el('small', { class: 'cw-advisor' }, person(card.advisor))),
-            el('p', { class: 'cw-effect' }, effectText(card, id)),
+            el('h4', {}, cardMark(card), card.title, ' ', el('small', { class: 'cw-advisor' }, person(card.advisor))),
+            el('p', { class: 'cw-effect' }, effectText(card, id)), markGuide(card),
             el('p', {}, card.text), card.witness ? witness(card.witness) : null, card.note ? el('p', { class: 'cw-note' }, card.note) : null,
             card.link ? el('p', { class: 'cw-note' }, link(card.link)) : null);
         box.replaceChildren(head, list, read, foot);
     }
+
+    // A card that stands on the map (the reserve, an air or tank army, the
+    // train, a cavalry army) carries the map's mark beside its name, and its
+    // read says so, so the card and the mark on the board read as one
+    // (2026-12-04, the owner).
+    const cardMark = card => { const m = markOf(card); return m ? MAP_MARKS[m].icon() : null; };
+    const markGuide = card => markOf(card) ? el('p', { class: 'cw-card-mark' }, '작전에선 ', cardMark(card), ' 표시') : null;
 
     function renderCards() {
         const t = G.turnData(s);
@@ -2520,8 +2527,8 @@
                 control = why ? el('div', { class: 'cw-card-blocked' }, button, el('p', { class: 'cw-note' }, why)) : button;
             }
             grid.append(el('article', { class: 'cw-card' + (played ? ' is-played' : '') },
-                el('h4', {}, card.title, ' ', el('small', { class: 'cw-advisor' }, person(card.advisor))),
-                el('p', { class: 'cw-effect' }, effectText(card, id)),
+                el('h4', {}, cardMark(card), card.title, ' ', el('small', { class: 'cw-advisor' }, person(card.advisor))),
+                el('p', { class: 'cw-effect' }, effectText(card, id)), markGuide(card),
                 el('details', { class: 'cw-card-more' }, el('summary', {}, '설명'),
                     el('p', {}, card.text), card.witness ? witness(card.witness) : null, card.note ? el('p', { class: 'cw-note' }, card.note) : null,
                     card.link ? el('p', { class: 'cw-note' }, link(card.link)) : null),
