@@ -50,6 +50,10 @@
 /* The start comes first, under the headline; what the game is follows. */
 .cw-intro-copy #cwSaveNote { margin: 10px 0 22px; padding-bottom: 18px; border-bottom: 1px solid var(--border); }
 .games-shell .cw-setup-actions button { min-height: 48px; padding-inline: 26px; font-size: 1.05rem; }
+/* (The start beside 「이어하기」 is not the red one: raised all the same, so it reads as a button.) */
+.games-shell .cw-setup-actions button:not(.cw-primary) { border: 2px solid var(--text-primary); background: var(--bg-surface); color: var(--text-primary); font-weight: 700; box-shadow: 3px 3px 0 var(--text-primary); transition: transform .08s, box-shadow .08s; }
+.games-shell .cw-setup-actions button:not(.cw-primary):hover { transform: translate(-1px, -1px); box-shadow: 4px 4px 0 var(--text-primary); }
+.games-shell .cw-setup-actions button:not(.cw-primary):active { transform: translate(2px, 2px); box-shadow: 1px 1px 0 var(--text-primary); }
 .cw-steps { list-style: none; counter-reset: step; padding: 0; margin: 0 0 18px; display: grid; gap: 14px; }
 .cw-steps li { counter-increment: step; display: grid; grid-template-columns: 30px 1fr; column-gap: 12px; line-height: var(--leading-normal); }
 .cw-steps li::before { content: counter(step); grid-row: span 2; display: grid; place-items: center; width: 30px; height: 30px; background: var(--cw-red); color: #fff; font-weight: 800; }
@@ -2208,10 +2212,11 @@
 .cw-battle-pick { margin: var(--space-6) 0 0; }
 .cw-battle-pick h2 { font-size: 1.25rem; margin: 0 0 6px; }
 .cw-battle-pick > .games-note { margin: 0 0 14px; }
-.cw-battle-pick-list { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 10px; }
+.cw-battle-pick-list { list-style: none; margin: 0; padding: 0 4px 4px 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 12px; }
 .cw-battle-pick-card { display: grid; grid-template-columns: 112px minmax(0, 1fr); gap: 14px; align-items: start; padding: 10px; height: 100%; color: inherit; text-decoration: none; border-radius: 0; }
-.cw-battle-pick-card { background: var(--bg-surface); border-color: var(--text-primary); }
-.cw-battle-pick-card:hover, .cw-battle-pick-card:focus-visible { border-color: var(--cw-red); box-shadow: inset 0 -3px 0 var(--cw-red); text-decoration: none; }
+.games-shell .cw-battle-pick-card { background: var(--bg-surface); border: 2px solid var(--text-primary); box-shadow: 3px 3px 0 var(--text-primary); transition: transform .08s, box-shadow .08s; }
+.games-shell .cw-battle-pick-card:hover, .games-shell .cw-battle-pick-card:focus-visible { border-color: var(--text-primary); transform: translate(-1px, -1px); box-shadow: 4px 4px 0 var(--cw-red); text-decoration: none; }
+.games-shell .cw-battle-pick-card:active { transform: translate(2px, 2px); box-shadow: 1px 1px 0 var(--text-primary); }
 .cw-battle-pick-card:hover *, .cw-battle-pick-card:focus-visible * { text-decoration: none; }
 .cw-battle-pick-card img { display: block; width: 112px; height: 84px; object-fit: cover; }
 .cw-battle-pick-text { display: grid; gap: 3px; }
