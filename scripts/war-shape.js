@@ -21,7 +21,6 @@
 const path = require('node:path');
 const fs = require('node:fs');
 const B = require('../public/js/war/battle.js');
-const Engine = require('../public/js/war/engine.js');
 const balance = require('./war-balance.js');
 
 const args = process.argv.slice(2);
@@ -34,7 +33,6 @@ const D = require(path.join(__dirname, '..', 'public', 'js', 'war', 'scenarios',
 // --patch=file.js: a what-if on the boards before measuring (the module
 // exports a function that takes the scenario and changes it in memory).
 if (opt('patch', '')) require(path.resolve(opt('patch', '')))(D);
-const G = Engine.create(D);
 const RUNS = Number(opt('runs', 100));
 const KNOCK = Number(opt('knock', 60));
 const STRONG = !args.includes('--no-strong');
@@ -127,10 +125,9 @@ function shapeOf(id) {
     const hist = balance.historyOf(id);
     const cards = [...new Set(def.units.filter(u => u.card).map(u => u.card))];
     const muster = { margin: hist && hist.margin !== null ? hist.margin : 0, fed: 1, commissar: true, cards };
-    const fresh = () => B.start(def, hist ? hist.flags : {}, muster, { rules: G.RULES });
+    const fresh = () => B.start(def, hist ? hist.flags : {}, muster);
     const start = fresh();
-    // The board as the newest edition has it (its goals, posts and map may be an edition's).
-    const board = start.def;
+    const board = def;
     const goals = board.goals.map(g => g.at), posts = B.postsOf(board).map(p => p.at);
     const out = { id, title: board.title, turnLimit: board.turnLimit, outlast: Boolean(board.outlast), goals, posts, size: [board.map.length, board.map[0].length] };
 

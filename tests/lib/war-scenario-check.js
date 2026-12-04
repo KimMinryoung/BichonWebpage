@@ -29,6 +29,24 @@ const FACTION_KINDS = ['white', 'interv', 'central', 'national', 'axis'];
 const VOICE_WHEN = /^(start|goal|flood|reserve|surrender|air|weather|cut|arrive|turn:\d+|turned:[\w-]+|feat:[\w-]+)$/;
 const SOURCE = /^https:\/\//;
 
+// The data's old version overlays, gone from the engine: the running code
+// plays one version, and an older one is kept whole by scripts/war-freeze.js
+// (engine.js). Any of these keys left in a scenario would be read by nothing.
+// Anywhere: an overlay by edition or generation, a unit or a commander from
+// or until an edition, the named leaders' switch; `rules` (a threat's or a
+// unit's overlay, the condition key) and `edition` (the condition key, a
+// carry's) everywhere but the scenario's own stamp.
+const GONE = ['editions', 'generations', 'fromEdition', 'untilEdition', 'commandersFrom', 'peopleWhen', 'rules'];
+function overlaysIn(v, at, out) {
+    if (Array.isArray(v)) { v.forEach((x, i) => overlaysIn(x, `${at}[${i}]`, out)); return out; }
+    if (!v || typeof v !== 'object') return out;
+    for (const [k, x] of Object.entries(v)) {
+        if (GONE.includes(k) || (k === 'edition' && at !== '')) out.push(`${at ? at + '.' : ''}${k}: a removed version overlay (an older version is kept by scripts/war-freeze.js)`);
+        overlaysIn(x, at ? `${at}.${k}` : k, out);
+    }
+    return out;
+}
+
 function checkScenario(D) {
     const problems = [];
     const need = (ok, what) => { if (!ok) problems.push(what); };
@@ -37,6 +55,18 @@ function checkScenario(D) {
     const factions = D.factions || {};
     const cards = D.cards || {};
     const stats = Object.keys((D.economy && D.economy.stats) || {});
+    // The removed overlays (GONE), and those that live in a key of another
+    // use: a unit's or a wing's first generation (from), the fog's, the
+    // per-front frontMoves beside the net, a verdict for being ahead, a
+    // season played only under a condition (the calendar was a version's).
+    overlaysIn(D, '', problems);
+    for (const [id, def] of Object.entries(D.battles || {})) {
+        for (const u of (def.units || []).concat(def.wings || [])) need(u.from === undefined, `battle ${id}: ${u.id}.from: a removed version overlay`);
+        need(!def.fog || def.fog.from === undefined, `battle ${id}: fog.from: a removed version overlay`);
+    }
+    need(!D.frontMoves || D.frontMoves.net === undefined, 'frontMoves.net: removed (frontMoves itself moves the stats once a season, by the net)');
+    need(!D.verdict || D.verdict.ahead === undefined, 'verdict.ahead: removed (being ahead of history moves no stat)');
+    for (const t of D.turns || []) need(t.when === undefined, `season ${t.id}: when: removed (every season is played)`);
 
     // A condition: known keys only, and the ids it names exist.
     function cond(c, where) {
@@ -64,7 +94,7 @@ function checkScenario(D) {
     for (const k of D.economy.settleOrder || []) need(k === 'cities' || stats.includes(k), `settleOrder: ${k}`);
     need(stats.includes(D.command.stat), 'command.stat');
     need(D.command.tiers.some(([min]) => min <= 0), 'command.tiers reach 0');
-    // The scenario's own data generation (engine.js), and how the rehearsal plays its cards.
+    // The scenario's own part of the version stamp (engine.js), and how the rehearsal plays its cards.
     need(D.edition === undefined || (Number.isInteger(D.edition) && D.edition >= 1), 'edition is a whole number from 1');
     if (D.rehearsal) {
         for (const id of [].concat(D.rehearsal.lead || [], D.rehearsal.skip || [])) need(cards[id], `rehearsal: card ${id}`);
@@ -82,8 +112,7 @@ function checkScenario(D) {
         else need(Number.isInteger(src.n) && src.when, `mobilize: source ${JSON.stringify(src)}`);
     }
     for (const l of D.unrest.levels) cond(l.when, 'unrest');
-    for (const k of ['gained', 'lost']) for (const s of Object.keys(D.frontMoves[k])) need(s === 'label' || stats.includes(s), `frontMoves.${k}: ${s}`);
-    for (const k of ['gained', 'lost']) for (const s of Object.keys((D.frontMoves.net || {})[k] || {})) need(s === 'label' || stats.includes(s), `frontMoves.net.${k}: ${s}`);
+    for (const k of ['gained', 'lost']) for (const s of Object.keys(D.frontMoves[k] || {})) need(s === 'label' || stats.includes(s), `frontMoves.${k}: ${s}`);
     for (const u of D.economy.upkeep || []) for (const k of Object.keys(u.each || {})) need(stats.includes(k), `upkeep: stat ${k}`);
     for (const [id, f] of Object.entries(D.fronts)) {
         if (!f.prize) continue;
@@ -152,6 +181,9 @@ function checkScenario(D) {
     for (const c of Object.values(cards)) if (c.advisor) drawn.add(c.advisor[1]);
     for (const [i, t] of D.turns.entries()) {
         const at = `season ${t.id || i}`;
+        // The seasons end in order (engine prevOf: the season before is the one listed before).
+        const endOf = x => x.end[0] * 12 + x.end[1];
+        need(Array.isArray(t.end) && (!i || endOf(t) > endOf(D.turns[i - 1])), `${at}: ends after the season before it`);
         need(t.choice && t.choice.options.some(o => o.id === t.choice.history), `${at}: the fork's history`);
         // A season's incidents: one or a list, ids and answers unique within it.
         const incidents = [].concat(t.incident || []);
@@ -288,16 +320,13 @@ function checkScenario(D) {
             ids.add(u.id);
             need(u.side === def.sides.player || u.side === def.sides.enemy, `${at}: ${u.id} side ${u.side}`);
             need(inside(u.at), `${at}: ${u.id} on the board`);
-            // A unit that left the board after an edition (untilEdition) is looked for on that edition's board.
             // A unit of the other road (noFlag) is looked for on the board without that flag.
             const flags = u.noFlag ? Object.assign({}, allFlags, { [u.noFlag]: false }) : allFlags;
-            const on = u.untilEdition ? Battle.start(def, flags, null, { edition: u.untilEdition }) : u.noFlag ? Battle.start(def, flags, null) : b;
+            const on = u.noFlag ? Battle.start(def, flags, null) : b;
             const placed = on.units.concat(on.pending).find(x => x.id === u.id);
             need(placed && Battle.enterCost(b, placed, u.at[0], u.at[1]) < Infinity, `${at}: ${u.id} starts on ground it cannot enter`);
             if (u.rail && placed) need(Battle.reachable(b, placed).length > 0, `${at}: ${u.id}'s railway runs somewhere`);
             if (u.role) need(Battle.ROLES[u.role], `${at}: ${u.id} role ${u.role}`);
-            // What a generation changed in the unit (battle.js start): a known role there too.
-            for (const [n, over] of Object.entries(u.rules || {})) need(Number(n) >= 1 && (!over.role || Battle.ROLES[over.role]), `${at}: ${u.id} rules ${n}`);
             // The pictures war/ui/glyphs.js draws for a unit's look.
             if (u.look) need(LOOKS.includes(u.look), `${at}: ${u.id} look ${u.look}`);
             if (u.pic) need(PICS.includes(u.pic), `${at}: ${u.id} pic ${u.pic}`);
@@ -328,10 +357,7 @@ function checkScenario(D) {
         // The arms: a vs is a number for each kind it names.
         for (const u of def.units) for (const [k, n] of Object.entries(Object.assign({}, Battle.kindOf(def, u.kind).vs, u.vs))) need(Number.isInteger(n), `${at}: ${u.id} vs ${k}`);
         const speakers = new Set([...ids].concat(def.units.filter(u => u.feat && u.feat.unit).map(u => u.feat.unit.id)));
-        // A feat as any edition has it (a unit's editions may give it another).
-        const featsOf = u => [u.feat].concat(Object.values(u.editions || {}).map(e => e.feat)).filter(Boolean);
-        for (const u of def.units) for (const f of featsOf(u)) need(Battle.FEATS[f.kind], `${at}: ${u.id} feat kind ${f.kind}`);
-        const feats = new Set(def.units.flatMap(featsOf).map(f => f.id));
+        const feats = new Set(def.units.filter(u => u.feat).map(u => u.feat.id));
         for (const v of def.voices || []) {
             need([].concat(v.unit).every(u => speakers.has(u)), `${at}: speaker of ${v.text}`);
             need(VOICE_WHEN.test(v.when), `${at}: voice when ${v.when}`);

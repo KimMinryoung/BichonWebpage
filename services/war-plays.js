@@ -15,7 +15,9 @@ const engineOf = id => {
 };
 
 // A play report, or null when it is not one: { runId, attempt, seq,
-// scenario, save: { version, rules, edition?, log }, narrow }. The
+// scenario, save: { version, rules, edition?, log }, narrow }. A save of
+// another version than the running one (services/war-frozen.js isCurrent)
+// is a report too; the route keeps only the running version's. The
 // scenario's data edition (engine.js) has no column: the replay keeps it in
 // stats.edition.
 function normalize(body) {
@@ -31,11 +33,10 @@ function normalize(body) {
         save: Object.assign({ version: save.version, rules: save.rules }, save.edition !== undefined ? { edition: save.edition } : {}, { log: save.log }), narrow: body.narrow === true };
 }
 
-// What the rules make of the log: null when it does not replay at all.
+// What the rules make of the log: null when it does not replay at all (a
+// log the rules refuse, or a save of another version: engine restore).
 function replay(play) {
     const G = engineOf(play.scenario);
-    if (play.save.rules < 1 || play.save.rules > G.RULES) return null;
-    if (play.save.edition !== undefined && (play.save.edition < 1 || play.save.edition > G.EDITION)) return null;
     const s = G.restore(play.save);
     if (!s) return null;
     const ended = s.phase === 'done';
@@ -43,28 +44,29 @@ function replay(play) {
         replayed: s.log.length, turn: s.turn, phase: s.phase, ended,
         outcome: ended && s.outcome ? s.outcome.kind || null : null,
         stars: ended && s.outcome && Array.isArray(s.outcome.stars) ? s.outcome.stars.filter(x => x.got).length : null,
-        stats: Object.assign({}, s.stats, { food: s.food, lines: s.lines }, G.DATA.edition ? { edition: s.edition } : {}),
+        stats: Object.assign({}, s.stats, { food: s.food, lines: s.lines, edition: s.edition }),
     };
 }
 
 // ── One battle on its own (war_battle_plays) ──
 
-// The rehearsal each battle report replays on, made once per battle and
-// rules generation (the engine is deterministic) and kept as a save.
+// The rehearsal each battle report replays on, made once per battle (the
+// engine is deterministic) and kept as a save.
 const MAX_MOVES = 1500;
 const rehearsals = new Map();
-function rehearsalOf(scenario, battle, rules) {
-    const key = `${scenario}:${battle}:${rules}`;
+function rehearsalOf(scenario, battle) {
+    const key = `${scenario}:${battle}`;
     if (!rehearsals.has(key)) {
         const G = engineOf(scenario);
-        const s = G.rehearse(battle, rules);
+        const s = G.rehearse(battle);
         rehearsals.set(key, s ? G.serialize(s) : null);
     }
     return rehearsals.get(key);
 }
 
 // A battle report, or null: { runId, seq, scenario, battle, rules,
-// edition?, moves: the battle's own log entries, each 'b:…' }, narrow.
+// edition?, moves: the battle's own log entries, each 'b:…' }, narrow. As
+// for a war, one of another version is a report the route does not keep.
 function normalizeBattle(body) {
     if (!body || typeof body.runId !== 'string' || !UUID.test(body.runId)) return null;
     if (!Number.isInteger(body.seq) || body.seq < 0 || body.seq > 1e6) return null;
@@ -80,14 +82,14 @@ function normalizeBattle(body) {
         body.edition !== undefined ? { edition: body.edition } : {}, { moves, narrow: body.narrow === true });
 }
 
-// The moves played on the battle's rehearsal: null when the rules
-// generation is unknown or the battle is not reached under it. A move the
-// rules refuse ends the replay there (replayed < decisions).
+// The moves played on the battle's rehearsal: null when the report is of
+// another version than the running one (its rules and edition, a report
+// without an edition being of the first) or the battle is not reached. A
+// move the rules refuse ends the replay there (replayed < decisions).
 function replayBattle(play) {
     const G = engineOf(play.scenario);
-    if (play.rules < 1 || play.rules > G.RULES) return null;
-    if (play.edition !== undefined && play.edition !== (G.DATA.edition ? G.EDITION : undefined)) return null;
-    const base = rehearsalOf(play.scenario, play.battle, play.rules);
+    if (play.rules !== G.RULES || (play.edition === undefined ? 1 : play.edition) !== G.EDITION) return null;
+    const base = rehearsalOf(play.scenario, play.battle);
     const s = base && G.restore(base);
     if (!s || s.phase !== 'battle') return null;
     let replayed = 0;

@@ -110,8 +110,8 @@
     // rehearsal that opened it. Each start, and each 「다시 하기」, is a new
     // run; nothing is kept in the browser. Sent when a battle turn ends and
     // when it is over (that one tried a few times), and on leaving.
-    // serialize: the engine's (its save carries the edition when the
-    // scenario has editions).
+    // serialize: the engine's; the report carries the save's version stamp
+    // (rules, edition), and the server keeps it only for the running version.
     function createBattle(scenario, battle, serialize) {
         let run = null;
         let from = 0;           // the rehearsal's log length: the moves start here

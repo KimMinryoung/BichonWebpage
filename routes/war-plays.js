@@ -58,6 +58,8 @@ router.post('/battle', limit(), async (req, res) => {
     if (excludedSource(req)) return res.status(204).end();
     const play = normalizeBattle(req.body);
     if (!play) return res.status(400).json({ error: 'invalid play' });
+    // A battle on a kept older version: not replayed, not kept (as a war's).
+    if (!isCurrent(play.scenario, play)) return res.status(204).end();
     const r = replayBattle(play);
     if (!r) return res.status(400).json({ error: 'moves do not replay' });
     try {

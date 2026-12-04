@@ -100,7 +100,7 @@ const hub = ['수도', 51, 8];
 
 module.exports = {
     id: 'mini', title: '작은 전쟁', saveVersion: 1,
-    // The data's second edition (engine.js): the hills front gains +1 (modifiers).
+    // The data's second edition (engine.js: the version stamp).
     edition: 2,
     rehearsal: { lead: ['wagon'], guard: { stat: 'morale', min: 20 } },
     factions, fronts, frontOrder: ['river', 'hills'], startLines: { river: 1, hills: 1 },
@@ -163,10 +163,10 @@ module.exports = {
     outcome: { step: 2, slack: 1, momentum: 1, pursuit: 1, chase: 1, transfer: 0.5 },
     spoils: { food: 1, max: 1 },
     frontMoves: { gained: { trust: 1 }, lost: { trust: -1 } },
-    verdict: { behind: { morale: -2, note: '사기가 꺾였다.' }, ahead: { morale: 1 } },
+    verdict: { behind: { morale: -2, note: '사기가 꺾였다.' } },
     modifiers: [
         { front: 'river', when: { turn: 'spring', choice: 'march' }, strength: 1, label: '행군' },
-        { front: 'hills', when: { edition: ['>=', 2] }, strength: 1, label: '둘째 판' },
+        { front: 'hills', strength: 1, label: '둘째 판' },
     ],
     extraThreats: [],
     scoring: {

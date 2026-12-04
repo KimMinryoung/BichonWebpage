@@ -2150,14 +2150,12 @@
     // Spoils: grain per front the enemy broke on; prisoners, at
     // most MAX divisions a season.
     const spoils = { food: 2, max: 2 };
-    // Each front gained or lost moves the workers; the season's fronts
-    // behind history split the party, ahead of it unite it.
-    // Once a season by the net (`net`), and a gain less than a loss:
-    // victories do not feed the cities. Being ahead does not unite the
-    // party. (The per-front gained/lost and verdict.ahead, with its
-    // condition that never holds now, stay only while engine.js reads them.)
-    const frontMoves = { gained: { workers: 2, label: '전선 진격' }, lost: { workers: -2, label: '전선 후퇴' }, net: { gained: { workers: 1, label: '전선 진격' }, lost: { workers: -2, label: '전선 후퇴' } } };
-    const verdict = { behind: { cohesion: -3, label: '역사보다 뒤처짐', note: '역사보다 밀린 책임을 두고 당 안에서 논쟁이 벌어졌다. 당 결속 −3.' }, ahead: { cohesion: 2, label: '역사보다 앞섬', when: { rules: ['<', 5] } } };
+    // The season's fronts, by the net of the cities they gained or lost,
+    // move the workers once a season, a gain less than a loss: victories
+    // do not feed the cities. Fronts behind history split the party; being
+    // ahead does not unite it.
+    const frontMoves = { gained: { workers: 1, label: '전선 진격' }, lost: { workers: -2, label: '전선 후퇴' } };
+    const verdict = { behind: { cohesion: -3, label: '역사보다 뒤처짐', note: '역사보다 밀린 책임을 두고 당 안에서 논쟁이 벌어졌다. 당 결속 −3.' } };
 
     // What choices and seasons add to a front, in the order the card lists
     // them; afterBattle ones come after the season's battle.
@@ -2441,7 +2439,7 @@
     const data = {
         id: 'civil-war', title: '붉은 전선 1918–1920', saveVersion: 1, edition: 10, factions, troops, fronts, frontOrder, startLines, cards, turns, battles, epilogue,
         map, ui, portraits, pictures, pictureDir: '/images/civil-war/', roles, glossary,
-        commanders, commandersFrom: 5, leads, texts, economy, command, leaders, quality, mobilize, unrest, outcome, spoils, frontMoves, verdict, modifiers, extraThreats, scoring, rehearsal, promo,
+        commanders, leads, texts, economy, command, leaders, quality, mobilize, unrest, outcome, spoils, frontMoves, verdict, modifiers, extraThreats, scoring, rehearsal, promo,
     };
     if (typeof module === 'object' && module.exports) module.exports = data;
     else (root.WarScenarios = root.WarScenarios || {})[data.id] = data;

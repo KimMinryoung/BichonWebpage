@@ -50,8 +50,9 @@ function frozenPage(id, tag, now = Date.now()) {
     return pages.get(key);
 }
 
-// Whether a play report's save is of the running version (routes/war-plays.js
-// keeps only those: an older version's log is replayed by no engine here).
+// Whether a play report is of the running version: a war's save, or a
+// battle report, by its stamp { rules, edition } (routes/war-plays.js keeps
+// only those: an older version's log is replayed by no engine here).
 function isCurrent(id, save) {
     const D = SCENARIOS[id];
     return Boolean(D) && save.rules === WarEngine.RULES && (save.edition || 1) === (D.edition || 1);

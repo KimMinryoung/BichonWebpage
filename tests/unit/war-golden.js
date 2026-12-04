@@ -1,15 +1,16 @@
 #!/usr/bin/env node
-// Golden master of 「붉은 전선」's rules: decision logs recorded from the
-// engine as it stood before the war engine was split out of it
-// (public/js/war/), replayed order by order, with a hash of everything the
-// rules decide (and the screen reads) after each one. Any refactoring of
-// the engine, the battle or the scenario must leave every hash as it was.
+// Golden master of 「붉은 전선」's rules: decision logs of whole wars,
+// recorded by bots on the running version of the game (RULES and the
+// scenario's edition, kept with each war), replayed order by order with a
+// hash of everything the rules decide (and the screen reads) after each
+// one. A refactoring of the engine, the battle or the scenario must leave
+// every hash as it was. A change meant to alter what a save replays to
+// raises RULES or the edition: keep the version before it
+// (node scripts/war-freeze.js) and record anew (--write).
 //
 //   node tests/unit/war-golden.js           replay and compare
-//   node tests/unit/war-golden.js --add     record wars of the newest generation and edition
-//                                            beside those already recorded
-//   node tests/unit/war-golden.js --write   record anew (only when a rule
-//                                            change is meant; say so in the commit)
+//   node tests/unit/war-golden.js --write   record the running version anew (every bot),
+//                                           replacing the recording
 // @group game
 const assert = require('node:assert/strict');
 const crypto = require('node:crypto');
@@ -29,66 +30,11 @@ function sortKeys(v) {
     return r3(v);
 }
 
-function stats(s) { return { peasants: s.stats.peasants, workers: s.stats.workers, cohesion: s.stats.cohesion, grain: s.food }; }
-
-// The engine's generic names, back in the names the recording was made
-// with (the only renames allowed between them).
-const asGrain = ({ food, ...rest }) => Object.assign(rest, { grain: food });
-// Seasons are indices into the scenario's list; the recording counted them
-// on the first calendar (czech, volga, kolchak … perekop), where Kazan and
-// Tsaritsyn, which split volga, had no place (-1). The list now holds the
-// current calendar alone (czech, kazan, tsaritsyn, kolchak … perekop): each
-// season's place in the old count, by its index now.
-const OLD_TURN = [0, -1, -1, 2, 3, 4, 5, 6, 7];
-const oldTurn = t => (OLD_TURN[t] === undefined ? -1 : OLD_TURN[t]);
-function oldFlags(flags) {
-    const out = {};
-    for (const [k, v] of Object.entries(flags)) out[k === 'calm:propaganda' ? 'calm' : k] = k === 'calm:propaganda' ? oldTurn(v) : v;
-    return out;
-}
-// A trait's pressure part dropped its name (2026-10-16): the old label.
-// Yudenich's threshold read 50 until rules 5 (2026-10-16), Poland's rule
-// named Warsaw's margin until rules 6 brought the battle of Warsaw
-// (2026-10-16): the old rules.
-const OLD_RULES = {
-    '노동자 지지가 45 아래면 적의 힘 +2': '노동자 지지가 50 아래면 압력 +2',
-    '바르샤바는 바르샤바 전투에서 이겨야 들어간다': '바르샤바는 여유 8이 있어야 들어간다',
-};
-const oldRule = tr => (OLD_RULES[tr.rule] ? Object.assign({}, tr, { rule: OLD_RULES[tr.rule] }) : tr);
-function oldParts(f) {
-    if (f && f.traits) f.traits = f.traits.map(oldRule);
-    if (!f || !f.pressureParts || !f.traits) return f;
-    f.pressureParts = f.pressureParts.map(p => {
-        const tr = f.traits.find(x => x.on && p === `${x.short} ${(x.by < 0 ? '−' : '+') + Math.abs(x.by)}`);
-        return tr ? `${tr.short}: ${tr.name} ${p.slice(tr.short.length + 1)}` : p;
-    });
-    return f;
-}
-// A season's answers became a map by incident (2026-10-17, a season may
-// have two): the one answer it had.
-const oldResponse = responses => Object.values(responses || {})[0] || null;
-function oldRecord(r) {
-    // The ledger (2026-10-18) only accounts for the stats already recorded.
-    const { responses, ledger, ...rest } = r;
-    r = Object.assign(rest, { response: oldResponse(responses), turn: oldTurn(rest.turn) });
-    const fronts = r.fronts && Object.fromEntries(Object.entries(r.fronts).map(([id, f]) => [id, oldParts(Object.assign({}, f))]));
-    return Object.assign({}, r, { stats: asGrain(r.stats), spoils: r.spoils.map(asGrain) }, fronts ? { fronts } : {});
-}
-function oldOutcome(o) {
-    if (!o || !o.stats) return o;
-    const { stats: st, ...rest } = o;
-    return Object.assign(rest, { peasants: st.peasants });
-}
-
-// A fought battle's units lost (2026-11-02) are kept for its merits on
-// the screen only: the recording's shape without them.
-const oldBattles = battles => Object.fromEntries(Object.entries(battles).map(([id, { lost, ...rest }]) => [id, rest]));
-
 function battleView(b) {
     if (!b) return null;
     return {
         id: b.def.id, turn: b.turn, result: b.result, turned: b.turned, wear: b.wear, reserve: b.reserve,
-        feats: b.feats, fortBlows: b.fortBlows, captured: b.captured, events: b.events, heroics: b.heroics,
+        feats: b.feats, fortBlows: b.fortBlows, captured: b.captured, events: b.events,
         units: b.units.map(u => ({
             id: u.id, side: u.side, r: u.r, c: u.c, hp: u.hp, maxHp: u.maxHp, atk: u.atk, def: u.def, mv: u.mv,
             moved: u.moved, acted: u.acted, yielded: Boolean(u.yielded), struck: Boolean(u.struck), feat: u.feat ? u.feat.id : null,
@@ -98,18 +44,17 @@ function battleView(b) {
 
 function view(s) {
     const out = {
-        turn: oldTurn(s.turn), phase: s.phase, rules: s.rules, lines: s.lines, stats: stats(s), flags: oldFlags(s.flags),
-        momentum: s.momentum, pursuit: s.pursuit, captured: s.captured, deserted: s.deserted, revolt: s.unrest,
-        petrogradFell: Boolean(s.fallen.northwest), used: s.used, lastAlloc: s.lastAlloc,
-        records: s.records.map(oldRecord), battles: oldBattles(s.battles), outcome: oldOutcome(s.outcome), battle: battleView(s.battle),
+        turn: s.turn, phase: s.phase, lines: s.lines, stats: s.stats, food: s.food, flags: s.flags,
+        momentum: s.momentum, pursuit: s.pursuit, captured: s.captured, deserted: s.deserted, unrest: s.unrest,
+        fallen: s.fallen, used: s.used, lastAlloc: s.lastAlloc,
+        records: s.records, battles: s.battles, outcome: s.outcome, battle: battleView(s.battle),
     };
     if (s.phase === 'plan') {
         const p = s.plan;
-        out.plan = { divisions: p.divisions, command: p.command, commissars: p.commissars, sources: p.sources, alloc: p.alloc, commissar: p.commissar, cards: p.cards, choice: p.choice, response: oldResponse(p.responses) };
+        out.plan = { divisions: p.divisions, command: p.command, commissars: p.commissars, sources: p.sources, alloc: p.alloc, commissar: p.commissar, cards: p.cards, choice: p.choice, responses: p.responses };
         const fc = G.forecast(s);
-        for (const f of Object.values(fc.fronts)) oldParts(f);
         out.forecast = fc;
-        out.bands = Object.fromEntries(Object.entries(fc.fronts).map(([id, f]) => [id, G.outcomeBands(id, s.lines[id], s.turn, f.pressure, s.plan.choice)]));
+        out.bands = Object.fromEntries(Object.entries(fc.fronts).map(([id, f]) => [id, G.outcomeBands(id, s.lines[id], s.turn, f.pressure, s.plan.choice, G.capBattle(s, id), f.fx, f.cushion)]));
         const m = G.musterOf(s, fc);
         out.muster = m ? { muster: m.muster, units: m.units, strength: m.strength } : null;
         out.offered = Object.keys(D.cards).filter(id => G.cardOffered(s, id));
@@ -119,15 +64,7 @@ function view(s) {
     return sortKeys(out);
 }
 
-// The player's words were made plain (2026-10-20): 압력·전투력 read
-// 적의 힘·우리 힘, and threat texts were rewritten. The recording's
-// wording, put back before hashing (words only, no rule moved).
-const OLD_WORDS = Object.entries(require('../fixtures/civil-war-golden-words.json')).map(([now, then]) => [JSON.stringify(now), JSON.stringify(then)]);
-function oldWords(text) {
-    for (const [now, then] of OLD_WORDS) text = text.split(now).join(then);
-    return text.replace(/적의 힘/g, '압력').replace(/우리 힘/g, '전투력');
-}
-const hash = v => crypto.createHash('sha1').update(oldWords(JSON.stringify(v))).digest('hex').slice(0, 16);
+const hash = v => crypto.createHash('sha1').update(JSON.stringify(v)).digest('hex').slice(0, 16);
 
 // ── Recording: bots that play many different wars ──
 
@@ -304,11 +241,9 @@ function drive(s, feats) {
     }
 }
 
-// A recorded war is of the scenario's first edition unless it says another (the wars recorded
-// before the scenario had editions say none).
-function playWar({ rules, seed, bot, edition = 1 }) {
+function playWar({ seed, bot }) {
     const rand = rng(seed);
-    const s = G.start(rules, edition);
+    const s = G.start();
     const history = t => t.history;
     const other = t => (t.options.find(o => o.id !== t.history) || t.options[0]).id;
     const coin = t => (rand() < 0.5 ? t.history : other(t));
@@ -329,60 +264,68 @@ function playWar({ rules, seed, bot, edition = 1 }) {
             if (s.phase === 'battle' && !s.battle.result) break;
         } else if (!G.act(s, 'next')) break;
     }
-    return edition > 1 ? { rules, edition, log: s.log } : { rules, log: s.log };
+    return { rules: s.rules, edition: s.edition, log: s.log };
 }
 
+// A battle as the measuring bot's ordinary player fights it (scripts/
+// war-balance.js; needed for a recording only).
+function able(s, rand) {
+    const Balance = require('../../scripts/war-balance.js');
+    Balance.reseed(Math.floor(rand() * 1e6) + 1);
+    const b = s.battle;
+    for (const order of Balance.ordinaryBattle(b).orders || []) if (s.battle !== b || b.result || !G.act(s, 'b:' + order[0], ...order.slice(1))) break;
+    for (let guard = 0; s.phase === 'battle' && s.battle === b && !b.result && guard < 40; guard++) G.act(s, 'b:end');
+}
+
+// A war that goes the distance: each season planned the rehearsal's way
+// (G.rehearsalPlan) after the fork and the incidents are answered by pick,
+// a season's battle now and then taken as history won it (assume), the
+// others fought by the ordinary player (able) or the route-following bot;
+// so wars reach the late seasons, their battles and the final one, and
+// most are lost there.
+function playFar({ seed, pick: how, assume }) {
+    const rand = rng(seed);
+    const s = G.start();
+    const other = t => (t.options.find(o => o.id !== t.history) || t.options[0]).id;
+    const pick = how === 'history' ? t => t.history : how === 'other' ? other : t => (rand() < 0.5 ? t.history : other(t));
+    for (let guard = 0; guard < 200 && s.phase !== 'done'; guard++) {
+        if (s.phase === 'plan') {
+            G.act(s, 'choose', pick(G.turnData(s).choice));
+            for (const inc of G.incidentsOf(s)) G.act(s, 'respond', pick(inc));
+            G.rehearsalPlan(s);
+            if (!G.act(s, 'settle')) {
+                for (const c of s.plan.cards.slice()) G.act(s, 'unplay', c.id);
+                for (const inc of G.incidentsOf(s)) G.act(s, 'respond', inc.history);
+                if (!G.act(s, 'settle')) break;
+            }
+        } else if (s.phase === 'battle') {
+            const b = s.battle;
+            const k = rand();
+            if (!b.def.final && k < assume) G.act(s, 'assume');
+            else if (k < assume + (1 - assume) * 0.75) able(s, rand);
+            else drive(s, rand() < 0.5);
+            if (s.phase === 'battle' && s.battle === b && !b.result) break;
+        } else if (!G.act(s, 'next')) break;
+    }
+    return { rules: s.rules, edition: s.edition, log: s.log };
+}
+
+// The recording: wars of the running version, played by every bot.
 function record() {
     const wars = [];
-    for (const rules of [1, 2, 3]) {
-        for (const bot of ['history', 'other', 'harsh', 'spread', 'coin']) wars.push(Object.assign(playWar({ rules, seed: 7, bot }), { name: `${bot} r${rules}` }));
-        if (rules === 3) for (let i = 1; i <= 12; i++) wars.push(Object.assign(playWar({ rules, seed: 50 + i, bot: 'coin' }), { name: `coin r3 #${i}` }));
-        const n = rules === 3 ? 30 : 8;
-        for (let i = 0; i < n; i++) wars.push(Object.assign(playWar({ rules, seed: 1000 * rules + i, bot: i % 3 ? 'random' : 'coin' }), { name: `random r${rules} #${i}` }));
-    }
-    // The spoils: every division, the commissar and the train at Tsaritsyn.
-    {
-        const s = G.start();
-        G.act(s, 'choose', 'experts'); G.act(s, 'respond', 'purge');
-        G.act(s, 'play', 'train', 'volga'); G.act(s, 'commissar', 'volga', true);
-        for (const id of G.activeFronts(s)) G.act(s, 'alloc', id, 0);
-        G.act(s, 'alloc', 'volga', s.plan.divisions);
-        G.act(s, 'settle');
-        wars.push({ name: 'spoils at Tsaritsyn', rules: 3, log: s.log });
-    }
+    const add = (name, w) => wars.push(Object.assign({ name }, w));
+    for (const bot of ['history', 'other', 'harsh', 'spread', 'coin']) add(bot, playWar({ seed: 7, bot }));
+    for (let i = 1; i <= 12; i++) add(`coin #${i}`, playWar({ seed: 50 + i, bot: 'coin' }));
+    for (let i = 0; i < 12; i++) add(`random #${i}`, playWar({ seed: 7000 + i, bot: i % 3 ? 'random' : 'coin' }));
+    // To the last season: every board, the final one won once and lost often.
+    for (let i = 1; i <= 6; i++) add(`far history #${i}`, playFar({ seed: 300 + i, pick: 'history', assume: 0.5 }));
+    for (const i of [1, 2, 3, 5]) add(`far coin #${i}`, playFar({ seed: 300 + i, pick: 'coin', assume: 0.6 }));
     return wars.map(w => Object.assign(w, { steps: replay(w).steps }));
-}
-
-// Saves from before a rule or a battle came in, built from a war of the
-// recording: restore() must mend them the same way.
-function oldSaves(wars) {
-    const log = wars.find(w => w.name === 'history r3').log;
-    const from = log.findIndex(e => e[0].startsWith('b:'));
-    const to = log.findIndex((e, i) => i > from && e[0] === 'next');
-    const third = log.findIndex((e, i) => e[0] === 'next' && log.slice(0, i).filter(x => x[0] === 'next').length === 2);
-    const late = log.slice(); late.splice(third + 2, 0, ['alloc', 'east', 99]);
-    const tampered = log.slice(); tampered.splice(3, 0, ['alloc', 'east', 99]);
-    const battleOrder = log.slice(0, from + 1).concat([['b:move', 'nobody', 0, 0]], log.slice(from + 1));
-    return [
-        { name: 'before Kazan was a battle', save: { version: 1, rules: 3, log: log.slice(0, from).concat(log.slice(to)) } },
-        { name: 'before incidents', save: { version: 1, rules: 3, log: log.filter(e => e[0] !== 'respond') } },
-        { name: 'a plan the rules refuse', save: { version: 1, rules: 3, log: late } },
-        { name: 'a tampered first season', save: { version: 1, rules: 3, log: tampered } },
-        { name: 'an order from an older battlefield', save: { version: 1, rules: 3, log: battleOrder } },
-        { name: 'no rules field', save: { version: 1, log: wars.find(w => w.name === 'history r1').log } },
-        { name: 'another version', save: { version: 2, rules: 3, log } },
-        { name: 'broken text', save: '{' },
-    ];
-}
-
-function restoreHash(save) {
-    const s = G.restore(typeof save === 'string' ? save : JSON.stringify(save));
-    return s ? hash(Object.assign(view(s), { log: s.log })) : 'null';
 }
 
 // Replays a war order by order: the hash after each, and the end state's.
 function replay(w) {
-    const s = G.start(w.rules, w.edition || 1);
+    const s = G.start();
     const steps = [];
     for (const entry of w.log) {
         const ok = G.act(s, ...entry);
@@ -394,34 +337,27 @@ function replay(w) {
     return { steps };
 }
 
-if (process.argv.includes('--add')) {
-    // Wars of the newest generation and edition, recorded beside those already there (never over them).
-    const fixture = JSON.parse(fs.readFileSync(FIXTURE, 'utf8'));
-    const tag = `r${G.RULES}e${G.EDITION}`;
-    assert.ok(!fixture.wars.some(w => w.name.split(' ').includes(tag)), `wars of ${tag} are already recorded`);
-    const added = [];
-    for (const bot of ['history', 'other', 'harsh', 'spread', 'coin']) added.push(Object.assign(playWar({ rules: G.RULES, edition: G.EDITION, seed: 7, bot }), { name: `${bot} ${tag}` }));
-    for (let i = 1; i <= 12; i++) added.push(Object.assign(playWar({ rules: G.RULES, edition: G.EDITION, seed: 50 + i, bot: 'coin' }), { name: `coin ${tag} #${i}` }));
-    for (let i = 0; i < 12; i++) added.push(Object.assign(playWar({ rules: G.RULES, edition: G.EDITION, seed: 7000 + i, bot: i % 3 ? 'random' : 'coin' }), { name: `random ${tag} #${i}` }));
-    for (const w of added) w.steps = replay(w).steps;
-    fs.writeFileSync(FIXTURE, JSON.stringify({ wars: fixture.wars.concat(added), saves: fixture.saves }) + '\n');
-    console.log(`recorded ${added.length} wars of ${tag} (${fixture.wars.length + added.length} in all)`);
-} else if (process.argv.includes('--write')) {
+if (process.argv.includes('--write')) {
     const wars = record();
-    const saves = oldSaves(wars).map(o => Object.assign(o, { hash: restoreHash(o.save) }));
     fs.mkdirSync(path.dirname(FIXTURE), { recursive: true });
-    fs.writeFileSync(FIXTURE, JSON.stringify({ wars, saves }) + '\n');
+    fs.writeFileSync(FIXTURE, JSON.stringify({ wars }) + '\n');
     const orders = wars.reduce((a, w) => a + w.log.length, 0);
     const battles = wars.reduce((a, w) => a + w.log.filter(e => e[0].startsWith('b:')).length, 0);
-    console.log(`recorded ${wars.length} wars, ${orders} orders (${battles} battle orders)`);
+    console.log(`recorded ${wars.length} wars of rules ${G.RULES} edition ${G.EDITION}, ${orders} orders (${battles} battle orders)`);
 } else {
-    const { wars, saves } = JSON.parse(fs.readFileSync(FIXTURE, 'utf8'));
-    for (const o of saves) assert.equal(restoreHash(o.save), o.hash, `old save: ${o.name}`);
+    const { wars } = JSON.parse(fs.readFileSync(FIXTURE, 'utf8'));
+    assert.ok(wars.length, 'no recording: run with --write');
+    // A recording of another version replays on that version alone.
+    const other = wars.find(w => w.rules !== G.RULES || w.edition !== G.EDITION);
+    if (other) {
+        assert.fail(`${other.name} was recorded on rules ${other.rules} edition ${other.edition}, the game is rules ${G.RULES} edition ${G.EDITION}: `
+            + 'keep the version it was recorded on (node scripts/war-freeze.js) and record anew (node tests/unit/war-golden.js --write)');
+    }
     for (const w of wars) {
         const { steps } = replay(w);
         for (let i = 0; i < w.steps.length; i++) {
             if (steps[i] !== w.steps[i]) assert.fail(`${w.name}: order ${i} ${JSON.stringify(w.log[i] || 'restore')} differs (${steps[i]} ≠ ${w.steps[i]})`);
         }
     }
-    console.log(`test-war-golden: ${wars.length} wars and ${saves.length} old saves replay as recorded`);
+    console.log(`test-war-golden: ${wars.length} wars replay as recorded`);
 }

@@ -148,22 +148,52 @@ assert.deepEqual(back.records, s.records);
     assert.equal(t.outcome.kind, 'defeat');
 }
 
-// The data's edition (engine.js): a new war is of the latest and says so
-// in its save; a save of an older edition replays under that edition's
-// data (the hills' +1 of edition 2 absent), one from the future is refused.
+// The version stamp (engine.js): a new war is of the running rules and
+// edition and says so in its save; a save of another edition or generation
+// (one without an edition is of the first) is not restored here, it is
+// played on its own kept version (scripts/war-freeze.js).
 {
     const t = G.start();
-    assert.equal(t.edition, 2);
-    assert.equal(JSON.parse(G.serialize(t)).edition, 2);
-    const has = x => G.forecast(x).fronts.hills.parts.includes('둘째 판 +1');
-    assert.ok(has(t), 'edition 2 data in a new war');
-    const old = G.restore({ version: M.saveVersion, rules: G.RULES, edition: 1, log: [] });
-    assert.ok(old && old.edition === 1 && !has(old), 'an edition-1 save keeps edition 1 data');
-    assert.ok(G.restore({ version: M.saveVersion, rules: G.RULES, log: [] }).edition === 1, 'a save without edition is the first');
-    assert.equal(G.restore({ version: M.saveVersion, rules: G.RULES, edition: 3, log: [] }), null);
+    assert.deepEqual([t.rules, t.edition], [G.RULES, 2]);
+    const saved = JSON.parse(G.serialize(t));
+    assert.deepEqual([saved.rules, saved.edition], [G.RULES, 2]);
+    assert.ok(G.forecast(t).fronts.hills.parts.includes('둘째 판 +1'));
+    assert.ok(G.restore({ version: M.saveVersion, rules: G.RULES, edition: 2, log: [] }), 'a save of the running version');
+    for (const other of [{ edition: 1 }, { edition: 3 }, {}, { edition: 2, rules: G.RULES - 1 }, { edition: 2, rules: G.RULES + 1 }, { edition: 2, rules: undefined }]) {
+        assert.equal(G.restore(Object.assign({ version: M.saveVersion, rules: G.RULES, log: [] }, other)), null, `refused: ${JSON.stringify(other)}`);
+    }
     // A new civil war says its edition.
     const C = Engine.create(published.find(D => D.id === 'civil-war'));
     assert.equal(JSON.parse(C.serialize(C.start())).edition, C.EDITION);
+}
+
+// The old version overlays are problems of the scenario, so that none
+// comes back into the data (tests/lib/war-scenario-check.js).
+{
+    const first = M.turns[0], ford = M.battles.ford;
+    const bad = Object.assign({}, M, {
+        commandersFrom: 3, leaders: Object.assign({ peopleWhen: { flag: 'x' } }, M.leaders),
+        frontMoves: Object.assign({ net: { gained: {}, lost: {} } }, M.frontMoves), verdict: Object.assign({ ahead: { morale: 1 } }, M.verdict),
+        modifiers: [{ front: 'hills', when: { edition: ['>=', 2] }, strength: 1, label: '판' }, { front: 'hills', when: { rules: ['<', 5] }, strength: 1, label: '세대' }],
+        turns: [Object.assign({}, first, {
+            when: { flag: 'x' },
+            threats: Object.assign({}, first.threats, { river: Object.assign({ rules: { 9: { pressure: 1 } } }, first.threats.river) }),
+            choice: Object.assign({}, first.choice, { options: first.choice.options.map(o => Object.assign({ editions: { 2: { label: '' } } }, o)) }),
+        }), M.turns[1]],
+        battles: {
+            ford: Object.assign({}, ford, {
+                editions: { 2: { turnLimit: 7 } }, generations: { 9: {} }, fog: { turns: [1], from: 12 }, reward: Object.assign({}, ford.reward, { carry: { pressure: -1, edition: 2 } }),
+                units: ford.units.map((u, i) => (i ? u : Object.assign({ from: 3, fromEdition: 2, untilEdition: 1, rules: { 5: { atk: 1 } } }, u))),
+            }),
+            siege: M.battles.siege,
+        },
+    });
+    const found = checkScenario(bad).join('\n');
+    for (const k of ['commandersFrom', 'leaders.peopleWhen', 'frontMoves.net', 'verdict.ahead', 'modifiers[0].when.edition', 'modifiers[1].when.rules',
+        'season spring: when', 'turns[0].threats.river.rules', 'turns[0].choice.options[0].editions', 'battles.ford.editions', 'battles.ford.generations', 'fog.from',
+        'battles.ford.reward.carry.edition', 'b1.from', 'battles.ford.units[0].fromEdition', 'battles.ford.units[0].untilEdition', 'battles.ford.units[0].rules']) {
+        assert.ok(found.includes(k), `the check reports ${k}`);
+    }
 }
 
 // The rehearsal plays the scenario's lead card to the heaviest front.

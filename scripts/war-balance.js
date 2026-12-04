@@ -31,7 +31,9 @@
 // cards. The margin matters to the board only through the units it brings,
 // so by default history's road's margin alone, and margins asked for that
 // bring the same units are played once. Flags are history's road's (engine
-// rehearse). Measuring only: nothing here is a test or changes data.
+// rehearse). The running version of the game is measured (an older one on
+// its kept copy, scripts/war-freeze.js). Measuring only: nothing here is a
+// test or changes data.
 'use strict';
 
 const path = require('node:path');
@@ -63,8 +65,6 @@ const G = Engine.create(D);
 const MARGINS = opt('margins', '').split(',').filter(Boolean).map(Number);
 const JOBS = Number(opt('jobs', Math.max(1, os.cpus().length - 1)));
 const RUNS = Number(opt('runs', 20));
-// --edition=n: history's road (the muster's margin, flags and a named leader's arms) as edition n of the scenario had it.
-const EDITION = Number(opt('edition', 0)) || undefined;
 const WIDTH = Number(opt('width', 32));     // orders kept while a turn is built
 const TURN_KEEP = Number(opt('keep', 6));   // positions carried to the next turn
 const ENDS = Number(opt('ends', 8));        // complete turns whose enemy reply is played
@@ -457,12 +457,12 @@ function strongBattle(start) {
 // History's flags for a battle (the units their choices bring), and the
 // margin history's road musters there.
 function historyOf(id) {
-    const s = G.rehearse(id, G.RULES, EDITION);
+    const s = G.rehearse(id);
     if (!s) return null;
     const def = D.battles[id];
     const flags = {};
     // The wings too: a flag a won prelude sets may bring one (Kursk's wing from the Kuban).
-    for (const u of def.units.concat(B.defAsOf(def).wings || [])) if (u.flag && s.battle.units.concat(s.battle.pending || [], s.battle.wings || []).some(x => x.id === u.id)) flags[u.flag] = true;
+    for (const u of def.units.concat(def.wings || [])) if (u.flag && s.battle.units.concat(s.battle.pending || [], s.battle.wings || []).some(x => x.id === u.id)) flags[u.flag] = true;
     const m = G.musterOf(s);
     return Object.assign({ flags, margin: m ? Math.round(m.muster.margin * 10) / 10 : null }, m && m.muster.arms ? { arms: m.muster.arms } : {});
 }
@@ -476,7 +476,7 @@ const cardsOf = def => [...new Set(def.units.filter(u => u.card).map(u => u.card
 function measure({ id, margin, cards, flags, arms }) {
     const def = D.battles[id];
     const muster = Object.assign({ margin, fed: 1, commissar: true, cards }, arms ? { arms } : {});
-    const b = B.start(def, flags, muster, { rules: G.RULES, edition: EDITION });
+    const b = B.start(def, flags, muster);
     const t0 = Date.now();
     // The strong player three times over (its drafts are drawn by lot): how often it wins, and its quickest.
     const strongs = QUICK ? [] : [11, 23, 37].map(n => { seed = n; return strongBattle(b); });
@@ -502,8 +502,7 @@ if (!isMainThread) {
     const heads = [], jobs = [];
     for (const id of battles) {
         if (!D.battles[id]) { heads.push({ id, text: `${id}: no such battle`, keys: [] }); continue; }
-        // The board as the newest edition has it (its turns may be an edition's).
-        const def = B.defAsOf(D.battles[id]);
+        const def = D.battles[id];
         const hist = historyOf(id);
         const quick = def.reward && def.reward.quick;
         const head = { id, text: `\n${def.title} (${id}) · ${def.turnLimit}턴` + (quick ? ` · 빨리 이김 ${quick}턴 안` : '') + (def.outlast ? ' · 버티기' : '') + (hist && hist.margin !== null ? ` · 역사의 길 여유 ${hist.margin}` : ''), keys: [] };

@@ -17,7 +17,7 @@
    ford, fort). A river (water) is closed to the armies and open to boats
    (units with naval), which also pass under a bridge (span). An armoured
    train (rail) keeps to the board's railway (def.rails), fast along it
-   (railMv from rules 5). A ford is the
+   (railMv). A ford is the
    player's road only and closes once the wind turns (def.windTurns), its
    water hurting whoever is still on it. Guns (a unit kind that wears, by
    default 'art') wear a fortification down and draw no counter.
@@ -61,7 +61,7 @@
    (protect as a list, lost when breach of them are entered) and may ask
    for all its goals at once (goalsAll).
 
-   Under rules 3 (heroics) a battle has its decisive moments: a player unit
+   A battle has its decisive moments: a player unit
    may carry a feat, used once a battle (FEATS: strike, assault, muster,
    ride, ferry, order, brace, and those that are one commander's own:
    drive, again, hug, ambush, regroup, twin, rally, raid, charge, close);
@@ -118,47 +118,6 @@
         return !(u.need > muster.margin);
     }
 
-    // muster: { margin, fed, commissar, cards } from the campaign's plan;
-    // fed is the share of strength hunger leaves a division, and it is
-    // the share of their men the player's units bring; a leader (the
-    // commissar) steadies the units marked lead (defence +1); arms: { kind:
-    // n }, a named leader's (engine personOf), the player's units of that
-    // kind attack n more (only there when he is); steady: n, the lead units
-    // defend n more besides. opts.rules
-    // under 3 (a save from before) fights without feats and surrenders;
-    // under 5 a train keeps its old pace (mv, not railMv).
-    // A board's units as a save's generation and edition have them
-    // (opts.rules, opts.edition; the newest when not given): `rules: { n:
-    // { … } }` holds what generation n changed in a unit (the latest the
-    // save has wins) and `from: n` a unit that only exists from generation
-    // n on; `editions: { n: { … } }` and `fromEdition: n` say the same for
-    // the scenario's own edition, laid over the generation's, and
-    // `untilEdition: n` a unit that left the board after edition n. So a
-    // board can change without an older save's battle replaying differently.
-    function unitsAsOf(def, opts) {
-        const gen = opts && opts.rules ? opts.rules : Infinity;
-        const ed = opts && opts.edition ? opts.edition : Infinity;
-        const laid = (changes, upTo) => Object.keys(changes || {}).map(Number).filter(n => upTo >= n).sort((a, z) => a - z).map(n => changes[n]);
-        return def.units
-            .filter(u => !(u.from > gen) && !(u.fromEdition > ed) && !(u.untilEdition < ed))
-            .map(u => Object.assign({}, u, ...laid(u.rules, gen), ...laid(u.editions, ed)));
-    }
-
-    // The board itself as a save's edition has it: `editions: { n: { … } }`
-    // on the battle holds what edition n of the scenario changed in the
-    // board's own fields (its weather, its grounded turns, its map), laid
-    // over it in order; the units have their own (unitsAsOf).
-    // (`generations: { n: { … } }` says the same for the engine's generation
-    // n, laid first: the civil war's boards change that way.)
-    function defAsOf(def, opts) {
-        if (!def.editions && !def.generations) return def;
-        const gen = opts && opts.rules ? opts.rules : Infinity;
-        const ed = opts && opts.edition ? opts.edition : Infinity;
-        const laid = (changes, upTo) => Object.keys(changes || {}).map(Number).filter(n => upTo >= n).sort((a, z) => a - z).map(n => changes[n]);
-        const all = laid(def.generations, gen).concat(laid(def.editions, ed));
-        return all.length ? Object.assign({}, def, ...all) : def;
-    }
-
     // A unit's short name on its counter. A bare number (「106」 for the
     // 106th Infantry Division) reads like the strength beside it, so it
     // takes its arm from the full name: 106보병, 100소총, 29차량, 51사단.
@@ -170,19 +129,16 @@
         return tag + (m[1] ? m[1].slice(0, 2) : m[2]);
     }
 
-    function start(def, flags, muster, opts) {
-        def = defAsOf(def, opts);
-        const heroics = !(opts && opts.rules < 3);
-        const express = !(opts && opts.rules < 5);
+    // muster: { margin, fed, commissar, cards } from the campaign's plan;
+    // fed is the share of strength hunger leaves a division, and it is
+    // the share of their men the player's units bring; a leader (the
+    // commissar) steadies the units marked lead (defence +1); arms: { kind:
+    // n }, a named leader's (engine personOf), the player's units of that
+    // kind attack n more (only there when he is); steady: n, the lead units
+    // defend n more besides.
+    function start(def, flags, muster) {
         const sides = sidesOf(def);
-        // A unit as the save's generation has it: `rules: { n: { … } }`
-        // holds what generation n changed in it (the latest the save has
-        // wins; a board started without a generation is the newest), and
-        // `from: n` a unit that only exists from generation n on. So a
-        // board's enemy can be given new orders without an older save's
-        // battle replaying differently.
-        const gen = opts && opts.rules ? opts.rules : Infinity;
-        const all = unitsAsOf(def, opts)
+        const all = def.units
             .filter(u => joins(u, flags, muster, def))
             .map(u => {
                 const own = u.side === sides.player && muster;
@@ -190,15 +146,15 @@
                 const lead = own && muster.commissar && u.lead;
                 const kind = kindOf(def, u.kind);
                 // A named enemy's gift (u.gift, GIFTS) comes with the feats; the key only where there is one.
-                return Object.assign(heroics && u.gift ? { gift: u.gift } : {}, {
+                return Object.assign(u.gift ? { gift: u.gift } : {}, {
                     id: u.id, tag: tagOf(u), side: u.side, name: u.name, sub: u.sub || '', kind: u.kind,
                     role: u.role || null, line: u.line || null, wake: u.wake || 0,
                     person: u.person || null, look: u.look || null, pic: u.pic || null, r: u.at[0], c: u.at[1], hp, maxHp: u.hp,
-                    atk: u.atk + ((own && muster.arms && muster.arms[u.kind]) || 0), def: u.def + (lead ? 1 + (muster.steady || 0) : 0), mv: express && u.railMv ? u.railMv : u.mv, range: u.range || 1, commissar: Boolean(lead), naval: Boolean(u.naval), rail: Boolean(u.rail), flank: u.flank || 0,
+                    atk: u.atk + ((own && muster.arms && muster.arms[u.kind]) || 0), def: u.def + (lead ? 1 + (muster.steady || 0) : 0), mv: u.railMv || u.mv, range: u.range || 1, commissar: Boolean(lead), naval: Boolean(u.naval), rail: Boolean(u.rail), flank: u.flank || 0,
                     counter: u.counter === undefined ? kind.counter : u.counter, wears: u.wears === undefined ? kind.wears : u.wears,
                     vs: Object.assign({}, kind.vs, u.vs), breaks: u.breaks === undefined ? kind.breaks : u.breaks,
                     // A feat may hang on a choice of the campaign (feat.flag): without it the unit has none.
-                    feat: heroics && u.feat && (!u.feat.flag || (flags && flags[u.feat.flag])) ? u.feat : null, skirmish: heroics && Boolean(u.skirmish),
+                    feat: u.feat && (!u.feat.flag || (flags && flags[u.feat.flag])) ? u.feat : null, skirmish: Boolean(u.skirmish),
                     moved: false, acted: false, prev: null,
                     // Where a garrison belongs (role guard) and how far it sallies;
                     // the tile a marching unit makes for instead of the post (aim).
@@ -212,7 +168,7 @@
         for (const id of Object.keys(def.lines || {})) turned[id] = false;
         // The player's air wings (def.wings): off the board, flown once a turn.
         const wings = (def.wings || []).filter(w => joins(Object.assign({ side: sides.player }, w), flags, muster, def))
-            .map(w => Object.assign(heroics && w.ace ? { ace: w.ace } : {}, { id: w.id, tag: w.tag || w.name, name: w.name, sub: w.sub || '', kind: w.kind, hp: w.hp, maxHp: w.hp, atk: w.atk || 0, person: w.person || null, flown: false, escorted: false }));
+            .map(w => Object.assign(w.ace ? { ace: w.ace } : {}, { id: w.id, tag: w.tag || w.name, name: w.name, sub: w.sub || '', kind: w.kind, hp: w.hp, maxHp: w.hp, atk: w.atk || 0, person: w.person || null, flown: false, escorted: false }));
         // The enemy's planes, shown beside the player's: a wing for each of
         // its raids (def.air; a plane for each turn it comes) and one for
         // its fighters (def.sky with def.skyWing: { name, tag, sub, hp }).
@@ -223,9 +179,9 @@
         if (def.sky && def.skyWing) foeWings.push({ id: 'sky', kind: 'fighter', name: def.skyWing.name, tag: def.skyWing.tag || def.skyWing.name, sub: def.skyWing.sub || '', hp: def.skyWing.hp, maxHp: def.skyWing.hp });
         return {
             def, sides, turn: 1, units, pending, wings, foeWings, cover: false,
-            // Fog (def.fog: { turns, from }): on its turns a gun strikes only what stands beside it and nothing flies; from: the generation it came with.
-            fog: def.fog && gen >= (def.fog.from || 0) ? def.fog.turns : [], result: null, turned, wear: {}, reserve: null,
-            heroics, feats: {}, fortBlows: 0, captured: 0, order: null,
+            // Fog (def.fog: { turns }): on its turns a gun strikes only what stands beside it and nothing flies.
+            fog: def.fog ? def.fog.turns : [], result: null, turned, wear: {}, reserve: null,
+            feats: {}, fortBlows: 0, captured: 0, order: null,
             events: [], report: [],
         };
     }
@@ -549,7 +505,7 @@
         const mine = raid.against === 'enemy';
         const listed = raid.units.map(id => byId(b, id)).filter(u => u && (mine ? isEnemy(b, u) : isPlayer(b, u)));
         const due = listed.filter(u => mine || !hugging(b, u));
-        if (mine || !b.heroics || !raid.ace || raid.ace.kind !== 'pick') return due;
+        if (mine || !raid.ace || raid.ace.kind !== 'pick') return due;
         const weakest = alive(b).filter(u => isPlayer(b, u) && u.hp > 1 && !hugging(b, u) && !due.includes(u)).sort((x, y) => x.hp - y.hp)[0];
         return weakest ? due.concat(weakest) : due;
     }
@@ -622,7 +578,7 @@
     // Whether an enemy unit left with hp men would lay down its arms: below
     // half its strength with YIELD_RING player units beside it.
     function yields(b, d, hp) {
-        if (!b.heroics || !isEnemy(b, d) || hp <= 0 || hp * 2 >= d.maxHp) return false;
+        if (!isEnemy(b, d) || hp <= 0 || hp * 2 >= d.maxHp) return false;
         if (giftOf(d, 'fanatic') || giftOf(d, 'stand')) return false;
         // Cut off since before this turn (the pocket has held through a
         // turn of the enemy's) and broken, a unit gives up with no ring about it.
@@ -1571,7 +1527,7 @@
     }
 
     const api = {
-        start, unitsAsOf, defAsOf, tagOf, joins, act, reachable, fogged, rangeNow, skyOf, raidDue, wingOf, wingBlock, wingTargets, wingPreview, grounded, cutOff, wouldCut, cutRule, supplyMap, supplyRoad, supplyShut, postsOf, aimOf, enterCost, targets, preview, hitParts, halts, menace, marching, dangers, reserveSector, behind,
+        start, tagOf, joins, act, reachable, fogged, rangeNow, skyOf, raidDue, wingOf, wingBlock, wingTargets, wingPreview, grounded, cutOff, wouldCut, cutRule, supplyMap, supplyRoad, supplyShut, postsOf, aimOf, enterCost, targets, preview, hitParts, halts, menace, marching, dangers, reserveSector, behind,
         terrain, groundOf, tileAt, weatherOf, raidsOf, raidTurns, kindOf, unitAt, byId, defenseOf, fordOpen, onRail, isPlayer, isEnemy, alone, preyOf,
         canMove, hugging, giftsDue, raidUnits, raidDmg, shieldOf, featBlock, featTargets, featMod, featAimed, featPreview, featReach, musterSpot, yields, lost, YIELD_RING, FEATS, ROLES, KINDS,
     };

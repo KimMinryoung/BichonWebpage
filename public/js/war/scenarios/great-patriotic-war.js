@@ -2015,8 +2015,9 @@
     const unrest = { levels: [], note: '' };
     const outcome = { step: 3, slack: 1, momentum: 2, pursuit: 2, chase: 2, transfer: 0.5, standing: 1, standingFrom: 2, standingMax: 3 };
     const spoils = { food: 2, max: 2 };
-    const frontMoves = { gained: { manpower: 1, label: '해방한 땅의 보충' }, lost: { industry: -2, label: '잃은 땅의 공장' }, net: { gained: { manpower: 1, label: '해방한 땅의 보충' }, lost: { industry: -2, label: '잃은 땅의 공장' } } };
-    const verdict = { behind: { staff: -3, label: '역사보다 뒤처짐', note: '역사보다 밀린 책임을 두고 최고사령관이 전선 지휘관을 갈아 치운다. 지휘 체계 −3.' }, ahead: {} };
+    // The season's fronts, by the net of the cities they gained or lost, move the stats once a season.
+    const frontMoves = { gained: { manpower: 1, label: '해방한 땅의 보충' }, lost: { industry: -2, label: '잃은 땅의 공장' } };
+    const verdict = { behind: { staff: -3, label: '역사보다 뒤처짐', note: '역사보다 밀린 책임을 두고 최고사령관이 전선 지휘관을 갈아 치운다. 지휘 체계 −3.' } };
 
     const modifiers = [
         { front: 'west', when: { turn: 'typhoon', flag: 'kievSaved' }, pressure: 4, label: '한 달 일찍 온 태풍' },
@@ -2819,7 +2820,7 @@
     const data = {
         id: 'great-patriotic-war', title: '조국 전선 1941–1945', saveVersion: 1, edition: 13, factions, troops, fronts, frontOrder, startLines, cards, turns, battles, epilogue,
         map, ui, portraits, pictures, pictureDir: '/images/great-patriotic-war/', roles, glossary,
-        commanders, commandersFrom: 7, leads, texts, economy, command, leaders, quality, mobilize, unrest, outcome, spoils, frontMoves, verdict, modifiers, extraThreats, scoring, rehearsal, promo,
+        commanders, leads, texts, economy, command, leaders, quality, mobilize, unrest, outcome, spoils, frontMoves, verdict, modifiers, extraThreats, scoring, rehearsal, promo,
     };
     if (typeof module === 'object' && module.exports) module.exports = data;
     else (root.WarScenarios = root.WarScenarios || {})[data.id] = data;

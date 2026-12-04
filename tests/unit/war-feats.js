@@ -178,13 +178,13 @@ const hq = (kind, more = {}) => unit('hq', 'red', [3, 0], { feat: Object.assign(
     assert.ok(p.counter > 0);
 }
 
-// In each war, as its newest edition has it, no two named commanders
+// In each war, no two named commanders
 // share a feat's kind (a commander may keep his own in two battles).
 for (const id of ['great-patriotic-war', 'civil-war']) {
     const D = require(`../../public/js/war/scenarios/${id}.js`);
     const owner = {};
     for (const def of Object.values(D.battles)) {
-        for (const u of B.unitsAsOf(def, {})) {
+        for (const u of def.units) {
             if (!u.feat || !u.person) continue;
             assert.ok(B.FEATS[u.feat.kind], `${id} ${u.id}: ${u.feat.kind}`);
             assert.ok(!owner[u.feat.kind] || owner[u.feat.kind] === u.person[1], `${id}: ${u.feat.kind} is ${owner[u.feat.kind]}'s and ${u.person[1]}'s`);

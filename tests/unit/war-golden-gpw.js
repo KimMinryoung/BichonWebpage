@@ -1,16 +1,17 @@
 #!/usr/bin/env node
 // Golden master of 「조국 전선」's rules (public/js/war/scenarios/
-// great-patriotic-war.js): decision logs of whole wars, recorded with the
-// generation and edition they were played under, replayed order by order
-// with a hash of what the rules decide after each one. A change to the
-// engine, the battle or the scenario must leave every recorded war's
-// hashes as they were: a rule or a board that changes goes in as a new
-// engine generation or a new edition of the scenario, and its wars are
-// recorded beside the old ones (--add), never over them.
+// great-patriotic-war.js): decision logs of whole wars, recorded by bots on
+// the running version of the game (RULES and the scenario's edition, kept
+// with each war), replayed order by order with a hash of what the rules
+// decide after each one (numbers and ids, no wording). A refactoring of the
+// engine, the battle or the scenario must leave every hash as it was. A
+// change meant to alter what a save replays to raises RULES or the
+// edition: keep the version before it (node scripts/war-freeze.js) and
+// record anew (--write).
 //
-//   node tests/unit/war-golden-gpw.js         replay and compare
-//   node tests/unit/war-golden-gpw.js --add   record wars of the newest generation and
-//                                             edition beside those already recorded
+//   node tests/unit/war-golden-gpw.js           replay and compare
+//   node tests/unit/war-golden-gpw.js --write   record the running version anew (every bot),
+//                                               replacing the recording
 // @group game
 const assert = require('node:assert/strict');
 const crypto = require('node:crypto');
@@ -21,7 +22,6 @@ const D = require('../../public/js/war/scenarios/great-patriotic-war.js');
 const G = require('../../public/js/war/engine.js').create(D);
 
 const FIXTURE = path.join(__dirname, '..', 'fixtures', 'great-patriotic-war-golden.json');
-const EDITION = D.edition || 1;
 
 // ── The stable view: numbers and ids the rules decide, no wording ──
 
@@ -167,9 +167,9 @@ function able(s, rand) {
     for (let guard = 0; s.phase === 'battle' && s.battle === b && !b.result && guard < 40; guard++) G.act(s, 'b:end');
 }
 
-function playWar({ rules, edition, seed, bot }) {
+function playWar({ seed, bot }) {
     const rand = rng(seed);
-    const s = G.start(rules, edition);
+    const s = G.start();
     const other = t => (t.options.find(o => o.id !== t.history) || t.options[0]).id;
     const pick = bot === 'history' || bot === 'able' ? t => t.history : bot === 'other' ? other : t => (rand() < 0.5 ? t.history : other(t));
     for (let guard = 0; guard < 200 && s.phase !== 'done'; guard++) {
@@ -188,22 +188,58 @@ function playWar({ rules, edition, seed, bot }) {
             if (s.phase === 'battle' && !s.battle.result) break;
         } else if (!G.act(s, 'next')) break;
     }
-    return { rules, edition, log: s.log };
+    return { rules: s.rules, edition: s.edition, log: s.log };
 }
 
-function record(rules, edition) {
+// A war that goes the distance: the rehearsal's plan (G.rehearsalPlan)
+// after the fork and the incidents are answered by pick, a season's battle
+// now and then taken as history won it (assume), the others fought by the
+// ordinary player (able) or by orders drawn at random (fight); so wars
+// reach the last seasons, their battles and the final one, won or lost.
+function playFar({ seed, pick: how, assume }) {
+    const rand = rng(seed);
+    const s = G.start();
+    const other = t => (t.options.find(o => o.id !== t.history) || t.options[0]).id;
+    const pick = how === 'history' ? t => t.history : how === 'other' ? other : t => (rand() < 0.5 ? t.history : other(t));
+    for (let guard = 0; guard < 300 && s.phase !== 'done'; guard++) {
+        if (s.phase === 'plan') {
+            G.act(s, 'choose', pick(G.turnData(s).choice));
+            for (const inc of G.incidentsOf(s)) G.act(s, 'respond', pick(inc));
+            G.rehearsalPlan(s);
+            if (!G.act(s, 'settle')) {
+                for (const c of s.plan.cards.slice()) G.act(s, 'unplay', c.id);
+                for (const id of G.activeFronts(s)) G.act(s, 'alloc', id, 0);
+                if (!G.act(s, 'settle')) break;
+            }
+        } else if (s.phase === 'battle') {
+            const b = s.battle;
+            const k = rand();
+            if (!b.def.final && k < assume) G.act(s, 'assume');
+            else if (k < assume + (1 - assume) * 0.8) able(s, rand);
+            else fight(s, rand);
+            // (An assumed prelude opens the season's own battle: fought next.)
+            if (s.phase === 'battle' && s.battle === b && !b.result) break;
+        } else if (!G.act(s, 'next')) break;
+    }
+    return { rules: s.rules, edition: s.edition, log: s.log };
+}
+
+// The recording: wars of the running version, played by every bot.
+function record() {
     const wars = [];
-    const tag = `r${rules}e${edition}`;
-    for (const bot of ['history', 'other']) wars.push(Object.assign(playWar({ rules, edition, seed: 7, bot }), { name: `${bot} ${tag}` }));
-    for (let i = 1; i <= 14; i++) wars.push(Object.assign(playWar({ rules, edition, seed: 100 + i, bot: 'coin' }), { name: `coin ${tag} #${i}` }));
-    for (let i = 1; i <= 8; i++) wars.push(Object.assign(playWar({ rules, edition, seed: 500 + i, bot: 'wild' }), { name: `wild ${tag} #${i}` }));
-    for (let i = 1; i <= 10; i++) wars.push(Object.assign(playWar({ rules, edition, seed: 900 + i, bot: 'able' }), { name: `able ${tag} #${i}` }));
+    const add = (name, w) => wars.push(Object.assign({ name }, w));
+    for (const bot of ['history', 'other']) add(bot, playWar({ seed: 7, bot }));
+    for (let i = 1; i <= 14; i++) add(`coin #${i}`, playWar({ seed: 100 + i, bot: 'coin' }));
+    for (let i = 1; i <= 8; i++) add(`wild #${i}`, playWar({ seed: 500 + i, bot: 'wild' }));
+    for (let i = 1; i <= 10; i++) add(`able #${i}`, playWar({ seed: 900 + i, bot: 'able' }));
+    // To the last season: every board fought, the final one won and lost.
+    for (const [how, assume, i] of [['coin', 0.7, 2], ['coin', 0.4, 2], ['history', 0.6, 6], ['coin', 0.4, 3]]) add(`far ${how} #${i}`, playFar({ seed: 300 + i, pick: how, assume }));
     return wars.map(w => Object.assign(w, { steps: replay(w).steps }));
 }
 
 // Replays a war order by order: the hash after each, and of its save restored.
 function replay(w) {
-    const s = G.start(w.rules, w.edition);
+    const s = G.start();
     const steps = [];
     for (const entry of w.log) steps.push(G.act(s, ...entry) ? hash(view(s)) : 'refused');
     const back = G.restore(G.serialize(s));
@@ -211,18 +247,19 @@ function replay(w) {
     return { steps };
 }
 
-const recorded = () => (fs.existsSync(FIXTURE) ? JSON.parse(fs.readFileSync(FIXTURE, 'utf8')).wars : []);
-
-if (process.argv.includes('--add')) {
-    const kept = recorded();
-    const tag = `r${G.RULES}e${EDITION}`;
-    assert.ok(!kept.some(w => w.name.split(' ').includes(tag)), `wars of ${tag} are already recorded`);
-    const wars = kept.concat(record(G.RULES, EDITION));
+if (process.argv.includes('--write')) {
+    const wars = record();
     fs.writeFileSync(FIXTURE, JSON.stringify({ wars }) + '\n');
-    console.log(`recorded ${wars.length - kept.length} wars of ${tag} (${wars.length} in all)`);
+    console.log(`recorded ${wars.length} wars of rules ${G.RULES} edition ${G.EDITION}, ${wars.reduce((a, w) => a + w.log.length, 0)} orders`);
 } else {
-    const wars = recorded();
-    assert.ok(wars.length, 'no recording: run with --add');
+    const { wars } = JSON.parse(fs.readFileSync(FIXTURE, 'utf8'));
+    assert.ok(wars.length, 'no recording: run with --write');
+    // A recording of another version replays on that version alone.
+    const other = wars.find(w => w.rules !== G.RULES || w.edition !== G.EDITION);
+    if (other) {
+        assert.fail(`${other.name} was recorded on rules ${other.rules} edition ${other.edition}, the game is rules ${G.RULES} edition ${G.EDITION}: `
+            + 'keep the version it was recorded on (node scripts/war-freeze.js) and record anew (node tests/unit/war-golden-gpw.js --write)');
+    }
     for (const w of wars) {
         const { steps } = replay(w);
         for (let i = 0; i < w.steps.length; i++) {

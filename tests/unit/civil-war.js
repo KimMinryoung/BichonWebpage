@@ -328,8 +328,19 @@ for (const t of D.turns) for (const th of Object.values(t.threats)) for (const f
     const bad = JSON.parse(G.serialize(hist));
     bad.log.splice(3, 0, ['alloc', 'east', 99]);
     assert.equal(G.restore(JSON.stringify(bad)), null);
+    // An order refused late in the war: the war stands at the start of that season.
+    const late = JSON.parse(G.serialize(hist));
+    late.log.splice(late.log.length - 2, 0, ['alloc', 'east', 99]);
+    const cut = G.restore(late);
+    const seasonStart = hist.log.map(e => e[0]).lastIndexOf('next') + 1;
+    assert.deepEqual(cut && cut.log, hist.log.slice(0, seasonStart), 'a log refused late: back to its season\'s start');
     assert.equal(G.restore('{'), null);
-    assert.equal(G.restore({ version: G.VERSION, rules: G.RULES, edition: G.EDITION + 1, log: [] }), null, 'an edition from the future');
+    // A save of another version (its rules or edition; none is the first)
+    // is played on that version's kept copy, never here.
+    const log = JSON.parse(G.serialize(hist)).log;
+    for (const other of [{ rules: G.RULES, edition: G.EDITION + 1 }, { rules: G.RULES, edition: G.EDITION - 1 }, { rules: G.RULES }, { rules: G.RULES - 1, edition: G.EDITION }, { rules: G.RULES + 1, edition: G.EDITION }, { edition: G.EDITION }]) {
+        assert.equal(G.restore(Object.assign({ version: G.VERSION, log }, other)), null, `another version: ${JSON.stringify(other)}`);
+    }
 }
 
 // Command follows the party's cohesion.
@@ -487,7 +498,7 @@ for (const warsaw of [null, 'won']) {
                         }
                         for (let x = 0; x <= pressure + 12; x = Math.round((x + 0.1) * 10) / 10) {
                             s.lines[id] = line; s.turn = t; s.plan.choice = choice;
-                            const r = G.outcomeOf(s, id, x - pressure);
+                            const r = G.outcomeOf(s, id, x - pressure, pressure);
                             const b = bands.find(b => x >= b.from && (b.to === null || x < b.to));
                             if (b.change !== r.change || b.overflow !== r.overflow || b.pursuit !== r.pursuit) assert.fail(`${id} t${t} line ${line} p${pressure} x${x}: band ${[b.change, b.overflow, b.pursuit]}, settled ${[r.change, r.overflow, r.pursuit]}`);
                         }

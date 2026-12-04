@@ -58,7 +58,7 @@ for (const id of ['great-patriotic-war', 'civil-war']) {
     const beyond = hist('west') - fc.west.change;
     assert.ok(beyond > 0 && fc.west.momentum >= beyond * 2, 'the wedge drives on');
     // The bar's bands are the settlement's.
-    const bands = G.outcomeBands('north', s.lines.north, s.turn, fc.north.pressure, s.plan.choice, G.capBattle(s, 'north'), s.rules, fc.north.fx);
+    const bands = G.outcomeBands('north', s.lines.north, s.turn, fc.north.pressure, s.plan.choice, G.capBattle(s, 'north'), fc.north.fx);
     assert.equal(bands[0].change, fc.north.change);
     assert.ok(bands[0].toll && !bands[bands.length - 1].toll);
 }

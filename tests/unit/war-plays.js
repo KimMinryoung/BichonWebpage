@@ -8,6 +8,7 @@ const crypto = require('node:crypto');
 const D = require('../../public/js/war/scenarios/civil-war.js');
 const G = require('../../public/js/war/engine.js').create(D);
 const { normalize, replay, normalizeBattle, replayBattle, MAX_DECISIONS, MAX_MOVES } = require('../../services/war-plays');
+const { isCurrent } = require('../../services/war-frozen');
 const { requiresSessionStore } = require('../../config/route-policy');
 
 const s = G.start();
@@ -27,7 +28,7 @@ assert.equal(r.ended, false);
 assert.equal(r.stats.workers, s.stats.workers);
 
 // Refused: no run id, an unknown scenario, too long a log, a log the rules
-// cannot replay, a rules generation from the future.
+// cannot replay.
 for (const bad of [
     Object.assign({}, body, { runId: 'x' }),
     Object.assign({}, body, { scenario: 'nope' }),
@@ -36,10 +37,17 @@ for (const bad of [
     Object.assign({}, body, { save: 'text' }),
 ]) assert.equal(normalize(bad), null);
 assert.equal(replay(normalize(Object.assign({}, body, { save: Object.assign({}, body.save, { log: [['alloc', 'east', 99]] }) }))), null);
-assert.equal(replay(normalize(Object.assign({}, body, { save: Object.assign({}, body.save, { rules: G.RULES + 1 }) }))), null);
-// An edition of the scenario's data from the future, or not a number.
-assert.equal(replay(normalize(Object.assign({}, body, { save: Object.assign({}, body.save, { edition: G.EDITION + 1 }) }))), null);
 assert.equal(normalize(Object.assign({}, body, { save: Object.assign({}, body.save, { edition: 'x' }) })), null);
+// A save of another version (a kept page's, services/war-frozen.js) is a
+// report, but not of the running version: the route answers 204 and keeps
+// nothing, and the engine here does not replay it.
+for (const other of [{ rules: G.RULES - 1 }, { rules: G.RULES + 1 }, { edition: G.EDITION - 1 }, { edition: G.EDITION + 1 }, { edition: undefined }]) {
+    const old = normalize(Object.assign({}, body, { save: Object.assign({}, body.save, other) }));
+    assert.ok(old, `a report: ${JSON.stringify(other)}`);
+    assert.equal(isCurrent(old.scenario, old.save), false);
+    assert.equal(replay(old), null);
+}
+assert.ok(isCurrent(play.scenario, play.save));
 
 // A war played to its end: the server's replay names the outcome.
 const lost = G.start();
@@ -61,7 +69,8 @@ assert.equal(end.outcome, lost.outcome.kind);
     const b = G.rehearse('kazan');
     const from = b.log.length;
     assert.ok(G.act(b, 'b:end'));
-    const half = { runId: crypto.randomUUID(), seq: 1, scenario: 'civil-war', battle: 'kazan', rules: b.rules, moves: b.log.slice(from), narrow: true };
+    const half = { runId: crypto.randomUUID(), seq: 1, scenario: 'civil-war', battle: 'kazan', rules: b.rules, edition: b.edition, moves: b.log.slice(from), narrow: true };
+    assert.ok(isCurrent('civil-war', normalizeBattle(half)));
     const mid = replayBattle(normalizeBattle(half));
     assert.deepEqual([mid.replayed, mid.turn, mid.ended, mid.result], [1, 2, false, null]);
     while (b.phase === 'battle') assert.ok(G.act(b, 'b:end'));
@@ -80,7 +89,7 @@ assert.equal(end.outcome, lost.outcome.kind);
     const wrong = replayBattle(normalizeBattle(Object.assign({}, half, { moves: [['b:end'], ['b:move', 'nobody', 0, 0], ['b:end']] })));
     assert.equal(wrong.replayed, 1);
     // Refused: a battle without a page, a plan order among the moves, too
-    // many moves, an unknown rules generation or edition.
+    // many moves, an edition that is not a number.
     for (const bad of [
         Object.assign({}, half, { battle: 'nope' }),
         Object.assign({}, half, { battle: 'toString' }),
@@ -89,9 +98,15 @@ assert.equal(end.outcome, lost.outcome.kind);
         Object.assign({}, half, { runId: 'x' }),
         Object.assign({}, half, { edition: 'x' }),
     ]) assert.equal(normalizeBattle(bad), null);
-    assert.equal(replayBattle(normalizeBattle(Object.assign({}, half, { rules: G.RULES + 1 }))), null);
-    // An edition that is not the scenario's current one (none, for a scenario without editions).
-    assert.equal(replayBattle(normalizeBattle(Object.assign({}, half, { edition: (G.DATA.edition ? G.EDITION : 0) + 1 }))), null);
+    // A battle of another version (a kept page's, in the format it sends;
+    // one without an edition is of the first): a report the route answers
+    // 204 to and keeps nothing of, and nothing here replays it.
+    for (const other of [{ rules: G.RULES - 1 }, { rules: G.RULES + 1 }, { edition: G.EDITION - 1 }, { edition: G.EDITION + 1 }, { edition: undefined }]) {
+        const old = normalizeBattle(Object.assign({}, half, other));
+        assert.ok(old, `a battle report: ${JSON.stringify(other)}`);
+        assert.equal(isCurrent(old.scenario, old), false);
+        assert.equal(replayBattle(old), null);
+    }
 }
 
 // The route takes anonymous writes without the session store.

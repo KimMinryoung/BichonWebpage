@@ -43,10 +43,11 @@ scripts/test --skip-group=game    # `// @group game` 테스트를 뺀다
 
 게임 테스트(`strike`, `civil-war`, `war-*`, 브라우저의 `games-ui`·`strike-ui`)는 머리에 `// @group game`을 단다. `scripts/deploy`는 실행 중인 리비전 이후(작업 트리·추적되지 않은 파일 포함) 게임 테스트가 읽는 파일(`GAME_PATHS`: 게임 엔진·뷰·CSS, `war-plays` 서비스·라우트, `config/route-policy.js`, `scripts/war-*`, `tests/lib/`, 게임 픽스처, 러너, package 파일)이 바뀌지 않았으면 `--skip-group=game`으로 돌리고 그렇다고 로그에 남긴다. 게임 테스트가 새 파일을 읽게 되면 `GAME_PATHS`에 더한다.
 
-골든 마스터(`war-golden`, `war-golden-gpw`)는 가장 새 판의 전쟁 전부와 옛 판마다 셋만 재생한다. 엔진·전투·시나리오를 고쳤으면 기록 전체를 한 번 돌린다.
+골든 마스터(`war-golden`, `war-golden-gpw`)는 지금 판(엔진 `RULES`와 시나리오 `edition`)으로 기록한 전쟁을 명령마다 재생해 해시를 비교한다. 저장이 다르게 재생되는 변경이면 `RULES`나 `edition`을 올리고, 바꾸기 전 판을 `node scripts/war-freeze.js`로 보관한 뒤 새로 기록한다. 다른 판의 기록은 재생하지 않고 그렇게 하라고 알린다.
 
 ```bash
-WAR_GOLDEN=full scripts/test war-golden   # 기록된 전쟁 전부(약 45초)
+node tests/unit/war-golden.js --write       # 지금 판으로 다시 기록(모든 봇)
+node tests/unit/war-golden-gpw.js --write
 ```
 
 lint는 파일 내용 기준 ESLint 캐시(`--cache-strategy content`)를 써서 바뀐 파일만 다시 검사한다(약 16초 → 4초). 캐시는 Docker 실행이면 `~/.cache/leninbot-frontend-test/`(컨테이너의 `/cache`, `TEST_CACHE_DIR`), 호스트 실행이면 `node_modules/.cache/`에 있다.

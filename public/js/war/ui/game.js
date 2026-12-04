@@ -2052,7 +2052,7 @@
     // Divisions moved by rail from another front bring half their strength:
     // said only when there are some (kept or fresh ones count whole).
     function railRow(f) {
-        if (s.rules < 2 || !f.moved) return null;
+        if (!f.moved) return null;
         return el('p', { class: 'cw-rail-row is-moved' }, el('strong', {}, `철도로 옮겨 온 ${f.moved}${josa(U.unit, '은', '는')} 힘 절반`));
     }
 
@@ -2110,7 +2110,7 @@
 
     // The commissar on this front. With a single commissar already sent
     // elsewhere, the button moves him here instead of going dead.
-    // A leader goes with divisions (rules 4), and only while one is left or,
+    // A leader goes with divisions, and only while one is left or,
     // with a single leader, moves here from where he is. A button that cannot
     // be pressed says why in the front's name row (hint), not in a tooltip
     // under the pointer.
@@ -2123,7 +2123,7 @@
         if (G.peopleOf(s).length) return seatButton(id);
         const on = s.plan.commissar[id];
         const none = G.commissarsUsed(s) >= s.plan.commissars;
-        const empty = !on && s.rules >= 4 && !s.plan.alloc[id];
+        const empty = !on && !s.plan.alloc[id];
         const from = !on && !empty && none && s.plan.commissars === 1 ? Object.keys(s.plan.commissar).find(f => s.plan.commissar[f]) : null;
         const why = empty ? `${josa(U.unit, '을', '를')} 먼저 보내야 ${josa(U.leader, '을', '를')} 붙일 수 있다`
             : !on && none && !from ? `${U.leader} ${s.plan.commissars}명을 모두 보냈다. 다른 전선에서 먼저 빼야 한다` : null;
@@ -2150,7 +2150,7 @@
         const p = G.personOf(here);
         const open = seatOpen === id;
         const any = [...G.peopleOf(s), ...(G.namelessSeats(s) ? ['*'] : [])].some(who => who === here || G.canSeat(s, id, who));
-        const why = here || any ? null : !s.plan.alloc[id] && s.rules >= 4 ? `${josa(U.unit, '을', '를')} 먼저 보내야 ${josa(U.leader, '을', '를')} 붙일 수 있다`
+        const why = here || any ? null : !s.plan.alloc[id] ? `${josa(U.unit, '을', '를')} 먼저 보내야 ${josa(U.leader, '을', '를')} 붙일 수 있다`
             : `${U.leader} ${s.plan.commissars}명을 모두 보냈다. 다른 전선에서 먼저 빼야 한다`;
         return el('button', {
             type: 'button', class: 'cw-seat ' + (here ? 'is-on' : why ? 'is-off' : 'is-open') + (p ? ' has-face' : ''), 'data-key': `commissar-${id}`,
@@ -2180,7 +2180,7 @@
             const can = !on && G.canSeat(s, id, who);
             const state = on ? 'on' : can ? 'open' : 'off';
             const tag = on ? (p.pin ? '고정' : '여기 · 빼기') : fixed ? `고정 · ${D.fronts[at].short}` : can ? (at ? `${D.fronts[at].short}에서 옮김` : '보내기')
-                : at ? `${D.fronts[at].short}에 있음` : !s.plan.alloc[id] && s.rules >= 4 ? `${U.unit} 없음` : '자리 없음';
+                : at ? `${D.fronts[at].short}에 있음` : !s.plan.alloc[id] ? `${U.unit} 없음` : '자리 없음';
             const v = G.leaderStrength(who, id);
             return el('button', {
                 type: 'button', class: 'cw-seat-row is-' + state, 'data-key': `seat-${id}-${who}`, 'aria-pressed': String(on), 'aria-disabled': state === 'off' || (on && p.pin) ? 'true' : null,
@@ -2264,7 +2264,7 @@
         return el('div', { class: 'cw-foes' }, ...(ids || []).map(fid => {
             const f = D.factions[fid];
             const tr = (traits || []).find(t => t.foe === fid && t.rule);
-            // The trait it fights with on this front (rules 8 may give it its own there).
+            // The trait it fights with on this front (the threat may give it its own there).
             const own = G.traitOf(s, fid, G.threatsOf(s)[front] || {});
             return el('div', { class: 'cw-foe-entry' },
                 el('details', { class: 'cw-foe is-' + f.kind },
@@ -2300,7 +2300,7 @@
     // falls in is the forecast (or, in the review, the result).
     function meter(id, f, line, turn, choice, now, note) {
         const hist = D.fronts[id].history[turn];
-        const bands = G.outcomeBands(id, line, turn, f.pressure, choice, G.capBattle(s, id, turn), s.rules, f.fx, f.cushion).map(b => {
+        const bands = G.outcomeBands(id, line, turn, f.pressure, choice, G.capBattle(s, id, turn), f.fx, f.cushion).map(b => {
             const after = line + b.change;
             return Object.assign(b, { after, tone: after < hist ? 'is-behind' : after > hist ? 'is-ahead' : 'is-even' });
         });
@@ -2583,7 +2583,6 @@
     }
 
     function optionButton(o, key, pressed, onclick) {
-        o = G.optionOf(s, o);
         return el('button', { type: 'button', class: 'cw-option', 'data-key': key, 'aria-pressed': String(pressed), onclick },
             el('strong', {}, o.label), optionChips(o), el('span', {}, o.effect));
     }
@@ -2963,7 +2962,7 @@
         const turn = r ? r.turns : b.turn;
         const lost = r ? r.lost : B.lost(b);
         const quickBy = def.reward && def.reward.quick ? def.reward.quickBy : 0;
-        const carry = def.reward && def.reward.quick && def.reward.carry && (s.edition || 1) >= (def.reward.carry.edition || 1) ? def.reward.carry : null;
+        const carry = def.reward && def.reward.quick && def.reward.carry ? def.reward.carry : null;
         return [
             { id: 'won', label: '승리', got: won, open: !r },
             par ? { id: 'quick', label: `${par}턴 안에` + (quickBy ? ` · ${W.strength} +${quickBy}` : '') + (carry ? ` · 다음 시기 ${W.pressure} −${-carry.pressure}` : ''), got: won && turn <= par, open: !r && turn <= par } : null,
@@ -2983,7 +2982,7 @@
 
     // The feats used and the units that surrendered in a fought battle.
     function battleFeats(def, r) {
-        const all = B.unitsAsOf(def, {}).concat(def.units).map(u => u.feat).filter(Boolean);
+        const all = def.units.map(u => u.feat).filter(Boolean);
         const names = (r.feats || []).map(id => all.find(f => f.id === id)).filter(Boolean).map(f => `★ ${f.name}`);
         return [names.length ? ` · ${names.join(', ')}` : '', r.captured ? ` · 투항한 적 ${r.captured}부대` : ''].join('');
     }
@@ -4550,7 +4549,7 @@
     const giftsOf = (b, u) => (u.gift ? [u.gift] : []).concat(b.units.filter(o => o !== u && o.hp > 0 && o.side === u.side && o.gift && o.gift.kind === 'mutual' && o.gift.units.includes(u.id)).map(o => o.gift));
 
     // Whether a unit still carries a feat unused this battle.
-    const featLeft = (b, u) => Boolean(u.feat && b.heroics && !b.feats[u.feat.id]);
+    const featLeft = (b, u) => Boolean(u.feat && !b.feats[u.feat.id]);
 
     // A feat or a surrender just now: a banner across the board's top,
     // once (fallAt keeps when its event was first drawn).
@@ -4819,7 +4818,7 @@
     // another unit is picked.
     let featSeen = { b: null, now: null, open: new Set() };
     function featInfo(b, u) {
-        if (!featLeft(b, u) && !(u.feat && b.heroics)) return null;
+        if (!u.feat) return null;
         if (featSeen.b !== b) featSeen = { b, now: null, open: new Set() };
         if (featSeen.now !== u.id) { featSeen.now = u.id; featSeen.open.delete(u.id); }
         const full = featSeen.open.has(u.id);
@@ -5241,8 +5240,8 @@
                     return el('tr', { class: (same ? 'is-same' : '') + (c !== D.turns[r.turn].choice ? ' is-incident' : '') },
                         el('td', { 'data-label': '시기' }, D.turns[r.turn].date),
                         el('th', { scope: 'row', 'data-label': c !== D.turns[r.turn].choice ? '돌발 사건' : '갈림길' }, c !== D.turns[r.turn].choice ? el('small', { class: 'cw-fork-kind' }, '돌발 사건') : null, c.title, el('span', { class: 'cw-links' }, ...c.links.map(link))),
-                        el('td', { 'data-label': '당신의 선택' }, el('strong', {}, mine.label), el('small', {}, G.optionOf(s, mine).effect)),
-                        el('td', { 'data-label': '역사의 선택' }, same ? el('span', { class: 'cw-same' }, '같음') : el('strong', {}, theirs.label), same ? null : el('small', {}, G.optionOf(s, theirs).effect)));
+                        el('td', { 'data-label': '당신의 선택' }, el('strong', {}, mine.label), el('small', {}, mine.effect)),
+                        el('td', { 'data-label': '역사의 선택' }, same ? el('span', { class: 'cw-same' }, '같음') : el('strong', {}, theirs.label), same ? null : el('small', {}, theirs.effect)));
                 });
             })));
         const battles = Object.values(D.battles).filter(def => s.battles[def.id]).map(def => {

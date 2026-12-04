@@ -117,17 +117,16 @@ function campaign(answers) {
     assert.equal(G.battleOf(pre), null);
 }
 
-// Warsaw stormed: the strength its answer promises is there (rules 15; a
-// save of an older generation keeps the answer it was given, without it).
-for (const rules of [14, G.RULES]) {
-    const s = G.start(rules);
+// Warsaw stormed: the strength its answer promises is there.
+{
+    const s = G.start();
     for (let guard = 0; guard < 100 && !(s.phase === 'plan' && G.incidentsOf(s).some(inc => inc.id === 'warsaw')); guard++) {
         if (s.phase === 'battle') G.act(s, 'assume'); else if (s.phase === 'review') G.act(s, 'next'); else { plan(s); G.act(s, 'settle'); }
     }
     plan(s);
     const halted = G.forecast(s).fronts.west.strength;
     assert.ok(G.act(s, 'respond', 'storm'));
-    assert.equal(Math.round((G.forecast(s).fronts.west.strength - halted) * 10) / 10, rules >= 15 ? 3 : 0, `rules ${rules}: Warsaw stormed`);
+    assert.equal(Math.round((G.forecast(s).fronts.west.strength - halted) * 10) / 10, 3, 'Warsaw stormed');
 }
 
 // A battle won quickly still tells the season after (its reward's carry):

@@ -4,8 +4,7 @@
 // stand (no surrender), fortress (lighter blows), mutual (a corps shoulder
 // to shoulder), fallback (a step back when struck), twice (two actions on
 // its turn), snipe (a first shot, once), a raid's pick (the weakest unit
-// besides), and the wings' hunter, nine, escort and again. And that an
-// earlier edition's boards have none of them.
+// besides), and the wings' hunter, nine, escort and again.
 // @group game
 const assert = require('node:assert/strict');
 const B = require('../../public/js/war/battle.js');

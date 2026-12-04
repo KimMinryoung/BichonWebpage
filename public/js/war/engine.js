@@ -10,40 +10,15 @@
    public/js/war/scenarios/civil-war.js). Works in the browser (window.WarEngine)
    and in Node (scripts/test-*.js).
 
-   Rules generations (s.rules, kept in the save so an old save replays as
-   it was played): 1 the base; 2 divisions moved by rail between fronts
-   bring half their share and the plan opens with last season's placements;
-   3 the battles' feats and surrenders, and the spoils of a broken enemy;
-   4 a leader goes only to a front with divisions, and is recalled when
-   its last division leaves; 5 the season's upkeep (the cities' hunger,
-   the party's quarrels), a front's gains move the stats once a season
-   by the net, and the data's other `rules` conditions (cond.js); 6 a
-   front's last cities (cap) open only to the battle its choice brings,
-   and taking them pays the cap's reward; 7 the data's content marked
-   rules 7 (a season's second incident, a battle in the first season); 8 a
-   threat's own trait for one of its attackers (`traits`: the same army
-   under another commander), and its `as` in the trait's name; 9 a front
-   follows history's advance in full only on a fight not lost, a lost one
-   in the share its strength makes of the pressure (no free advance), and its distance from history's line
-   moves the next fight's pressure once it is STANDING_FROM cities or more
-   (STANDING per city, ±STANDING_MAX); 10 the 1st Cavalry Army is one
-   army, sent with its card to one front a season, not +4 on three; 11 the
-   data's content marked rules 11 (a battle in the opening season, one
-   history lost: its reward pays a win, wonBy); 12 a battle unit's own
-   `rules` (what a generation changed in it: battle.js start) — the civil
-   war's defenders take the field (role field) instead of standing to be
-   struck. 13 and 14 are the civil war's boards marked so (Perekop's fog and
-   battery, Tsaritsyn's strengths); 15 an incident's answer may add to our
-   own strength on a front (`strength: { front: n }`, as `pressure` adds to
-   the enemy's); 16 the civil war's boards marked so (Warsaw: the Wkra and
-   Sikorski's army to the north-west), a board's own `generations`.
-
-   A generation is the engine's: it changes what the code does for every
-   scenario. A change to one scenario's own data that would replay an old
-   save differently is that scenario's edition instead (D.edition, s.edition,
-   kept in the save beside rules; the condition key `edition`), so one war's
-   balance never moves another's generation. A new optional field that no
-   old save could have met needs neither. */
+   The version stamp: RULES (the engine's) and the scenario's edition
+   (D.edition, 1 when it has none) are written in every save beside its
+   log, { version, rules, edition, log }, and a save is restored only on
+   the version that made it. The running code plays one version, its own:
+   a change that would replay a save differently raises RULES (a change of
+   the engine's, for every scenario) or the scenario's edition (one war's
+   data), and the version before it is kept whole, code and data, by
+   scripts/war-freeze.js, so its saves go on being played there
+   (services/war-frozen.js, public/js/war-gate.js). */
 (function (root) {
     'use strict';
 
@@ -74,45 +49,30 @@
             return D.command.tiers.find(([min]) => value >= min)[1];
         }
 
-        // rules: the save's generation (see above), so its logged orders
-        // replay as they were.
-        // edition: the save's edition of this scenario's data (D.edition, 1
-        // when the scenario has none).
-        function start(rules = RULES, edition = EDITION) {
+        // A new war; it carries the version stamp (see above).
+        function start() {
             const stats = {};
             for (const id of STATS) stats[id] = ECON.stats[id].start;
             const s = {
-                version: D.saveVersion, rules, edition, turn: 0, phase: 'plan', lastAlloc: {},
+                version: D.saveVersion, rules: RULES, edition: EDITION, turn: 0, phase: 'plan', lastAlloc: {},
                 stats, food: FOOD.start,
                 flags: {}, lines: Object.assign({}, D.startLines),
                 fallen: {}, deserted: 0, unrest: 0, captured: 0, momentum: {}, pursuit: {}, used: {},
                 records: [], log: [], battle: null, battles: {}, outcome: null,
             };
-            s.turn = calendar(s)[0];
             enterTurn(s);
             return s;
         }
 
         function turnData(s) { return D.turns[s.turn]; }
 
-        // The seasons a war plays: those whose condition (when, the rules
-        // generation) holds; a newer calendar may split an older season in
-        // two, so s.turn is the season's index in D.turns, not its count.
-        const calendars = {};
-        function calendar(s) {
-            const key = `${s.rules}:${s.edition || 1}`;
-            if (!calendars[key]) calendars[key] = D.turns.map((t, i) => i).filter(i => !D.turns[i].when || Cond.holds(s, D.turns[i].when, {}));
-            return calendars[key];
-        }
-        const nextTurn = s => calendar(s).find(i => i > s.turn);
-        // The season before, on history's clock: the latest one listed
-        // earlier that ended before this one did (a split season's halves
-        // and the older whole share their end), -1 for the first.
-        const endOf = t => t.end[0] * 12 + t.end[1];
-        function prevOf(turn) {
-            for (let j = turn - 1; j >= 0; j--) if (endOf(D.turns[j]) < endOf(D.turns[turn])) return j;
-            return -1;
-        }
+        // The seasons a war plays: every one of D.turns, in order (s.turn
+        // is the season's index there).
+        const CALENDAR = D.turns.map((t, i) => i);
+        const calendar = () => CALENDAR;
+        const nextTurn = s => (s.turn + 1 < D.turns.length ? s.turn + 1 : undefined);
+        // The season before (the seasons end in order), -1 for the first.
+        const prevOf = turn => turn - 1;
         const historyBefore = (id, turn) => (prevOf(turn) < 0 ? D.startLines[id] : D.fronts[id].history[prevOf(turn)]);
 
         // A condition (war/cond.js) asked of the war now.
@@ -126,23 +86,12 @@
         function threatsOf(s) {
             const t = turnData(s);
             const threats = Object.assign({}, t.threats);
-            // A threat's `rules` holds what a later generation changed in it
-            // ({ 10: { pressure: 4 } }); the latest one the save has wins.
-            for (const [id, th] of Object.entries(threats)) {
-                const gen = Object.keys(th.rules || {}).map(Number).filter(n => (s.rules || 1) >= n).sort((a, b) => b - a)[0];
-                if (gen) threats[id] = Object.assign({}, th, th.rules[gen]);
-            }
-            // The enemy's commanders (from the edition `commandersFrom`): the
-            // scenario's `leads` names the one on a front that season
-            // ({ season: { front: 'id' | { lead: 'id', pressure… } } }, what
-            // else his being there changes beside it).
-            const leads = D.leads && (s.edition || 1) >= (D.commandersFrom || Infinity) ? D.leads[t.id] : null;
+            // The enemy's commanders: the scenario's `leads` names the one on
+            // a front that season ({ season: { front: 'id' | { lead: 'id',
+            // pressure… } } }, what else his being there changes beside it).
+            const leads = D.leads ? D.leads[t.id] : null;
             for (const [id, v] of Object.entries(leads || {})) {
-                if (!threats[id]) continue;
-                // (An entry's own `editions: { n: { pressure… } }`: what a later edition changed beside him.)
-                const { editions, ...own } = typeof v === 'string' ? { lead: v } : v;
-                const later = Object.keys(editions || {}).map(Number).filter(n => (s.edition || 1) >= n).sort((x, y) => x - y).map(n => editions[n]);
-                threats[id] = Object.assign({}, threats[id], own, ...later);
+                if (threats[id]) threats[id] = Object.assign({}, threats[id], typeof v === 'string' ? { lead: v } : v);
             }
             for (const x of D.extraThreats || []) {
                 if (x.pressure[t.id] && !threats[x.front] && when(s, x.when)) {
@@ -197,7 +146,7 @@
             return Math.max(0, n);
         }
 
-        // ── Named leaders (D.leaders.people, while D.leaders.peopleWhen holds) ──
+        // ── Named leaders (D.leaders.people) ──
         // Each person serves in the seasons he names (`turns`) and does what
         // his fields say on the front he is sent to:
         //   strength n      his weight there (else D.leaders.strength); at: { front: n } on a front of his own
@@ -213,11 +162,11 @@
         // A seat left over when the season has fewer people than seats is a
         // nameless leader (true in s.plan.commissar), as before.
         const PEOPLE = (D.leaders && D.leaders.people) || {};
-        const named = s => Boolean(D.leaders.people) && when(s, D.leaders.peopleWhen);
+        const named = () => Boolean(D.leaders.people);
         const personOf = who => (typeof who === 'string' && PEOPLE[who]) || null;
         const pinnedId = who => Boolean(personOf(who) && personOf(who).pin);
         function peopleOf(s) {
-            if (!named(s)) return [];
+            if (!named()) return [];
             const t = turnData(s).id;
             const ids = Object.keys(PEOPLE).filter(id => (PEOPLE[id].turns || []).includes(t));
             return ids.filter(pinnedId).concat(ids.filter(id => !pinnedId(id)));
@@ -273,20 +222,18 @@
             // The divisions stay where they fought last season unless moved:
             // the plan opens with last season's placements on the fronts still
             // fighting, trimmed from the largest when the army shrank.
-            if (s.rules >= 2) {
-                for (const id of activeFronts(s)) s.plan.alloc[id] = s.lastAlloc[id] || 0;
-                trim(s, divisions);
-            }
-            if (named(s)) seatPinned(s);
+            for (const id of activeFronts(s)) s.plan.alloc[id] = s.lastAlloc[id] || 0;
+            trim(s, divisions);
+            if (named()) seatPinned(s);
             s.phase = 'plan';
         }
 
-        // Under rules 2 the plan opens full, so a pool that shrinks (a choice,
-        // an answer or a card that takes divisions) takes them back from the
-        // largest placement first instead of refusing. False when it cannot.
+        // The plan opens full, so a pool that shrinks (a choice, an answer or
+        // a card that takes divisions) takes them back from the largest
+        // placement first instead of refusing. False when it cannot.
         function trim(s, pool) {
             if (allocated(s) <= pool) return true;
-            if (s.rules < 2 || pool < 0) return false;
+            if (pool < 0) return false;
             while (allocated(s) > pool) {
                 const top = Object.keys(s.plan.alloc).sort((a, b) => s.plan.alloc[b] - s.plan.alloc[a])[0];
                 s.plan.alloc[top] -= 1;
@@ -305,10 +252,9 @@
             const out = {};
             for (const id of ids) {
                 const d = s.plan.alloc[id];
-                const stay = s.rules >= 2 ? Math.min(d, s.lastAlloc[id] || 0) : d;
+                const stay = Math.min(d, s.lastAlloc[id] || 0);
                 out[id] = { stay, fresh: 0, moved: d - stay };
             }
-            if (s.rules < 2) return out;
             const held = Object.values(s.lastAlloc).reduce((a, b) => a + b, 0);
             let fresh = Math.max(0, s.plan.divisions - held);
             while (fresh > 0) {
@@ -343,11 +289,10 @@
             return true;
         }
 
-        // Under rules 4 a leader serves with divisions: a front left with
-        // none sends its leader back to the pool.
-        // (A pinned person stays.)
+        // A leader serves with divisions: a front left with none sends its
+        // leader back to the pool. (A pinned person stays.)
         function recall(s, front) {
-            if (s.rules >= 4 && !s.plan.alloc[front] && !pinnedId(s.plan.commissar[front])) s.plan.commissar[front] = false;
+            if (!s.plan.alloc[front] && !pinnedId(s.plan.commissar[front])) s.plan.commissar[front] = false;
         }
 
         // A plan tried with `n` divisions on a front, as sending them would
@@ -392,9 +337,9 @@
 
         function setCommissar(s, front, on) {
             if (s.phase !== 'plan' || !(front in s.plan.commissar)) return false;
-            if (named(s)) return seatLeader(s, front, on);
+            if (named()) return seatLeader(s, front, on);
             if (on && !s.plan.commissar[front] && commissarsUsed(s) >= s.plan.commissars) return false;
-            if (on && s.rules >= 4 && !s.plan.alloc[front]) return false;
+            if (on && !s.plan.alloc[front]) return false;
             s.plan.commissar[front] = Boolean(on);
             return true;
         }
@@ -437,7 +382,7 @@
                 ? Object.keys(s.plan.commissar).find(f => f !== front && s.plan.commissar[f] && !pinnedId(s.plan.commissar[f])) : null;
             if (bump) used -= 1;
             if (used >= s.plan.commissars) return false;
-            if (s.rules >= 4 && !s.plan.alloc[front] && !pinnedId(who)) return false;
+            if (!s.plan.alloc[front] && !pinnedId(who)) return false;
             if (from) s.plan.commissar[from] = false;
             if (bump) s.plan.commissar[bump] = false;
             s.plan.commissar[front] = who;
@@ -488,7 +433,7 @@
             if (s.plan.command < card.cost) return false;
             if (card.target === 'front' && !(target in s.plan.alloc)) return false;
             if (card.fronts && !card.fronts.includes(target)) return false;
-            if (card.divisions < 0 && (s.rules < 2 ? free(s) : s.plan.divisions) < -card.divisions) return false;
+            if (card.divisions < 0 && s.plan.divisions < -card.divisions) return false;
             if (card.needs === 'unrest' && !s.unrest) return false;
             return true;
         }
@@ -525,20 +470,11 @@
             return true;
         }
 
-        // A fork's or an incident's option as the save's edition has it:
-        // `editions: { n: { … } }` holds what edition n changed in it (its
-        // words, when an edition's board answers it differently).
-        function optionOf(s, o) {
-            if (!o || !o.editions) return o;
-            const ed = s.edition || 1;
-            return Object.assign({}, o, ...Object.keys(o.editions).map(Number).filter(n => ed >= n).sort((a, z) => a - z).map(n => o.editions[n]));
-        }
-
         function choose(s, optionId) {
             if (s.phase !== 'plan') return false;
-            const opt = optionOf(s, turnData(s).choice.options.find(o => o.id === optionId));
+            const opt = turnData(s).choice.options.find(o => o.id === optionId);
             if (!opt) return false;
-            const prev = s.plan.choice && optionOf(s, turnData(s).choice.options.find(o => o.id === s.plan.choice));
+            const prev = s.plan.choice && turnData(s).choice.options.find(o => o.id === s.plan.choice);
             const delta = (prev ? -(prev.divisions || 0) : 0) + (opt.divisions || 0);
             if (!trim(s, s.plan.divisions + delta)) return false;
             s.plan.divisions += delta;
@@ -633,16 +569,16 @@
                 const pursuitIn = Math.min(pressure, s.pursuit[id] || 0);
                 if (pursuitIn) { pressure -= pursuitIn; pressureParts.push(fmt(X.pursuitPart, { n: pursuitIn })); }
                 // A battle won quickly the season before on this front
-                // still tells (its reward's carry: { pressure, edition }):
-                // the enemy it broke is that much weaker here.
+                // still tells (its reward's carry: { pressure }): the enemy
+                // it broke is that much weaker here.
                 const carried = carryOf(s, id);
                 if (carried && pressure > 0) {
                     const by = Math.min(pressure, carried.by);
                     pressure -= by;
                     pressureParts.push(`${carried.label} −${by}`);
                 }
-                // Rules 9: an enemy who holds more than he did in history is
-                // that much stronger here, one held back that much weaker.
+                // An enemy who holds more than he did in history is that much
+                // stronger here, one held back that much weaker.
                 const standing = standingOf(s, id);
                 if (standing) { pressure = Math.max(0, pressure + standing); pressureParts.push(fmt(standing > 0 ? X.behindPart : X.aheadPart, { n: Math.abs(standing) })); }
                 const modify = late => {
@@ -657,12 +593,12 @@
                 const battle = battleResult(s, id);
                 if (battle) add('battle', battle.label, battle.v);
                 modify(true);
-                // The season's incidents, as answered.
-                // (Rules 15: an answer may also add to our own strength.)
+                // The season's incidents, as answered (an answer may also add
+                // to our own strength).
                 for (const inc of incidentsOf(s)) {
                     const answer = responseOf(s, inc);
                     if (!answer) continue;
-                    if (s.rules >= 15 && answer.strength && answer.strength[id]) add('other', inc.title, answer.strength[id]);
+                    if (answer.strength && answer.strength[id]) add('other', inc.title, answer.strength[id]);
                     if (!answer.pressure || !answer.pressure[id]) continue;
                     pressure += answer.pressure[id];
                     pressureParts.push(`${inc.title} ${signed(answer.pressure[id])}`);
@@ -705,16 +641,16 @@
         // The traits of a front's attackers under the plan: each with whether
         // its condition (when) holds (on) and the pressure it moves. A trait
         // without a condition (an occupier, Poland's Warsaw) is told, not
-        // counted. From rules 8 a threat may give one attacker its own trait
-        // there (`traits`: the army under that front's commander), named as
-        // the threat's `as` names it (「데니킨군(브란겔)」).
+        // counted. A threat may give one attacker its own trait there
+        // (`traits`: the army under that front's commander), named as the
+        // threat's `as` names it (「데니킨군(브란겔)」).
         function traitOf(s, f, threat) {
             const lead = leadOf(s, threat);
             if (lead && leadFoe(lead, threat) === f) return lead.trait;
             // (His rule taken off by a named leader: his army has none there either.)
             const off = threat.unled && D.commanders ? D.commanders[threat.unled] : null;
             if (off && leadFoe(off, threat) === f) return null;
-            const own = s.rules >= 8 && threat.traits && threat.traits[f];
+            const own = threat.traits && threat.traits[f];
             return own || D.factions[f].trait;
         }
 
@@ -781,8 +717,8 @@
                     const sh = shiftsOf(s, threatsOf(s)).find(x => x.from === id);
                     return { foe: f, short: foeShort(f, threat), name: tr.name, rule: tr.rule || null, by: -tr.by, counted: true, on: Boolean(sh), kind: tr.kind };
                 }
-                if (tr.kind) return { foe: f, short: s.rules >= 8 ? foeShort(f, threat) : D.factions[f].short, name: tr.name, rule: tr.rule || null, by: 0, counted: false, on: false, kind: tr.kind };
-                return { foe: f, short: s.rules >= 8 ? foeShort(f, threat) : D.factions[f].short, name: tr.name, rule: tr.rule || null, by: tr.by || 0, counted: Boolean(tr.when), on };
+                if (tr.kind) return { foe: f, short: foeShort(f, threat), name: tr.name, rule: tr.rule || null, by: 0, counted: false, on: false, kind: tr.kind };
+                return { foe: f, short: foeShort(f, threat), name: tr.name, rule: tr.rule || null, by: tr.by || 0, counted: Boolean(tr.when), on };
             });
         }
 
@@ -794,13 +730,13 @@
         // gains the city is pursuit (CHASE at most): the beaten enemy chased,
         // PURSUIT pressure off the front's next fight each.
         function outcomeOf(s, id, margin, pressure, fx, cushion) {
-            return outcomeAt(id, s.lines[id], s.turn, margin, s.plan.choice, capBattle(s, id), s.rules, pressure, fx, cushion);
+            return outcomeAt(id, s.lines[id], s.turn, margin, s.plan.choice, capBattle(s, id), pressure, fx, cushion);
         }
 
-        // Rules 9: the pressure a front's distance from history's line adds
-        // (behind) or takes off (ahead) this season.
+        // The pressure a front's distance from history's line adds (behind)
+        // or takes off (ahead) this season.
         function standingOf(s, id) {
-            if (s.rules < 9 || !O.standing) return 0;
+            if (!O.standing) return 0;
             // Only a front well off history's line (STANDING_FROM cities or more).
             const off = s.lines[id] - historyBefore(id, s.turn);
             if (Math.abs(off) < (O.standingFrom || 1)) return 0;
@@ -808,8 +744,8 @@
         }
 
         // How a front's last cities (cap) open in season turn: undefined while
-        // the choice's margin opens them (before rules 6, or a cap without a
-        // battle), else whether that season's battle opening them was won.
+        // the choice's margin opens them (a cap without a battle), else
+        // whether that season's battle opening them was won.
         function capBattle(s, id, turn = s.turn) {
             const cap = D.fronts[id].cap;
             if (!cap || !cap.battle || !when(s, cap.battle.when)) return undefined;
@@ -818,8 +754,7 @@
         }
 
         // won: capBattle's answer for the front.
-        // rules: the save's generation (the older ways without it). From 9 a
-        // fight lost (a margin below −SLACK, short of the band that holds
+        // A fight lost (a margin below −SLACK, short of the band that holds
         // history) in a season of history's advance takes at most the share
         // of it the strength makes of the pressure, and loses as before when
         // that is worse: no free advance, no cliff, and an empty front still
@@ -828,11 +763,11 @@
         // leaves for the front's next fight ({ momentum, pursuit } in pressure,
         // toll: { food }, note).
         // cushion: a named leader's (Timoshenko's): a fight lost loses that many cities fewer.
-        function outcomeAt(id, line, turn, margin, choice, won, rules, pressure, fx, cushion) {
+        function outcomeAt(id, line, turn, margin, choice, won, pressure, fx, cushion) {
             const front = D.fronts[id];
             const max = front.cities.length;
             const historical = front.history[turn] - historyBefore(id, turn);
-            const short = rules >= 9 && historical > 0 && margin < -O.slack && pressure > 0;
+            const short = historical > 0 && margin < -O.slack && pressure > 0;
             const usual = margin >= 0 ? Math.min(1, Math.floor(margin / O.step)) : -Math.ceil((-margin - O.slack) / O.step);
             let bonus = short ? Math.min(usual, Math.floor(historical * clamp((pressure + margin) / pressure, 0, 1) + 1e-9) - historical) : usual;
             if (cushion && bonus < 0) bonus = Math.min(0, bonus + cushion);
@@ -854,8 +789,8 @@
             const overflow = bonus < 0 ? Math.min(-bonus, Math.max(0, -raw)) : 0;
             const pursuit = fx && fx.stubborn ? 0 : clamp(Math.floor(margin / O.step) - 1, 0, O.chase);
             // A front's last cities may be out of reach (cap.reach): only the
-            // choice that unlocks them reaches them, with its margin or, from
-            // rules 6, by winning its battle.
+            // choice that unlocks them reaches them, with its margin or by
+            // winning its battle.
             const cap = front.cap;
             if (cap) {
                 const open = won === undefined ? choice === cap.unlock.choice && margin >= cap.unlock.margin : won;
@@ -872,19 +807,19 @@
         // unlocking margin while a margin opens it), so the card's bar cannot
         // disagree with the settlement. won as for outcomeAt.
         const capMargins = [...new Set(Object.values(D.fronts).filter(f => f.cap).map(f => f.cap.unlock.margin))];
-        function outcomeBands(id, line, turn, pressure, choice, won, rules, fx, cushion) {
+        function outcomeBands(id, line, turn, pressure, choice, won, fx, cushion) {
             const cuts = (won === undefined ? capMargins : []).concat(-O.slack);
             for (let k = 1; k <= O.chase + 1; k++) cuts.push(O.step * k);
             for (let m = -O.slack - O.step; m > -pressure; m -= O.step) cuts.push(m);
-            // Rules 9: a lost fight's share of history's advance steps where
-            // the strength makes each whole city of it.
+            // A lost fight's share of history's advance steps where the
+            // strength makes each whole city of it.
             const advance = D.fronts[id].history[turn] - historyBefore(id, turn);
-            if (rules >= 9 && advance > 1) for (let k = 1; k < advance; k++) cuts.push(pressure * k / advance - pressure);
+            if (advance > 1) for (let k = 1; k < advance; k++) cuts.push(pressure * k / advance - pressure);
             const from = [...new Set(cuts.map(m => pressure + m).filter(v => v > 0))].sort((a, b) => a - b);
             from.unshift(0);
             const bands = [];
             for (let i = 0; i < from.length; i++) {
-                const r = outcomeAt(id, line, turn, from[i] - pressure, choice, won, rules, pressure, fx, cushion);
+                const r = outcomeAt(id, line, turn, from[i] - pressure, choice, won, pressure, fx, cushion);
                 const last = bands[bands.length - 1];
                 const next = r.more ? (r.more.momentum || 0) - (r.more.pursuit || 0) : 0, toll = r.more && r.more.toll ? r.more.toll : null;
                 if (last && last.change === r.change && last.overflow === r.overflow && last.pursuit === r.pursuit && (last.next || 0) === next && Boolean(last.toll) === Boolean(toll)) continue;
@@ -919,7 +854,7 @@
         // The flags the season's answer raises, and `choice:<option id>`,
         // which only this season's battle sees (it is never kept in s.flags).
         function choiceFlags(s) {
-            const opt = s.plan.choice && optionOf(s, turnData(s).choice.options.find(o => o.id === s.plan.choice));
+            const opt = s.plan.choice && turnData(s).choice.options.find(o => o.id === s.plan.choice);
             if (!opt) return {};
             return Object.assign({ ['choice:' + opt.id]: true }, opt.flag ? { [opt.flag]: true } : {});
         }
@@ -946,21 +881,19 @@
 
         // What last season's battle on this front carries into this one:
         // { by, label } when it was fought and won within its quick turns
-        // and its reward has a carry (from the carry's edition on).
+        // and its reward has a carry.
         function carryOf(s, id) {
-            const days = calendar(s);
-            const before = days[days.indexOf(s.turn) - 1];
-            const def = before === undefined ? null : D.battles[D.turns[before].battle];
+            const def = s.turn > 0 ? D.battles[D.turns[s.turn - 1].battle] : null;
             const carry = def && def.front === id && def.reward && def.reward.carry;
             const r = carry && s.battles[def.id];
-            if (!r || (s.edition || 1) < (carry.edition || 1)) return null;
+            if (!r) return null;
             if (r.result !== 'won' || r.assumed || r.turns === null || r.turns > def.reward.quick) return null;
             return { by: -carry.pressure, label: fmt(X.battleQuick, { title: def.title, quick: def.reward.quick }) };
         }
 
         // A front's prize still to win this season: a city whose taking pays
-        // (rules 8, `prize: { at, when, food, divisions, what }`, at the line
-        // that holds it).
+        // (`prize: { at, when, food, divisions, what }`, at the line that
+        // holds it).
         function prizeOf(s, id) {
             const prize = D.fronts[id].prize;
             if (!prize || s.flags['prize:' + id] || s.lines[id] >= prize.at || !when(s, prize.when)) return null;
@@ -988,19 +921,19 @@
             const pre = preludeOf(s);
             if (pre && !s.battles[pre.id]) {
                 s.phase = 'battle';
-                s.battle = Battle.start(pre, Object.assign({}, s.flags, choiceFlags(s)), null, { rules: s.rules, edition: s.edition || 1 });
+                s.battle = Battle.start(pre, Object.assign({}, s.flags, choiceFlags(s)), null);
                 return true;
             }
             const def = battleOf(s);
             if (def && !def.final && !s.battles[def.id]) {
                 const m = musterOf(s);
                 s.phase = 'battle';
-                s.battle = Battle.start(def, Object.assign({}, s.flags, choiceFlags(s)), m ? m.muster : null, { rules: s.rules, edition: s.edition || 1 });
+                s.battle = Battle.start(def, Object.assign({}, s.flags, choiceFlags(s)), m ? m.muster : null);
                 return true;
             }
             const fc = forecast(s);
             const muster = def && def.final ? musterOf(s, fc).muster : null;
-            const opt = optionOf(s, t.choice.options.find(o => o.id === s.plan.choice));
+            const opt = t.choice.options.find(o => o.id === s.plan.choice);
             const before = Object.assign({}, s.lines);
             const commandBefore = s.stats[D.command.stat];
             const statsBefore = Object.assign({}, s.stats);
@@ -1036,8 +969,8 @@
 
             // A front's cap: the unlocking choice that fell short of the last
             // cities costs divisions; reaching them is told, and where its
-            // reward's condition holds (rules 6) pays it: a flag now, stats
-            // with the season's.
+            // reward's condition holds pays it: a flag now, stats with the
+            // season's.
             const capGains = [];
             for (const id of D.frontOrder) {
                 const cap = D.fronts[id].cap;
@@ -1060,22 +993,20 @@
             // Spoils: where the enemy broke, what he left behind; the prisoners
             // of a battle's surrenders. Food now, the men next season.
             const spoils = [];
-            if (s.rules >= 3) {
-                for (const [id, f] of Object.entries(fronts)) {
-                    if (!f.pursuit) continue;
-                    const foe = (threatsOf(s)[id].foes || [])[0] || null;
-                    spoils.push({ front: id, foe, what: foe ? D.factions[foe].spoils : null, food: D.spoils.food, divisions: 1 });
-                }
-                const fought = def && !def.final && s.battles[def.id];
-                if (fought && fought.captured) spoils.push({ battle: def.id, captured: fought.captured, food: 0, divisions: 1 });
-                // A city with a prize (rules 8), taken this season: its stores
-                // now, the men who come over next season. Once a war.
-                for (const [id, f] of Object.entries(fronts)) {
-                    const prize = D.fronts[id].prize;
-                    if (!prize || s.flags['prize:' + id] || f.before >= prize.at || f.after < prize.at || !when(s, prize.when)) continue;
-                    s.flags['prize:' + id] = true;
-                    spoils.push({ front: id, prize: true, what: prize.what, food: prize.food || 0, divisions: prize.divisions || 0 });
-                }
+            for (const [id, f] of Object.entries(fronts)) {
+                if (!f.pursuit) continue;
+                const foe = (threatsOf(s)[id].foes || [])[0] || null;
+                spoils.push({ front: id, foe, what: foe ? D.factions[foe].spoils : null, food: D.spoils.food, divisions: 1 });
+            }
+            const fought = def && !def.final && s.battles[def.id];
+            if (fought && fought.captured) spoils.push({ battle: def.id, captured: fought.captured, food: 0, divisions: 1 });
+            // A city with a prize, taken this season: its stores now, the men
+            // who come over next season. Once a war.
+            for (const [id, f] of Object.entries(fronts)) {
+                const prize = D.fronts[id].prize;
+                if (!prize || s.flags['prize:' + id] || f.before >= prize.at || f.after < prize.at || !when(s, prize.when)) continue;
+                s.flags['prize:' + id] = true;
+                spoils.push({ front: id, prize: true, what: prize.what, food: prize.food || 0, divisions: prize.divisions || 0 });
             }
             s.captured = Math.min(D.spoils.max, spoils.reduce((a, x) => a + x.divisions, 0));
             s.food += spoils.reduce((a, x) => a + x.food, 0);
@@ -1121,19 +1052,14 @@
                 addStats(delta, u.each, undefined, ledger, u.label);
                 if (u.note) notes.push(u.note);
             }
-            // Each front that gained or lost cities moves its stats; or, when
-            // `net` holds, the season's fronts together move them once.
-            const moved = Object.values(fronts).map(f => Math.sign(f.after - f.before));
-            const net = D.frontMoves.net && when(s, D.frontMoves.net.when) ? D.frontMoves.net : null;
-            const moves = net || D.frontMoves;
-            for (const m of net ? [Math.sign(moved.reduce((a, m) => a + m, 0))] : moved) {
-                if (m > 0) addStats(delta, moves.gained, undefined, ledger);
-                if (m < 0) addStats(delta, moves.lost, undefined, ledger);
-            }
-            // Behind history, the war is argued over; ahead, it quiets.
+            // The season's fronts together, by the net of the cities each
+            // gained or lost, move the stats once (frontMoves).
+            const net = Math.sign(Object.values(fronts).reduce((a, f) => a + Math.sign(f.after - f.before), 0));
+            if (net > 0) addStats(delta, D.frontMoves.gained, undefined, ledger);
+            if (net < 0) addStats(delta, D.frontMoves.lost, undefined, ledger);
+            // Behind history, the war is argued over.
             const versus = Object.values(fronts).reduce((a, f) => a + f.after - f.history, 0);
             if (versus < 0) { addStats(delta, D.verdict.behind, undefined, ledger); if (D.verdict.behind.note) notes.push(D.verdict.behind.note); }
-            if (versus > 0 && when(s, D.verdict.ahead.when)) addStats(delta, D.verdict.ahead, undefined, ledger);
 
             // The changes land in SETTLE_ORDER; a city's fall applies its
             // effects to stats already landed directly, and to the rest
@@ -1189,7 +1115,7 @@
                 s.phase = 'done';
             } else if (def && def.final) {
                 s.phase = 'battle';
-                s.battle = Battle.start(def, s.flags, muster, { rules: s.rules, edition: s.edition || 1 });
+                s.battle = Battle.start(def, s.flags, muster);
             } else {
                 s.phase = 'review';
             }
@@ -1221,7 +1147,7 @@
             if (aide && aide.arms) muster.arms = aide.arms;
             if (aide && aide.steady) muster.steady = aide.steady;
             const flags = Object.assign({}, s.flags, choiceFlags(s));
-            const units = Battle.unitsAsOf(def, { rules: s.rules, edition: s.edition || 1 }).filter(u => u.side === def.sides.player && (!u.flag || flags[u.flag]) && !(u.noFlag && flags[u.noFlag])).map(u => ({
+            const units = def.units.filter(u => u.side === def.sides.player && (!u.flag || flags[u.flag]) && !(u.noFlag && flags[u.noFlag])).map(u => ({
                 id: u.id, name: u.name, tag: u.tag, kind: u.kind, need: u.need, card: u.card || null,
                 joins: Battle.joins(u, flags, muster, def),
                 at: u.need === undefined ? null : round1(f.pressure + u.need),
@@ -1281,9 +1207,9 @@
 
         // ── Save and restore: replay the log on a new game ──
 
-        // A save from before a battle was added goes on from the season after
-        // it as though the battle went as history did. The log keeps it as an
-        // 'assume', so the save replays the same way afterwards.
+        // A season's battle (not the final one) taken as history won it,
+        // before a move is made: the war goes on from the season after it
+        // (the rehearsal's way to a later board). Logged as an 'assume'.
         function assumeBattle(s) {
             const b = s.battle;
             if (s.phase !== 'battle' || !b || b.def.final || b.turn !== 1 || b.units.some(u => u.moved || u.acted)) return false;
@@ -1308,48 +1234,34 @@
             return ok;
         }
 
-        // A save of the war s with the given log. The edition is written only
-        // by a scenario that has editions, so older saves stay as they were.
+        // A save of the war s with the given log, under its version stamp.
         function saveOf(s, log) {
-            const out = { version: D.saveVersion, rules: s.rules };
-            if (D.edition) out.edition = s.edition || 1;
-            out.log = log;
-            return out;
+            return { version: D.saveVersion, rules: s.rules, edition: s.edition, log };
         }
 
         function serialize(s) {
             return JSON.stringify(saveOf(s, s.log));
         }
 
+        // The war a save holds, its log replayed order by order; null when
+        // it is not a save of this version (its stamp: the same RULES and
+        // edition, a save without an edition being of the first) or an
+        // an order of its first season is refused; one refused later
+        // leaves the war at the start of that season.
         function restore(text) {
             try {
                 const saved = typeof text === 'string' ? JSON.parse(text) : text;
                 if (!saved || saved.version !== D.saveVersion || !Array.isArray(saved.log)) return null;
-                const rules = saved.rules || 1;
-                const edition = saved.edition || 1;
-                if (!Number.isInteger(edition) || edition < 1 || edition > EDITION) return null;
-                const s = start(rules, edition);
+                if (saved.rules !== RULES || (saved.edition === undefined ? 1 : saved.edition) !== EDITION) return null;
+                const s = start();
                 let season = 0;     // log entries up to the latest season begun
                 for (const [i, entry] of saved.log.entries()) {
-                    if (!Array.isArray(entry)) return null;
+                    if (!Array.isArray(entry) || typeof entry[0] !== 'string') return null;
                     if (act(s, ...entry)) { if (entry[0] === 'next') season = i + 1; continue; }
-                    // A campaign order where a new battle now opens: the save is
-                    // older than the battle, which goes as history did.
-                    if (s.phase === 'battle' && !s.battle.def.final && typeof entry[0] === 'string' && !entry[0].startsWith('b:')
-                        && act(s, 'assume') && act(s, ...entry)) { if (entry[0] === 'next') season = i + 1; continue; }
-                    // A season sent before it had its incidents: history's answers.
-                    const unanswered = s.phase === 'plan' ? incidentsOf(s).filter(inc => !responseOf(s, inc)) : [];
-                    if (entry[0] === 'settle' && unanswered.length
-                        && unanswered.every(inc => act(s, 'respond', inc.history)) && act(s, ...entry)) continue;
-                    // Battle orders from an older battlefield stop the replay at
-                    // the battle's start; the campaign before it stands. Those
-                    // of a battle these rules do not have (a newer save replayed
-                    // under older rules) are passed over.
-                    if (typeof entry[0] === 'string' && entry[0].startsWith('b:') && s.phase === 'battle') break;
-                    if (typeof entry[0] === 'string' && entry[0].startsWith('b:')) continue;
-                    // A plan the rules no longer allow (a save from before a rule
-                    // change) is planned again from the start of its season.
-                    return season ? restore({ version: D.saveVersion, rules, edition, log: saved.log.slice(0, season) }) : null;
+                    // An order this version refuses (a change made without a new
+                    // version stamp): the war stands at the start of its season,
+                    // rather than being lost whole.
+                    return season ? restore({ version: D.saveVersion, rules: RULES, edition: EDITION, log: saved.log.slice(0, season) }) : null;
                 }
                 return s;
             } catch (_) {
@@ -1444,8 +1356,8 @@
                 if (!act(s, 'alloc', f, s.plan.alloc[f] + 1)) break;
             }
         }
-        function rehearse(id, rules = RULES, edition = EDITION) {
-            const s = start(rules, edition);
+        function rehearse(id) {
+            const s = start();
             for (let guard = 0; guard < 4 * D.turns.length; guard++) {
                 if (s.phase === 'battle') {
                     if (s.battle.def.id === id) return s;
@@ -1464,7 +1376,7 @@
 
         return {
             calendar, prevOf, DATA: D, VERSION: D.saveVersion, EDITION, saveOf, canTakeBack, takeBack, canRetryBattle, retryBattle, canRetrySeason, retrySeason, rehearse, rehearsalPlan, RULES, TRANSFER: O.transfer, MOMENTUM: O.momentum, PURSUIT: O.pursuit, SPOILS_FOOD: D.spoils.food, SPOILS_MAX: D.spoils.max,
-            start, act, restore, serialize, forecast, optionOf, activeFronts, turnData, when,
+            start, act, restore, serialize, forecast, activeFronts, turnData, when,
             free, allocated, threatsOf, peopleOf, personOf, leaderStrength, seatOf, fixedHere, stepOf, tryAlloc, canSeat, namelessSeats, traitsOn, traitOf, leadOf, fxOf, shiftsOf, preludeOf, nextBattleOf, prizeOf, battleOf, incidentsOf, responseOf, barred, musterOf, battleResult, cardDivisions, cardStat, commandOf, mobilizeSources, outcomeOf, outcomeBands, capBattle, commissarsUsed, canPlay, cardOffered, canSettle, quality, foodIncome,
         };
     }

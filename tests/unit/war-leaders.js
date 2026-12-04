@@ -15,8 +15,8 @@ const G = Engine.create(D);
 
 // A war played as history chose (the rehearsal's plan, battles assumed)
 // up to the plan of the season named, its fork and incidents answered.
-function at(turnId, edition = G.EDITION, g = G) {
-    const s = g.start(g.RULES, edition);
+function at(turnId, g = G) {
+    const s = g.start();
     for (let guard = 0; guard < 80; guard++) {
         if (s.phase === 'battle') { assert.ok(g.act(s, 'assume')); continue; }
         if (s.phase === 'review') { assert.ok(g.act(s, 'next')); continue; }
@@ -34,10 +34,8 @@ const bonus = (s, front, label) => (G.forecast(s).fronts[front].bonuses.find(b =
 
 // ── Every season has a named man for every seat (no nameless fill in 판 13) ──
 for (const t of D.turns) {
-    const s = { edition: 13, rules: G.RULES, turn: D.turns.indexOf(t), flags: {}, stats: {} };
     const people = Object.keys(D.leaders.people).filter(id => D.leaders.people[id].turns.includes(t.id));
     assert.ok(people.length >= t.commissars, `${t.id}: ${people.length} people for ${t.commissars} seats`);
-    assert.ok(s);
 }
 
 // ── Mekhlis: pinned on the Crimea's front while it fights, else placed and movable, never recalled ──
@@ -115,8 +113,8 @@ for (const t of D.turns) {
     assert.ok(G.act(s, 'commissar', 'west', 'timoshenko'));
     const f = G.forecast(s).fronts.west;
     assert.equal(f.cushion, 1);
-    const plain = G.outcomeBands('west', s.lines.west, s.turn, f.pressure, s.plan.choice, G.capBattle(s, 'west'), s.rules, f.fx);
-    const eased = G.outcomeBands('west', s.lines.west, s.turn, f.pressure, s.plan.choice, G.capBattle(s, 'west'), s.rules, f.fx, 1);
+    const plain = G.outcomeBands('west', s.lines.west, s.turn, f.pressure, s.plan.choice, G.capBattle(s, 'west'), f.fx);
+    const eased = G.outcomeBands('west', s.lines.west, s.turn, f.pressure, s.plan.choice, G.capBattle(s, 'west'), f.fx, 1);
     assert.equal(Math.min(...eased.map(b => b.change)), Math.min(0, Math.min(...plain.map(b => b.change)) + 1), 'the worst band loses one city fewer');
 }
 
@@ -128,8 +126,8 @@ for (const t of D.turns) {
     const m = G.musterOf(s);
     assert.deepEqual(m.muster.arms, { art: 1 });
     const def = D.battles.stalingrad;
-    const plain = B.start(def, s.flags, Object.assign({}, m.muster, { arms: undefined }), { rules: s.rules, edition: s.edition });
-    const armed = B.start(def, s.flags, m.muster, { rules: s.rules, edition: s.edition });
+    const plain = B.start(def, s.flags, Object.assign({}, m.muster, { arms: undefined }));
+    const armed = B.start(def, s.flags, m.muster);
     const guns = armed.units.filter(u => u.side === 'red' && u.kind === 'art');
     assert.ok(guns.length, 'the board has red guns');
     for (const u of guns) assert.equal(u.atk, plain.units.find(x => x.id === u.id).atk + 1);
@@ -160,7 +158,7 @@ for (const t of D.turns) {
         for (const id of people) assert.ok(CW.portraits[id], `${id}: a portrait`);
         if (seats[t.id] === undefined) assert.ok(people.length >= t.commissars, `${t.id}: ${people.length} for ${t.commissars}`);
     }
-    const s = at('kazan', C.EDITION, C);
+    const s = at('kazan', C);
     assert.deepEqual(C.peopleOf(s), ['smilga']);
     assert.equal(C.namelessSeats(s), 1, 'Kazan: Smilga and a nameless commissar');
     // Smilga: the battle's lead units defend one more.
@@ -170,13 +168,13 @@ for (const t of D.turns) {
     const m = C.musterOf(s);
     assert.equal(m.muster.steady, 1);
     const lead = CW.battles.kazan.units.find(u => u.lead && u.side === 'red');
-    const with1 = B.start(CW.battles.kazan, s.flags, Object.assign({}, m.muster, { steady: undefined }), { rules: s.rules, edition: s.edition });
-    const with2 = B.start(CW.battles.kazan, s.flags, m.muster, { rules: s.rules, edition: s.edition });
+    const with1 = B.start(CW.battles.kazan, s.flags, Object.assign({}, m.muster, { steady: undefined }));
+    const with2 = B.start(CW.battles.kazan, s.flags, m.muster);
     const u1 = with1.units.find(u => u.id === lead.id), u2 = with2.units.find(u => u.id === lead.id);
     assert.ok(u1 && u2, 'the lead unit takes the field');
     assert.equal(u2.def, u1.def + 1);
     // Stalin's cost and Ordzhonikidze's south.
-    const t = at('orel', C.EDITION, C);
+    const t = at('orel', C);
     for (const f of C.activeFronts(t)) C.act(t, 'alloc', f, Math.max(2, t.plan.alloc[f]));
     C.activeFronts(t).forEach(f => C.act(t, 'commissar', f, false));
     assert.ok(C.act(t, 'commissar', 'south', 'ordzhonikidze'));
@@ -192,8 +190,8 @@ for (const [scenario, ids] of [[D, ['barbarossa', 'typhoon', 'stalingrad', 'kurs
     const turns = ids || g.calendar(g.start()).map(i => scenario.turns[i].id);
     let caught = 0;
     for (const id of turns) {
-        for (const ed of [g.EDITION]) {
-            const s = at(id, ed, g);
+        {
+            const s = at(id, g);
             g.rehearsalPlan(s);
             // Each front with its leader and one division: the naive step would spare it.
             for (const f of g.activeFronts(s)) {
