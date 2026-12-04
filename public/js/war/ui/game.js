@@ -2801,11 +2801,17 @@
         return Boolean(U.medal) && fronts.length > 0 && fronts.every(f => f.after >= f.history) && fronts.some(f => f.after > f.history);
     }
 
-    // The medal's badge: a red banner on a gold star.
+    // The medal's badge: a salute's burst, eight rays round a dot, one
+    // stroke that never overlaps itself (2026-12-04, the owner: the star with
+    // a banner over it read as marks piled up; it was that before).
     function medalIcon(cls) {
         const node = svg('svg', { viewBox: '0 0 24 24', class: 'cw-medal' + (cls ? ' ' + cls : ''), 'aria-hidden': 'true' });
-        node.append(svg('path', { d: star(12, 13, 10.5, 4.6), class: 'cw-medal-star' }));
-        node.append(svg('path', { d: 'M8 4h8l-1.6 3.2L16 10.4H8z', class: 'cw-medal-banner' }));
+        const rays = Array.from({ length: 8 }, (_, i) => {
+            const a = i * Math.PI / 4, c = Math.cos(a), sn = Math.sin(a), f = n => n.toFixed(2);
+            return `M${f(12 + 5 * c)} ${f(12 + 5 * sn)}L${f(12 + 10.5 * c)} ${f(12 + 10.5 * sn)}`;
+        }).join('');
+        node.append(svg('path', { d: rays, class: 'cw-medal-rays' }));
+        node.append(svg('circle', { cx: 12, cy: 12, r: 2.2, class: 'cw-medal-dot' }));
         return node;
     }
 

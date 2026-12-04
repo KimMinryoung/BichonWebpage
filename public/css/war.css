@@ -2106,9 +2106,8 @@
 .cw-command .cw-outlook.is-doom { background: var(--text-primary); color: var(--bg-canvas); font-weight: 800; }
 .cw-medal-chip { display: inline-flex; align-items: center; gap: 3px; margin-left: 2px; padding: 0 6px 0 3px; background: var(--cw-gold); color: var(--cw-gold-rim); font-size: .78rem; font-weight: 800; }
 .cw-medal { width: 1.15em; height: 1.15em; flex: none; vertical-align: -.2em; }
-.cw-medal-star { fill: var(--cw-gold); stroke: var(--cw-gold-rim); stroke-width: 1.2; stroke-linejoin: round; }
-.cw-medal-banner { fill: var(--cw-star); stroke: var(--cw-gold-rim); stroke-width: 1; stroke-linejoin: round; }
-.cw-medal-chip .cw-medal-star { stroke-width: 1.6; }
+.cw-medal-rays { fill: none; stroke: var(--cw-star); stroke-width: 2.6; stroke-linecap: round; }
+.cw-medal-dot { fill: var(--cw-star); }
 @media (max-width: 560px) { .cw-command p.cw-outlook { display: inline-flex; padding: 2px 6px; font-size: .78rem; } }
 .cw-doom { margin: 0 0 8px; padding: 6px 10px; background: var(--text-primary); color: var(--bg-canvas); font-size: .86rem; line-height: 1.45; }
 .cw-doom.is-risk, .cw-doom.is-fall { background: none; color: var(--text-primary); border: var(--cw-rule-w, 2px) dashed var(--text-primary); }
@@ -2148,8 +2147,8 @@
 /* The season's medal (2026-11-02): grey and outlined on the order bar
    until the plan earns it, gold then; stamped beside the review's verdict. */
 .cw-medal-chip:not(.is-got) { background: none; color: var(--text-secondary); outline: 1px dashed var(--text-secondary); outline-offset: -1px; }
-.cw-medal-chip:not(.is-got) .cw-medal-star { fill: none; stroke: var(--text-secondary); }
-.cw-medal-chip:not(.is-got) .cw-medal-banner { fill: none; stroke: var(--text-secondary); }
+.cw-medal-chip:not(.is-got) .cw-medal-rays { stroke: var(--text-secondary); }
+.cw-medal-chip:not(.is-got) .cw-medal-dot { fill: var(--text-secondary); }
 .cw-season-head { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 16px; margin: 0 0 12px; }
 .cw-season-head .cw-season-verdict { margin: 0; }
 .cw-medal-award { display: inline-flex; align-items: center; gap: 10px; margin: 0; padding: 6px 14px 6px 8px; background: var(--cw-gold); color: var(--cw-gold-rim); border: var(--cw-rule-w, 2px) solid var(--cw-gold-rim); box-shadow: 4px 4px 0 var(--text-primary); }
@@ -2165,7 +2164,6 @@
 .cw-medal-tally { display: flex; align-items: center; gap: 6px; font-weight: 800; }
 .cw-medal-tally .cw-medal { width: 1.5em; height: 1.5em; }
 .cw-medal-tally small { font-weight: 400; color: var(--text-secondary); }
-.cw-medal-award .cw-medal-star { fill: var(--cw-star); }
 
 /* The season's dispatches (2026-11-02, game.js dispatchOf): a telegram
    slip of the fronts in words, before the verdict and the gauges. */
