@@ -4,7 +4,7 @@
   "civil-war": {
    "scenario": "civil-war",
    "rules": 16,
-   "edition": 11,
+   "edition": 12,
    "results": {
     "simbirsk:0.1:": {
      "battle": "simbirsk",
@@ -137,7 +137,7 @@
   "great-patriotic-war": {
    "scenario": "great-patriotic-war",
    "rules": 16,
-   "edition": 14,
+   "edition": 15,
    "results": {
     "yelnya:0.5:reserve": {
      "battle": "yelnya",

@@ -144,7 +144,7 @@ assert.ok(hist.stats.peasants < 60, 'requisition costs the countryside');
     };
     assert.equal(traitAt('directive', 'volga').name, D.commanders.wrangel.trait.name);
     assert.equal(traitAt('directive', 'south').kind, 'snowball');
-    assert.equal(traitAt('orel', 'south').name, D.factions.denikin.trait.name, "Kutepov's corps keeps the officers' regiments");
+    assert.equal(traitAt('orel', 'south').kind, 'reel', "Mai-Maevsky's army at Orel");
 }
 
 // Traits: each faction's own, with the lever against it.
@@ -154,13 +154,13 @@ for (const [id, f] of Object.entries(D.factions)) {
 }
 for (const t of D.turns) for (const th of Object.values(t.threats)) for (const foe of th.foes) assert.ok(D.factions[foe], `${t.id}: ${foe}`);
 {
-    // The Don raid: two divisions kept back take 2 off a Cossack front.
+    // Krasnov's rule stands in for the Don raid on his front: a reserve kept back changes nothing there.
     const raid = G.start();
     G.act(raid, 'alloc', 'volga', raid.plan.divisions);
     const open = G.forecast(raid).fronts.volga.pressure;
     G.act(raid, 'alloc', 'volga', raid.plan.divisions - 2);
-    assert.equal(G.forecast(raid).fronts.volga.pressure, open - 2, 'a reserve meets the Cossack raid');
-    assert.ok(G.forecast(raid).fronts.volga.pressureParts.includes('돈 카자크 −2'));
+    assert.equal(G.forecast(raid).fronts.volga.pressure, open);
+    assert.equal(G.forecast(raid).fronts.volga.traits[0].kind, 'wane');
 }
 
 // The Cheka is for a rising: idle without one, half the tied divisions back with one.

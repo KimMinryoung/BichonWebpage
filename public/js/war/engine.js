@@ -134,6 +134,8 @@
                 else if (src.from === 'deserted') add(src.label, -s.deserted);
                 else if (src.from === 'unrest') add(src.label, -s.unrest);
                 else if (src.from === 'captured') add(src.label, s.captured);
+                else if (src.from === 'encircled') add(src.label, -(s.encircled || 0));
+                else if (src.from === 'defected') add(src.label, s.defected || 0);
                 else if (Number.isInteger(src.n)) add(src.label, src.n);
                 else throw new Error(`unknown mobilize source ${JSON.stringify(src)}`);
             }
@@ -615,6 +617,13 @@
                     pressure += tr.by;
                     pressureParts.push(`${tr.short} ${signed(tr.by)}`);
                 }
+                // An enemy whose arms run out (his commander's rule, wane): weaker by a step each season from its season on.
+                const lead = leadOf(s, threat);
+                if (lead && lead.trait.kind === 'wane') {
+                    const since = s.turn - D.turns.findIndex(t => t.id === lead.trait.from) + 1;
+                    const by = Math.min(pressure, Math.max(0, since) * lead.trait.by);
+                    if (by > 0) { pressure -= by; pressureParts.push(`${lead.trait.name} −${by}`); }
+                }
                 // A calm on the front: this season and the next.
                 for (const cid of calmCards(s)) {
                     const calm = D.cards[cid].calm;
@@ -670,6 +679,14 @@
         //   riposte  a city beyond history's won: the next fight's pressure here more `by`
         //   snowball a fight lost: the next pressure more `up`; a city beyond history's won: less `down`
         //   shift    `by` of his pressure falls on whichever of `fronts` was sent fewer divisions than his own
+        //   drain    a fight lost: the stat `stat` falls `by` (the oil he reaches)
+        //   parry    (`when`) no pursuit of him
+        //   defect   a fight held (history's line kept or better): `by` divisions more the season after
+        //   reel     the pursuit of him counts twice
+        //   divert   (shiftsOf) `by` more pressure here, `by` less on front `to` this season
+        //   encircle a fight lost: `by` divisions fewer the season after
+        //   weary    a fight held: the next pressure here less `by`
+        //   wane     from season `from` on his pressure is `by` less, a season more each season (forecastWith)
         //   hollow   the cards sent here weigh half
         function leadOf(s, threat) {
             const c = threat && threat.lead && !threat.unled && D.commanders ? D.commanders[threat.lead] : null;
@@ -681,12 +698,14 @@
         function fxOf(s, id, threat) {
             const lead = leadOf(s, threat);
             const tr = lead && lead.trait;
-            if (!tr || !tr.kind || tr.kind === 'shift') return null;
+            if (!tr || !tr.kind || tr.kind === 'shift' || tr.kind === 'divert' || tr.kind === 'wane') return null;
             if (tr.when && !when(s, tr.when, { front: id })) return null;
             return Object.assign({ name: tr.name }, tr.kind === 'rout' ? { rout: tr.extra || 1 } : tr.kind === 'siege' ? { siege: true, food: tr.food || 0 }
                 : tr.kind === 'stubborn' ? { stubborn: true } : tr.kind === 'elastic' ? { elastic: true } : tr.kind === 'wedge' ? { wedge: tr.by }
                     : tr.kind === 'overreach' ? { overreach: tr.by } : tr.kind === 'brittle' ? { brittle: tr.by } : tr.kind === 'pocket' ? { pocket: tr.by } : tr.kind === 'riposte' ? { riposte: tr.by }
-                    : tr.kind === 'snowball' ? { up: tr.up, down: tr.down } : tr.kind === 'hollow' ? { hollow: true } : {});
+                    : tr.kind === 'snowball' ? { up: tr.up, down: tr.down } : tr.kind === 'hollow' ? { hollow: true }
+                    : tr.kind === 'drain' ? { drain: { stat: tr.stat, by: tr.by } } : tr.kind === 'parry' ? { stubborn: true } : tr.kind === 'defect' ? { defect: tr.by || 1 }
+                    : tr.kind === 'encircle' ? { encircle: tr.by || 1 } : tr.kind === 'weary' ? { weary: tr.by } : tr.kind === 'reel' ? { reel: true } : {});
         }
 
         // The pressure a commander moves to the thinner of his fronts this season: [{ from, to, by, name }].
@@ -699,6 +718,12 @@
                 const thin = (tr.fronts || []).filter(f => f !== id && threats[f] && s.plan.alloc[f] !== undefined && s.plan.alloc[f] < s.plan.alloc[id])
                     .sort((a, b) => s.plan.alloc[a] - s.plan.alloc[b])[0];
                 if (thin) out.push({ from: id, to: thin, by: tr.by, name: tr.name });
+            }
+            // (divert: what he was given was taken from front `from`.)
+            for (const id of activeFronts(s)) {
+                const lead = leadOf(s, threats[id]);
+                const tr = lead && lead.trait;
+                if (tr && tr.kind === 'divert' && threats[tr.from]) out.push({ from: tr.from, to: id, by: tr.by, name: tr.name });
             }
             return out;
         }
@@ -778,6 +803,10 @@
                 if (fx.rout && bonus < 0) bonus -= fx.rout;
                 more = {};
                 if (fx.siege && bonus < 0 && fx.food) { more.toll = { food: fx.food }; more.note = fx.name; }
+                if (fx.drain && bonus < 0) { more.toll = { stat: fx.drain.stat, by: fx.drain.by }; more.note = fx.name; }
+                if (fx.encircle && bonus < 0) { more.toll = { divisions: -fx.encircle }; more.note = fx.name; }
+                if (fx.defect && margin >= 0) { more.toll = { divisions: fx.defect }; more.note = fx.name; }
+                if (fx.weary && margin >= 0) { more.pursuit = fx.weary; more.note = fx.name; }
                 if (fx.pocket && bonus > 0) { more.pursuit = fx.pocket; more.note = fx.name; }
                 if (fx.riposte && bonus > 0) { more.momentum = fx.riposte; more.note = fx.name; }
                 if (fx.up && bonus < 0) { more.momentum = fx.up; more.note = fx.name; }
@@ -788,6 +817,7 @@
             const raw = line + historical + bonus;
             const overflow = bonus < 0 ? Math.min(-bonus, Math.max(0, -raw)) : 0;
             const pursuit = fx && fx.stubborn ? 0 : clamp(Math.floor(margin / O.step) - 1, 0, O.chase);
+            if (fx && fx.reel && pursuit) { more.pursuit = pursuit * O.pursuit; more.note = fx.name; }
             // A front's last cities may be out of reach (cap.reach): only the
             // choice that unlocks them reaches them, with its margin or by
             // winning its battle.
@@ -945,6 +975,7 @@
             s.deserted = fc.supply.ratio < FOOD.hunger ? Math.ceil((1 - fc.supply.ratio) * FOOD.desert) : 0;
 
             // Lines move.
+            s.encircled = 0; s.defected = 0;
             const fronts = {};
             for (const [id, f] of Object.entries(fc.fronts)) {
                 s.lines[id] += f.change;
@@ -956,6 +987,16 @@
                 if (f.toll && f.toll.food) {
                     s.food = Math.max(0, s.food + f.toll.food);
                     notes.push(fmt(X.tollNote || '{front}: {name} {n}', { front: D.fronts[id].name, name: f.nextNote, n: signed(f.toll.food) }));
+                }
+                // (A stat it reaches for, or divisions lost to the season after.)
+                if (f.toll && f.toll.stat) {
+                    const [lo, hi] = statRange(f.toll.stat);
+                    s.stats[f.toll.stat] = clamp(s.stats[f.toll.stat] + f.toll.by, lo, hi);
+                    notes.push(`${D.fronts[id].name}: ${f.nextNote}. ${(D.ui.cardStats || {})[f.toll.stat] || f.toll.stat} ${signed(f.toll.by)}.`);
+                }
+                if (f.toll && f.toll.divisions) {
+                    if (f.toll.divisions < 0) s.encircled = (s.encircled || 0) - f.toll.divisions; else s.defected = (s.defected || 0) + f.toll.divisions;
+                    notes.push(`${D.fronts[id].name}: ${f.nextNote}. 다음 시기 ${D.ui.unit} ${signed(f.toll.divisions)}.`);
                 }
                 fronts[id] = Object.assign({}, f, { before: before[id], after: s.lines[id], history: D.fronts[id].history[s.turn] });
             }

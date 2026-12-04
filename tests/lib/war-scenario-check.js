@@ -108,7 +108,7 @@ function checkScenario(D) {
         cond(src.when, `mobilize: ${src.label}`);
         if (src.stat) need(stats.includes(src.stat), `mobilize: stat ${src.stat}`);
         else if (src.fallen) need(fronts[src.fallen] && fronts[src.fallen].onLost, `mobilize: ${src.fallen} cannot fall`);
-        else if (src.from) need(['deserted', 'unrest', 'captured'].includes(src.from), `mobilize: source ${JSON.stringify(src)}`);
+        else if (src.from) need(['deserted', 'unrest', 'captured', 'encircled', 'defected'].includes(src.from), `mobilize: source ${JSON.stringify(src)}`);
         else need(Number.isInteger(src.n) && src.when, `mobilize: source ${JSON.stringify(src)}`);
     }
     for (const l of D.unrest.levels) cond(l.when, 'unrest');

@@ -1773,6 +1773,10 @@
         'friedrich-paulus': { side: 'axis', cap: 'peaked', face: 'long', grey: true, dress: 'greatcoat', photo: { file: 'Bundesarchiv Bild 183-B24575, Friedrich Paulus.jpg', by: '독일 연방기록원 (Mittelstaedt, Heinz)', licence: 'CC BY-SA 3.0 de' } },
         'walter-model': { side: 'axis', cap: 'peaked', glasses: 'round', dress: 'feldgrau', photo: { file: 'Walther Model on the front (b) (cropped).jpg', by: '미상', licence: 'Public domain' } },
         'gotthard-heinrici': { side: 'axis', cap: 'peaked', face: 'square', dress: 'feldgrau', photo: { file: 'Gotthard Heinrici.jpg', by: '독일 연방기록원 (Ludwig Knobloch)', licence: 'CC BY-SA 3.0 de' } },
+        'gerd-von-rundstedt': { side: 'axis', cap: 'peaked', face: 'long', grey: true, brows: 'heavy', dress: 'feldgrau', photo: { file: 'Bundesarchiv Bild 183-L08129, Gerd v. Rundstedt.jpg', by: '독일 연방기록원', licence: 'CC BY-SA 3.0 de' } },
+        'ewald-von-kleist': { side: 'axis', cap: 'peaked', face: 'square', grey: true, moustache: true, dress: 'feldgrau', photo: { file: 'Bundesarchiv Bild 183-1986-0210-503, General Ewald von Kleist.jpg', by: '독일 연방기록원 (Fritz Hartmann)', licence: 'CC BY-SA 3.0 de' } },
+        'johannes-friessner': { side: 'axis', cap: 'peaked', face: 'long', moustache: true, dress: 'feldgrau', photo: { file: 'Bundesarchiv Bild 146-1984-018-27A, Johannes Friessner.jpg', by: '독일 연방기록원', licence: 'CC BY-SA 3.0 de' } },
+        'otto-wohler': { side: 'axis', face: 'square', dress: 'feldgrau', photo: { file: 'Bundesarchiv Bild 183-2007-0313-500, Rumänien, Otto Wöhler bei Lagebesprechung.jpg', by: '독일 연방기록원 (Heinz Mittelstaedt)', licence: 'CC BY-SA 3.0 de' } },
         'helmuth-weidling': { side: 'axis', cap: 'stahlhelm', glasses: 'round', dress: 'feldgrau', photo: { file: 'Bundesarchiv Bild 146-1983-028-05, Helmuth Weidling.jpg', by: '독일 연방기록원', licence: 'CC BY-SA 3.0 de' } },
         'ion-antonescu': { side: 'axis', cap: 'peaked', face: 'square', brows: 'heavy', dress: 'epaulets', photo: { file: 'Ion Antonescu 1941.jpg', by: '미상', licence: 'Public domain' } },
     };
@@ -1814,6 +1818,10 @@
         'friedrich-paulus': '제6군 사령관',
         'walter-model': [['general', '제9군 사령관'], ['bagration', '중부 집단군 사령관']],
         'gotthard-heinrici': '비스와 집단군 사령관',
+        'gerd-von-rundstedt': '남부 집단군 사령관',
+        'ewald-von-kleist': '제1기갑군·A 집단군 사령관',
+        'johannes-friessner': '남부 집단군 사령관',
+        'otto-wohler': '남부 집단군 사령관',
         'ion-antonescu': '루마니아 국가 지도자',
     };
 
@@ -2022,6 +2030,7 @@
             { from: 'deserted', label: '보급이 끊겨 흩어진 부대' },
             { fallen: 'north', n: -1, label: '레닌그라드 상실' },
             { from: 'captured', label: '노획한 장비와 해방지의 보충' },
+            { from: 'encircled', label: '포위되어 잃은 군' },
             { when: { flag: 'kievSaved', turn: 'typhoon' }, n: 2, label: '드네프르강 뒤로 물린 남서전선군' },
         ],
     };
@@ -2794,48 +2803,61 @@
     // another way (engine.js leadOf): none is 「~이 없으면 적의 힘 +2」.
     const commanders = {
         guderian: { who: ['하인츠 구데리안', 'heinz-guderian'], faction: 'agc', trait: { name: '기갑 쐐기', motion: 'charge', kind: 'wedge', by: 2,
-            rule: '역사보다 도시를 더 잃으면, 잃은 도시마다 다음 시기 적의 힘 +2',
+            rule: '역사보다 더 잃은 도시마다 다음 시기 적의 힘 +2',
             text: '구데리안의 제2기갑집단은 뚫은 자리에서 멈추지 않고 그대로 달렸다. 한 번 밀린 전선은 다음 시기에 더 세게 밀린다. 처음부터 밀리지 않아야 한다.' } },
         leeb: { who: ['빌헬름 리터 폰 레프', 'wilhelm-ritter-von-leeb'], faction: 'agn', trait: { name: '봉쇄', motion: 'march', kind: 'siege', food: -2,
-            rule: '져도 도시는 하나만 잃는다. 대신 지면 보급 −2',
+            rule: '져도 도시는 하나만 잃는다. 대신 보급 −2',
             text: '레프의 북부 집단군은 레닌그라드에 들어가지 않고 도시를 둘러싸 굶기는 길을 골랐다. 땅은 천천히 잃지만 창고가 먼저 빈다.' } },
         model: { who: ['발터 모델', 'walter-model'], faction: 'agc', trait: { name: '방어의 사자', motion: 'march', kind: 'stubborn',
-            rule: '크게 이겨도 추격이 없다(다음 시기 적의 힘이 줄지 않는다)',
+            rule: '크게 이겨도 추격이 없다',
             text: '모델은 르제프 돌출부를 열넉 달 동안 지켰고, 물러날 때도 전선을 무너뜨리지 않았다. 이길 만큼만 보내고 남는 군은 다른 전선에 쓴다.' } },
         paulus: { who: ['프리드리히 파울루스', 'friedrich-paulus'], faction: 'ags', trait: { name: '물러서지 않는 제6군', motion: 'march', kind: 'pocket', by: 3,
-            rule: '역사보다 앞서도록 이기면 포위: 다음 시기 적의 힘 −3',
+            rule: '역사보다 앞서면 다음 시기 적의 힘 −3',
             text: '파울루스는 물러서라는 명령 없이는 물러서지 않았다. 옆구리가 뚫려도 제자리에 선 군대는 포위된다. 조금씩 이기지 말고 한 번에 크게 이긴다.' } },
         manstein: { who: ['에리히 폰 만슈타인', 'erich-von-manstein'], faction: 'ags', trait: { name: '역습', motion: 'charge', kind: 'riposte', by: 3,
-            rule: '역사보다 앞서 나가면 다음 시기 적의 힘 +3',
+            rule: '역사보다 앞서면 다음 시기 적의 힘 +3',
             text: '만슈타인은 길게 뻗은 선두를 기다렸다가 옆에서 잘랐다(1943년 3월 하리코프). 앞서 나간 다음 시기에는 반격이 온다. 받아 낼 힘을 남기고 나아간다.' } },
         hoth: { who: ['헤르만 호트', 'hermann-hoth'], faction: 'ags', trait: { name: '엷은 곳을 친다', motion: 'charge', kind: 'shift', by: 3, fronts: ['south', 'southwest'],
-            rule: '남쪽 전선에 이 전선보다 군을 적게 보내면, 적의 힘 3이 그쪽으로 옮겨 간다',
+            rule: '옆 남쪽 방면에 군을 더 적게 보내면 적의 힘 3이 그쪽으로 간다',
             text: '호트의 제4기갑군은 두 방면 사이를 오가며 엷은 쪽을 골라 쳤다. 두 전선을 고르게 세우거나, 한쪽을 미끼로 삼는다.' } },
         antonescu: { who: ['이온 안토네스쿠', 'ion-antonescu'], faction: 'romania', trait: { name: '약한 옆구리', motion: 'march', kind: 'brittle', by: 2,
-            rule: '이 전선에 보낸 카드의 힘 +2',
+            rule: '보낸 카드의 힘 +2',
             text: '루마니아군은 대전차포와 전차가 모자랐다. 전차군과 예비군을 여기에 넣으면 다른 전선에서보다 멀리 뚫는다(1944년 8월 이아시·키시너우).' } },
         heinrici: { who: ['고트하르트 하인리치', 'gotthard-heinrici'], faction: 'agc', trait: { name: '빈 참호', motion: 'march', kind: 'hollow',
-            rule: '이 전선에 보낸 카드의 힘이 절반',
+            rule: '보낸 카드의 힘이 절반',
             text: '하인리치는 포격 직전에 첫 참호를 비우고 둘째 선에서 기다렸다(젤로 고지). 준비 포격과 첫 돌격이 빈 땅에 떨어진다. 카드보다 군의 수로 민다.' } },
+        rundstedt: { who: ['게르트 폰 룬트슈테트', 'gerd-von-rundstedt'], faction: 'ags', trait: { name: '키예프의 큰 포위', motion: 'charge', kind: 'encircle', by: 1,
+            rule: '역사보다 도시를 더 잃으면 다음 시기 군 −1',
+            text: '1941년 9월 룬트슈테트의 남부 집단군은 키예프 동쪽에서 남서전선군을 통째로 가두었다. 밀린 군은 물러나지 못하고 사라진다.' } },
+        kleist: { who: ['에발트 폰 클라이스트', 'ewald-von-kleist'], faction: 'aga', trait: { name: '석유를 향해', motion: 'march', kind: 'drain', stat: 'industry', by: -5,
+            rule: '역사보다 도시를 더 잃으면 생산 −5',
+            text: '클라이스트의 제1기갑군은 마이코프를 지나 그로즈니 유전으로 향했다. 밀린 만큼 석유를 잃는다.' } },
+        friessner: { who: ['요하네스 프리스너', 'johannes-friessner'], faction: 'hungary', trait: { name: '데브레첸의 기갑 역습', motion: 'charge', kind: 'parry', when: { not: { card: 'tankarmy' } },
+            rule: '전차군 카드를 보내지 않으면 추격이 없다',
+            text: '1944년 10월 프리스너는 데브레첸에서 앞서 나온 플리예프 기병·기계화 집단을 기갑으로 잘라 냈다. 전차군 없이 쫓으면 선두가 끊긴다.' } },
+        wohler: { who: ['오토 뵐러', 'otto-wohler'], faction: 'hungary', trait: { name: '봄의 깨어남', motion: 'charge', kind: 'divert', by: 2, from: 'west',
+            rule: '적의 힘 +2. 대신 모스크바 방면 적의 힘 −2',
+            text: '1945년 3월 히틀러는 제6SS기갑군을 오데르강이 아니라 헝가리의 벌러톤호 공세에 넣었다. 공세는 열흘 만에 멈췄고 베를린 앞은 그만큼 비었다.' } },
     };
     const leads = {
-        barbarossa: { north: 'leeb', west: 'guderian' }, typhoon: { west: 'guderian', north: 'leeb' }, general: { west: 'model' },
-        blau: { southwest: 'hoth', south: 'paulus', caucasus: 'manstein' }, stalingrad: { south: 'paulus', west: 'model' },
+        barbarossa: { north: 'leeb', west: 'guderian', southwest: 'rundstedt' }, typhoon: { west: 'guderian', north: 'leeb', south: 'rundstedt' }, general: { west: 'model' },
+        blau: { southwest: 'hoth', south: 'paulus', caucasus: 'manstein' }, stalingrad: { south: 'paulus', west: 'model', caucasus: 'kleist' },
         // (With the army groups' old traits gone the rehearsal plan mustered
         // these battles' fronts with more, or less, to spare than the boards
         // were measured for; the pressure puts the margin back.)
-        uranus: { south: { lead: 'paulus', pressure: 7 }, southwest: 'manstein' },
+        uranus: { south: { lead: 'paulus', pressure: 7 }, southwest: 'manstein', caucasus: 'kleist' },
         kursk: { southwest: { lead: 'hoth', pressure: 9 }, west: 'model' }, dnieper: { southwest: 'manstein' },
-        korsun: { southwest: 'manstein' }, bagration: { west: { lead: 'model', pressure: 9 }, south: 'antonescu' },
+        korsun: { southwest: 'manstein', caucasus: 'kleist' }, bagration: { west: { lead: 'model', pressure: 9 }, south: 'antonescu' },
         // Heinrici's emptied trench takes half of what the cards bring to the
         // last offensive: his front's pressure is that much less (11 → 8),
         // so the season still goes as history did under the rehearsal plan.
-        berlin: { west: { lead: 'heinrici', pressure: 8 } },
+        vistula: { south: 'friessner' },
+        berlin: { west: { lead: 'heinrici', pressure: 8 }, south: 'wohler' },
     };
     texts.tollNote = '{front}: {name}. 보급 {n}.';
 
     const data = {
-        id: 'great-patriotic-war', title: '조국 전선 1941–1945', saveVersion: 1, edition: 14, factions, troops, fronts, frontOrder, startLines, cards, turns, battles, epilogue,
+        id: 'great-patriotic-war', title: '조국 전선 1941–1945', saveVersion: 1, edition: 15, factions, troops, fronts, frontOrder, startLines, cards, turns, battles, epilogue,
         map, ui, portraits, pictures, pictureDir: '/images/great-patriotic-war/', roles, glossary,
         commanders, leads, texts, economy, command, leaders, quality, mobilize, unrest, outcome, spoils, frontMoves, verdict, modifiers, extraThreats, scoring, rehearsal, promo,
     };

@@ -47,7 +47,7 @@ for (const id of ['great-patriotic-war', 'civil-war']) {
     const threats = G.threatsOf(s);
     assert.equal(G.leadOf(s, threats.north), D.commanders.leeb);
     assert.equal(G.traitOf(s, 'agn', threats.north), D.commanders.leeb.trait);
-    assert.equal(G.leadOf(s, threats.southwest), null, 'a front without a named commander keeps the army\'s trait');
+    assert.equal(G.leadOf(s, threats.southwest), D.commanders.rundstedt);
     // Leeb's siege: a front left empty loses one city more than history, no more, and the stores pay.
     for (const f of Object.keys(s.plan.alloc)) assert.ok(G.act(s, 'alloc', f, 0));
     const fc = G.forecast(s).fronts;
@@ -96,3 +96,77 @@ for (const id of ['great-patriotic-war', 'civil-war']) {
 }
 
 console.log('war-commanders: the enemy commanders\' rules');
+
+// The rules of 「조국 전선」 edition 15 and 「붉은 전선」 edition 12 (the enemies that had only an old +2 trait).
+const walker = (D, G) => {
+    const s = G.start();
+    const to = id => {
+        for (let guard = 0; guard < 200 && G.turnData(s).id !== id; guard++) {
+            if (s.phase === 'battle') assert.ok(G.act(s, 'assume'));
+            else if (s.phase === 'review') assert.ok(G.act(s, 'next'));
+            else { G.act(s, 'choose', G.turnData(s).choice.history); for (const inc of G.incidentsOf(s)) G.act(s, 'respond', inc.history); G.rehearsalPlan(s); assert.ok(G.act(s, 'settle')); }
+        }
+        if (s.phase === 'review') G.act(s, 'next');
+        G.act(s, 'choose', G.turnData(s).choice.history);
+        for (const inc of G.incidentsOf(s)) G.act(s, 'respond', inc.history);
+        return s;
+    };
+    const bands = (front, fx) => G.outcomeBands(front, s.lines[front], s.turn, 8, s.plan.choice, G.capBattle(s, front), fx);
+    return { s, to, bands };
+};
+{
+    const { D, G } = load('great-patriotic-war');
+    const w = walker(D, G), s = w.s;
+    // Rundstedt: a fight lost costs an army the season after.
+    w.to('barbarossa');
+    let fc = G.forecast(s).fronts.southwest;
+    assert.equal(fc.fx.encircle, 1);
+    let b = w.bands('southwest', fc.fx);
+    assert.deepEqual(b[0].toll, { divisions: -1 });
+    assert.ok(!b[b.length - 1].toll);
+    // Kleist: it costs production.
+    w.to('stalingrad');
+    fc = G.forecast(s).fronts.caucasus;
+    b = w.bands('caucasus', fc.fx);
+    assert.deepEqual(b[0].toll, { stat: 'industry', by: -5 });
+    assert.ok(!b[b.length - 1].toll);
+    // Friessner: no pursuit unless the tank army is sent there.
+    w.to('vistula');
+    for (const c of s.plan.cards.slice()) G.act(s, 'unplay', c.id);
+    assert.ok(G.forecast(s).fronts.south.fx.stubborn);
+    if (G.cardOffered(s, 'tankarmy') && G.act(s, 'play', 'tankarmy', 'south')) assert.equal(G.forecast(s).fronts.south.fx, undefined);
+    // Wöhler: two more before him, two fewer before Berlin.
+    w.to('berlin');
+    const t = G.threatsOf(s);
+    fc = G.forecast(s).fronts;
+    assert.ok(fc.south.pressureParts.some(x => x === '봄의 깨어남 +2'), fc.south.pressureParts.join());
+    assert.ok(fc.west.pressureParts.some(x => x === '봄의 깨어남 −2'), fc.west.pressureParts.join());
+    assert.ok(t.south && t.west);
+}
+{
+    const { D, G } = load('civil-war');
+    const w = walker(D, G), s = w.s;
+    // Poole: held, the north's next fight is lighter.
+    w.to('czech');
+    let fc = G.forecast(s).fronts.north;
+    let b = w.bands('north', fc.fx);
+    assert.ok(!b[0].next && b[b.length - 1].next <= -2);
+    // Krasnov: from the Tsaritsyn season his pressure falls a point more each season.
+    assert.ok(!G.forecast(s).fronts.volga.pressureParts.some(x => x.startsWith('독일의 무기')));
+    w.to('tsaritsyn');
+    assert.ok(G.forecast(s).fronts.volga.pressureParts.includes('독일의 무기 −1'));
+    w.to('kolchak');
+    assert.ok(G.forecast(s).fronts.volga.pressureParts.includes('독일의 무기 −2'));
+    // Mai-Maevsky: the pursuit of him counts twice.
+    w.to('orel');
+    fc = G.forecast(s).fronts.south;
+    b = w.bands('south', fc.fx);
+    const top = b[b.length - 1];
+    assert.ok(top.pursuit > 0 && top.next === -top.pursuit * D.outcome.pursuit);
+    // Miller: held, a division comes over.
+    w.to('counter');
+    fc = G.forecast(s).fronts.north;
+    b = w.bands('north', fc.fx);
+    assert.ok(!b[0].toll);
+    assert.deepEqual(b[b.length - 1].toll, { divisions: 1 });
+}

@@ -1,0 +1,22 @@
+<%# The war engine and a scenario, in load order. Locals: id (the scenario);
+    ui true for the play screen (the art and the screen itself); warGate
+    (the page's, services/war-frozen.js) for the version gate before them. %>
+<% if (locals.warGate) { %>
+  <script src="/js/war-gate.js?v=<%= assetVersion %>" data-gate="<%= JSON.stringify(warGate) %>"></script>
+<% } %>
+  <script src="/js/war-frozen/20261204-d652ec63/scenarios/<%= id %>.js?v=<%= assetVersion %>"></script>
+  <script src="/js/war-frozen/20261204-d652ec63/cond.js?v=<%= assetVersion %>"></script>
+  <script src="/js/war-frozen/20261204-d652ec63/battle.js?v=<%= assetVersion %>"></script>
+  <script src="/js/war-frozen/20261204-d652ec63/engine.js?v=<%= assetVersion %>"></script>
+<% if (locals.ui) { %>
+  <script src="/js/war-frozen/20261204-d652ec63/art.js?v=<%= assetVersion %>"></script>
+  <script src="/js/war-frozen/20261204-d652ec63/ui/dom.js?v=<%= assetVersion %>"></script>
+  <script src="/js/war-frozen/20261204-d652ec63/ui/glyphs.js?v=<%= assetVersion %>"></script>
+  <script src="/js/war-frozen/20261204-d652ec63/ui/ground.js?v=<%= assetVersion %>"></script>
+  <script src="/js/war-frozen/20261204-d652ec63/ui/air.js?v=<%= assetVersion %>"></script>
+  <script src="/js/war-frozen/20261204-d652ec63/ui/rail.js?v=<%= assetVersion %>"></script>
+  <script src="/js/war-frozen/20261204-d652ec63/ui/basemap.js?v=<%= assetVersion %>"></script>
+  <script src="/js/war-frozen/20261204-d652ec63/ui/report.js?v=<%= assetVersion %>"></script>
+  <script src="/js/war-frozen/20261204-d652ec63/ui/sound.js?v=<%= assetVersion %>"></script>
+  <script src="/js/war-frozen/20261204-d652ec63/ui/game.js?v=<%= assetVersion %>"></script>
+<% } %>

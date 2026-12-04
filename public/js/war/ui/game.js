@@ -2330,7 +2330,7 @@
                 current.pursuit ? el('span', { class: 'cw-next is-pursuit' }, `(무너진 적을 추격: 다음 시기 ${W.pressure} −${current.pursuit * G.PURSUIT})`) : null,
                 // What the enemy commander's rule leaves on the next fight here, or takes now.
                 current.next ? el('span', { class: 'cw-next ' + (current.next > 0 ? 'is-momentum' : 'is-pursuit') }, `(${f.fx.name}: 다음 시기 ${W.pressure} ${signed(current.next)})`) : null,
-                current.toll ? el('span', { class: 'cw-next is-momentum' }, `(${f.fx.name}: ${U.foodWord || '보급'} ${signed(current.toll.food)})`) : null));
+                current.toll ? el('span', { class: 'cw-next ' + ((current.toll.food || current.toll.by || current.toll.divisions) > 0 ? 'is-pursuit' : 'is-momentum') }, `(${f.fx.name}: ${tollWord(current.toll)})`) : null));
         const bar = el('div', { class: 'cw-meter-bar', 'aria-hidden': 'true' },
             ...bands.map(b => el('span', { class: `cw-meter-band ${b.tone}`, style: span(b.from, b.to === null ? top : b.to) })),
             ...strengthSegments(f, span),
@@ -3270,6 +3270,9 @@
             g.append(m);
         });
     }
+
+    // What an enemy commander's rule takes or gives at the season's end, in a few words.
+    const tollWord = t => (t.food ? `${U.foodWord || '보급'} ${signed(t.food)}` : t.stat ? `${(D.ui.cardStats || {})[t.stat] || t.stat} ${signed(t.by)}` : `다음 시기 ${U.unit} ${signed(t.divisions)}`);
 
     function badge(x, y, text, cls) {
         // Hangul is about half as wide again as the digits and signs.
