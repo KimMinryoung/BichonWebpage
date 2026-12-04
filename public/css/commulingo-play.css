@@ -12,6 +12,19 @@
 .commulingo-hero--book .commulingo-home-progress {
     margin-top: 4px;
 }
+@media (max-width: 480px) {
+    .commulingo-hero--book .commulingo-hero-main {
+        gap: 12px;
+    }
+
+    .commulingo-hero--book h1 {
+        font-size: var(--text-lg);
+    }
+
+    .commulingo-hero--book .commulingo-home-progress {
+        flex-basis: 96px;
+    }
+}
 
 .commulingo-book-description {
     line-height: var(--leading-prose);
@@ -1062,18 +1075,27 @@
 
 .commu-source-link {
     justify-self: start;
-    color: var(--link);
+    display: block;
+    padding: 5px 9px;
+    border: 1px solid var(--border);
+    background: var(--bg-surface);
+    color: var(--text-primary);
     font-size: var(--text-sm);
+    line-height: var(--leading-normal);
+    text-decoration: none;
+}
+.commu-source-link:hover,
+.commu-source-link:focus-visible {
+    background: var(--btn-primary);
+    border-color: var(--btn-primary);
+    color: var(--clr-cream);
     text-decoration: none;
 }
 
-.commu-source-link .commu-source-link-label {
-    text-decoration: underline;
-    text-underline-offset: 2px;
-}
-
-.commu-source-link.is-external .commu-source-link-label {
-    text-decoration-style: dashed;
+.commu-source-link:hover .commu-link-where,
+.commu-source-link:focus-visible .commu-link-where {
+    border-color: var(--clr-cream);
+    color: var(--clr-cream);
 }
 .commu-passage {
     display: grid;

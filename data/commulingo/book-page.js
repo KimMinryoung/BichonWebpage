@@ -66,11 +66,42 @@ async function bookPageData(collection, langRaw) {
             focusHtml: linkLocalized(linkers, chapter.learningFocus),
         })),
     };
+    if (collection.factionGuide) linked.factionGuide = linkFactionGuide(collection.factionGuide, linkers[lang], lang);
     const chapterDictionary = await chapterDictionaryEntries(collection, lang);
 
     const entry = { collectionRef: collection, linked, chapterDictionary, decisionLinks };
     generation.set(key, entry);
     return entry;
+}
+
+// The faction map's prose with dictionary links, as *Html twins in the page's
+// language: the caveat, each layer's summary, each faction card (description
+// and turning point share one first-mention set) and each timeline entry (its
+// text and side notes). Names, chips and the folded head stay plain: they are
+// buttons or labels.
+function linkFactionGuide(guide, linker, lang) {
+    const text = value => (typeof value === 'string' ? value : (value && (value[lang] || value.ko || value.en)) || '');
+    const twin = (owner, fields) => {
+        const link = linker();
+        const out = { ...owner };
+        fields.forEach(field => { if (text(owner[field])) out[field + 'Html'] = link(text(owner[field])); });
+        return out;
+    };
+    const out = twin(guide, ['caveat']);
+    out.layers = (guide.layers || []).map(layer => ({
+        ...twin(layer, ['summary']),
+        groups: (layer.groups || []).map(group => twin(group, ['description', 'turn'])),
+    }));
+    out.timeline = (guide.timeline || []).map(item => {
+        const link = linker();
+        const linkedItem = { ...item };
+        if (text(item.text)) linkedItem.textHtml = link(text(item.text));
+        if (Array.isArray(item.sides)) {
+            linkedItem.sides = item.sides.map(side => (text(side.note) ? { ...side, noteHtml: link(text(side.note)) } : side));
+        }
+        return linkedItem;
+    });
+    return out;
 }
 
 async function commuLingoLinkers(noAutoLink = []) {
@@ -79,7 +110,10 @@ async function commuLingoLinkers(noAutoLink = []) {
         const indexes = await getLinkIndexes(lang);
         byLang[lang] = () => {
             const link = createLinker(indexes, { surface: 'learning', blockStrings: noAutoLink });
-            return value => (typeof value === 'string' && value ? link.plain(value) : '');
+            const linkText = value => (typeof value === 'string' && value ? link.plain(value) : '');
+            // Already-rendered HTML (scene-card prose with its side markers drawn).
+            linkText.html = value => (value ? link.html(value) : '');
+            return linkText;
         };
     }
     return byLang;
@@ -238,7 +272,7 @@ function courseChaptersForDoc(docId, lang) {
 // (lines, cast text, tiltNote, note) may carry side markers, {{flag:code}} and
 // {{pos:collection}} (story-markers.js); each gets an *Html twin with the
 // markers drawn, and the client strips the tokens when a twin is missing.
-async function decorateStoryCast(lesson) {
+async function decorateStoryCast(lesson, linkers) {
     const story = lesson.storyCards;
     if (!story) return;
     const { loadCommuLingoPeople } = require('./people-store');
@@ -253,11 +287,15 @@ async function decorateStoryCast(lesson) {
             colour: collectionPosition(c.id),
             iconSvg: c.icon ? roleIconSvg(c.icon) : '',
         }]));
-        const html = text => renderStoryMarkers(text, lang, tags);
         ((story[lang] && story[lang].cards) || []).forEach(card => {
+            // Dictionary links too, one first-mention set per card (a card is
+            // read on its own): people and terms in the cast and the prose.
+            const link = linkers && linkers[lang] ? linkers[lang]() : null;
+            const html = text => (link ? link.html(renderStoryMarkers(text, lang, tags)) : renderStoryMarkers(text, lang, tags));
             (card.cast || []).forEach(member => {
                 const collection = member.position && byId.get(member.position);
                 if (collection) member.positionTag = tags.get(collection.id);
+                if (link && member.name) member.nameHtml = link(member.name);
                 member.textHtml = html(member.text);
             });
             if (Array.isArray(card.lines)) card.linesHtml = card.lines.map(html);
@@ -351,7 +389,7 @@ async function linkifyLessonPayload(lesson) {
             question.explanationHtml[lang] = linker()(explanation);
         });
     }
-    await decorateStoryCast(lesson);
+    await decorateStoryCast(lesson, linkers);
     return lesson;
 }
 

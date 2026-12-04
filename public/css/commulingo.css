@@ -103,6 +103,23 @@
     margin-top: 4px;
 }
 
+/* On a phone a course title of a dozen characters (「그람시와 서구 마르크스주의」)
+   broke into two lines beside the progress bar: a slightly smaller title, a
+   shorter bar and a narrower gap keep it on one. */
+@media (max-width: 480px) {
+    .commulingo-hero--book .commulingo-hero-main {
+        gap: 12px;
+    }
+
+    .commulingo-hero--book h1 {
+        font-size: var(--text-lg);
+    }
+
+    .commulingo-hero--book .commulingo-home-progress {
+        flex-basis: 96px;
+    }
+}
+
 .commulingo-book-description {
     line-height: var(--leading-prose);
     margin-top: 6px;
@@ -1294,18 +1311,30 @@
 
 .commu-source-link {
     justify-self: start;
-    color: var(--link);
+    display: block;
+    padding: 5px 9px;
+    border: 1px solid var(--border);
+    background: var(--bg-surface);
+    color: var(--text-primary);
     font-size: var(--text-sm);
+    line-height: var(--leading-normal);
     text-decoration: none;
 }
 
-.commu-source-link .commu-source-link-label {
-    text-decoration: underline;
-    text-underline-offset: 2px;
+/* A button, not an underlined text link: the row fills on hover like the
+   chapter's reading list. */
+.commu-source-link:hover,
+.commu-source-link:focus-visible {
+    background: var(--btn-primary);
+    border-color: var(--btn-primary);
+    color: var(--clr-cream);
+    text-decoration: none;
 }
 
-.commu-source-link.is-external .commu-source-link-label {
-    text-decoration-style: dashed;
+.commu-source-link:hover .commu-link-where,
+.commu-source-link:focus-visible .commu-link-where {
+    border-color: var(--clr-cream);
+    color: var(--clr-cream);
 }
 
 /* 원문 끊어 읽기: 문항보다 먼저 보이는 원문 한두 문단. 답한 뒤의 발췌 상자와

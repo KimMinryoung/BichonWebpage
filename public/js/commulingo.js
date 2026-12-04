@@ -732,7 +732,7 @@
     function sourceLinkHtml(href, label, suffix) {
         var site = isSiteHref(href);
         return '<a class="commu-source-link ' + (site ? 'is-library' : 'is-external') + '" href="' + escapeHtml(href) + '" target="_blank" rel="noopener">'
-            + linkWhereTag(href) + '<span class="commu-source-link-label">' + escapeHtml(label) + (site ? suffix : '') + '</span>'
+            + linkWhereTag(href) + '<span class="commu-source-link-label">' + escapeHtml(label) + (site ? suffix.replace(/ →$/, '\u00a0→') : '') + '</span>'
             + (site ? '' : '<span class="commu-reading-external" aria-hidden="true">↗</span>') + '</a>';
     }
 
@@ -1225,7 +1225,7 @@
                 var tag = member.positionTag;
                 var chip = tag ? '<span class="commu-story-position' + (tag.colour ? ' pos-' + escapeHtml(tag.colour) : '') + '">'
                     + (tag.iconSvg || '') + escapeHtml(tag.label) + '</span>' : '';
-                return '<div><dt>' + escapeHtml(member.name) + chip + '</dt><dd>' + (member.textHtml || storyText(member.text)) + '</dd></div>';
+                return '<div><dt>' + (member.nameHtml || escapeHtml(member.name)) + chip + '</dt><dd>' + (member.textHtml || storyText(member.text)) + '</dd></div>';
             }).join('') + '</dl>';
         }
         if (Array.isArray(card.lines) && card.lines.length) {

@@ -73,6 +73,8 @@
 
         <% var factionGuide = lessons.collections[0].factionGuide; %>
         <% var factionText = function(value) { if (typeof value === 'string') return value; return value && (value[lang] || value.ko || value.en) || ''; }; %>
+        <%# Prose with dictionary links (the *Html twins of book-page.js linkFactionGuide), else the plain text escaped. %>
+        <% var factionProse = function(owner, field) { return owner[field + 'Html'] || factionText(owner[field]).replace(/[&<>"']/g, function(ch) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[ch]; }); }; %>
         <% if (factionGuide) { %>
         <%# Folded by default: the whole map is long and sat between the hero
             and the chapter list; the summary row is the button. %>
@@ -85,7 +87,7 @@
                 </span>
                 <span class="commu-faction-toggle" aria-hidden="true"><span class="is-closed"><%= lang === 'en' ? 'Show' : '펼치기' %></span><span class="is-open"><%= lang === 'en' ? 'Hide' : '접기' %></span></span>
             </summary>
-            <p class="commu-faction-caveat"><%= factionText(factionGuide.caveat) %></p>
+            <p class="commu-faction-caveat"><%- factionProse(factionGuide, 'caveat') %></p>
 
             <%
                 // Factions of one layer that share a position colour are told apart by shade: with layer.axis.deep set,
@@ -117,7 +119,7 @@
                         <div>
                             <p class="commu-faction-period"><%= layer.period %></p>
                             <h3 id="faction-layer-<%= layer.id %>"><%= factionText(layer.kind) %></h3>
-                            <% if (layer.summary) { %><p class="commu-faction-summary"><%= factionText(layer.summary) %></p><% } %>
+                            <% if (layer.summary) { %><p class="commu-faction-summary"><%- factionProse(layer, 'summary') %></p><% } %>
                         </div>
                     </header>
                     <% if (layer.axis) { %>
@@ -140,8 +142,8 @@
                                 <h4><%= factionText(group.name) %></h4>
                                 <p><%= factionText(group.alias) %></p>
                             </header>
-                            <p class="commu-faction-description"><%= factionText(group.description) %></p>
-                            <p class="commu-faction-turn"><strong><%= lang === 'en' ? 'Turning point' : '전환점' %></strong><span><%= factionText(group.turn) %></span></p>
+                            <p class="commu-faction-description"><%- factionProse(group, 'description') %></p>
+                            <p class="commu-faction-turn"><strong><%= lang === 'en' ? 'Turning point' : '전환점' %></strong><span><%- factionProse(group, 'turn') %></span></p>
                             <% if (group.people && group.people.length) { %>
                             <div class="commu-faction-people">
                                 <span><%= lang === 'en' ? 'People' : '주요 인물' %></span>
@@ -178,12 +180,12 @@
                                 <% if (entryIndex) { %><span class="commu-faction-plus" aria-hidden="true">+</span><% } %>
                                 <span class="commu-faction-chip <%= factionClass(group) %>"><% if (side.fallen) { %><span class="commu-faction-fallen" aria-label="<%= lang === 'en' ? 'eliminated:' : '제거됨:' %>">✕</span><% } else if (pos && pos.icon) { %><%- roleIconSvg(pos.icon) %><% } %><%= factionText(entry.label || group.name) %><% if (entry.moved) { %><em><%= lang === 'en' ? 'switches side' : '편 이동' %></em><% } %></span>
                                 <% }) %>
-                                <% if (side.note) { %><small><%= factionText(side.note) %></small><% } %>
+                                <% if (side.note) { %><small><%- factionProse(side, 'note') %></small><% } %>
                             </div>
                             <% }) %>
                         </div>
                         <% } %>
-                        <span><%= factionText(item.text) %></span>
+                        <span><%- factionProse(item, 'text') %></span>
                     </li>
                     <% }) %>
                 </ol>
