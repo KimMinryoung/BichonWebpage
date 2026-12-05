@@ -10,9 +10,9 @@
      "battle": "simbirsk",
      "margin": 0.1,
      "cards": [],
-     "wins": 14,
+     "wins": 7,
      "runs": 200,
-     "turns": 6.9
+     "turns": 6.7
     },
     "kazan:2.2:train": {
      "battle": "kazan",
@@ -20,15 +20,15 @@
      "cards": [
       "train"
      ],
-     "wins": 85,
+     "wins": 82,
      "runs": 200,
-     "turns": 6
+     "turns": 6.6
     },
     "kazan:2.2:": {
      "battle": "kazan",
      "margin": 2.2,
      "cards": [],
-     "wins": 13,
+     "wins": 16,
      "runs": 200,
      "turns": 6.8
     },

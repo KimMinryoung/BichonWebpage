@@ -129,7 +129,7 @@ for (const kind of ['stand', 'fanatic']) {
 }
 
 // 「붉은 전선」's kinds. unshaken: thinned ranks strike whole. raider: harder against its arms. pounce: harder
-// against a unit on the ground beyond the ford. outflank: on its turn the unit appears behind the line, then acts.
+// against a unit on the ground beyond the ford. march: through its turn the unit moves further.
 // A snipe may wait for a unit past a column.
 {
     const b = board([unit('a', 'red', [0, 0], { hp: 30 }), unit('g', 'red', [1, 1], { kind: 'art', hp: 30 }),
@@ -144,25 +144,26 @@ for (const kind of ['stand', 'fanatic']) {
     assert.ok(!('gifted' in B.hitParts(b, z, g)), 'the gun stands outside the ground');
 }
 {
-    const b = board([unit('a', 'red', [0, 0], { hp: 30 }), unit('x', 'grey', [3, 7], Object.assign({ role: 'hold' }, gift('outflank', { turn: 2, to: [0, 0] })))]);
+    const b = board([unit('a', 'red', [0, 0], { hp: 30 }), unit('x', 'grey', [3, 7], Object.assign({ role: 'hold' }, gift('march', { turn: 2, mv: 3 })))]);
+    const mv = B.byId(b, 'x').mv;
     assert.equal(B.giftsDue(b).length, 0);
     B.act(b, 'end');
-    assert.deepEqual([B.byId(b, 'x').r, B.byId(b, 'x').c], [3, 7]);
+    assert.equal(B.byId(b, 'x').mv, mv + 3, 'three further through its turn, the player\'s half too');
     assert.equal(B.giftsDue(b).length, 1, 'told the turn it comes');
     B.act(b, 'end');
-    const x = B.byId(b, 'x');
-    assert.equal(Math.abs(x.r) + Math.abs(x.c), 1, 'beside the tile it made for, which was taken');
-    assert.ok(b.events.some(e => e.type === 'gift' && e.from) && b.events.some(e => e.type === 'attack' && e.from === 'x'), 'and it strikes from there');
+    assert.ok(b.events.some(e => e.type === 'gift' && e.id === 'x'), 'the march is told');
+    assert.equal(B.byId(b, 'x').mv, mv, 'and no further after it');
+    assert.equal(B.giftsDue(b).length, 0);
 }
 {
     const b = board([unit('a', 'red', [0, 0], { hp: 30 }), unit('x', 'grey', [0, 2], Object.assign({ kind: 'art', range: 2, role: 'hold' }, gift('snipe', { range: 3, from: 1, plus: 2 })))]);
     assert.equal(B.giftsDue(b).length, 0, 'not yet past the column');
-    assert.ok(B.act(b, 'move', 'a', 1, 1));
-    assert.equal(B.giftsDue(b).length, 1);
+    assert.equal(B.byId(b, 'x').mv, 3, 'and no further after it');
+    assert.equal(B.giftsDue(b).length, 0);
 }
 {
     const D = require('../../public/js/war/scenarios/civil-war.js');
-    const KINDS = ['outflank', 'raider', 'snipe', 'unshaken', 'twice', 'pounce'];
+    const KINDS = ['march', 'raider', 'snipe', 'unshaken', 'twice', 'pounce'];
     const seen = new Set();
     for (const [id, def] of Object.entries(D.battles)) {
         const b = B.start(def, {}, null);

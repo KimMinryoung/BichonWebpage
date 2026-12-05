@@ -496,7 +496,7 @@
     //   unshaken    thinned ranks strike as whole ones
     //   raider      `plus` harder against the arms of `vs`
     //   pounce      `plus` harder against a unit standing within `rows` and `cols` (the ground beyond a ford)
-    //   outflank    on `turn` it appears at `to` (the nearest free tile to it), then acts
+    //   march       through turn `turn` it moves `mv` further (a forced march: the board shows its reach that turn)
     //   twice       on `turns` it acts twice
     //   snipe       once: a player unit of `vs` (any arm without it) within `range`, and east of
     //               column `from` if given, is struck with no answer, `plus` harder
@@ -541,16 +541,20 @@
         if (giftOf(a, 'pounce') && within(a.gift.rows, d.r) && within(a.gift.cols, d.c)) return a.gift.plus;
         return 0;
     }
-    // The free tile nearest (r, c) a unit can stand on.
-    function freeBy(b, u, r, c) {
-        const all = [];
-        for (let rr = 0; rr < b.def.map.length; rr++) for (let cc = 0; cc < b.def.map[0].length; cc++) if (!unitAt(b, rr, cc) && Number.isFinite(enterCost(b, u, rr, cc))) all.push({ r: rr, c: cc });
-        return all.sort((x, y) => (Math.abs(x.r - r) + Math.abs(x.c - c)) - (Math.abs(y.r - r) + Math.abs(y.c - c)) || x.r - y.r || x.c - y.c)[0] || null;
+    // A march gift's further reach lasts the whole of its turn, the player's half too: the
+    // threatened tiles the board shows are the ones the unit can come to.
+    function forcedMarch(b) {
+        for (const u of b.units.concat(b.pending || [])) {
+            if (!giftOf(u, 'march')) continue;
+            const by = u.gift.turn === b.turn ? u.gift.mv : 0;
+            u.mv += by - (u.forced || 0);
+            u.forced = by;
+        }
     }
     // The enemy's gifts that will work in the enemy turn now coming: [{ unit, gift }].
     function giftsDue(b) {
         return alive(b).filter(u => isEnemy(b, u) && u.gift).filter(u => (giftOf(u, 'twice') && u.gift.turns.includes(b.turn))
-            || (giftOf(u, 'outflank') && u.gift.turn === b.turn)
+            || (giftOf(u, 'march') && u.gift.turn === b.turn)
             || (giftOf(u, 'snipe') && !usedGift(b, u.gift.id) && Boolean(snipePrey(b, u)))).map(u => ({ unit: u, gift: u.gift }));
     }
     const snipePrey = (b, u) => alive(b).filter(o => isPlayer(b, o) && (!u.gift.vs || u.gift.vs.includes(o.kind)) && dist(o, u) <= u.gift.range && !(o.c < u.gift.from)).sort((x, y) => dist(x, u) - dist(y, u) || y.hp - x.hp)[0] || null;
@@ -1516,11 +1520,10 @@
                 strike(b, u, t, { id: u.gift.id, plus: u.gift.plus || 0, noCounter: true });
                 continue;
             }
-            // A flanking march's gift: on its turn the unit appears behind the line, then acts.
-            if (giftOf(u, 'outflank') && u.gift.turn === b.turn && !usedGift(b, u.gift.id)) {
-                const t = freeBy(b, u, u.gift.to[0], u.gift.to[1]);
+            // A forced march's gift: on its turn the unit goes further (forcedMarch, at the turn's start), then acts.
+            if (giftOf(u, 'march') && u.gift.turn === b.turn && !usedGift(b, u.gift.id)) {
                 useGift(b, u.gift.id);
-                if (t) { b.events.push({ type: 'gift', id: u.id, gift: u.gift.id, from: [u.r, u.c], r: t.r, c: t.c }); u.r = t.r; u.c = t.c; }
+                b.events.push({ type: 'gift', id: u.id, gift: u.gift.id });
             }
             // (A battle group's gift: on its turns the unit acts twice.)
             const times = giftOf(u, 'twice') && u.gift.turns.includes(b.turn) ? 2 : 1;
@@ -1577,6 +1580,7 @@
         // A board to be held (outlast): the post kept through the last turn wins.
         if (b.def.outlast && b.turn >= b.def.turnLimit) { b.result = 'won'; b.held = true; return true; }
         b.turn += 1;
+        forcedMarch(b);
         if (b.def.windTurns && b.turn === b.def.windTurns + 1) b.events.push({ type: 'tide' });
         turnWeather(b);
         if (b.turn > b.def.turnLimit) { b.result = 'lost'; return true; }

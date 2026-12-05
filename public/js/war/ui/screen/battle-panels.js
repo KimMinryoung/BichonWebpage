@@ -420,7 +420,7 @@
 
     // A named enemy's gift, or an ace's (battle.js 「Gifts and aces」): its
     // name, whose it is with his face, what it does, and where it comes from.
-    const GIFT_SOON = { twice: txt('GIFT_SOON.1'), snipe: txt('GIFT_SOON.2'), outflank: txt('GIFT_SOON.3') };
+    const GIFT_SOON = { twice: txt('GIFT_SOON.1'), snipe: txt('GIFT_SOON.2'), march: txt('GIFT_SOON.3') };
     ui.GIFT_SOON = GIFT_SOON;
     function giftInfo(g, note, brief, lead) {
         return el('div', { class: 'cw-gift' },

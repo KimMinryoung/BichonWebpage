@@ -1152,7 +1152,7 @@
             { id: 'wgar', tag: tx('simbirsk.units.wgar.tag'), side: 'white', name: tx('simbirsk.units.wgar.name'), sub: tx('simbirsk.units.wgar.sub'), kind: 'inf', at: [4, 8], hp: 6, atk: 3, def: 2, role: 'field', reach: 2 },
             // Kappel's brigade, back from Kazan by steamer on the 14th: it
             // hunts the unit left alone and strikes it 2 harder.
-            { id: 'wkp', tag: tx('simbirsk.units.wkp.tag'), side: 'white', name: tx('simbirsk.units.wkp.name'), sub: tx('simbirsk.units.wkp.sub'), kind: 'shock', at: [0, 9], hp: 11, atk: 6, def: 3, role: 'field', wake: 2, flank: 2, person: [tx('simbirsk.units.wkp.person.0'), 'vladimir-kappel'], reach: 9, gift: { id: 'kappel-march', name: tx('simbirsk.units.wkp.gift.name'), kind: 'outflank', turn: 3, to: [1, 5], who: KAPPEL,
+            { id: 'wkp', tag: tx('simbirsk.units.wkp.tag'), side: 'white', name: tx('simbirsk.units.wkp.name'), sub: tx('simbirsk.units.wkp.sub'), kind: 'shock', at: [0, 9], hp: 11, atk: 6, def: 3, role: 'field', wake: 2, flank: 2, person: [tx('simbirsk.units.wkp.person.0'), 'vladimir-kappel'], reach: 9, gift: { id: 'kappel-march', name: tx('simbirsk.units.wkp.gift.name'), kind: 'march', turn: 3, mv: 2, who: KAPPEL,
             text: tx('simbirsk.units.wkp.gift.text'),
             history: tx('simbirsk.units.wkp.gift.history') } },
             { id: 'wkc', tag: tx('simbirsk.units.wkc.tag'), side: 'white', name: tx('simbirsk.units.wkc.name'), sub: tx('simbirsk.units.wkc.sub'), kind: 'cav', at: [0, 10], hp: 6, atk: 5, def: 2, role: 'field', wake: 2, flank: 2, reach: 9 },
@@ -1261,7 +1261,7 @@
             { id: 'wk4', tag: tx('kazan.units.wk4.tag'), side: 'white', name: tx('kazan.units.wk4.name'), kind: 'art', at: [3, 7], hp: 8, atk: 4, def: 1, role: 'field', reach: 1 },
             // The right bank across from Kazan, taken on 9 September.
             { id: 'wku', tag: tx('kazan.units.wku.tag'), side: 'white', name: tx('kazan.units.wku.name'), sub: tx('kazan.units.wku.sub'), kind: 'inf', at: [5, 7], hp: 8, atk: 4, def: 2, role: 'field', reach: 1 },
-            { id: 'wkp', tag: tx('kazan.units.wkp.tag'), side: 'white', name: tx('kazan.units.wkp.name'), sub: tx('kazan.units.wkp.sub'), kind: 'cav', at: [7, 10], hp: 13, atk: 6, def: 2, role: 'raid', person: [tx('kazan.units.wkp.person.0'), 'vladimir-kappel'], gift: { id: 'sviyazhsk-raid', name: tx('kazan.units.wkp.gift.name'), kind: 'outflank', turn: 2, to: [7, 0], who: KAPPEL,
+            { id: 'wkp', tag: tx('kazan.units.wkp.tag'), side: 'white', name: tx('kazan.units.wkp.name'), sub: tx('kazan.units.wkp.sub'), kind: 'cav', at: [7, 7], hp: 13, atk: 7, def: 2, role: 'raid', person: [tx('kazan.units.wkp.person.0'), 'vladimir-kappel'], gift: { id: 'sviyazhsk-raid', name: tx('kazan.units.wkp.gift.name'), kind: 'march', turn: 2, mv: 2, who: KAPPEL,
             text: tx('kazan.units.wkp.gift.text'),
             history: tx('kazan.units.wkp.gift.history') } },
         ],

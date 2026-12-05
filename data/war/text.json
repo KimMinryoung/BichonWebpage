@@ -615,7 +615,7 @@
  "wingInfo.23": "판 위의 적 하나를 친다.",
  "GIFT_SOON.1": "이번 턴 두 번 행동",
  "GIFT_SOON.2": "먼저 쏜다",
- "GIFT_SOON.3": "돌아서 나타난다",
+ "GIFT_SOON.3": "강행군: 이번 턴 더 멀리 온다",
  "momentBanner.1": "투항",
  "momentBanner.2": "{0:name이} 총을 내려놓고 넘어왔다",
  "fortText.1": "진지 +{0:def}→{1:max}",

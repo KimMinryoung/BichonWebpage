@@ -47,7 +47,7 @@
             if (e.type === 'feat') return txt('eventLines.9', name(e.id), b.units.find(u => u.id === e.id).feat.name);
             if (e.type === 'driven') return txt('eventLines.10', josa(name(e.id), '이', '가'), e.dmg);
             if (e.type === 'rally') return txt('eventLines.11', name(e.id), e.heal);
-            if (e.type === 'gift') return txt('eventLines.12', name(e.id), b.units.find(u => u.id === e.id).gift.name, e.heal ? txt('eventLines.13', e.heal) : e.to ? txt('eventLines.14', josa(name(e.to), '을', '를')) : e.from ? txt('eventLines.15') : txt('eventLines.16'));
+            if (e.type === 'gift') return txt('eventLines.12', name(e.id), b.units.find(u => u.id === e.id).gift.name, e.heal ? txt('eventLines.13', e.heal) : e.to ? txt('eventLines.14', josa(name(e.to), '을', '를')) : txt('eventLines.16'));
             if (e.type === 'fallback') return e.pushed ? txt('eventLines.17', josa(name(e.id), '이', '가')) : txt('eventLines.18', josa(name(e.id), '이', '가'));
             if (e.type === 'ace') { const w = (b.wings || []).find(x => x.id === e.wing); return `◆ ${w.ace.who[0]}: 「${w.ace.name}」.`; }
             if (e.type === 'ambush') return txt('eventLines.19', josa(name(e.id), '이', '가'), josa(name(e.to), '을', '를'));
