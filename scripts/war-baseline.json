@@ -4,7 +4,7 @@
   "civil-war": {
    "scenario": "civil-war",
    "rules": 18,
-   "edition": 13,
+   "edition": 14,
    "results": {
     "simbirsk:0.1:": {
      "battle": "simbirsk",
@@ -20,17 +20,17 @@
      "cards": [
       "train"
      ],
-     "wins": 87,
+     "wins": 85,
      "runs": 200,
-     "turns": 6.3
+     "turns": 6
     },
     "kazan:2.2:": {
      "battle": "kazan",
      "margin": 2.2,
      "cards": [],
-     "wins": 20,
+     "wins": 13,
      "runs": 200,
-     "turns": 6.3
+     "turns": 6.8
     },
     "tsaritsyn:1.3:": {
      "battle": "tsaritsyn",

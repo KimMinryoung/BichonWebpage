@@ -577,6 +577,7 @@
         const by = new Map();
         for (const [k, n] of Object.entries(u.vs || {})) if (n) by.set(n, (by.get(n) || new Set()).add(UNIT_KIND[k] || k));
         const lines = by.size ? [[...by].map(([n, names]) => txt('parts.5', [...names].join('·'), signed(n))).join(' · ')] : [];
+        if (u.naval) lines.push(txt('armsNote.6'));
         if (u.breaks) lines.push(txt('armsNote.1'));
         if (u.counter === false) lines.push(txt('armsNote.3'));
         if (u.wears) lines.push(txt('armsNote.4'));

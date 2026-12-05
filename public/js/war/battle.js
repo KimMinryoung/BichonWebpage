@@ -89,7 +89,7 @@
     // A board's kind may be a sort of one of these arms (as: 'inf'): it is
     // that arm in every rule here (vs, the planes' weight, a leader's arms)
     // and adds its own to it: mv and range, which its units need not then
-    // say; skirmish and flank, every unit of it having them (2026-12-05, the
+    // say; skirmish, flank and naval, every unit of it having them (2026-12-05, the
     // owner: a unit's name on the screen tells its numbers. 「조국 전선」's
     // motorised foot, garrisons, heavy armour, rockets, and its horse, which
     // the screen calls 기병 as the civil war's but is an arm of its own).
@@ -101,7 +101,7 @@
         tank: { breaks: true, vs: { inf: 1, cav: 1, at: -1 } },
         at: { vs: { tank: 3 } },
     };
-    const PLAIN = { counter: true, wears: false, breaks: false, skirmish: false, flank: 0 };
+    const PLAIN = { counter: true, wears: false, breaks: false, skirmish: false, flank: 0, naval: false };
 
     const sidesOf = def => def.sides || { player: 'player', enemy: 'enemy' };
     const kindOf = (def, kind) => {
@@ -161,7 +161,7 @@
                     id: u.id, tag: tagOf(u), side: u.side, name: u.name, sub: u.sub || '', kind: kind.as || u.kind, type: u.kind,
                     role: u.role || null, line: u.line || null, wake: u.wake || 0,
                     person: u.person || null, look: u.look || null, pic: u.pic || null, r: u.at[0], c: u.at[1], hp, maxHp: u.hp,
-                    atk: u.atk + ((own && muster.arms && muster.arms[kind.as || u.kind]) || 0), def: u.def + (lead ? 1 + (muster.steady || 0) : 0), mv: u.railMv || (u.mv === undefined ? kind.mv : u.mv), range: u.range || kind.range || 1, commissar: Boolean(lead), naval: Boolean(u.naval), rail: Boolean(u.rail), flank: u.flank === undefined ? kind.flank : u.flank,
+                    atk: u.atk + ((own && muster.arms && muster.arms[kind.as || u.kind]) || 0), def: u.def + (lead ? 1 + (muster.steady || 0) : 0), mv: u.railMv || (u.mv === undefined ? kind.mv : u.mv), range: u.range || kind.range || 1, commissar: Boolean(lead), naval: u.naval === undefined ? kind.naval : Boolean(u.naval), rail: Boolean(u.rail), flank: u.flank === undefined ? kind.flank : u.flank,
                     counter: u.counter === undefined ? kind.counter : u.counter, wears: u.wears === undefined ? kind.wears : u.wears,
                     vs: Object.assign({}, kind.vs, u.vs), breaks: u.breaks === undefined ? kind.breaks : u.breaks,
                     // A feat may hang on a choice of the campaign (feat.flag): without it the unit has none.
