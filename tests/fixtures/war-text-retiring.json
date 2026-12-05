@@ -1,12 +1,6 @@
 {
- "civil-war": [
-  "portraits.vladimir-mai-maevsky.photo.by",
-  "roles.vladimir-mai-maevsky"
- ],
+ "civil-war": [],
  "great-patriotic-war": [],
  "pages": [],
- "screen": [
-  "foeWingInfo.2",
-  "unitInfo.14"
- ]
+ "screen": []
 }
