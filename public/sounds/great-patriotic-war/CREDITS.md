@@ -63,9 +63,9 @@
 | `feat.prep-v1.mp3` (야포 일제 사격) | [Artillery Gunfire](https://freesound.org/people/qubodup/sounds/239137/) | qubodup | CC0 |
 | `surrender-v1.mp3` (항복) | [Rifle dropped on floor 3x](https://freesound.org/people/serøutōnin--deprivəd/sounds/675009/) | serøutōnin--deprivəd | CC0 |
 | `dogfight-v1.mp3` (공중전) | [G02-14-Biplanes in Dogfight.wav](https://freesound.org/people/craigsmith/sounds/437738/) | craigsmith | CC0 |
-| `cut-v1.mp3` (포위 성공: 적의 보급이 끊김) | [Metal Door Slam_SoundSmith.wav](https://freesound.org/people/Lunardrive/sounds/48980/) | Lunardrive | CC0 |
+| `cut-v1.mp3` (포위 성공: 적의 보급이 끊김) | [JailDoorClose.wav](https://freesound.org/people/TurtleLG/sounds/80449/) | TurtleLG | CC0 |
 | `cut.mine-v1.mp3` (우리 부대의 보급선이 끊김) | [S28-15 Old-style fire alarm bell; hand cranked.wav](https://freesound.org/people/craigsmith/sounds/675682/) | craigsmith | CC0 |
 | `starve-v1.mp3` (굶주림) | [emptycanrattle.wav](https://freesound.org/people/ipears1/sounds/118073/) | ipears1 | CC0 |
 | `turned-v1.mp3` (적 방어선 뒤로 돌아 들어감) | [Men Shouting Hey.wav](https://freesound.org/people/Jace/sounds/57204/) | Jace | CC0 |
 
-위 넷(`cut`·`cut.mine`·`starve`·`turned`)은 같은 날 뒤에 넣었고, 소유자가 듣기 전에 넣어 둔 것이다.
+위 넷(`cut`·`cut.mine`·`starve`·`turned`)은 같은 날 뒤에 넣었고, 소유자가 듣고 정했다(`cut`만 녹음 1로 바꿈).
