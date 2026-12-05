@@ -63,6 +63,11 @@
             m.append(svg('path', { d: 'M0 0L10 5L0 10z', class: 'cw-head is-' + side }));
             defs.append(m);
         }
+        // The gold of a decisive move: a band of light that runs across the board (still when motion is reduced).
+        const gold = svg('linearGradient', { id: 'cwGoldSweep', gradientUnits: 'userSpaceOnUse', x1: 0, y1: 0, x2: CELL, y2: CELL, spreadMethod: 'repeat' });
+        for (const [offset, cls] of [[0, 'cw-gold-a'], [0.5, 'cw-gold-b'], [1, 'cw-gold-a']]) gold.append(svg('stop', { offset, class: cls }));
+        if (!ui.stillMotion()) gold.append(svg('animateTransform', { attributeName: 'gradientTransform', type: 'translate', from: '0 0', to: `${CELL} ${CELL}`, dur: '1.1s', repeatCount: 'indefinite' }));
+        defs.append(gold);
         board.append(defs);
         // A tile pressed with a unit picked lets the unit go; with none, it
         // shows what the ground is (pressed again, it hides).
@@ -140,7 +145,7 @@
                 board.append(hit);
             };
             const mark = (r, c, text) => {
-                board.append(svg('rect', { x: c * CELL + 3, y: r * CELL + 3, width: CELL - 6, height: CELL - 6, class: 'cw-feat-tile', 'aria-hidden': 'true' }));
+                board.append(svg('rect', { x: c * CELL + 3, y: r * CELL + 3, width: CELL - 6, height: CELL - 6, class: 'cw-feat-tile', fill: 'url(#cwGoldSweep)', stroke: 'url(#cwGoldSweep)', 'aria-hidden': 'true' }));
                 if (text) board.append(svg('text', Object.assign({ x: c * CELL + CELL / 2, y: r * CELL + CELL / 2 + 4, 'text-anchor': 'middle', class: 'cw-feat-tile-text', 'aria-hidden': 'true' }, text.length > 4 ? { textLength: CELL - 12, lengthAdjust: 'spacingAndGlyphs' } : {}), text));
             };
             for (const m of B.featReach(b, unit)) {
@@ -257,6 +262,8 @@
             if (unit && u.id === unit.id && targets.length) counterBar = { hp: u.hp, show };
             // The unit picked, or one a blow can reach: brackets on the tile's corners.
             if (u.id === ui.selected || u.id === ui.inspected || isTarget) g.append(svg('path', { d: corners(x, y), class: 'cw-unit-pick' }));
+            // An armed feat's gold frame: on each unit it would strike, and on the unit itself when pressing it uses the feat.
+            if ((isTarget && armed) || (ghost && u.id === unit.id && !ui.featMarches(unit))) g.append(svg('rect', { x: x + 2.5, y: y + 2.5, width: CELL - 5, height: CELL - 5, class: 'cw-feat-frame', stroke: 'url(#cwGoldSweep)', 'aria-hidden': 'true' }));
             // A feat still to use: a gold star on the corner, bright when it can be used now.
             // Cut off from supply: a tag hung under the counter's foot, its strength cells left in sight.
             if (B.cutOff(b, u)) {

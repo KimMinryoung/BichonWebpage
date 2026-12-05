@@ -624,7 +624,7 @@
     const FEAT_BRIEF = {
         strike: f => txt('strike.1', f.plus),
         barrage: f => txt('barrage.1', f.plus),
-        sortie: f => txt('sortie.1', f.dmg),
+        sortie: f => txt('sortie.1', f.atk),
         assault: f => txt('assault.1', f.plus),
         muster: f => txt('muster.1', f.unit.name),
         // 「돌파」 where the scenario has the word (its glossary), the plain words where it has not.

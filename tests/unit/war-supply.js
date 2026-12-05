@@ -133,7 +133,7 @@ const ev = (b, type) => b.events.filter(e => e.type === type).map(e => e.id || e
 // the sortie wounds any unit on the board and never finishes it.
 {
     const feat = { id: 'salvo', kind: 'barrage', name: '일제 사격', plus: 2 };
-    const call = { id: 'il2', kind: 'sortie', name: '습격기', dmg: 4, by: '습격기' };
+    const call = { id: 'il2', kind: 'sortie', name: '습격기', atk: 4, by: '습격기' };
     const b = board([
         unit('rockets', 'red', 'art', [2, 0], { range: 3, feat }), unit('staff', 'red', 'inf', [4, 0], { feat: call }),
         unit('x', 'grey', 'inf', [2, 3]), unit('y', 'grey', 'inf', [1, 3]), unit('z', 'grey', 'inf', [0, 6], { hp: 3 }),

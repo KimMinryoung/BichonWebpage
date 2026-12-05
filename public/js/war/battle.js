@@ -803,12 +803,13 @@
         // falls at half weight on the target's neighbours as well.
         barrage: { blow: { noCounter: true, splash: true }, targets: (b, u) => targets(b, u) },
         // A sortie: the unit calls the planes down on any enemy unit on the
-        // board for feat.dmg (planes wound, never finish), and does nothing
-        // else this turn.
+        // board, and does nothing else this turn. The planes strike as every
+        // attack wing does (strikeWeight: feat.atk less the target's ground,
+        // one more against tanks; they wound, never finish).
         sortie: {
             targets: b => alive(b).filter(o => isEnemy(b, o) && o.hp > 1),
             use(b, u, f, t) {
-                const dmg = Math.min(t.hp - 1, f.dmg || 0);
+                const dmg = Math.min(t.hp - 1, Math.max(1, strikeWeight(b, f.atk, t)));
                 t.hp -= dmg;
                 b.events.push(Object.assign({ type: 'air', id: t.id, dmg, mine: true }, f.by ? { by: f.by } : {}));
                 u.acted = true; u.moved = true; u.prev = null;
@@ -1048,13 +1049,13 @@
     }
 
     // Whether a feat is aimed at a target, and what it would do to one: a
-    // blow's preview, or a sortie's fixed hurt.
+    // blow's preview, or a sortie's strike.
     const featAimed = u => Boolean(u.feat && FEATS[u.feat.kind] && FEATS[u.feat.kind].targets);
     function featPreview(b, u, t) {
         const kind = FEATS[u.feat.kind];
         if (kind.blow) return preview(b, u, t, featMod(u));
         if (kind.preview) return kind.preview(b, u, u.feat, t);
-        return { dmg: Math.min(t.hp - 1, u.feat.dmg || 0), counter: 0, wears: false, surrender: false };
+        return { dmg: Math.min(t.hp - 1, Math.max(1, strikeWeight(b, u.feat.atk, t))), counter: 0, wears: false, surrender: false };
     }
 
     // Why a unit's feat cannot be used now, or null when it can.

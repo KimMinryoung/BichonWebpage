@@ -986,7 +986,10 @@
 .cw-badge.is-foe-gift rect { fill: #2b2b2b; stroke: #fff; stroke-width: 1; }
 .cw-badge.is-foe-gift text { fill: #fff; }
 .cw-badge.is-feat text { fill: #1d1606; }
-.cw-feat-tile { fill: var(--cw-gold); fill-opacity: .34; stroke: var(--cw-gold-rim); stroke-width: 1.5; stroke-dasharray: 5 3; pointer-events: none; }
+.cw-feat-tile { fill-opacity: .5; stroke-width: 3; pointer-events: none; }
+.cw-feat-frame { fill: none; stroke-width: 5; pointer-events: none; paint-order: stroke; filter: drop-shadow(0 0 1.5px #1d1606); }
+.cw-gold-a { stop-color: var(--cw-gold); }
+.cw-gold-b { stop-color: #fffbe0; }
 .cw-feat-tile-text { font-size: 10px; font-weight: 800; fill: #1d1606; paint-order: stroke; stroke: var(--cw-gold); stroke-width: 2.5px; pointer-events: none; }
 /* The star's own card (pressed or pointed at). */
 .cw-feat-ask { fill: transparent; cursor: help; }

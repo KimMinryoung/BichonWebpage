@@ -676,7 +676,7 @@
  "featWait.2": "진지 위의 적을 {0:playerUnits이} 두 번 쳐야 쓸 수 있다 ({1:fortBlows}/{2:after}).",
  "strike.1": "피해 +{0:plus} · 반격 없음",
  "barrage.1": "피해 +{0:plus} · 반격 없음 · 곁의 적도 절반",
- "sortie.1": "적 하나에 피해 {0:dmg}",
+ "sortie.1": "적 하나를 공습 (공격력 {0:atk})",
  "assault.1": "진지 방어 무시 · 피해 +{0:plus}",
  "muster.1": "곁에 {0:name} 합류",
  "ride.1": "이동 +{0:mv} · {1:if}",
