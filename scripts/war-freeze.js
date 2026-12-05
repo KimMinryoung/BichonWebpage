@@ -33,6 +33,8 @@ const opt = (name, fallback) => {
 };
 // How the running pages name the screen's words (views/public/war/scripts.ejs).
 const TEXT_SRC = '"/games/war-text.js?v=<%= warText.version() %>"';
+// How a scenario's script asks for its words on the server.
+const WORDS_MODULE = "require('../../../../services/war-text')";
 const SCENARIO_TEXT_SRC = '"/games/war-text/<%= id %>.js?v=<%= warText.scenarioVersion(id) %>"';
 const dirsOf = tag => [`public/js/war-frozen/${tag}`, `public/css/war-frozen/${tag}`, `views/public/war-frozen/${tag}`];
 const readManifest = () => JSON.parse(fs.readFileSync(MANIFEST, 'utf8'));
@@ -87,6 +89,11 @@ function freeze() {
         if (kept === null) continue;
         fs.writeFileSync(path.join(js, 'scenarios', `${id}.text.json`), kept);
         fs.writeFileSync(path.join(js, 'scenarios', `${id}.text.js`), require('../services/war-text').scenarioScriptOf(id, kept).script);
+        // The kept script stands one folder deeper than the running one.
+        const script = path.join(js, 'scenarios', file);
+        const code = fs.readFileSync(script, 'utf8');
+        if (!code.includes(WORDS_MODULE)) throw new Error(`${file} does not ask for its words as war-freeze.js expects`);
+        fs.writeFileSync(script, code.replace(WORDS_MODULE, WORDS_MODULE.replace('../', '../../')));
         scenarioWords.push(id);
     }
 

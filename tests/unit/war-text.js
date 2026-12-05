@@ -93,6 +93,7 @@ for (const id of ['civil-war', 'great-patriotic-war']) {
             else if (v && typeof v.type === 'string') walk(v);
         }
     })(acorn.parse(code, { ecmaVersion: 'latest', sourceType: 'script', locations: true }));
+    assert.ok(code.includes(/const WORDS_MODULE = "(.*)";/.exec(freeze)[1]), `${id}: asks for its words as war-freeze.js expects`);
     assert.deepEqual(left, [], `${id}: the scenario's words are in data/war/scenarios/${id}.json, not in its script`);
     assert.deepEqual(Object.keys(words).filter(k => !asked.has(k)), [], `${id}: no text the scenario does not ask for`);
     assert.equal(require(file).title, words['data.title'], `${id}: built from its words`);
