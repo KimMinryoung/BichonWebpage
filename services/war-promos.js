@@ -3,7 +3,7 @@
 // terms and events and on the people who command on its board), the list
 // of battles to play one at a time, and each battle's own page and share
 // image. Built once from the published scenarios (services/war-map.js).
-const { SCENARIOS } = require('./war-map');
+const { SCENARIOS, wordsVersion } = require('./war-map');
 
 const MAX_CARDS = 2;
 
@@ -61,13 +61,20 @@ function buildIndex(scenarios) {
     return index;
 }
 
-const INDEX = buildIndex(SCENARIOS);
+// Built again when the scenarios' words change (services/war-map.js).
+let indexed = null;
+function index() {
+    const version = wordsVersion();
+    if (!indexed || indexed.version !== version) indexed = { version, index: buildIndex(SCENARIOS) };
+    return indexed.index;
+}
 
 // The cards for a CommuLingo page (kind: 'events', 'terms', 'people'): at
 // most two, the games being Korean only.
 function promosFor(kind, id, lang) {
-    if (lang === 'en' || !INDEX[kind]) return [];
-    return (INDEX[kind].get(id) || []).slice(0, MAX_CARDS);
+    const all = index();
+    if (lang === 'en' || !all[kind]) return [];
+    return (all[kind].get(id) || []).slice(0, MAX_CARDS);
 }
 
 // The cards for a page that shows more than one entry (an event with its

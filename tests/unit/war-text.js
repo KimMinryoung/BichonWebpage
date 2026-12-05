@@ -60,7 +60,47 @@ assert.equal(warText.script(), warText.scriptOf(fs.readFileSync(warText.FILE, 'u
 
 // The pages name the words as scripts/war-freeze.js looks for them.
 const freeze = fs.readFileSync(path.join(ROOT, 'scripts/war-freeze.js'), 'utf8');
-const named = /const TEXT_SRC = '(.*)';/.exec(freeze)[1].replace(/\\'/g, '\'');
-assert.ok(fs.readFileSync(path.join(ROOT, 'views/public/war/scripts.ejs'), 'utf8').includes(`src=${named}`), 'views/public/war/scripts.ejs names the words as war-freeze.js expects');
+const scripts = fs.readFileSync(path.join(ROOT, 'views/public/war/scripts.ejs'), 'utf8');
+for (const name of ['TEXT_SRC', 'SCENARIO_TEXT_SRC']) {
+    const named = new RegExp(`const ${name} = '(.*)';`).exec(freeze)[1].replace(/\\'/g, '\'');
+    assert.ok(scripts.includes(`src=${named}`), `views/public/war/scripts.ejs names the words as war-freeze.js expects (${name})`);
+}
+assert.ok(scripts.indexOf('/games/war-text/<%= id %>.js') < scripts.indexOf('/js/war/scenarios/<%= id %>.js'), 'a scenario\'s words are loaded before its script');
+
+// ── The scenarios' words (data/war/scenarios/<id>.json) ──
+// Every tx('key', …) names a text with the values it asks for; no Korean is
+// written in a scenario's script; and the scenario is built from the words.
+for (const id of ['civil-war', 'great-patriotic-war']) {
+    const file = path.join(ROOT, 'public/js/war/scenarios', `${id}.js`);
+    const code = fs.readFileSync(file, 'utf8');
+    const words = JSON.parse(fs.readFileSync(warText.scenarioFile(id), 'utf8'));
+    const asked = new Set();
+    const left = [];
+    (function walk(node) {
+        if (!node || typeof node.type !== 'string') return;
+        if (node.type === 'CallExpression' && node.callee.type === 'Identifier' && node.callee.name === 'tx') {
+            const [first, ...values] = node.arguments;
+            assert.ok(first && first.type === 'Literal' && Object.hasOwn(words, first.value), `${id}: the words have ${first && first.value} (line ${node.loc.start.line})`);
+            asked.add(first.value);
+            const places = [...words[first.value].matchAll(/\{(\d+)(?::[^}]*)?\}/g)].map(m => Number(m[1]));
+            assert.ok(places.every(i => i < values.length), `${id}: ${first.value} asks for a value the script does not give`);
+        }
+        const written = node.type === 'Literal' && typeof node.value === 'string' ? node.value : node.type === 'TemplateLiteral' ? node.quasis.map(q => q.value.cooked).join('') : null;
+        if (written !== null && HAN.test(written)) left.push(`line ${node.loc.start.line}: ${written.slice(0, 40)}`);
+        for (const k of Object.keys(node)) {
+            const v = node[k];
+            if (Array.isArray(v)) v.forEach(c => c && typeof c.type === 'string' && walk(c));
+            else if (v && typeof v.type === 'string') walk(v);
+        }
+    })(acorn.parse(code, { ecmaVersion: 'latest', sourceType: 'script', locations: true }));
+    assert.deepEqual(left, [], `${id}: the scenario's words are in data/war/scenarios/${id}.json, not in its script`);
+    assert.deepEqual(Object.keys(words).filter(k => !asked.has(k)), [], `${id}: no text the scenario does not ask for`);
+    assert.equal(require(file).title, words['data.title'], `${id}: built from its words`);
+    const made = warText.scenarioScriptOf(id, '{"a":"b"}');
+    assert.equal(made.script, `(window.WarScenarioText=window.WarScenarioText||{})["${id}"]={"a":"b"};\n`);
+    assert.equal(warText.scenarioScript(id), warText.scenarioScriptOf(id, fs.readFileSync(warText.scenarioFile(id), 'utf8')).script);
+}
+assert.equal(warText.scenarioScript('../x'), null, 'no file outside the scenarios\' words is read');
+assert.equal(warText.scenarioScript('nothing'), null);
 
 console.log('war text: ok');

@@ -32,7 +32,8 @@ const opt = (name, fallback) => {
     return a ? a.slice(name.length + 3) : fallback;
 };
 // How the running pages name the screen's words (views/public/war/scripts.ejs).
-const TEXT_SRC = '"/games/war-text.js?v=<%= locals.warTextVersion || \'\' %>"';
+const TEXT_SRC = '"/games/war-text.js?v=<%= warText.version() %>"';
+const SCENARIO_TEXT_SRC = '"/games/war-text/<%= id %>.js?v=<%= warText.scenarioVersion(id) %>"';
 const dirsOf = tag => [`public/js/war-frozen/${tag}`, `public/css/war-frozen/${tag}`, `views/public/war-frozen/${tag}`];
 const readManifest = () => JSON.parse(fs.readFileSync(MANIFEST, 'utf8'));
 const writeManifest = m => fs.writeFileSync(MANIFEST, JSON.stringify(m, null, 2) + '\n');
@@ -76,6 +77,18 @@ function freeze() {
     let words = null;
     try { words = execFileSync('git', ['show', `${rev}:data/war/text.json`], { cwd: ROOT, maxBuffer: 1 << 26, stdio: ['ignore', 'pipe', 'ignore'] }).toString(); } catch { words = null; }
     if (words !== null) fs.writeFileSync(path.join(js, 'text.js'), require('../services/war-text').scriptOf(words).script);
+    // Each scenario's words beside its script: <id>.text.json for the server
+    // (services/war-text.js scenarioWords looks there first), <id>.text.js for the page.
+    const scenarioWords = [];
+    for (const file of fs.readdirSync(path.join(js, 'scenarios')).filter(f => f.endsWith('.js'))) {
+        const id = file.slice(0, -3);
+        let kept = null;
+        try { kept = execFileSync('git', ['show', `${rev}:data/war/scenarios/${id}.json`], { cwd: ROOT, maxBuffer: 1 << 26, stdio: ['ignore', 'pipe', 'ignore'] }).toString(); } catch { kept = null; }
+        if (kept === null) continue;
+        fs.writeFileSync(path.join(js, 'scenarios', `${id}.text.json`), kept);
+        fs.writeFileSync(path.join(js, 'scenarios', `${id}.text.js`), require('../services/war-text').scenarioScriptOf(id, kept).script);
+        scenarioWords.push(id);
+    }
 
     // The views name their scripts, styles and the site's partials from where they now stand.
     const rewrite = file => {
@@ -85,13 +98,16 @@ function freeze() {
             .replaceAll('"/css/war.css', `"/css/war-frozen/${tag}/war.css`)
             .replaceAll('"/css/games.css', `"/css/war-frozen/${tag}/games.css`)
             // The screen's words as the revision had them (below), not the live text.
-            .replaceAll(TEXT_SRC, `"/js/war-frozen/${tag}/text.js"`);
+            .replaceAll(TEXT_SRC, `"/js/war-frozen/${tag}/text.js"`)
+            .replaceAll(SCENARIO_TEXT_SRC, `"/js/war-frozen/${tag}/scenarios/<%= id %>.text.js"`);
         fs.writeFileSync(file, text);
         return text;
     };
     const walk = dir => fs.readdirSync(dir, { withFileTypes: true }).flatMap(e => (e.isDirectory() ? walk(path.join(dir, e.name)) : [path.join(dir, e.name)]));
     const texts = walk(views).filter(f => f.endsWith('.ejs')).map(rewrite).join('\n');
     if (words !== null && !texts.includes(`/js/war-frozen/${tag}/text.js`)) throw new Error('the kept pages do not name their own words (views/public/war/scripts.ejs changed how it names /games/war-text.js)');
+    if (scenarioWords.length && !texts.includes(`/js/war-frozen/${tag}/scenarios/<%= id %>.text.js`)) throw new Error('the kept pages do not name their scenario\'s own words (views/public/war/scripts.ejs changed how it names /games/war-text/<id>.js)');
+    if (texts.includes('/games/war-text/')) throw new Error('the kept pages still ask for the live scenario words');
     if (words === null && texts.includes('/games/war-text.js')) throw new Error('the revision\'s pages ask for the screen\'s words but it has no data/war/text.json');
     if (!texts.includes('/js/war-gate.js')) throw new Error('the revision\'s pages have no version gate (views/public/war/scripts.ejs): a save could not leave them');
 

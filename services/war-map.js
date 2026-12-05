@@ -7,11 +7,38 @@
 const { renderRegionMapSvg } = require('../data/commulingo/event-map-svg');
 const { loadEventControl, presentEventControl } = require('../data/commulingo/event-control');
 
-const SCENARIOS = {
-    'civil-war': require('../public/js/war/scenarios/civil-war'),
-    'great-patriotic-war': require('../public/js/war/scenarios/great-patriotic-war'),
+const warText = require('./war-text');
+
+// The scenarios as their scripts build them from their words (data/war/
+// scenarios/<id>.json, changed without a deploy): SCENARIOS[id] is built
+// again when the words change. A build that fails leaves the last one.
+const FILES = {
+    'civil-war': require.resolve('../public/js/war/scenarios/civil-war'),
+    'great-patriotic-war': require.resolve('../public/js/war/scenarios/great-patriotic-war'),
 };
-const cached = new Map();
+const built = new Map();   // id → { version, scenario }
+function scenarioOf(id) {
+    const version = warText.scenarioVersion(id);
+    const hit = built.get(id);
+    if (hit && hit.version === version) return hit.scenario;
+    let scenario;
+    try {
+        delete require.cache[FILES[id]];
+        scenario = require(FILES[id]);
+    } catch (error) {
+        if (!hit) throw error;
+        console.error(`[war text] ${id}: kept the last scenario: ${error.message}`);
+        hit.version = version;
+        return hit.scenario;
+    }
+    built.set(id, { version, scenario });
+    return scenario;
+}
+const SCENARIOS = {};
+for (const id of Object.keys(FILES)) Object.defineProperty(SCENARIOS, id, { enumerable: true, get: () => scenarioOf(id) });
+// The words' versions together: what was drawn from the scenarios is drawn again when this changes.
+const wordsVersion = () => Object.keys(FILES).map(id => warText.scenarioVersion(id)).join('.');
+const cached = new WeakMap();
 
 function warMap(id) {
     const scenario = SCENARIOS[id];
@@ -77,4 +104,4 @@ function mapOf(scenario) {
     return map;
 }
 
-module.exports = { warMap, mapOf, SCENARIOS };
+module.exports = { warMap, mapOf, SCENARIOS, wordsVersion };

@@ -54,6 +54,16 @@ router.get('/games/war-text.js', (req, res) => {
 });
 // A war's page: the whole war, or one battle of it (battle: its id) played
 // on its own. Each with its title, words and share image.
+// A scenario's words (data/war/scenarios/<id>.json), loaded before its script.
+router.get('/games/war-text/:id.js', (req, res, next) => {
+    const script = warText.scenarioScript(req.params.id);
+    if (!script) return next();
+    res.type('application/javascript');
+    res.setHeader('Cache-Control', req.query.v === warText.scenarioVersion(req.params.id) ? 'public, max-age=31536000, immutable' : 'no-cache');
+    res.send(script);
+});
+// The pages' templates name the words' scripts by their hash (views/public/war/scripts.ejs, games.ejs).
+router.use((req, res, next) => { res.locals.warText = warText; next(); });
 const warLocals = (id, battle = null) => () => {
     const page = battle ? battlePage(id, battle) : gamePage(id);
     return {
@@ -62,7 +72,6 @@ const warLocals = (id, battle = null) => () => {
         pageImage: page ? page.image : null,
         // The whole war keeps a save: the gate sends it to the version that plays it.
         warGate: battle ? null : gateOf(id),
-        warTextVersion: warText.version(),
     };
 };
 // The games list: each war with its poster and its battles to play one at a

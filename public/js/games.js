@@ -45,7 +45,7 @@
     for (const [id, key, resume, progress] of WARS) {
         const save = stored(key);
         if (!save) continue;
-        load([tag.dataset.warScenario.replace('{id}', id)].concat(tag.dataset.war.split(' ')), guarded(() => {
+        load(tag.dataset.warScenario.replaceAll('{id}', id).split(' ').concat(tag.dataset.war.split(' ')), guarded(() => {
             const scenario = window.WarScenarios[id];
             const engine = window.WarEngine.create(scenario);
             const war = engine.restore(save);

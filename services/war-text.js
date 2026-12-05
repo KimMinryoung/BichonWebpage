@@ -36,4 +36,46 @@ function read() {
     return current;
 }
 
-module.exports = { FILE, scriptOf, version: () => read().version, script: () => read().script };
+// ── A scenario's words (public/js/war/scenarios/<id>.js) ──
+// data/war/scenarios/<id>.json, the same kind of file. The scenario's
+// script asks for them by key (tx): in a browser from the script below, on
+// the server from scenarioWords. A version kept by scripts/war-freeze.js
+// has its words beside its script (<id>.text.json), as they were.
+const SCENARIO_DIR = path.join(__dirname, '..', 'data', 'war', 'scenarios');
+const scenarioFile = id => path.join(SCENARIO_DIR, `${id}.json`);
+const safe = id => typeof id === 'string' && /^[a-z0-9-]+$/.test(id);
+
+// The words a scenario's script is built with on the server. dir: where the script stands.
+function scenarioWords(id, dir) {
+    const kept = dir ? path.join(dir, `${id}.text.json`) : null;
+    return JSON.parse(fs.readFileSync(kept && fs.existsSync(kept) ? kept : scenarioFile(id), 'utf8'));
+}
+
+const scenarioScriptOf = (id, json) => {
+    const made = scriptOf(json);
+    return { version: made.version, script: made.script.replace('window.WarText=', `(window.WarScenarioText=window.WarScenarioText||{})[${JSON.stringify(id)}]=`) };
+};
+const scenarios = new Map();   // id → { seen, current }
+function readScenario(id) {
+    if (!safe(id)) return null;
+    const hit = scenarios.get(id) || { seen: null, current: null };
+    let mtime;
+    try {
+        mtime = fs.statSync(scenarioFile(id)).mtimeMs;
+        if (mtime === hit.seen && hit.current) return hit.current;
+        hit.current = scenarioScriptOf(id, fs.readFileSync(scenarioFile(id), 'utf8'));
+        hit.seen = mtime;
+    } catch (error) {
+        if (!hit.current) return null;
+        if (mtime !== hit.seen) { hit.seen = mtime; console.error(`[war text] ${id}: kept the last good text: ${error.message}`); }
+    }
+    scenarios.set(id, hit);
+    return hit.current;
+}
+
+module.exports = {
+    FILE, scriptOf, version: () => read().version, script: () => read().script,
+    scenarioFile, scenarioWords, scenarioScriptOf,
+    scenarioVersion: id => (readScenario(id) || {}).version || '',
+    scenarioScript: id => (readScenario(id) || {}).script || null,
+};
