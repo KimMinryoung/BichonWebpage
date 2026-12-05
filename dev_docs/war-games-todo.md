@@ -54,3 +54,11 @@
 | 새 전투 | [붉은 전선 5절](civil-war-game.md) |
 | 고증 보류 | [조국 전선 5절 고증 표](great-patriotic-war-game.md), [붉은 전선 4.9](civil-war-game.md) |
 | 화면·그림 | [엔진 8절](war-engine.md) |
+
+## 7. 인물 카드가 없는 이름 (2026-12-05)
+
+게임에 나오는 이름 가운데 사이트에 인물 카드가 없는 10명. 지금은 이름이 링크 없이 나온다(`services/war-people.js`가 카드 유무를 보고 화면이 링크를 뗀다: 카드를 등록하면 몇 분 안에 저절로 링크가 된다, 배포 없음).
+
+- [ ] **조국 전선 (8):** `lydia-litvyak` 리디아 리트뱌크, `mihail-lascar` 미하일 라스카르, `alexander-gorovets` 알렉산드르 고로베츠, `michael-wittmann` 미하엘 비트만, `adolf-hamann` 아돌프 하만, `yevdokiya-bershanskaya` 예브도키야 베르샨스카야, `karl-adolf-hollidt` 카를아돌프 홀리트, `josef-harpe` 요제프 하르페
+- [ ] **붉은 전선 (2):** `frederick-poole` 프레더릭 풀, `vladimir-mai-maevsky` 블라디미르 마이마옙스키
+- 등록은 CommuLingo 인물 카드 규칙대로(관리 MCP). 게임의 id와 같은 id로 만들거나, 다른 id면 시나리오의 `who`·`portraits` 키를 맞춘다.

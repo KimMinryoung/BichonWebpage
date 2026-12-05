@@ -394,7 +394,7 @@
         ];
         return el('div', { class: 'cw-wing-info cw-foe-wing-info' },
             el('h3', {}, w.name || txt('skyBar.14', foeName()), ' ', el('small', {}, [raid ? txt('foeWingNote.11') : txt('skyBar.5'), w.sub].filter(Boolean).join(' · '))),
-            el('p', { class: 'cw-info-hp' }, el('strong', {}, raid ? txt('foeWingNote.1', Math.max(0, w.hp), w.maxHp) : txt('wingInfo.3', Math.max(0, w.hp), w.maxHp)), el('span', { class: 'cw-info-bar is-red', style: `--hp:${(100 * Math.max(0, w.hp) / w.maxHp).toFixed(0)}%`, 'aria-hidden': 'true' })),
+            el('p', { class: 'cw-info-hp' }, el('strong', {}, txt('wingInfo.3', Math.max(0, w.hp), w.maxHp)), el('span', { class: 'cw-info-bar is-red', style: `--hp:${(100 * Math.max(0, w.hp) / w.maxHp).toFixed(0)}%`, 'aria-hidden': 'true' })),
             raid && raid.ace ? giftInfo(raid.ace, null, true) : null,
             ...lines.filter(Boolean).map(t => el('p', { class: 'cw-note' }, t)));
     }

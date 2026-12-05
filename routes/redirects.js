@@ -44,6 +44,7 @@ router.get('/nonogram/index.html', (req, res) => {
 const { warMap, SCENARIOS } = require('../services/war-map');
 const { battlesOf, battlePage, gamePage, dayOf: warDay } = require('../services/war-promos');
 const { gateOf, frozenPage } = require('../services/war-frozen');
+const { missingPeople } = require('../services/war-people');
 const warText = require('../services/war-text');
 // The words of the war games' screen (data/war/text.json, read live): the
 // pages name this script by the text's hash, so it may be kept for good.
@@ -69,7 +70,8 @@ router.use((req, res, next) => { res.locals.warText = warText; res.locals.wt = w
 const warLocals = (id, battle = null) => () => {
     const page = battle ? battlePage(id, battle) : gamePage(id);
     return {
-        war: { id, map: warMap(id), scenario: SCENARIOS[id], battle, battles: battlesOf(id) },
+        // noCard: the people it names without a card on the site (their names are not links).
+        war: { id, map: warMap(id), scenario: SCENARIOS[id], battle, battles: battlesOf(id), noCard: missingPeople(id, SCENARIOS[id]) },
         warPage: page,
         pageImage: page ? page.image : null,
         // The whole war keeps a save: the gate sends it to the version that plays it.
