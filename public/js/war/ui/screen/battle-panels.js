@@ -405,7 +405,7 @@
         const strike = w.kind === 'strike';
         const escort = (b.wings || []).find(x => x.kind === 'fighter' && !B.wingBlock(b, x));
         return el('div', { class: 'cw-wing-info' },
-            ...wingHead(w, strike ? [txt('wingInfo.16', w.atk)] : [txt('wingInfo.17'), b.def.sky ? txt('wingInfo.18', b.def.sky, b.def.sky) : null, b.def.sky && b.def.skyWing ? txt('wingInfo.19') : null], w.ace, b.gifts && w.ace && b.gifts[w.ace.id] && w.ace.kind !== 'escort' ? txt('wingInfo.4') : null),
+            ...wingHead(w, strike ? [txt('wingInfo.16', w.atk)] : [b.def.sky && b.def.skyWing ? txt('wingInfo.18') : txt('wingInfo.17')], w.ace, b.gifts && w.ace && b.gifts[w.ace.id] && w.ace.kind !== 'escort' ? txt('wingInfo.4') : null),
             // (A phone's card says each in a few words, so it takes two or three short rows: war.css.)
             wingBare(b, w) ? el('p', { class: 'cw-note cw-note-cut' }, el('span', { class: 'cw-wide-only' }, txt('wingInfo.5', foeName(), b.def.sky, b.def.sky)), el('span', { class: 'cw-narrow-only' }, txt('wingInfo.6', b.def.sky, b.def.sky))) : null,
             wingBare(b, w) && escort ? el('div', { class: 'cw-coach-actions' }, el('button', { type: 'button', class: 'cw-primary', 'data-key': 'escort', onclick: () => { if (act('b:cover', escort.id)) ui.afterBattleAct(txt('onclick.14', escort.name)); } }, txt('wingInfo.14'))) : null,
