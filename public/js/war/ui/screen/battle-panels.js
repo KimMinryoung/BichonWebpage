@@ -24,7 +24,7 @@
             el('div', { class: 'cw-scene-pictures' }, figure(def.scene.picture, 'cw-scene-photo')),
             el('div', { class: 'cw-scene-text' },
                 el('p', { class: 'cw-scene-lead' }, def.summary),
-                // The story and how it is won; the rest stays in the board's 「작전 지시」.
+                // The story and how it is won; the rest stays in the board's 「임무」.
                 el('div', { class: 'cw-scene-story' }, ...def.brief.slice(0, 2).map(p => el('p', {}, p))),
                 def.scene.witness ? witness(def.scene.witness) : null,
                 el('button', { type: 'button', class: 'cw-primary cw-step-next', 'data-key': 'battle-scene-next', onclick: () => { scenesShown.add(key); renderBattle(); toTop($('cwBattle')); } }, txt('battleScene.1')))));
@@ -88,7 +88,7 @@
     }
 
     // The battle's orders: folded over the board on a wide screen, open in
-    // the 「지시」 tab on a phone; kept as the player left them.
+    // the 「임무」 tab on a phone; kept as the player left them.
     let briefOpen = { b: null, open: false };
     function battleBrief(b) {
         if (briefOpen.b !== b) briefOpen = { b, open: PHONE.matches };
