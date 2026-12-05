@@ -426,7 +426,9 @@
         return el('div', { class: 'cw-gift' },
             el('p', { class: 'cw-gift-head' }, el('strong', {}, lead ? `◆ ${lead} · ${g.name}` : `◆ ${g.name}`), ' ', g.who ? person(g.who) : null),
             el('p', {}, g.text, note ? ` ${note}` : null),
-            g.history && !brief ? el('p', { class: 'cw-note' }, g.history) : null);
+            // Where it comes from: in full, or folded under 「유래」 on a unit's card (brief 'fold'), or left to the card's foot (a wing's).
+            g.history && !brief ? el('p', { class: 'cw-note' }, g.history) : null,
+            g.history && brief === 'fold' ? el('details', { class: 'cw-info-fold' }, el('summary', {}, txt('wingInfo.15')), el('p', { class: 'cw-note' }, g.history)) : null);
     }
     // The gifts that bear on a unit: its own, and a corps' that names it.
     const giftsOf = (b, u) => (u.gift ? [u.gift] : []).concat(b.units.filter(o => o !== u && o.hp > 0 && o.side === u.side && o.gift && o.gift.kind === 'mutual' && o.gift.units.includes(u.id)).map(o => o.gift));
@@ -557,9 +559,12 @@
             u.person ? el('p', {}, txt('unitInfo.6'), person(u.person)) : null,
             // What the commander is like (scenario ui.characters), the trait his feat comes from.
             u.person && (U.characters || {})[u.person[1]] ? el('p', { class: 'cw-note cw-character' }, U.characters[u.person[1]]) : null,
-            featInfo(b, u),
-            ...giftsOf(b, u).map(g => giftInfo(g, g.kind === 'snipe' && b.gifts && b.gifts[g.id] ? txt('unitInfo.7') : null)),
+            // What its arm does first (기본), then what is this unit's alone: its feat, a named enemy's gift
+            // (고유 특성), as a wing's card has its kind and then its ace (2026-12-05, the owner).
             armsNote(u),
+            featInfo(b, u),
+            // (Whose it is goes unsaid where the card names him as its leader just above.)
+            ...giftsOf(b, u).map(g => (u.person && g.who && g.who[1] === u.person[1] ? Object.assign({}, g, { who: null }) : g)).map(g => giftInfo(g, g.kind === 'snipe' && b.gifts && b.gifts[g.id] ? txt('unitInfo.7') : null, 'fold', txt('unitInfo.20'))),
             u.yielded ? el('p', { class: 'cw-note' }, txt('unitInfo.11', josa(U.player, '으로', '로'))) : null,
             B.cutOff(b, u) ? el('p', { class: 'cw-note cw-note-cut' }, txt('unitInfo.12', B.isEnemy(b, u) ? txt('unitInfo.13') : '')) : null,
             B.isPlayer(b, u) ? el('p', { class: 'cw-note cw-info-dup' }, u.acted ? (B.canMove(b, u) ? txt('unitInfo.15') : txt('unitInfo.16')) : u.moved ? txt('unitInfo.17') : txt('unitInfo.18')) : null,
@@ -581,7 +586,8 @@
         for (const [k, n] of Object.entries(u.vs || {})) if (n && met.has(k)) by.set(n, (by.get(n) || new Set()).add(UNIT_KIND[k] || k));
         const lines = by.size ? [[...by].map(([n, names]) => txt('parts.5', [...names].join('·'), signed(n))).join(' · ')] : [];
         if (u.naval) lines.push(txt('armsNote.6'));
-        if (u.breaks) lines.push(txt('armsNote.1'));
+        // (A raider rides past the units beside it as armour does: battle.js, role raid.)
+        if (u.breaks || u.role === 'raid') lines.push(txt('armsNote.1'));
         if (u.counter === false) lines.push(txt('armsNote.3'));
         if (u.wears) lines.push(txt('armsNote.4'));
         // Its arm's own way (a dragoon) needs no name before it; a unit's own has one.
