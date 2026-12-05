@@ -535,6 +535,15 @@
         const name = UNIT_KIND[kind] || '';
         return href && name ? el('a', Object.assign({ href }, NEW_TAB), name) : name;
     }
+    // A named enemy's gift on its unit's card: a row as 기본 is, 「고유 이름: 효과」, its story behind a
+    // button at the row's end (not a row of its own for what is read only when asked for: the owner).
+    function giftRow(g, note) {
+        const open = ui.giftSeen === g.id;
+        return el('div', { class: 'cw-wing-base' }, el('strong', {}, txt('unitInfo.20')), el('ul', {},
+            el('li', {}, `${g.name}: ${g.text}`, note ? ` ${note}` : null,
+                g.history ? el('button', { type: 'button', class: 'cw-feat-more', 'aria-expanded': String(open), onclick: () => { ui.giftSeen = open ? null : g.id; renderBattle(); } }, txt('wingInfo.15')) : null),
+            open && g.history ? el('li', { class: 'cw-note' }, g.history) : null));
+    }
     function unitInfo(u) {
         const b = ui.s.battle;
         const t = B.terrain(b, u.r, u.c);
@@ -546,27 +555,25 @@
         // The leader's +1 is in u.def (Battle.start): named apart from the base.
         const lead = u.commissar ? 1 : 0;
         const parts = [txt('parts.4', u.def - lead), lead ? `${U.leader} +${lead}` : null, t.fort && ground !== t.def ? `${t.name} ${fortText(b, u.r, u.c)}(${why.join(', ')})` : ground ? `${t.name} ${signed(ground)}` : null].filter(Boolean);
-        // A Red unit ready to strike lists who it can hit and what it would do.
-        // On a phone the strip over the actions already gives the name,
-        // strength, plain numbers and what the unit does now: the card keeps
-        // only what the strip leaves out (marked 'cw-info-dup' there).
-        const more = [parts.length > 1 ? txt('more.5', u.atk, B.defenseOf(b, u), parts.join(', '), u.mv) : txt('more.6', u.atk, B.defenseOf(b, u), u.mv), u.rail ? txt('more.2') : null, u.range > 1 ? (B.fogged(b) ? txt('more.3', u.range) : txt('more.4', u.range)) : null].filter(Boolean);
+        // The card top to bottom (2026-12-05, the owner): the arm, the unit and its leader on one line; its
+        // numbers on the next; then 기본 (what its arm does) and what is the unit's alone (its feat, a
+        // named enemy's 고유), a labelled row each. A phone and a wide screen read the same lines; the
+        // strength bar is the wide screen's (a phone's strip has it).
+        const numbers = txt('unitInfo.2', u.atk, B.defenseOf(b, u), parts.length > 1 ? ` (${parts.join(', ')})` : '', u.mv, u.rail ? txt('unitInfo.3') : '', u.range > 1 ? (B.fogged(b) ? txt('unitInfo.4', u.range) : txt('unitInfo.5', u.range)) : '');
         return el('div', {},
             // The arm's name opens its glossary entry when the scenario has
             // one (ui.kindLinks): nobody reads the rules for what a tank is.
-            el('h3', {}, el('span', { class: 'cw-info-dup' }, u.name), el('small', {}, kindName(u), u.sub ? ` · ${u.sub}` : null)),
+            el('h3', {}, el('small', {}, kindName(u)), ' · ', u.name, u.sub ? el('small', { class: 'cw-wide-only' }, ` · ${u.sub}`) : null,
+                u.person ? el('span', { class: 'cw-info-lead' }, txt('unitInfo.6'), person(u.person)) : null),
             el('p', { class: 'cw-info-hp cw-info-dup' }, el('strong', {}, txt('unitInfo.1', u.hp, u.maxHp)), el('span', { class: 'cw-info-bar is-' + sideOf(b, u), style: `--hp:${(100 * u.hp / u.maxHp).toFixed(0)}%`, 'aria-hidden': 'true' })),
-            el('p', { class: 'cw-info-dup' }, txt('unitInfo.2', u.atk, B.defenseOf(b, u), parts.length > 1 ? ` (${parts.join(', ')})` : '', u.mv, u.rail ? txt('unitInfo.3') : '', u.range > 1 ? (B.fogged(b) ? txt('unitInfo.4', u.range) : txt('unitInfo.5', u.range)) : '')),
-            more.length ? el('p', { class: 'cw-info-more' }, more.join(' · ')) : null,
-            u.person ? el('p', {}, txt('unitInfo.6'), person(u.person)) : null,
-            // What the commander is like (scenario ui.characters), the trait his feat comes from.
-            u.person && (U.characters || {})[u.person[1]] ? el('p', { class: 'cw-note cw-character' }, U.characters[u.person[1]]) : null,
+            el('p', { class: 'cw-info-stats' }, numbers),
             // What its arm does first (기본), then what is this unit's alone: its feat, a named enemy's gift
             // (고유 특성), as a wing's card has its kind and then its ace (2026-12-05, the owner).
             armsNote(u),
+            // What the commander is like (scenario ui.characters), the trait his feat comes from: over the feat.
+            u.person && u.feat && (U.characters || {})[u.person[1]] ? el('p', { class: 'cw-note cw-character' }, U.characters[u.person[1]]) : null,
             featInfo(b, u),
-            // (Whose it is goes unsaid where the card names him as its leader just above.)
-            ...giftsOf(b, u).map(g => (u.person && g.who && g.who[1] === u.person[1] ? Object.assign({}, g, { who: null }) : g)).map(g => giftInfo(g, g.kind === 'snipe' && b.gifts && b.gifts[g.id] ? txt('unitInfo.7') : null, 'fold', txt('unitInfo.20'))),
+            ...giftsOf(b, u).map(g => giftRow(g, g.kind === 'snipe' && b.gifts && b.gifts[g.id] ? txt('unitInfo.7') : null)),
             u.yielded ? el('p', { class: 'cw-note' }, txt('unitInfo.11', josa(U.player, '으로', '로'))) : null,
             B.cutOff(b, u) ? el('p', { class: 'cw-note cw-note-cut' }, txt('unitInfo.12', B.isEnemy(b, u) ? txt('unitInfo.13') : '')) : null,
             B.isPlayer(b, u) ? el('p', { class: 'cw-note cw-info-dup' }, u.acted ? (B.canMove(b, u) ? txt('unitInfo.15') : txt('unitInfo.16')) : u.moved ? txt('unitInfo.17') : txt('unitInfo.18')) : null,

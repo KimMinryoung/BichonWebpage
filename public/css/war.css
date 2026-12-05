@@ -625,7 +625,7 @@ a.cw-person:hover { color: var(--cw-chip-ink, #fff); text-decoration: none; tran
 .cw-sky-foe { cursor: pointer; }
 .cw-sky-foe[aria-pressed="true"] { outline: 3px solid var(--cw-red); outline-offset: 1px; }
 /* A wing's card and a unit's: what its kind does (기본), set apart from what its ace or its feat adds. */
-.cw-wing-base { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 2px 8px; margin: 6px 0; font-size: .86rem; }
+.cw-wing-base { display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: baseline; gap: 2px 8px; margin: 6px 0; font-size: .86rem; }
 .cw-wing-base > strong { font-weight: 800; }
 .cw-wing-foot { align-items: center; }
 .cw-wing-foot > .cw-note { margin: 0; }
@@ -936,7 +936,9 @@ a.cw-person:hover { color: var(--cw-chip-ink, #fff); text-decoration: none; tran
 .cw-unit-info h3 { font-size: 1rem; }
 .cw-unit-info small { color: var(--text-secondary); font-weight: 400; }
 .cw-unit-info p { margin: 4px 0 0; font-size: .88rem; line-height: var(--leading-normal); }
-.cw-unit-info h3 small:not(:first-child)::before { content: ' '; }
+.cw-unit-info h3 small { font-size: .88rem; }
+/* The leader on the card's first line, after the arm and the unit's name. */
+.cw-info-lead { margin-left: 10px; font-size: .88rem; font-weight: 400; white-space: nowrap; }
 .cw-info-more { display: none; }
 .cw-info-hp { display: flex; align-items: center; gap: 8px; }
 .cw-info-bar { flex: 1 1 auto; max-width: 160px; height: 7px; background: linear-gradient(90deg, var(--bar) var(--hp), color-mix(in srgb, var(--text-primary) 15%, transparent) var(--hp)); }
@@ -1182,7 +1184,6 @@ a.cw-person:hover { color: var(--cw-chip-ink, #fff); text-decoration: none; tran
 /* The strip already says it: the card under the board keeps the rest. */
 @media (max-width: 720px) {
     .cw-unit-info .cw-info-dup { display: none; }
-    .cw-unit-info .cw-info-more { display: block; }
     .cw-unit-info h3 small { font-size: .88rem; }
 }
 @media (max-width: 720px) { .cw-tile-info { display: none; } }
@@ -2049,8 +2050,7 @@ a.cw-person:hover { color: var(--cw-chip-ink, #fff); text-decoration: none; tran
     .cw-battle[data-tab="field"] .cw-unit-info { padding: 6px 10px; }
     .cw-battle[data-tab="field"] .cw-unit-info p { margin-top: 2px; font-size: .8rem; line-height: 1.4; }
     .cw-battle[data-tab="field"] .cw-unit-info h3 { display: inline; font-size: .84rem; margin: 0; }
-    .cw-battle[data-tab="field"] .cw-unit-info h3 ~ .cw-info-more { display: inline; margin-left: 2px; }
-    .cw-battle[data-tab="field"] .cw-unit-info h3 ~ .cw-info-more::before { content: '· '; }
+    .cw-battle[data-tab="field"] .cw-unit-info :is(h3, .cw-info-stats) { flex-basis: 100%; }
     .cw-battle[data-tab="field"] .cw-feat { margin-top: 4px; padding-top: 4px; }
     .cw-battle[data-tab="field"] .cw-feat > p { font-size: .78rem; line-height: 1.4; margin: 0 0 2px; }
     .cw-battle[data-tab="field"] .cw-feat-head { gap: 6px; margin-bottom: 2px !important; }
