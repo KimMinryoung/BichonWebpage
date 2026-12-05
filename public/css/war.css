@@ -1674,7 +1674,22 @@
 .cw-foe-fold > summary, .cw-brief-fold > summary, .cw-voice-log > summary, .cw-army details > summary { list-style: none; }
 .cw-battle-brief > summary::before, .cw-rules > summary::before { content: '▶'; color: var(--text-primary); font-size: .75em; margin-right: 8px; }
 .cw-battle-brief[open] > summary::before, .cw-rules[open] > summary::before { content: '▼'; }
-.cw-battle-brief > summary:hover, .cw-rules > summary:hover { text-decoration: underline; text-underline-offset: 3px; }
+/* A fold that matters reads as a button that opens: a bordered row, all of
+   it pressed, tinted under the pointer (no underline), ▶ turning ▼. The
+   battle's three (작전 지시, 하는 법, 지형 범례) and the page's credits. */
+.cw-rules > summary:hover { background: color-mix(in srgb, var(--text-primary) 10%, var(--bg-surface)); margin-inline: calc(-1 * var(--content-inset)); padding-inline: var(--content-inset); }
+.cw-battle :is(.cw-battle-brief, .cw-howto-fold, .cw-terrain-fold) { border: var(--cw-rule-w) solid var(--text-primary); background: var(--bg-surface); }
+.cw-battle :is(.cw-battle-brief, .cw-howto-fold, .cw-terrain-fold) > summary { display: flex; align-items: center; gap: 8px; min-height: 44px; margin: 0; padding: 6px 12px; cursor: pointer; list-style: none; font-size: .92rem; font-weight: 700; line-height: 1.4; color: var(--text-primary); }
+.cw-battle :is(.cw-battle-brief, .cw-howto-fold, .cw-terrain-fold) > summary::-webkit-details-marker { display: none; }
+.cw-battle :is(.cw-battle-brief, .cw-howto-fold, .cw-terrain-fold) > summary::before { content: '▶'; flex: 0 0 auto; margin: 0; font-size: .75em; color: var(--text-primary); }
+.cw-battle :is(.cw-battle-brief, .cw-howto-fold, .cw-terrain-fold)[open] > summary::before { content: '▼'; }
+.cw-battle :is(.cw-battle-brief, .cw-howto-fold, .cw-terrain-fold) > summary:hover { background: color-mix(in srgb, var(--text-primary) 10%, var(--bg-surface)); }
+.cw-battle :is(.cw-battle-brief, .cw-howto-fold, .cw-terrain-fold)[open] > summary { border-bottom: 1px solid var(--border); }
+.cw-battle :is(.cw-battle-brief, .cw-howto-fold, .cw-terrain-fold)[open] { padding-bottom: 10px; }
+.cw-battle :is(.cw-battle-brief, .cw-howto-fold, .cw-terrain-fold) > :not(summary) { margin: 10px 12px 0; }
+.cw-battle .cw-battle-brief > summary > span { flex: 1 1 10rem; min-width: 0; font-weight: 400; }
+/* 하는 법 stands in the unit card's box when no unit is picked: one border, not two. */
+.cw-battle .cw-unit-info:has(> .cw-howto-fold) { border: 0; padding: 0; background: none; }
 /* The season's story folded on a phone (civil-war.js renderBrief). */
 /* The season's story and its voices fold alike, side by side. */
 .cw-brief-fold > summary, .cw-voice-log > summary { cursor: pointer; font-weight: 700; font-size: .9rem; min-height: 30px; display: flex; align-items: center; }
