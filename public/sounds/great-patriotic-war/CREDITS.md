@@ -30,7 +30,10 @@
 | `feat.sortie-v1.mp3` | [OLD ARMY RADIO STATIC.WAV](https://freesound.org/people/metrostock99/sounds/203255/) | metrostock99 | CC0 |
 | `feat.ride-v1.mp3` | [Charge in G.wav](https://freesound.org/people/GeraRamirez/sounds/539587/) | GeraRamirez | CC0 |
 | `aim-v1.mp3` | [22 Bolt.wav](https://freesound.org/people/Danwardvs/sounds/204204/) | Danwardvs | CC0 |
-| `feat.charge-v1.mp3`, `feat.trail-v1.mp3`, `feat.parley-v1.mp3`, `feat.direct-v1.mp3` | 합성(`scripts/content/gpw-sounds/synth_feat.py`, 2026-12-04) | — | — |
+| `feat.trail-v1.mp3` | 합성(`scripts/content/gpw-sounds/synth_feat.py`, 2026-12-04) | — | — |
+| `feat.charge-v1.mp3` (2026-12-05 소유자 선택) | [tank_engine.wav](https://freesound.org/people/monosfera/sounds/572294/) 위에 [S24-15 Hand Cranked siren.wav](https://freesound.org/people/craigsmith/sounds/675690/)를 겹침 | monosfera, craigsmith | CC0 |
+| `feat.direct-v1.mp3` (2026-12-05 소유자 선택) | [Explosion and Rubble/Debris](https://freesound.org/people/deleted_user_1887925/sounds/132929/) | deleted_user_1887925 | CC0 |
+| `feat.parley-v1.mp3` (2026-12-05 소유자 선택) | [Russian ham or pirate out of tune  with music with others talking 7050.0kHz LSB.wav](https://freesound.org/people/kb7clx/sounds/243535/) | kb7clx | CC0 |
 
 ## 전략 화면 (2026-12-05)
 
@@ -47,7 +50,7 @@
 | `fronts-v1.mp3` (시기를 보낸 뒤 전선이 움직임) | [Explosion Distant ](https://freesound.org/people/Johnnyfarmer/sounds/209769/) | Johnnyfarmer | CC0 |
 | `medal-v1.mp3` (시기의 훈장·축포) | 합성(`synth_strategy.py`): 짧은 금관 | — | 저작권 없음 |
 | `next-v1.mp3` (다음 시기로) | [Page Turn](https://freesound.org/people/qubodup/sounds/442857/) | qubodup | CC0 |
-| `battle-v1.mp3` (전투가 열림) | [drum roll](https://freesound.org/people/owowowwo/sounds/197763/) | owowowwo | CC0 |
+| `battle-v1.mp3` (전투가 열림, 소유자 선택) | [Military Snaredrum](https://freesound.org/people/aUREa/sounds/475246/) | aUREa | CC0 |
 | `end.won-v1.mp3` (전쟁 승리) | 합성(`synth_strategy.py`): 팡파르와 먼 예포 | — | 저작권 없음 |
 | `end.lost-v1.mp3` (전투 없이 전쟁이 끝남) | [funeral bell-cloche funèbre.wav](https://freesound.org/people/aoristos/sounds/329324/) | aoristos | CC0 |
 

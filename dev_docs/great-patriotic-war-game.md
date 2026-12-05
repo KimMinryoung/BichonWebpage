@@ -308,7 +308,7 @@
 - **총공세의 레닌그라드 방면 적의 힘 2 → 4**(옛 특성이 역사의 길에서 켜져 있던 만큼). 역사의 길 역사 대비 0 그대로.
 - **베를린의 카투코프:** 「돌격조와 함께」 `strike` +1. +2면 보통 봇(카드 있음) 65 → 76%, +1이면 72%·카드 없이 34 → 35%.
 - **대사:** 실명 지휘관의 한 수 가운데 대사가 없던 아홉(로딤체프·바토프·리발코 둘·예프레모프·벨로프·로트미스트로프·코네프·카투코프). 모두 각색.
-- **효과음:** 빌려 쓰던 소리가 어긋나던 넷을 합성(`scripts/content/gpw-sounds/synth_feat.py`): `feat.charge`(전차 엔진과 사이렌), `feat.trail`(도끼질과 통나무), `feat.parley`(확성기), `feat.direct`(포 한 발과 무너지는 벽). 소유자가 들어 본 적 없음. 포병의 `prep`·`creep`·`spoil`은 `feat.barrage` 그대로.
+- **효과음:** 빌려 쓰던 소리가 어긋나던 넷을 합성(`scripts/content/gpw-sounds/synth_feat.py`): `feat.charge`(전차 엔진과 사이렌), `feat.trail`(도끼질과 통나무), `feat.parley`(확성기), `feat.direct`(포 한 발과 무너지는 벽). 소유자가 들어 본 적 없음. 포병의 `prep`·`creep`·`spoil`은 `feat.barrage` 그대로. 2026-12-05 소유자가 듣고 `feat.charge`·`feat.direct`·`feat.parley`를 녹음으로 바꿨다(출처는 CREDITS.md), `feat.trail`만 합성 그대로.
 
 ## 6. 적의 힘 맞추기
 
