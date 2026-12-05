@@ -369,12 +369,13 @@
     // The head of a wing's card, the player's or the enemy's: its name, its kind (an attack
     // wing or a fighter) and type, its planes, and its ace. What follows is the side's own:
     // the player's wing has its order (wingInfo), the enemy's what it does (foeWingInfo).
+    const wingLines = (label, lines) => el('div', { class: 'cw-wing-base' }, el('strong', {}, label), el('ul', {}, ...lines.filter(Boolean).map(t => el('li', {}, t))));
     const wingHead = (w, base, ace, aceNote) => [
         el('h3', {}, w.name || txt('skyBar.14', foeName()), ' ', el('small', {}, [w.kind === 'strike' ? txt('wingInfo.1') : txt('wingInfo.2'), w.sub].filter(Boolean).join(' · '))),
         el('p', { class: 'cw-info-hp' }, el('strong', {}, txt('wingInfo.3', Math.max(0, w.hp), w.maxHp)), el('span', { class: 'cw-info-bar is-red', style: `--hp:${(100 * Math.max(0, w.hp) / w.maxHp).toFixed(0)}%`, 'aria-hidden': 'true' })),
         // What its kind does, with or without an ace (기본), then what the ace adds (스킬): the
         // two were told apart nowhere (the owner, 2026-12-05).
-        el('div', { class: 'cw-wing-base' }, el('strong', {}, txt('wingInfo.20')), el('ul', {}, ...base.filter(Boolean).map(t => el('li', {}, t)))),
+        wingLines(txt('wingInfo.20'), base),
         ace ? giftInfo(ace, aceNote, true, txt('wingInfo.21')) : null,
     ];
     // An enemy wing's card, under the sky where it was pressed like the player's own
@@ -388,16 +389,15 @@
         const run = turns.length > 2 && turns.every((t, i) => !i || t === turns[i - 1] + 1) ? `${turns[0]}–${turns[turns.length - 1]}` : turns.join('·');
         // The card reads as the player's wing's does (wingInfo: name, planes, the ace, a line
         // each for what it does), without an order (the owner, 2026-12-05).
+        // What it does (기본), its ace, and apart from both what the player's fighters do
+        // about it (막는 법): told in one list, the fighters read as the enemy's own (the owner).
         const lines = raid ? [
             txt('foeWingInfo.2', run),
             txt('foeWingInfo.3', raid.units.map(id => B.byId(b, id)).filter(Boolean).map(u => B.tagOf(u)).join(' · ')),
             txt('foeWingInfo.5', B.raidDmg(b, raid)),
-            fighters ? txt('foeWingInfo.7') : null,
-        ] : [
-            txt('foeWingInfo.9', b.def.sky),
-            fighters ? txt('foeWingInfo.10') : null,
-        ];
-        return el('div', { class: 'cw-wing-info cw-foe-wing-info' }, ...wingHead(w, lines, raid && raid.ace, null));
+        ] : [txt('foeWingInfo.9', b.def.sky)];
+        return el('div', { class: 'cw-wing-info cw-foe-wing-info' }, ...wingHead(w, lines, raid && raid.ace, null),
+            fighters ? wingLines(txt('wingInfo.22'), [raid ? txt('foeWingInfo.7') : txt('foeWingInfo.10')]) : null);
     }
     // The picked wing's card: what it is, what flying costs, and its order.
     function wingInfo(b, w) {
