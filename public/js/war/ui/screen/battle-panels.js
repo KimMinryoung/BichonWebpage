@@ -574,11 +574,13 @@
     function armsNote(u) {
         // The arms it meets unequally share a line: a tank's three would crowd a phone's card.
         const vs = Object.entries(u.vs || {}).filter(([, n]) => n).map(([k, n]) => txt('parts.5', UNIT_KIND[k] || k, signed(n)));
-        const lines = vs.length ? [vs.join(' · ')] : [];
+        // (Two arms the screen names alike, the two games' horse, are said once.)
+        const lines = vs.length ? [[...new Set(vs)].join(' · ')] : [];
         if (u.breaks) lines.push(txt('armsNote.1'));
         if (u.counter === false) lines.push(txt('armsNote.3'));
         if (u.wears) lines.push(txt('armsNote.4'));
-        if (u.skirmish) lines.push(txt('unitInfo.8', U.skirmish || txt('unitInfo.9')));
+        // Its arm's own way (a dragoon) needs no name before it; a unit's own has one.
+        if (u.skirmish) lines.push(B.kindOf(ui.s.battle.def, u.kind).skirmish ? txt('armsNote.5') : txt('unitInfo.8', U.skirmish || txt('unitInfo.9')));
         if (u.flank) lines.push(txt('unitInfo.10', u.flank));
         return lines.length ? wingLines(txt('wingInfo.20'), lines) : null;
     }

@@ -654,6 +654,7 @@
  "armsNote.2": "병종: {0:join}.",
  "armsNote.3": "근접 공격을 받을 때 반격 불가",
  "armsNote.4": "진지 위의 적을 칠 때마다 진지 방어 −1",
+ "armsNote.5": "움직이기 전에 치면, 친 뒤에도 움직일 수 있다.",
  "weatherText.1": "평소",
  "weatherText.2": "{0:next}턴부터 {1:if}",
  "weatherText.3": "평소",

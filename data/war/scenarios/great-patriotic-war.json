@@ -2303,6 +2303,7 @@
  "ui.coach.stats": "위의 세 막대가 나라의 형편입니다. 인력은 전선에 설 사람, 생산은 공장이 대는 무기와 포탄, 지휘 체계는 최고사령부와 장군들 사이의 믿음입니다.",
  "ui.kinds.tank": "전차",
  "ui.kinds.at": "대전차포",
+ "ui.kinds.dragoon": "기병",
  "ui.skirmish": "기병(말로 달려가 내려서 싸운다)",
  "ui.characters.zhukov": "밀어붙이는 사람. 막힌 자리를 손실을 치르고라도 한 번 더 친다.",
  "ui.characters.chuikov": "시가전의 사령관. 적에게 바짝 붙어 싸운다.",

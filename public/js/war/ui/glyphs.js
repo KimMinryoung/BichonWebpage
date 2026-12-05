@@ -211,7 +211,7 @@
             const horse = svg('g', { transform: `translate(${x + 10} ${y + .8}) scale(.6)` });
             horse.append(svg('path', { d: `M1 7${HORSE}`, class: 'cw-pic-fill' }));
             g.append(horse);
-        } else if (u.kind === 'cav') {
+        } else if (u.kind === 'cav' || u.kind === 'dragoon') {
             add(`M${x + 2} ${y + 8}${HORSE}`, 'cw-pic-fill');
             // The rider: body, sabre, head and headgear.
             add(`M${x + 10} ${y + 5.4}v-3M${x + 11.4} ${y + 3.6}l6 -2.6`, 'cw-pic-line');
