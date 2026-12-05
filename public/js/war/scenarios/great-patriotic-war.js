@@ -2385,8 +2385,9 @@
                 [tx('kuban.mission.result.0.0'), tx('kuban.mission.result.0.1')],
             ],
             board: [
-                [tx('kuban.mission.board.0.0'), tx('kuban.mission.board.0.1')],
+                [tx('kuban.mission.board.0.0'), [tx('kuban.mission.board.0.1.0'), tx('kuban.mission.board.0.1.1')]],
                 [tx('kuban.mission.board.1.0'), tx('kuban.mission.board.1.1')],
+                [tx('kuban.mission.board.2.0'), tx('kuban.mission.board.2.1')],
             ],
         },
         history: tx('kuban.history'),
