@@ -3772,7 +3772,7 @@
         for (const id of Object.keys(def.lines)) {
             const [r, c] = flankSpot(b, id);
             board.append(svg('text', { x: c * CELL + 4, y: r * CELL + CELL - 6, class: `cw-place is-flank${b.turned[id] ? ' is-turned' : ''}` },
-                b.turned[id] ? `${def.lines[id].name} 우회 · 방어 +${fortOf(def, id)}→+1` : `여기 서면 ${def.lines[id].name} 방어 +${fortOf(def, id)}→+1`));
+                b.turned[id] ? `${def.lines[id].name} 우회 성공 · 방어 +${fortOf(def, id)}→+1` : `여기 서면 ${def.lines[id].name} 방어 +${fortOf(def, id)}→+1`));
         }
         // A feat armed that strikes no target shows what it would do before
         // the second press: where its march would reach, where its new unit
@@ -4115,7 +4115,7 @@
             def.weather ? row('날씨', weatherText(b)) : null,
             (b.fog || []).length && b.turn <= Math.max(...b.fog) ? row('안개', B.fogged(b) ? `포 사거리 1 · ${Math.max(...b.fog)}턴까지` : `${b.fog.filter(t => t > b.turn).join('·')}턴에 다시 낀다`) : null,
             def.windTurns ? row('여울', B.fordOpen(b) ? `${def.ford} 열림 · ${def.windTurns - b.turn + 1}턴 남음` : `${def.ford} 물에 잠김`) : null,
-            ...Object.values(def.lines).map((l, i) => row('우회', b.turned[Object.keys(def.lines)[i]] ? `${l.name} 우회함 · 방어 +${fortOf(def, Object.keys(def.lines)[i])}→+1 · 수비대 물러남` : `${l.name} 뒤 점선 칸에 한 부대만 서면 방어 +${fortOf(def, Object.keys(def.lines)[i])}→+1 · 끝까지`)),
+            ...Object.values(def.lines).map((l, i) => row('우회', b.turned[Object.keys(def.lines)[i]] ? `${l.name} 우회 성공 · 방어 +${fortOf(def, Object.keys(def.lines)[i])}→+1 · 수비대 물러남` : `${l.name} 뒤 점선 칸에 한 부대만 서면 방어 +${fortOf(def, Object.keys(def.lines)[i])}→+1 · 끝까지`)),
             !Object.keys(def.sectors).length ? null : row('예비대', b.reserve ? `${foeName()} 예비대가 ${def.sectors[b.reserve].name} 쪽에 묶임` : `${foeName()} 예비대는 아직 그대로`),
         ].filter(Boolean);
         // How to play a turn, in the order it is done.
