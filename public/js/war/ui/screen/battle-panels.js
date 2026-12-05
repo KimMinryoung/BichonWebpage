@@ -316,15 +316,9 @@
         if (!wings.length && !raids.length) return null;
         const press = w => {
             ui.selected = null; ui.inspected = null; ui.endArmed = false; ui.foeWingSeen = null;
-            // A fighter goes up at one press; one with an ace opens its card
-            // (what the ace does, before it is spent) and goes up only by the
-            // card's red button: pressed again, the sky button shuts the card
-            // (2026-12-03, the owner: the same button twice was not seen).
-            if (w.kind === 'fighter' && !B.wingBlock(b, w) && !w.ace) {
-                ui.wingArmed = null;
-                if (act('b:cover', w.id)) ui.afterBattleAct(txt('press.1', w.name));
-                return;
-            }
+            // Every wing opens its card, and a fighter goes up by the card's red button, with
+            // an ace or without (the owner, 2026-12-05: one kind, one way; the ace is only what
+            // the card adds). Pressed again, the sky button shuts the card.
             ui.wingArmed = ui.wingArmed === w.id ? null : w.id;
             renderBattle();
             // The card's order takes the keyboard's Enter.
@@ -340,7 +334,7 @@
             el('strong', { class: 'cw-sky-label' }, txt('skyBar.2')),
             ...wings.map(w => el('button', {
                 type: 'button', class: 'cw-sky-wing' + (B.wingBlock(b, w) ? ' is-done' : w.ace ? ' is-ace' : '') + (w.flown ? ' is-up' : '') + (B.wingBlock(b, w) === 'grounded' ? ' is-fogged' : ''), 'data-key': `wing-${w.id}`, 'aria-pressed': String(w.id === ui.wingArmed),
-                'aria-label': txt('skyBar.3', w.name, w.ace ? `, ${w.ace.who[0]}: ${w.ace.text}` : '', w.hp, w.maxHp, wingState(b, w), w.ace && w.kind === 'fighter' && !B.wingBlock(b, w) ? txt('skyBar.4') : ''), onclick: () => press(w),
+                'aria-label': txt('skyBar.3', w.name, w.ace ? `, ${w.ace.who[0]}: ${w.ace.text}` : '', w.hp, w.maxHp, wingState(b, w), w.kind === 'fighter' && !B.wingBlock(b, w) ? txt('skyBar.4') : ''), onclick: () => press(w),
             }, el('span', { 'aria-hidden': 'true' }, '✈'), w.ace ? [w.tag || (w.kind === 'fighter' ? txt('skyBar.5') : txt('skyBar.6')), el('span', { class: 'cw-sky-ace' }, ` ◆${w.ace.who[0].split(' ').pop()}`)] : w.tag,
             el('span', { class: 'cw-sky-pips', 'aria-hidden': 'true' }, ...Array.from({ length: w.maxHp }, (_, i) => el('i', { class: i < w.hp ? 'is-on' : null }))),
             el('b', { class: 'cw-sky-n', 'aria-hidden': 'true' }, (w.ace ? '◆' : '') + w.hp),
@@ -372,6 +366,14 @@
                     raid ? el('span', { class: 'cw-sky-raids' }, ...B.raidTurns(raid).map(t => el('i', { class: t < b.turn ? 'is-past' : t === b.turn ? (b.cover ? 'is-off' : 'is-now') : null }, t === b.turn ? (b.cover ? txt('skyBar.18', t) : txt('skyBar.19', t)) : txt('skyBar.20', t)))) : null);
                 })) : null);
     }
+    // The head of a wing's card, the player's or the enemy's: its name, its kind (an attack
+    // wing or a fighter) and type, its planes, and its ace. What follows is the side's own:
+    // the player's wing has its order (wingInfo), the enemy's what it does (foeWingInfo).
+    const wingHead = (w, ace, aceNote) => [
+        el('h3', {}, w.name || txt('skyBar.14', foeName()), ' ', el('small', {}, [w.kind === 'strike' ? txt('wingInfo.1') : txt('wingInfo.2'), w.sub].filter(Boolean).join(' · '))),
+        el('p', { class: 'cw-info-hp' }, el('strong', {}, txt('wingInfo.3', Math.max(0, w.hp), w.maxHp)), el('span', { class: 'cw-info-bar is-red', style: `--hp:${(100 * Math.max(0, w.hp) / w.maxHp).toFixed(0)}%`, 'aria-hidden': 'true' })),
+        ace ? giftInfo(ace, aceNote, true) : null,
+    ];
     // An enemy wing's card, under the sky where it was pressed like the player's own
     // (the owner, 2026-12-05): a raid's turns, whom it falls on and how hard, from the
     // board's data as this battle has it, and what the player's fighters do about it;
@@ -384,18 +386,16 @@
         // The card reads as the player's wing's does (wingInfo: name, planes, the ace, a line
         // each for what it does), without an order (the owner, 2026-12-05).
         const lines = raid ? [
-            txt('foeWingNote.2', run),
-            txt('foeWingNote.3', raid.units.map(id => B.byId(b, id)).filter(Boolean).map(u => B.tagOf(u)).join(' · ')),
-            txt('foeWingNote.5', B.raidDmg(b, raid)),
-            fighters ? txt('foeWingNote.7') : null,
+            txt('foeWingInfo.2', run),
+            txt('foeWingInfo.3', raid.units.map(id => B.byId(b, id)).filter(Boolean).map(u => B.tagOf(u)).join(' · ')),
+            txt('foeWingInfo.5', B.raidDmg(b, raid)),
+            fighters ? txt('foeWingInfo.7') : null,
         ] : [
-            txt('foeWingNote.9', b.def.sky),
-            fighters ? txt('foeWingNote.10') : null,
+            txt('foeWingInfo.9', b.def.sky),
+            fighters ? txt('foeWingInfo.10') : null,
         ];
         return el('div', { class: 'cw-wing-info cw-foe-wing-info' },
-            el('h3', {}, w.name || txt('skyBar.14', foeName()), ' ', el('small', {}, [raid ? txt('foeWingNote.11') : txt('skyBar.5'), w.sub].filter(Boolean).join(' · '))),
-            el('p', { class: 'cw-info-hp' }, el('strong', {}, txt('wingInfo.3', Math.max(0, w.hp), w.maxHp)), el('span', { class: 'cw-info-bar is-red', style: `--hp:${(100 * Math.max(0, w.hp) / w.maxHp).toFixed(0)}%`, 'aria-hidden': 'true' })),
-            raid && raid.ace ? giftInfo(raid.ace, null, true) : null,
+            ...wingHead(w, raid && raid.ace, null),
             ...lines.filter(Boolean).map(t => el('p', { class: 'cw-note' }, t)));
     }
     // The picked wing's card: what it is, what flying costs, and its order.
@@ -404,15 +404,13 @@
         const strike = w.kind === 'strike';
         const escort = (b.wings || []).find(x => x.kind === 'fighter' && !B.wingBlock(b, x));
         return el('div', { class: 'cw-wing-info' },
-            el('h3', {}, w.name, ' ', el('small', {}, [strike ? txt('wingInfo.1') : txt('wingInfo.2'), w.sub].filter(Boolean).join(' · '))),
-            el('p', { class: 'cw-info-hp' }, el('strong', {}, txt('wingInfo.3', w.hp, w.maxHp)), el('span', { class: 'cw-info-bar is-red', style: `--hp:${(100 * w.hp / w.maxHp).toFixed(0)}%`, 'aria-hidden': 'true' })),
-            w.ace ? giftInfo(w.ace, b.gifts && b.gifts[w.ace.id] && w.ace.kind !== 'escort' ? txt('wingInfo.4') : null, true) : null,
+            ...wingHead(w, w.ace, b.gifts && w.ace && b.gifts[w.ace.id] && w.ace.kind !== 'escort' ? txt('wingInfo.4') : null),
             // (A phone's card says each in a few words, so it takes two or three short rows: war.css.)
             wingBare(b, w) ? el('p', { class: 'cw-note cw-note-cut' }, el('span', { class: 'cw-wide-only' }, txt('wingInfo.5', foeName(), b.def.sky, b.def.sky)), el('span', { class: 'cw-narrow-only' }, txt('wingInfo.6', b.def.sky, b.def.sky))) : null,
-            wingBare(b, w) && escort ? el('div', { class: 'cw-coach-actions' }, el('button', { type: 'button', class: 'cw-primary', 'data-key': 'escort', onclick: () => { if (act('b:cover', escort.id)) ui.afterBattleAct(txt('onclick.13', escort.name)); } }, el('span', { class: 'cw-wide-only' }, txt('wingInfo.7')), el('span', { class: 'cw-narrow-only' }, txt('wingInfo.8')))) : null,
+            wingBare(b, w) && escort ? el('div', { class: 'cw-coach-actions' }, el('button', { type: 'button', class: 'cw-primary', 'data-key': 'escort', onclick: () => { if (act('b:cover', escort.id)) ui.afterBattleAct(txt('onclick.14', escort.name)); } }, txt('wingInfo.14'))) : null,
             why ? el('p', { class: 'cw-note' }, josa(wingState(b, w), '', '') + '.') : strike ? el('p', { class: 'cw-note' }, el('span', { class: 'cw-wide-only' }, txt('wingInfo.9')), el('span', { class: 'cw-narrow-only' }, txt('wingInfo.10'))) : null,
             !strike && !why && b.cover ? el('p', { class: 'cw-note cw-note-cut' }, el('span', { class: 'cw-wide-only' }, txt('wingInfo.11')), el('span', { class: 'cw-narrow-only' }, txt('wingInfo.12'))) : null,
-            !strike && !why ? el('div', { class: 'cw-coach-actions' }, el('button', { type: 'button', class: 'cw-primary', 'data-key': 'cover', onclick: () => { const id = w.id; ui.wingArmed = null; if (act('b:cover', id)) ui.afterBattleAct(txt('onclick.14', w.name)); } }, el('span', { class: 'cw-wide-only' }, txt('wingInfo.13')), el('span', { class: 'cw-narrow-only' }, txt('wingInfo.14')))) : null,
+            !strike && !why ? el('div', { class: 'cw-coach-actions' }, el('button', { type: 'button', class: 'cw-primary', 'data-key': 'cover', onclick: () => { const id = w.id; ui.wingArmed = null; if (act('b:cover', id)) ui.afterBattleAct(txt('onclick.14', w.name)); } }, txt('wingInfo.14'))) : null,
             // What the wing does and the ace's story, folded: the card keeps its numbers and its buttons.
             el('details', { class: 'cw-info-fold' }, el('summary', {}, txt('wingInfo.15')),
                 el('p', {}, strike

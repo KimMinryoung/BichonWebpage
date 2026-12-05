@@ -1,5 +1,16 @@
 {
  "civil-war": [],
  "great-patriotic-war": [],
- "pages": []
+ "pages": [],
+ "screen": [
+  "foeWingNote.1",
+  "foeWingNote.2",
+  "foeWingNote.3",
+  "foeWingNote.4",
+  "press.1",
+  "onclick.13",
+  "wingInfo.7",
+  "wingInfo.8",
+  "wingInfo.13"
+ ]
 }

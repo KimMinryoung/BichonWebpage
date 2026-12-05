@@ -46,7 +46,11 @@ const korean = [];
     }
 })(acorn.parse(src, { ecmaVersion: 'latest', sourceType: 'script', locations: true }), null, null);
 assert.deepEqual(korean, [], 'the screen\'s words are in data/war/text.json, not in its scripts');
-assert.deepEqual(Object.keys(text).filter(k => !used.has(k)), [], 'no text the screen does not ask for');
+// Names the deployed screen still asks for stay in the file until the deploy, as the scenarios' do below
+// (tests/fixtures/war-text-retiring.json, `screen`).
+const leaving = new Set(require('../fixtures/war-text-retiring.json').screen || []);
+assert.deepEqual(Object.keys(text).filter(k => !used.has(k) && !leaving.has(k)), [], 'no text the screen does not ask for');
+assert.deepEqual([...leaving].filter(k => used.has(k) || !Object.hasOwn(text, k)), [], 'a retiring name is one the screen no longer asks for, still in the file');
 
 // Two texts are cut by another's words: they hold what is cut.
 assert.ok(text['g.1'].includes(text['foeMarker.anchor']), 'g.1 holds foeMarker.anchor (the enemy marker\'s label is written in before it)');
