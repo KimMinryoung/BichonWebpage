@@ -92,14 +92,17 @@
     let briefOpen = { b: null, open: false };
     function battleBrief(b) {
         if (briefOpen.b !== b) briefOpen = { b, open: PHONE.matches };
-        // What this board alone asks, a labelled line each (def.orders: [label, text or steps]);
-        // the rules every board shares are the help popup's. The story was the scene's: a
-        // battle without a scene tells it here. A board with no orders keeps its paragraphs.
+        // What this board alone asks, by subject (def.mission: what winning and losing bring, who
+        // arrives, the board's own rules, a way to fight it), a labelled line each ([label, text or
+        // steps]); the rules every board shares are the help popup's. The story was the scene's: a
+        // battle without a scene tells it here. A board with no mission keeps its paragraphs.
         const def = b.def;
-        const body = !def.orders ? def.brief.map(p => el('p', {}, p)) : [
+        const line = ([label, text]) => el('div', { class: label ? null : 'is-bare' }, label ? el('dt', {}, label) : null,
+            el('dd', {}, Array.isArray(text) ? el('ol', {}, ...text.map(step => el('li', {}, step))) : text));
+        const heads = { result: txt('battleBrief.1'), arrive: txt('battleBrief.2'), board: txt('battleBrief.3'), plan: txt('battleBrief.4') };
+        const body = !def.mission ? def.brief.map(p => el('p', {}, p)) : [
             def.scene ? null : el('p', {}, def.brief[0]),
-            el('dl', { class: 'cw-orders' }, ...def.orders.map(([label, text]) => el('div', {}, el('dt', {}, label),
-                el('dd', {}, Array.isArray(text) ? el('ol', {}, ...text.map(step => el('li', {}, step))) : text)))),
+            ...Object.keys(heads).filter(g => def.mission[g]).map(g => el('section', { class: 'cw-mission' }, el('h4', {}, heads[g]), el('dl', { class: 'cw-orders' }, ...def.mission[g].map(line)))),
         ];
         const fold = el('details', { class: 'cw-battle-brief', 'data-pane': 'guide', open: briefOpen.open }, el('summary', {}, txt('fold.5'), el('span', {}, ` · ${def.summary}`)), ...body);
         fold.addEventListener('toggle', () => { briefOpen.open = fold.open; });
@@ -358,7 +361,8 @@
                     const held = w.kind === 'fighter' && b.cover && w.hp >= 0;
                     return el('span', {
                         class: 'cw-sky-foe' + (w.hp <= 0 ? ' is-done' : '') + (held ? ' is-held' : ''), title: [w.name, w.sub, raid && raid.ace ? `${raid.ace.who[0]}: ${raid.ace.text}` : null].filter(Boolean).join(' · '),
-                        onclick: raid && raid.ace ? () => notice(`◆ ${raid.ace.name} (${raid.ace.who[0]}): ${raid.ace.text}`) : null,
+                        role: 'button', tabindex: '0', onclick: () => notice(foeWingNote(b, w, raid)),
+                        onkeydown: e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); notice(foeWingNote(b, w, raid)); } },
                         'aria-label': txt('skyBar.15', w.name, w.hp, w.maxHp) + (raid ? txt('skyBar.16', B.raidTurns(raid).join('·')) : ''),
                     }, el('span', { 'aria-hidden': 'true' }, '✈'), w.tag,
                     el('span', { class: 'cw-sky-pips', 'aria-hidden': 'true' }, ...Array.from({ length: w.maxHp }, (_, i) => el('i', { class: i < w.hp ? 'is-on' : null }))),
@@ -366,6 +370,17 @@
                     held ? el('small', {}, txt('skyBar.17')) : null,
                     raid ? el('span', { class: 'cw-sky-raids' }, ...B.raidTurns(raid).map(t => el('i', { class: t < b.turn ? 'is-past' : t === b.turn ? (b.cover ? 'is-off' : 'is-now') : null }, t === b.turn ? (b.cover ? txt('skyBar.18', t) : txt('skyBar.19', t)) : txt('skyBar.20', t)))) : null);
                 })) : null);
+    }
+    // What the enemy's planes do, said when they are pressed: a raid's turns, whom it
+    // falls on and how hard (from the board's data, as this battle has it), and what
+    // the player's fighters do about it; the fighters' toll on an attack wing.
+    function foeWingNote(b, w, raid) {
+        const fighters = (b.wings || []).some(x => x.kind === 'fighter');
+        if (!raid) return txt('foeWingNote.1', w.name || txt('skyBar.5'), b.def.sky) + (fighters ? txt('foeWingNote.2') : '');
+        const turns = B.raidTurns(raid);
+        const marks = raid.units.map(id => B.byId(b, id)).filter(Boolean).map(u => B.tagOf(u));
+        return txt('foeWingNote.3', w.name || txt('skyBar.14', foeName()), turns.length > 2 && turns.every((t, i) => !i || t === turns[i - 1] + 1) ? `${turns[0]}–${turns[turns.length - 1]}` : turns.join('·'), marks.join('·'), B.raidDmg(b, raid))
+            + (fighters ? txt('foeWingNote.4') : '') + (raid.ace ? ` ◆ ${raid.ace.name} (${raid.ace.who[0]}): ${raid.ace.text}` : '');
     }
     // The picked wing's card: what it is, what flying costs, and its order.
     function wingInfo(b, w) {

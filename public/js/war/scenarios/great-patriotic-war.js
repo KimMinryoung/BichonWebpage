@@ -911,12 +911,19 @@
             tx('yelnya.brief.0'),
             tx('yelnya.brief.1'),
         ],
-        orders: [
-            [tx('yelnya.orders.0.0'), tx('yelnya.orders.0.1')],
-            [tx('yelnya.orders.1.0'), [tx('yelnya.orders.1.1.0'), tx('yelnya.orders.1.1.1'), tx('yelnya.orders.1.1.2'), tx('yelnya.orders.1.1.3')]],
-            [tx('yelnya.orders.2.0'), tx('yelnya.orders.2.1')],
-            [tx('yelnya.orders.3.0'), tx('yelnya.orders.3.1')],
-        ],
+        mission: {
+            result: [
+                [tx('yelnya.mission.result.0.0'), tx('yelnya.mission.result.0.1')],
+                [tx('yelnya.mission.result.1.0'), tx('yelnya.mission.result.1.1')],
+            ],
+            board: [
+                [tx('yelnya.mission.board.0.0'), tx('yelnya.mission.board.0.1')],
+                [tx('yelnya.mission.board.1.0'), tx('yelnya.mission.board.1.1')],
+            ],
+            plan: [
+                ['', [tx('yelnya.mission.plan.0.1.0'), tx('yelnya.mission.plan.0.1.1'), tx('yelnya.mission.plan.0.1.2'), tx('yelnya.mission.plan.0.1.3')]],
+            ],
+        },
         history: tx('yelnya.history'),
     };
 
@@ -1011,13 +1018,22 @@
             tx('moscowBattle.brief.0'),
             tx('moscowBattle.brief.1'),
         ],
-        orders: [
-            [tx('moscowBattle.orders.0.0'), tx('moscowBattle.orders.0.1')],
-            [tx('moscowBattle.orders.1.0'), tx('moscowBattle.orders.1.1')],
-            [tx('moscowBattle.orders.2.0'), tx('moscowBattle.orders.2.1')],
-            [tx('moscowBattle.orders.3.0'), tx('moscowBattle.orders.3.1')],
-            [tx('moscowBattle.orders.4.0'), tx('moscowBattle.orders.4.1')],
-        ],
+        mission: {
+            result: [
+                [tx('moscowBattle.mission.result.0.0'), tx('moscowBattle.mission.result.0.1')],
+                [tx('moscowBattle.mission.result.1.0'), tx('moscowBattle.mission.result.1.1')],
+            ],
+            arrive: [
+                [tx('moscowBattle.mission.arrive.0.0'), tx('moscowBattle.mission.arrive.0.1')],
+                [tx('moscowBattle.mission.arrive.1.0'), tx('moscowBattle.mission.arrive.1.1')],
+            ],
+            board: [
+                [tx('moscowBattle.mission.board.0.0'), tx('moscowBattle.mission.board.0.1')],
+                [tx('moscowBattle.mission.board.1.0'), tx('moscowBattle.mission.board.1.1')],
+                [tx('moscowBattle.mission.board.2.0'), tx('moscowBattle.mission.board.2.1')],
+                [tx('moscowBattle.mission.board.3.0'), tx('moscowBattle.mission.board.3.1')],
+            ],
+        },
         history: tx('moscowBattle.history'),
     };
 
@@ -1115,13 +1131,20 @@
             tx('stalingradBattle.brief.0'),
             tx('stalingradBattle.brief.1'),
         ],
-        orders: [
-            [tx('stalingradBattle.orders.0.0'), tx('stalingradBattle.orders.0.1')],
-            [tx('stalingradBattle.orders.1.0'), tx('stalingradBattle.orders.1.1')],
-            [tx('stalingradBattle.orders.2.0'), tx('stalingradBattle.orders.2.1')],
-            [tx('stalingradBattle.orders.3.0'), tx('stalingradBattle.orders.3.1')],
-            [tx('stalingradBattle.orders.4.0'), tx('stalingradBattle.orders.4.1')],
-        ],
+        mission: {
+            result: [
+                [tx('stalingradBattle.mission.result.0.0'), tx('stalingradBattle.mission.result.0.1')],
+            ],
+            arrive: [
+                [tx('stalingradBattle.mission.arrive.0.0'), tx('stalingradBattle.mission.arrive.0.1')],
+                [tx('stalingradBattle.mission.arrive.1.0'), tx('stalingradBattle.mission.arrive.1.1')],
+            ],
+            board: [
+                [tx('stalingradBattle.mission.board.0.0'), tx('stalingradBattle.mission.board.0.1')],
+                [tx('stalingradBattle.mission.board.1.0'), tx('stalingradBattle.mission.board.1.1')],
+                [tx('stalingradBattle.mission.board.2.0'), tx('stalingradBattle.mission.board.2.1')],
+            ],
+        },
         history: tx('stalingradBattle.history'),
         wings: [
             { id: 'w8f', tag: tx('stalingradBattle.wings.w8f.tag'), name: tx('stalingradBattle.wings.w8f.name'), sub: tx('stalingradBattle.wings.w8f.sub'), kind: 'fighter', hp: 1, ace: { id: 'litvyak', name: tx('stalingradBattle.wings.w8f.ace.name'), kind: 'hunter', cut: 1, turns: 2, who: [tx('stalingradBattle.wings.w8f.ace.who.0'), 'lydia-litvyak'],
@@ -1239,13 +1262,22 @@
             tx('uranusBattle.brief.0'),
             tx('uranusBattle.brief.1'),
         ],
-        orders: [
-            [tx('uranusBattle.orders.0.0'), tx('uranusBattle.orders.0.1')],
-            [tx('uranusBattle.orders.1.0'), [tx('uranusBattle.orders.1.1.0'), tx('uranusBattle.orders.1.1.1'), tx('uranusBattle.orders.1.1.2')]],
-            [tx('uranusBattle.orders.2.0'), tx('uranusBattle.orders.2.1')],
-            [tx('uranusBattle.orders.3.0'), tx('uranusBattle.orders.3.1')],
-            [tx('uranusBattle.orders.4.0'), tx('uranusBattle.orders.4.1')],
-        ],
+        mission: {
+            result: [
+                [tx('uranusBattle.mission.result.0.0'), tx('uranusBattle.mission.result.0.1')],
+                [tx('uranusBattle.mission.result.1.0'), tx('uranusBattle.mission.result.1.1')],
+            ],
+            arrive: [
+                [tx('uranusBattle.mission.arrive.0.0'), tx('uranusBattle.mission.arrive.0.1')],
+            ],
+            board: [
+                [tx('uranusBattle.mission.board.0.0'), tx('uranusBattle.mission.board.0.1')],
+                [tx('uranusBattle.mission.board.1.0'), tx('uranusBattle.mission.board.1.1')],
+            ],
+            plan: [
+                ['', [tx('uranusBattle.mission.plan.0.1.0'), tx('uranusBattle.mission.plan.0.1.1'), tx('uranusBattle.mission.plan.0.1.2')]],
+            ],
+        },
         history: tx('uranusBattle.history'),
     };
 
@@ -1351,13 +1383,18 @@
             tx('kurskBattle.brief.0'),
             tx('kurskBattle.brief.1'),
         ],
-        orders: [
-            [tx('kurskBattle.orders.0.0'), tx('kurskBattle.orders.0.1')],
-            [tx('kurskBattle.orders.1.0'), tx('kurskBattle.orders.1.1')],
-            [tx('kurskBattle.orders.2.0'), tx('kurskBattle.orders.2.1')],
-            [tx('kurskBattle.orders.3.0'), tx('kurskBattle.orders.3.1')],
-            [tx('kurskBattle.orders.4.0'), tx('kurskBattle.orders.4.1')],
-        ],
+        mission: {
+            result: [
+                [tx('kurskBattle.mission.result.0.0'), tx('kurskBattle.mission.result.0.1')],
+            ],
+            arrive: [
+                [tx('kurskBattle.mission.arrive.0.0'), tx('kurskBattle.mission.arrive.0.1')],
+            ],
+            board: [
+                [tx('kurskBattle.mission.board.0.0'), tx('kurskBattle.mission.board.0.1')],
+                [tx('kurskBattle.mission.board.1.0'), tx('kurskBattle.mission.board.1.1')],
+            ],
+        },
         history: tx('kurskBattle.history'),
     };
 
@@ -1460,16 +1497,22 @@
             tx('bagrationBattle.brief.0'),
             tx('bagrationBattle.brief.1'),
         ],
-        orders: [
-            [tx('bagrationBattle.orders.0.0'), tx('bagrationBattle.orders.0.1')],
-            [tx('bagrationBattle.orders.1.0'), tx('bagrationBattle.orders.1.1')],
-            // A road history did not take, answered on the board (great-patriotic-war-game.md 5, 판 12).
-            [tx('bagrationBattle.orders.2.0'), tx('bagrationBattle.orders.2.1')],
-            [tx('bagrationBattle.orders.3.0'), tx('bagrationBattle.orders.3.1')],
-            [tx('bagrationBattle.orders.4.0'), tx('bagrationBattle.orders.4.1')],
-            [tx('bagrationBattle.orders.5.0'), tx('bagrationBattle.orders.5.1')],
-            [tx('bagrationBattle.orders.6.0'), tx('bagrationBattle.orders.6.1')],
-        ],
+        mission: {
+            result: [
+                [tx('bagrationBattle.mission.result.0.0'), tx('bagrationBattle.mission.result.0.1')],
+                [tx('bagrationBattle.mission.result.1.0'), tx('bagrationBattle.mission.result.1.1')],
+            ],
+            arrive: [
+                [tx('bagrationBattle.mission.arrive.0.0'), tx('bagrationBattle.mission.arrive.0.1')],
+                [tx('bagrationBattle.mission.arrive.1.0'), tx('bagrationBattle.mission.arrive.1.1')],
+                [tx('bagrationBattle.mission.arrive.2.0'), tx('bagrationBattle.mission.arrive.2.1')],
+            ],
+            board: [
+                [tx('bagrationBattle.mission.board.0.0'), tx('bagrationBattle.mission.board.0.1')],
+                [tx('bagrationBattle.mission.board.1.0'), tx('bagrationBattle.mission.board.1.1')],
+                [tx('bagrationBattle.mission.board.2.0'), tx('bagrationBattle.mission.board.2.1')],
+            ],
+        },
         history: tx('bagrationBattle.history'),
     };
 
@@ -1577,13 +1620,17 @@
             tx('berlinBattle.brief.0'),
             tx('berlinBattle.brief.1'),
         ],
-        orders: [
-            [tx('berlinBattle.orders.0.0'), tx('berlinBattle.orders.0.1')],
-            [tx('berlinBattle.orders.1.0'), tx('berlinBattle.orders.1.1')],
-            [tx('berlinBattle.orders.2.0'), tx('berlinBattle.orders.2.1')],
-            [tx('berlinBattle.orders.3.0'), tx('berlinBattle.orders.3.1')],
-            [tx('berlinBattle.orders.4.0'), tx('berlinBattle.orders.4.1')],
-        ],
+        mission: {
+            arrive: [
+                [tx('berlinBattle.mission.arrive.0.0'), tx('berlinBattle.mission.arrive.0.1')],
+            ],
+            board: [
+                [tx('berlinBattle.mission.board.0.0'), tx('berlinBattle.mission.board.0.1')],
+                [tx('berlinBattle.mission.board.1.0'), tx('berlinBattle.mission.board.1.1')],
+                [tx('berlinBattle.mission.board.2.0'), tx('berlinBattle.mission.board.2.1')],
+                [tx('berlinBattle.mission.board.3.0'), tx('berlinBattle.mission.board.3.1')],
+            ],
+        },
         history: tx('berlinBattle.history'),
     };
 
@@ -1668,11 +1715,19 @@
             tx('kievBattle.brief.0'),
             tx('kievBattle.brief.1'),
         ],
-        orders: [
-            [tx('kievBattle.orders.0.0'), tx('kievBattle.orders.0.1')],
-            [tx('kievBattle.orders.1.0'), [tx('kievBattle.orders.1.1.0'), tx('kievBattle.orders.1.1.1'), tx('kievBattle.orders.1.1.2')]],
-            [tx('kievBattle.orders.2.0'), tx('kievBattle.orders.2.1')],
-        ],
+        mission: {
+            result: [
+                [tx('kievBattle.mission.result.0.0'), tx('kievBattle.mission.result.0.1')],
+                [tx('kievBattle.mission.result.1.0'), tx('kievBattle.mission.result.1.1')],
+            ],
+            arrive: [
+                [tx('kievBattle.mission.arrive.0.0'), tx('kievBattle.mission.arrive.0.1')],
+                [tx('kievBattle.mission.arrive.1.0'), tx('kievBattle.mission.arrive.1.1')],
+            ],
+            plan: [
+                ['', [tx('kievBattle.mission.plan.0.1.0'), tx('kievBattle.mission.plan.0.1.1'), tx('kievBattle.mission.plan.0.1.2')]],
+            ],
+        },
         history: tx('kievBattle.history'),
     };
 
@@ -2325,12 +2380,15 @@
             tx('kuban.brief.0'),
             tx('kuban.brief.1'),
         ],
-        orders: [
-            [tx('kuban.orders.0.0'), tx('kuban.orders.0.1')],
-            [tx('kuban.orders.1.0'), [tx('kuban.orders.1.1.0'), tx('kuban.orders.1.1.1')]],
-            [tx('kuban.orders.2.0'), tx('kuban.orders.2.1')],
-            [tx('kuban.orders.3.0'), tx('kuban.orders.3.1')],
-        ],
+        mission: {
+            result: [
+                [tx('kuban.mission.result.0.0'), tx('kuban.mission.result.0.1')],
+            ],
+            board: [
+                [tx('kuban.mission.board.0.0'), tx('kuban.mission.board.0.1')],
+                [tx('kuban.mission.board.1.0'), tx('kuban.mission.board.1.1')],
+            ],
+        },
         history: tx('kuban.history'),
         // What the win carries on, a card under the won board's verdict (def.gain: { title, lines }).
         gain: { title: tx('kuban.gain.title'), lines: [tx('kuban.gain.lines.0'), tx('kuban.gain.lines.1')] },
@@ -2444,14 +2502,22 @@
             tx('kharkov.brief.0'),
             tx('kharkov.brief.1'),
         ],
-        orders: [
-            [tx('kharkov.orders.0.0'), tx('kharkov.orders.0.1')],
-            [tx('kharkov.orders.1.0'), tx('kharkov.orders.1.1')],
-            [tx('kharkov.orders.2.0'), [tx('kharkov.orders.2.1.0'), tx('kharkov.orders.2.1.1')]],
-            [tx('kharkov.orders.3.0'), tx('kharkov.orders.3.1')],
-            [tx('kharkov.orders.4.0'), tx('kharkov.orders.4.1')],
-            [tx('kharkov.orders.5.0'), tx('kharkov.orders.5.1')],
-        ],
+        mission: {
+            result: [
+                [tx('kharkov.mission.result.0.0'), tx('kharkov.mission.result.0.1')],
+                [tx('kharkov.mission.result.1.0'), tx('kharkov.mission.result.1.1')],
+            ],
+            arrive: [
+                [tx('kharkov.mission.arrive.0.0'), tx('kharkov.mission.arrive.0.1')],
+            ],
+            board: [
+                [tx('kharkov.mission.board.0.0'), tx('kharkov.mission.board.0.1')],
+                [tx('kharkov.mission.board.1.0'), tx('kharkov.mission.board.1.1')],
+            ],
+            plan: [
+                [tx('kharkov.mission.plan.0.0'), [tx('kharkov.mission.plan.0.1.0'), tx('kharkov.mission.plan.0.1.1')]],
+            ],
+        },
         history: tx('kharkov.history'),
     };
 
@@ -2543,14 +2609,23 @@
             tx('vyazma.brief.0'),
             tx('vyazma.brief.1'),
         ],
-        orders: [
-            [tx('vyazma.orders.0.0'), tx('vyazma.orders.0.1')],
-            [tx('vyazma.orders.1.0'), tx('vyazma.orders.1.1')],
-            [tx('vyazma.orders.2.0'), [tx('vyazma.orders.2.1.0'), tx('vyazma.orders.2.1.1')]],
-            [tx('vyazma.orders.3.0'), tx('vyazma.orders.3.1')],
-            [tx('vyazma.orders.4.0'), tx('vyazma.orders.4.1')],
-            [tx('vyazma.orders.5.0'), tx('vyazma.orders.5.1')],
-        ],
+        mission: {
+            result: [
+                [tx('vyazma.mission.result.0.0'), tx('vyazma.mission.result.0.1')],
+                [tx('vyazma.mission.result.1.0'), tx('vyazma.mission.result.1.1')],
+            ],
+            arrive: [
+                [tx('vyazma.mission.arrive.0.0'), tx('vyazma.mission.arrive.0.1')],
+                [tx('vyazma.mission.arrive.1.0'), tx('vyazma.mission.arrive.1.1')],
+            ],
+            board: [
+                [tx('vyazma.mission.board.0.0'), tx('vyazma.mission.board.0.1')],
+                [tx('vyazma.mission.board.1.0'), tx('vyazma.mission.board.1.1')],
+            ],
+            plan: [
+                [tx('vyazma.mission.plan.0.0'), [tx('vyazma.mission.plan.0.1.0'), tx('vyazma.mission.plan.0.1.1')]],
+            ],
+        },
         history: tx('vyazma.history'),
     };
 
@@ -2654,13 +2729,21 @@
             tx('korsun.brief.0'),
             tx('korsun.brief.1'),
         ],
-        orders: [
-            [tx('korsun.orders.0.0'), tx('korsun.orders.0.1')],
-            [tx('korsun.orders.1.0'), tx('korsun.orders.1.1')],
-            [tx('korsun.orders.2.0'), tx('korsun.orders.2.1')],
-            [tx('korsun.orders.3.0'), [tx('korsun.orders.3.1.0'), tx('korsun.orders.3.1.1')]],
-            [tx('korsun.orders.4.0'), tx('korsun.orders.4.1')],
-        ],
+        mission: {
+            result: [
+                [tx('korsun.mission.result.0.0'), tx('korsun.mission.result.0.1')],
+                [tx('korsun.mission.result.1.0'), tx('korsun.mission.result.1.1')],
+            ],
+            arrive: [
+                [tx('korsun.mission.arrive.0.0'), tx('korsun.mission.arrive.0.1')],
+            ],
+            board: [
+                [tx('korsun.mission.board.0.0'), tx('korsun.mission.board.0.1')],
+                [tx('korsun.mission.board.1.0'), tx('korsun.mission.board.1.1')],
+                [tx('korsun.mission.board.2.0'), tx('korsun.mission.board.2.1')],
+                [tx('korsun.mission.board.3.0'), tx('korsun.mission.board.3.1')],
+            ],
+        },
         history: tx('korsun.history'),
     };
 
@@ -2769,14 +2852,21 @@
             tx('budapest.brief.0'),
             tx('budapest.brief.1'),
         ],
-        orders: [
-            [tx('budapest.orders.0.0'), tx('budapest.orders.0.1')],
-            [tx('budapest.orders.1.0'), tx('budapest.orders.1.1')],
-            [tx('budapest.orders.2.0'), tx('budapest.orders.2.1')],
-            [tx('budapest.orders.3.0'), tx('budapest.orders.3.1')],
-            [tx('budapest.orders.4.0'), tx('budapest.orders.4.1')],
-            [tx('budapest.orders.5.0'), tx('budapest.orders.5.1')],
-        ],
+        mission: {
+            result: [
+                [tx('budapest.mission.result.0.0'), tx('budapest.mission.result.0.1')],
+                [tx('budapest.mission.result.1.0'), tx('budapest.mission.result.1.1')],
+            ],
+            arrive: [
+                [tx('budapest.mission.arrive.0.0'), tx('budapest.mission.arrive.0.1')],
+                [tx('budapest.mission.arrive.1.0'), tx('budapest.mission.arrive.1.1')],
+            ],
+            board: [
+                [tx('budapest.mission.board.0.0'), tx('budapest.mission.board.0.1')],
+                [tx('budapest.mission.board.1.0'), tx('budapest.mission.board.1.1')],
+                [tx('budapest.mission.board.2.0'), tx('budapest.mission.board.2.1')],
+            ],
+        },
         history: tx('budapest.history'),
     };
 

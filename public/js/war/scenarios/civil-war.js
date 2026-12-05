@@ -1006,13 +1006,17 @@
         brief: [
             tx('perekop.brief.0'),
         ],
-        orders: [
-            [tx('perekop.orders.0.0'), tx('perekop.orders.0.1')],
-            [tx('perekop.orders.1.0'), tx('perekop.orders.1.1')],
-            [tx('perekop.orders.2.0'), tx('perekop.orders.2.1')],
-            [tx('perekop.orders.3.0'), tx('perekop.orders.3.1')],
-            [tx('perekop.orders.4.0'), tx('perekop.orders.4.1')],
-        ],
+        mission: {
+            arrive: [
+                [tx('perekop.mission.arrive.0.0'), tx('perekop.mission.arrive.0.1')],
+            ],
+            board: [
+                [tx('perekop.mission.board.0.0'), tx('perekop.mission.board.0.1')],
+                [tx('perekop.mission.board.1.0'), tx('perekop.mission.board.1.1')],
+                [tx('perekop.mission.board.2.0'), tx('perekop.mission.board.2.1')],
+                [tx('perekop.mission.board.3.0'), tx('perekop.mission.board.3.1')],
+            ],
+        },
         history: tx('perekop.history'),
     };
 
@@ -1150,12 +1154,20 @@
             tx('simbirsk.brief.0'),
             tx('simbirsk.brief.1'),
         ],
-        orders: [
-            [tx('simbirsk.orders.0.0'), tx('simbirsk.orders.0.1')],
-            [tx('simbirsk.orders.1.0'), tx('simbirsk.orders.1.1')],
-            [tx('simbirsk.orders.2.0'), tx('simbirsk.orders.2.1')],
-            [tx('simbirsk.orders.3.0'), tx('simbirsk.orders.3.1')],
-        ],
+        mission: {
+            result: [
+                [tx('simbirsk.mission.result.0.0'), tx('simbirsk.mission.result.0.1')],
+                [tx('simbirsk.mission.result.1.0'), tx('simbirsk.mission.result.1.1')],
+            ],
+            arrive: [
+                [tx('simbirsk.mission.arrive.0.0'), tx('simbirsk.mission.arrive.0.1')],
+            ],
+            board: [
+                [tx('simbirsk.mission.board.0.0'), tx('simbirsk.mission.board.0.1')],
+                [tx('simbirsk.mission.board.1.0'), tx('simbirsk.mission.board.1.1')],
+                [tx('simbirsk.mission.board.2.0'), tx('simbirsk.mission.board.2.1')],
+            ],
+        },
         history: tx('simbirsk.history'),
     };
 
@@ -1250,12 +1262,17 @@
             tx('kazan.brief.0'),
             tx('kazan.brief.1'),
         ],
-        orders: [
-            [tx('kazan.orders.0.0'), tx('kazan.orders.0.1')],
-            [tx('kazan.orders.1.0'), tx('kazan.orders.1.1')],
-            [tx('kazan.orders.2.0'), tx('kazan.orders.2.1')],
-            [tx('kazan.orders.3.0'), tx('kazan.orders.3.1')],
-        ],
+        mission: {
+            result: [
+                [tx('kazan.mission.result.0.0'), tx('kazan.mission.result.0.1')],
+                [tx('kazan.mission.result.1.0'), tx('kazan.mission.result.1.1')],
+            ],
+            board: [
+                [tx('kazan.mission.board.0.0'), tx('kazan.mission.board.0.1')],
+                [tx('kazan.mission.board.1.0'), tx('kazan.mission.board.1.1')],
+                [tx('kazan.mission.board.2.0'), tx('kazan.mission.board.2.1')],
+            ],
+        },
         history: tx('kazan.history'),
     };
 
@@ -1373,14 +1390,21 @@
             tx('tsaritsyn.brief.0'),
             tx('tsaritsyn.brief.1'),
         ],
-        orders: [
-            [tx('tsaritsyn.orders.0.0'), tx('tsaritsyn.orders.0.1')],
-            [tx('tsaritsyn.orders.1.0'), tx('tsaritsyn.orders.1.1')],
-            [tx('tsaritsyn.orders.2.0'), tx('tsaritsyn.orders.2.1')],
-            [tx('tsaritsyn.orders.3.0'), tx('tsaritsyn.orders.3.1')],
-            [tx('tsaritsyn.orders.4.0'), tx('tsaritsyn.orders.4.1')],
-            [tx('tsaritsyn.orders.5.0'), tx('tsaritsyn.orders.5.1')],
-        ],
+        mission: {
+            result: [
+                [tx('tsaritsyn.mission.result.0.0'), tx('tsaritsyn.mission.result.0.1')],
+                [tx('tsaritsyn.mission.result.1.0'), tx('tsaritsyn.mission.result.1.1')],
+            ],
+            arrive: [
+                [tx('tsaritsyn.mission.arrive.0.0'), tx('tsaritsyn.mission.arrive.0.1')],
+            ],
+            board: [
+                [tx('tsaritsyn.mission.board.0.0'), tx('tsaritsyn.mission.board.0.1')],
+                [tx('tsaritsyn.mission.board.1.0'), tx('tsaritsyn.mission.board.1.1')],
+                [tx('tsaritsyn.mission.board.2.0'), tx('tsaritsyn.mission.board.2.1')],
+                [tx('tsaritsyn.mission.board.3.0'), tx('tsaritsyn.mission.board.3.1')],
+            ],
+        },
         history: tx('tsaritsyn.history'),
     };
 
@@ -1473,11 +1497,16 @@
             tx('orel.brief.0'),
             tx('orel.brief.1'),
         ],
-        orders: [
-            [tx('orel.orders.0.0'), tx('orel.orders.0.1')],
-            [tx('orel.orders.1.0'), tx('orel.orders.1.1')],
-            [tx('orel.orders.2.0'), tx('orel.orders.2.1')],
-        ],
+        mission: {
+            result: [
+                [tx('orel.mission.result.0.0'), tx('orel.mission.result.0.1')],
+                [tx('orel.mission.result.1.0'), tx('orel.mission.result.1.1')],
+            ],
+            board: [
+                [tx('orel.mission.board.0.0'), tx('orel.mission.board.0.1')],
+                [tx('orel.mission.board.1.0'), tx('orel.mission.board.1.1')],
+            ],
+        },
         history: tx('orel.history'),
     };
 
@@ -1583,12 +1612,19 @@
             tx('ufa.brief.0'),
             tx('ufa.brief.1'),
         ],
-        orders: [
-            [tx('ufa.orders.0.0'), tx('ufa.orders.0.1')],
-            [tx('ufa.orders.1.0'), tx('ufa.orders.1.1')],
-            [tx('ufa.orders.2.0'), tx('ufa.orders.2.1')],
-            [tx('ufa.orders.3.0'), tx('ufa.orders.3.1')],
-        ],
+        mission: {
+            result: [
+                [tx('ufa.mission.result.0.0'), tx('ufa.mission.result.0.1')],
+                [tx('ufa.mission.result.1.0'), tx('ufa.mission.result.1.1')],
+            ],
+            arrive: [
+                [tx('ufa.mission.arrive.0.0'), tx('ufa.mission.arrive.0.1')],
+            ],
+            board: [
+                [tx('ufa.mission.board.0.0'), tx('ufa.mission.board.0.1')],
+                [tx('ufa.mission.board.1.0'), tx('ufa.mission.board.1.1')],
+            ],
+        },
         history: tx('ufa.history'),
     };
 
@@ -1696,11 +1732,13 @@
             tx('warsaw.brief.0'),
             tx('warsaw.brief.1'),
         ],
-        orders: [
-            [tx('warsaw.orders.0.0'), tx('warsaw.orders.0.1')],
-            [tx('warsaw.orders.1.0'), tx('warsaw.orders.1.1')],
-            [tx('warsaw.orders.2.0'), tx('warsaw.orders.2.1')],
-        ],
+        mission: {
+            board: [
+                [tx('warsaw.mission.board.0.0'), tx('warsaw.mission.board.0.1')],
+                [tx('warsaw.mission.board.1.0'), tx('warsaw.mission.board.1.1')],
+                [tx('warsaw.mission.board.2.0'), tx('warsaw.mission.board.2.1')],
+            ],
+        },
         history: tx('warsaw.history'),
     };
 
@@ -2487,13 +2525,22 @@
             tx('yegorlyk.brief.0'),
             tx('yegorlyk.brief.1'),
         ],
-        orders: [
-            [tx('yegorlyk.orders.0.0'), tx('yegorlyk.orders.0.1')],
-            [tx('yegorlyk.orders.1.0'), tx('yegorlyk.orders.1.1')],
-            [tx('yegorlyk.orders.2.0'), tx('yegorlyk.orders.2.1')],
-            [tx('yegorlyk.orders.3.0'), tx('yegorlyk.orders.3.1')],
-            [tx('yegorlyk.orders.4.0'), tx('yegorlyk.orders.4.1')],
-        ],
+        mission: {
+            result: [
+                [tx('yegorlyk.mission.result.0.0'), tx('yegorlyk.mission.result.0.1')],
+                [tx('yegorlyk.mission.result.1.0'), tx('yegorlyk.mission.result.1.1')],
+            ],
+            arrive: [
+                [tx('yegorlyk.mission.arrive.0.0'), tx('yegorlyk.mission.arrive.0.1')],
+                [tx('yegorlyk.mission.arrive.1.0'), tx('yegorlyk.mission.arrive.1.1')],
+            ],
+            board: [
+                [tx('yegorlyk.mission.board.0.0'), tx('yegorlyk.mission.board.0.1')],
+                [tx('yegorlyk.mission.board.1.0'), tx('yegorlyk.mission.board.1.1')],
+                [tx('yegorlyk.mission.board.2.0'), tx('yegorlyk.mission.board.2.1')],
+                [tx('yegorlyk.mission.board.3.0'), tx('yegorlyk.mission.board.3.1')],
+            ],
+        },
         history: tx('yegorlyk.history'),
     };
 
