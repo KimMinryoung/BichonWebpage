@@ -18,12 +18,12 @@
 
     // The scenario's words are data (data/war/scenarios/great-patriotic-war.json,
     // services/war-text.js; dev_docs/war-engine.md 「화면 문구」): tx(key, …values)
-    // is the text of key with {0}, {1}… filled in. A browser has them from
+    // is the text of key with its values filled in (war/words.js). A browser has them from
     // /games/war-text/great-patriotic-war.js, loaded before this file.
-    const WORDS = typeof module === 'object' && module.exports
+    const node = typeof module === 'object' && module.exports;
+    const tx = (node ? require('../words') : root.WarWords).of(node
         ? require('../../../../services/war-text').scenarioWords('great-patriotic-war', __dirname)
-        : (root.WarScenarioText || {})['great-patriotic-war'] || {};
-    const tx = (key, ...values) => (WORDS[key] === undefined ? key : WORDS[key].replace(/\{\{|\}\}|\{(\d+)(?::[^}]*)?\}/g, (m, i) => (m === '{{' ? '{' : m === '}}' ? '}' : String(values[i]))));
+        : (root.WarScenarioText || {})['great-patriotic-war'] || {});
 
     const P = id => '/commulingo/people/' + id;
     const T = id => '/commulingo/terms/' + id;

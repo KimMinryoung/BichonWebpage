@@ -10,6 +10,8 @@
         ['great-patriotic-war', 'great-patriotic-war-v1-save', 'gamesGpwResume', 'gamesGpwProgress'],
     ];
     const tag = document.currentScript;
+    // The lines this script writes (data/war/pages.json 「games.js.…」, given by the page).
+    const say = window.WarWords.of(JSON.parse(tag.dataset.words || '{}'));
     function show(id, text) {
         const el = document.getElementById(id);
         if (!el) return; // a game hidden from the catalogue has no card
@@ -35,8 +37,8 @@
         const game = window.StrikeGame;
         const saved = game.restore(strikeSave);
         if (saved && saved.phase !== 'done') {
-            show('gamesStrikeResume', `${saved.day}일차 이어하기 →`);
-            show('gamesStrikeProgress', game.scenarios[saved.scenario].title + ' · 이 브라우저에 저장됨');
+            show('gamesStrikeResume', say('strikeResume', saved.day));
+            show('gamesStrikeProgress', say('strikeProgress', game.scenarios[saved.scenario].title));
         }
     }));
 
@@ -52,8 +54,8 @@
             if (war && war.phase !== 'done') {
                 const turn = scenario.turns[war.turn];
                 const days = engine.calendar(war);
-                show(resume, `${days.indexOf(war.turn) + 1}/${days.length} 시기 이어하기 →`);
-                show(progress, `${turn.date} ${turn.title} · 이 브라우저에 저장됨`);
+                show(resume, say('warResume', days.indexOf(war.turn) + 1, days.length));
+                show(progress, say('warProgress', turn.date, turn.title));
             }
         }));
     }
@@ -63,7 +65,7 @@
         if (progress && typeof progress === 'object' && !Array.isArray(progress)) {
             const entries = Object.values(progress).filter(p => p && Array.isArray(p.cells));
             const completed = entries.filter(p => p.completed === true).length;
-            if (entries.length) show('gamesNonogramProgress', `${completed}개 완료 · ${entries.length - completed}개 진행 중`);
+            if (entries.length) show('gamesNonogramProgress', say('nonogramProgress', completed, entries.length - completed));
         }
     })();
 })();

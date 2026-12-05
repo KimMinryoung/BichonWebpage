@@ -93,10 +93,11 @@ function promosForAll(keys, lang) {
 // sits in the scenario's promo after the older ones): by the first day of
 // its date (「1920년 2월 25일–3월 2일」; 「8월 말」 counts as the month's end).
 const DAY_WORDS = { 초: 5, 중순: 15, 말: 28 };
-function foughtOn(D, id) {
-    const m = /(\d{4})년\s*(\d{1,2})월(?:\s*(\d{1,2})일|\s*(초|중순|말))?/.exec(D.battles[id].date || '');
+function dayOf(date) {
+    const m = /(\d{4})년\s*(\d{1,2})월(?:\s*(\d{1,2})일|\s*(초|중순|말))?/.exec(date || '');
     return m ? Number(m[1]) * 10000 + Number(m[2]) * 100 + (m[3] ? Number(m[3]) : DAY_WORDS[m[4]] || 1) : Infinity;
 }
+const foughtOn = (D, id) => dayOf(D.battles[id].date);
 const battleIds = D => Object.keys(D.promo.battles).map((id, i) => [foughtOn(D, id), i, id]).sort((a, b) => a[0] - b[0] || a[1] - b[1]).map(x => x[2]);
 
 // A scenario's battles to play one at a time, in the order they were fought.
@@ -120,4 +121,4 @@ function gamePage(scenarioId) {
 // The same of a scenario's data in hand (an older version kept by scripts/war-freeze.js).
 const pagesOf = D => ({ battles: D.promo ? battleIds(D).map(id => battleOf(D, id)) : [], warPage: D.promo ? wholeOf(D) : null });
 
-module.exports = { pagesOf, promosFor, promosForAll, battlesOf, battlePage, gamePage, buildIndex, MAX_CARDS };
+module.exports = { dayOf, pagesOf, promosFor, promosForAll, battlesOf, battlePage, gamePage, buildIndex, MAX_CARDS };

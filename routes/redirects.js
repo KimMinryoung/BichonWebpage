@@ -42,7 +42,7 @@ router.get('/nonogram/index.html', (req, res) => {
 // Public games do not need database queries. A war game draws its map
 // from the event-control document cached in memory.
 const { warMap, SCENARIOS } = require('../services/war-map');
-const { battlesOf, battlePage, gamePage } = require('../services/war-promos');
+const { battlesOf, battlePage, gamePage, dayOf: warDay } = require('../services/war-promos');
 const { gateOf, frozenPage } = require('../services/war-frozen');
 const warText = require('../services/war-text');
 // The words of the war games' screen (data/war/text.json, read live): the
@@ -64,7 +64,8 @@ router.get('/games/war-text/:id.js', (req, res, next) => {
 });
 // The pages' templates name the words' scripts by their hash (views/public/war/scripts.ejs, games.ejs)
 // and ask for their own words with wt (data/war/pages.json).
-router.use((req, res, next) => { res.locals.warText = warText; res.locals.wt = warText.pageText; next(); });
+// warDay: the day a battle was fought, from its date's text (the help's list of battles, war/page.ejs).
+router.use((req, res, next) => { res.locals.warText = warText; res.locals.wt = warText.pageText; res.locals.warDay = warDay; next(); });
 const warLocals = (id, battle = null) => () => {
     const page = battle ? battlePage(id, battle) : gamePage(id);
     return {

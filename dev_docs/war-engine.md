@@ -38,11 +38,11 @@
 | `data/war/text.json` | 화면의 말(단추·현황·규칙 설명·알림, 829개) | `war/ui/game.js`의 `txt('키', 값…)` |
 | `data/war/scenarios/civil-war.json` | 「붉은 전선」의 글(시기·대사·카드·전투·부대 이름, 2,279개) | `war/scenarios/civil-war.js`의 `tx('키', 값…)` |
 | `data/war/scenarios/great-patriotic-war.json` | 「조국 전선」의 글(3,243개) | `war/scenarios/great-patriotic-war.js`의 `tx(…)` |
-| `data/war/pages.json` | 페이지 틀의 글(첫 화면, 전투 고르기, 도움말·게임 규칙, 페이지 제목·소개, 191개) | `views/public/civil-war.ejs`·`great-patriotic-war.ejs`·`war/play.ejs`·`war/portrait-credits.ejs`의 `wt('키', 값…)` |
+| `data/war/pages.json` | 페이지 틀의 글(게임 목록, 첫 화면, 전투 고르기, 도움말·게임 규칙, 페이지 소개) | `views/public/war/page.ejs`와 그 조각의 `W('이름', 값…)`(게임마다 `<게임>:이름`), `games.ejs`·`war/play.ejs` 등의 `wt('키', 값…)` |
 
 - **고치는 법.** 파일의 글을 고치면 끝이다. 운영 컨테이너는 `data/`를 호스트 작업 폴더에서 바로 읽으므로 저장하는 순간 운영에 나간다(미리보기도 같은 파일을 읽는다: 글은 미리보기로 먼저 볼 수 없다). 배포·재시작은 필요 없고, 고친 뒤 커밋·푸시만 한다. JSON이 깨지면 서버는 마지막으로 읽힌 글을 그대로 내보내고 로그에 적는다(`[war text]`).
 - **글의 꼴.** `{0}`·`{1}`…이 스크립트가 넣는 값의 자리다. `{0:name을}`처럼 쌍점 뒤는 편집자를 위한 메모(무슨 값인지, 조사가 붙었는지)로 화면에 나오지 않는다. 자리의 순서는 바꿔도 되지만 스크립트가 주지 않는 번호는 쓸 수 없다. 중괄호 글자는 `{{`·`}}`. 조사(`josa(이름, '을', '를')`)와 수치 계산은 스크립트에 남아 있어, 조사를 바꾸거나 새 값을 넣으려면 코드도 고쳐야 한다(그때는 배포).
-- **키.** 옮길 때 기계가 붙였다. 화면의 말은 `함수이름.순번`(`turnedLine.1`, `status.36`)이라 뜻이 없으니 글로 찾는다. 시나리오는 자리의 경로다: `turns.kolchak.choice.options.front.label`, `perekop.units.r6g.name`, `cards.requisition.text`(목록 안의 것은 그 `id`, 없으면 순번; 같은 경로가 겹치면 `#2`). 새 글은 스크립트에 `tx('경로', …)`를 쓰고 같은 키를 파일에 넣는다.
+- **키.** 옮길 때 기계가 붙였다. 화면의 말은 `함수이름.순번`(`turnedLine.1`, `status.36`)이라 뜻이 없으니 글로 찾는다. 시나리오는 자리의 경로다: `turns.kolchak.choice.options.front.label`, `perekop.units.r6g.name`, `kuban.title`, `cards.requisition.text`(목록 안의 것은 그 `id`, 없으면 순번; 같은 경로가 겹치면 `#2`; 2026-12-05 나중에 더한 전투의 글도 자리 이름으로 고쳤다. 옮기는 사이 겹쳐서 옛 이름으로 남은 것이 스무 개쯤 있다). 새 글은 스크립트에 `tx('경로', …)`를 쓰고 같은 키를 파일에 넣는다.
 - **시나리오 스크립트는 목록뿐이다.** 2026-12-05 소유자: 「원래 목록에 처음부터 최종 모습을 적어놓는 방식으로 고쳐라」. 판을 올릴 때마다 파일 끝에 덧붙이던 고침(`Object.assign(battles.berlin, …)`, `turns.find(…).battle = …`, 인물의 한 수·적장·에이스를 덧씌우던 표와 반복문)을 모두 원래 목록 자리에 적었다. 전투·부대·지도는 그 전투의 목록 한 자리만 보면 실제 모습이다. 새 판도 목록을 직접 고친다(끝에 덧붙이지 않는다). 여러 전투가 같이 쓰는 값만 상수로 둔다(`SIDES`, `DRIVE`, `OFFICERS` 등).
 - **글만 바꾼다.** 부대·전투·카드를 더하거나 빼는 일, 수치, 지도는 여전히 시나리오 스크립트의 일이고 판(edition)·골든 마스터·배포를 거친다. 글 파일에는 규칙이 없다(골든 마스터에는 한국어가 없다). 다만 글이 조회에 쓰이는 곳이 몇 있다: 화면이 용어집의 `돌파`를 이름으로 찾고(`g.term === '돌파'`), 부대 이름에서 병과를 읽으며(`battle.js`의 「제○○사단」), 날짜 글에서 연·월을 읽는다(「1920년 11월 7–12일」). 이런 글은 꼴을 지켜 고친다.
 - **서로 물린 글.** `text.json`의 `g.1`은 `foeMarker.anchor`(「. 카드로」)를 품고 있어야 하고, `ORDER_WORDS.4`는 `undo.strip`(「결정적 」)으로 시작해야 한다.
@@ -50,8 +50,11 @@
 - **서버에서 시나리오를 읽을 때.** `require('public/js/war/scenarios/<id>.js')`가 그 자리에서 글 파일을 읽어 짓는다(테스트·밸런스 도구 그대로). 얼린 판은 제 폴더의 `<id>.text.json`을 먼저 읽는다.
 - **옛 판.** `scripts/war-freeze.js`가 그 리비전의 글을 같이 얼린다: `public/js/war-frozen/<tag>/text.js`, `scenarios/<id>.text.json`(서버)·`text/<id>.js`(페이지), 얼린 시나리오 스크립트의 글 모듈 경로(한 단계 더 깊다), 그리고 페이지가 그것을 부르게 고친다. 얼린 판의 글은 그 뒤 바뀌지 않는다. 2026-12-05 전에 얼린 판은 글이 스크립트 안에 있다.
 - **검사.** `tests/unit/war-text.js`: 스크립트가 부르는 키가 모두 있고 글이 스크립트가 주지 않는 값을 요구하지 않는지, 세 스크립트와 페이지 틀에 한국어 문자열이 남지 않았는지(`game.js`의 조사와 `g.term === '돌파'`만 예외), 쓰이지 않는 키가 없는지. 옮길 때는 시나리오 객체가 옮기기 전과 값 하나까지 같은지(문자열 5,120·7,302개), 두 게임의 화면 108개가 글자 하나까지 같은지 견주었다.
-- **페이지 틀의 글.** 서버가 페이지를 그릴 때 넣는다(`res.locals.wt`, `services/war-text.js`의 `pageText`). 글은 틀에 있던 HTML 그대로라 `<b>`·`<br>`·`<a href>`가 들어 있고(태그를 깨뜨리면 그대로 화면에 나간다), `{0}` 자리에 들어가는 값만 이스케이프된다. 키는 `게임.자리.태그`(`civil-war.cwSetup.h2`, `great-patriotic-war.help-front.li#3`; `help-…`는 도움말의 절). 얼린 판은 제 뷰 폴더의 `pages.json`을 쓴다.
-- **범위 밖.** 게임 목록(`views/public/games.ejs`)과 사이트 공통 틀의 글은 코드에 있다.
+- **페이지 틀의 글.** 서버가 페이지를 그릴 때 넣는다(`res.locals.wt`, `services/war-text.js`의 `pageText`). 글은 틀에 있던 HTML 그대로라 `<b>`·`<br>`·`<a href>`가 들어 있고(태그를 깨뜨리면 그대로 화면에 나간다), `{0}` 자리에 들어가는 값만 이스케이프된다. 얼린 판은 제 뷰 폴더의 `pages.json`을 쓴다.
+- **두 게임의 페이지는 틀 하나다**(`views/public/war/page.ejs`; `civil-war.ejs`·`great-patriotic-war.ejs`는 그것을 부르는 한 줄). 게임의 글은 `civil-war:cwSetup.h2`, `great-patriotic-war:help-front.li#3`처럼 `<게임>:자리.태그`이고 틀은 `W('cwSetup.h2')`로 부른다. 한 게임에만 있는 글은 있을 때만 나온다(`W.has`: 첫 화면의 큰 제목 `cwSetup.h2`, 표지 그림의 `cover.alt`·`cover.small`, 평가의 별 `help-score.li`; 없으면 시나리오의 값). 개수가 다른 목록은 `이름`, `이름#2`, `이름#3`… 있는 만큼 나온다(`W.each`: 전투 규칙 `help-battle.li`): 줄을 더하려면 다음 번호의 글을 넣으면 된다. 모양이 다른 「지지와 결속」 절만 게임별 조각이다(`war/help-state-<게임>.ejs`). 게임 목록(`games.ejs`)의 글은 `games.…`, 목록의 스크립트(`games.js`)가 쓰는 줄은 `games.js.…`(페이지가 건네준다).
+- **이름을 바꿀 때.** 글 파일은 저장 즉시 운영인데 스크립트·틀은 배포돼야 바뀐다. 이름(키)을 바꾸면 운영의 옛 코드가 옛 이름을 찾으므로, 배포 전까지 옛 이름을 파일에 같이 두고 `tests/fixtures/war-text-retiring.json`에 적는다. 배포 뒤 옛 이름을 지우고 그 목록을 비운다. 새 이름이 다른 글의 옛 이름과 겹치면 안 된다.
+- **글을 채우는 함수는 하나다**(`public/js/war/words.js`의 `WarWords.of(글)`): 화면 스크립트, 시나리오, 서버의 페이지 틀, 게임 목록 스크립트가 같이 쓴다. 전투 날짜 글에서 날을 읽는 것도 하나다(`services/war-promos.js`의 `dayOf`; 틀에는 `warDay`).
+- **범위 밖.** 사이트 공통 틀(머리·바닥·`games-crumb`)과 파업 게임·노노그램 페이지의 글은 코드에 있다.
 
 ### 효과음 (`ui.sounds`)
 

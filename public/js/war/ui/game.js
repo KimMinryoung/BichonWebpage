@@ -12,8 +12,7 @@
     // services/war-text.js): txt(key, …values) is the text of key with {0}, {1}…
     // filled in. No Korean is written here but josa's particles and the few
     // names looked up in a scenario (tests/unit/war-text.js).
-    const WORDS = window.WarText || {};
-    const txt = (key, ...values) => (WORDS[key] === undefined ? key : WORDS[key].replace(/\{\{|\}\}|\{(\d+)(?::[^}]*)?\}/g, (m, i) => (m === '{{' ? '{' : m === '}}' ? '}' : String(values[i]))));
+    const txt = window.WarWords.of(window.WarText || {});
     const D = window.WarScenarios[document.getElementById('cwPlay').dataset.scenario];
     const G = window.WarEngine.create(D);
     const B = window.WarBattle;

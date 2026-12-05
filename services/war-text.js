@@ -78,24 +78,31 @@ function readScenario(id) {
 // (res.locals, routes/redirects.js). A text is HTML as the template had it;
 // the values put into {0}, {1}… are escaped. A kept version has its own
 // copy (pageTextOf of the file war-freeze.js put beside its views).
+const WarWords = require('../public/js/war/words');
 const PAGES_FILE = path.join(__dirname, '..', 'data', 'war', 'pages.json');
 const escapeHtml = v => String(v).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&#34;', "'": '&#39;' })[c]);
-const pageTextOf = words => (key, ...values) => (words[key] === undefined ? key : words[key].replace(/\{\{|\}\}|\{(\d+)(?::[^}]*)?\}/g, (m, i) => (m === '{{' ? '{' : m === '}}' ? '}' : escapeHtml(values[i]))));
-const pages = { seen: null, text: null };
-function pageText(key, ...values) {
+const pageTextOf = words => WarWords.of(words, escapeHtml);
+const pages = { seen: null, words: null, text: null };
+function readPages() {
     let mtime;
     try {
         mtime = fs.statSync(PAGES_FILE).mtimeMs;
-        if (mtime !== pages.seen || !pages.text) { pages.text = pageTextOf(JSON.parse(fs.readFileSync(PAGES_FILE, 'utf8'))); pages.seen = mtime; }
+        if (mtime !== pages.seen || !pages.text) { pages.words = JSON.parse(fs.readFileSync(PAGES_FILE, 'utf8')); pages.text = pageTextOf(pages.words); pages.seen = mtime; }
     } catch (error) {
         if (!pages.text) throw error;
         if (mtime !== pages.seen) { pages.seen = mtime; console.error(`[war text] pages: kept the last good text: ${error.message}`); }
     }
-    return pages.text(key, ...values);
+    return pages;
+}
+const pageText = (key, ...values) => readPages().text(key, ...values);
+// The texts under a prefix as they are written, by the rest of their names: what a page hands to its script (games.ejs → games.js).
+function pageWordsUnder(prefix) {
+    const { words } = readPages();
+    return Object.fromEntries(Object.keys(words).filter(k => k.startsWith(prefix)).map(k => [k.slice(prefix.length), words[k]]));
 }
 
 module.exports = {
-    PAGES_FILE, pageText, pageTextOf,
+    PAGES_FILE, pageText, pageTextOf, pageWordsUnder,
     FILE, scriptOf, version: () => read().version, script: () => read().script,
     scenarioFile, scenarioWords, scenarioScriptOf,
     scenarioVersion: id => (readScenario(id) || {}).version || '',

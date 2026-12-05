@@ -6,6 +6,7 @@
 <% if (locals.warGate) { %>
   <script src="/js/war-gate.js?v=<%= assetVersion %>" data-gate="<%= JSON.stringify(warGate) %>"></script>
 <% } %>
+  <script src="/js/war/words.js?v=<%= assetVersion %>"></script>
   <script src="/games/war-text/<%= id %>.js?v=<%= warText.scenarioVersion(id) %>"></script>
   <script src="/js/war/scenarios/<%= id %>.js?v=<%= assetVersion %>"></script>
   <script src="/js/war/cond.js?v=<%= assetVersion %>"></script>
