@@ -284,11 +284,23 @@
     // its events sound with the playback (startReplay), or at once when
     // nothing is played back. soundUntil: when the last of them sounds, so
     // the verdict's cue (battleOver) comes after.
+    // The planning table: a unit sent or pulled (alloc), a commissar sent,
+    // a fork decided (choose), an incident answered (respond), the next
+    // season opened (next). A card or a commissar taken back sounds unplay,
+    // unless it is put down again in the same press (moved: only that sounds).
     let soundUntil = 0;
+    let backTimer = null;
     function heard(name, args) {
         if (!S.has) return;
         if (name === 'settle') { S.play('settle'); return; }
+        if (name === 'unplay' || (name === 'commissar' && !args[1])) {
+            window.clearTimeout(backTimer);
+            backTimer = window.setTimeout(() => S.play('unplay'), 0);
+            return;
+        }
+        if (name === 'play' || name === 'commissar') window.clearTimeout(backTimer);
         if (name === 'play') { S.play([`play.${args[0]}`, 'play']); return; }
+        if (['alloc', 'commissar', 'choose', 'respond', 'next'].includes(name)) { S.play(name); return; }
         const b = s.battle;
         if (!b || !name.startsWith('b:') || name === 'b:undo' || name === 'b:wait') return;
         if (name === 'b:end') { S.play('turn'); soundUntil = performance.now(); return; }
@@ -597,6 +609,7 @@
         // Once the fronts have moved, the stats' changes as chips before the review.
         const r = s.records[s.records.length - 1];
         const moved = ready && r.ledger ? U.hud.map(h => [U.cardStats[h.stat], r.stats[h.stat] - r.ledger.from[h.stat]]) : [];
+        if (ready && medalOf(r) && medalHeard !== r) { medalHeard = r; S.play('medal'); }
         bar.replaceChildren(
             el('p', {}, el('strong', {}, `${t.date} 전선의 움직임`), ready ? null : el('span', {}, ' · 전선이 움직이는 중…')),
             // replaceChildren writes a null as the text "null".
@@ -608,6 +621,7 @@
         else if (document.activeElement === document.body || !document.activeElement) bar.querySelector('button').focus({ preventScroll: true });
     }
 
+    let medalHeard = null;   // the season whose medal has sounded
     function openReview() {
         unveiling = false;
         historyMap = true;
@@ -620,6 +634,7 @@
     function unveil() {
         unveiling = true;
         historyMap = false;
+        S.play('fronts', 350);
         render();
         $('cwUnveil').scrollIntoView({ block: 'end' });
     }
@@ -3070,7 +3085,7 @@
         const theirs = c.options.find(o => o.id === c.history);
         const same = r.choice === c.history;
         const next = s.phase === 'battle'
-            ? el('button', { type: 'button', class: 'cw-primary', onclick: () => { reviewSeen = true; historyMap = false; render(); $('cwBattle').scrollIntoView({ block: 'start' }); } }, s.battle.def.open)
+            ? el('button', { type: 'button', class: 'cw-primary', onclick: () => { reviewSeen = true; historyMap = false; S.play('battle'); render(); $('cwBattle').scrollIntoView({ block: 'start' }); } }, s.battle.def.open)
             : el('button', { type: 'button', class: 'cw-primary', onclick: () => { act('next'); historyMap = false; render(); $('cwPlay').scrollIntoView({ block: 'start' }); holdMotion(); announce(`${G.turnData(s).date} ${G.turnData(s).title}`); } }, '다음 시기로 →');
         reviewGlossed = new Set();
         // The verdict first (2026-10-29): the cities held against history's,
@@ -5155,12 +5170,14 @@
         if (upNext) {
             s.battle = upNext;
             upNext = null;
+            S.play('battle');
             render();
             $('cwBattle').scrollIntoView({ block: 'start' });
             announce(s.battle.def.title);
             return;
         }
         if (s.phase === 'done') {
+            if (s.outcome.kind === 'won') S.play('end.won');
             render();
             $('cwOutcome').scrollIntoView({ block: 'start' });
             announce(s.outcome.title);
@@ -5463,12 +5480,15 @@
         const t = G.turnData(s);
         if (!act('settle')) return;
         if (s.phase === 'battle' && !s.battle.def.final) {
+            S.play('battle', 350);
             render();
             $('cwBattle').scrollIntoView({ block: 'start' });
             announce(s.battle.def.title);
             return;
         }
         if (s.phase === 'done') {
+            // The war ended at the table, with no battle's verdict before it.
+            S.play(s.outcome.kind === 'won' ? 'end.won' : 'end.lost', 350);
             render();
             $('cwOutcome').scrollIntoView({ block: 'start' });
             announce(s.outcome.title);

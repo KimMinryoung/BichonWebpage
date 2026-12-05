@@ -31,3 +31,22 @@
 | `feat.ride-v1.mp3` | [Charge in G.wav](https://freesound.org/people/GeraRamirez/sounds/539587/) | GeraRamirez | CC0 |
 | `aim-v1.mp3` | [22 Bolt.wav](https://freesound.org/people/Danwardvs/sounds/204204/) | Danwardvs | CC0 |
 | `feat.charge-v1.mp3`, `feat.trail-v1.mp3`, `feat.parley-v1.mp3`, `feat.direct-v1.mp3` | 합성(`scripts/content/gpw-sounds/synth_feat.py`, 2026-12-04) | — | — |
+
+## 전략 화면 (2026-12-05)
+
+두 게임이 같이 쓴다. 후보는 신호마다 녹음 둘·셋과 합성 하나(`picks.json`·`synth_strategy.py`), 아래는 소유자가 듣기 전에 넣어 둔 것이다.
+
+| 파일 | 원본 | 올린 사람 | 라이선스 |
+| --- | --- | --- | --- |
+| `alloc-v1.mp3` (부대를 전선에 보냄·뺌) | [chess_move_on_alabaster.wav](https://freesound.org/people/mh2o/sounds/351518/) | mh2o | CC0 |
+| `commissar-v1.mp3` (정치위원·스타프카 대표를 보냄) | [Stamp](https://freesound.org/people/kermite607/sounds/362624/) | kermite607 | CC0 |
+| `play-v1.mp3` (카드를 씀) | [PaperSlide.wav](https://freesound.org/people/eyesonlegs/sounds/464302/) | eyesonlegs | CC0 |
+| `unplay-v1.mp3` (카드·정치위원을 거둠) | [Pickup_Note_01.wav](https://freesound.org/people/scholzi982/sounds/566189/) | scholzi982 | CC0 |
+| `choose-v1.mp3` (갈림길을 정함) | [PEN SIGNATURE SIGNING 2.wav](https://freesound.org/people/ListenTonyBoy/sounds/326961/) | ListenTonyBoy | CC0 |
+| `respond-v1.mp3` (돌발 사건에 답함) | 합성(`scripts/content/gpw-sounds/synth_strategy.py`): 전신기 | — | 저작권 없음 |
+| `fronts-v1.mp3` (시기를 보낸 뒤 전선이 움직임) | [Explosion Distant ](https://freesound.org/people/Johnnyfarmer/sounds/209769/) | Johnnyfarmer | CC0 |
+| `medal-v1.mp3` (시기의 훈장·축포) | 합성(`synth_strategy.py`): 짧은 금관 | — | 저작권 없음 |
+| `next-v1.mp3` (다음 시기로) | [Page Turn](https://freesound.org/people/qubodup/sounds/442857/) | qubodup | CC0 |
+| `battle-v1.mp3` (전투가 열림) | [drum roll](https://freesound.org/people/owowowwo/sounds/197763/) | owowowwo | CC0 |
+| `end.won-v1.mp3` (전쟁 승리) | 합성(`synth_strategy.py`): 팡파르와 먼 예포 | — | 저작권 없음 |
+| `end.lost-v1.mp3` (전투 없이 전쟁이 끝남) | [funeral bell-cloche funèbre.wav](https://freesound.org/people/aoristos/sounds/329324/) | aoristos | CC0 |

@@ -42,7 +42,7 @@ assert.equal(S.create(null).has, false);
 
 // Every cue the screen asks for is in CUES, and the check holds a
 // scenario to them.
-for (const name of ['move', 'attack', 'fall', 'feat', 'air', 'turned', 'turn', 'won', 'lost', 'settle', 'play']) assert.ok(S.CUES[name], name);
+for (const name of ['move', 'attack', 'fall', 'feat', 'air', 'turned', 'turn', 'won', 'lost', 'settle', 'play', 'unplay', 'alloc', 'commissar', 'choose', 'respond', 'fronts', 'medal', 'next', 'battle', 'end']) assert.ok(S.CUES[name], name);
 const D = require('../../public/js/war/scenarios/great-patriotic-war.js');
 const withSounds = sounds => Object.assign({}, D, { ui: Object.assign({}, D.ui, { sounds }) });
 assert.deepEqual(checkScenario(withSounds({ cues: { 'attack.tank': 'x.mp3', won: [{ src: 'w.mp3', gain: 0.5 }] } })), checkScenario(D));
