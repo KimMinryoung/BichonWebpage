@@ -15,7 +15,7 @@
 | [war/cond.js](../public/js/war/cond.js) | 조건 언어 `WarCond.holds(s, cond, ctx)` (3절) |
 | [war/art.js](../public/js/war/art.js) | 그린 초상·세력 방패 `WarArt.create(scenario)`. 표지 그림 `SIGNS` |
 | [war/scenarios/*.js](../public/js/war/scenarios) | 시나리오. 브라우저에서는 `window.WarScenarios[id]`에 스스로 등록, Node에서는 `module.exports` |
-| [war/ui/game.js](../public/js/war/ui/game.js) | 화면 전체(상태를 쥔 컨트롤러). `#cwPlay[data-scenario]`가 고른 시나리오를 띄운다 |
+| [war/ui/game.js](../public/js/war/ui/game.js) · `war/ui/screen/*.js` | 화면 전체(상태를 쥔 컨트롤러, 주제별 파일). `#cwPlay[data-scenario]`가 고른 시나리오를 띄운다 |
 | [war/ui/ground.js](../public/js/war/ui/ground.js) | 전투판의 땅을 칸마다가 아니라 한 장의 지도로 그린다(2026-11-15, 사용자 검토를 여러 번 거침). 바닥은 계절의 색(전투의 `ground`: `summer`·`spring`·`autumn`·`steppe`, 눈 칸이 있는 판은 겨울) 위에 이어 붙는 풀밭·눈 텍스처(`public/images/war/turf-v1.webp`·`snow-v1.webp`, `python3 -P scripts/war-ground-textures.py`로 만든다). 그 위에 물은 이어진 띠와 강기슭, 여울은 모래톱과 잔물결, 숲은 크기가 다른 전나무 무리, 시가는 전나무처럼 옆에서 본 모습으로 두 줄의 여러 층 건물(창문 줄, 박공·평지붕, 벽 색 셋), 폐허(`ruins`)는 윗부분이 부서지고 창이 빠진 같은 건물, 마을은 박공지붕 오두막 서넛, 고지는 등고선과 비탈의 빗금(남·동쪽은 그늘), 참호는 흙둑·도랑·철조망과 칸 둘레의 톱니 흙벽(부대가 서도 보임), 운하는 돌 둑 사이의 곧은 물길, 다리는 강을 가로지르는 널판, 격자는 모서리의 작은 십자. `WarGround.paint(rows, cols, at)`. 땅의 `cls`가 모습을 고르고(새 모습 `marsh` 늪, `canal` 운하, `ruins` 폐허), 칸 자체는 그 위의 투명한 누름 칸이다. 범례 견본 색은 `war.css`의 `.cw-terrain-key .k-*` |
 | [war/ui/dom.js](../public/js/war/ui/dom.js), [glyphs.js](../public/js/war/ui/glyphs.js), [rail.js](../public/js/war/ui/rail.js), [basemap.js](../public/js/war/ui/basemap.js) | 상태 없는 화면 부품: 요소·조사(`josa`), 별·열차·지형·병종 그림, 철도망 경로, 바탕 지도 비트맵 |
 | [data/war/](../data/war/) · [services/war-text.js](../services/war-text.js) | 게임 화면과 시나리오의 글(`text.json`, `scenarios/<id>.json`). 배포 없이 고친다. 아래 「화면 문구」 |
@@ -97,7 +97,7 @@ ui.sounds = {
 - 소리는 규칙이 이미 적은 `b.events`를 따라갈 뿐 규칙·저장·골든 마스터와 무관하다. 내 명령은 그 자리에서, 적 차례는 다시 보기(`startReplay`) 걸음마다 그 걸음의 사건을, 다시 보기가 없으면(움직임 줄이기) 한꺼번에 앞 여섯 개만. 같은 신호는 60ms 안에 한 번, 동시에 여섯까지.
 - 브라우저는 누름 뒤에만 소리를 허락하므로 첫 누름·키에 오디오를 깨우고 파일을 모두 받는다. 켬·끔은 전투판의 「소리」 단추, 브라우저에 `war-sound`로 두 게임 공통 저장. 숨은 탭에서는 울리지 않는다.
 
-화면 컨트롤러(`ui/game.js`)는 공유 상태가 많아 한 파일로 두었다. 상태 없는 부분만 모듈로 뺐다.
+화면 컨트롤러(`ui/game.js`와 `ui/screen/*.js`)는 공유 상태가 많아 한 화면을 주제별 파일로만 잘랐다(위 「화면 스크립트의 구성」). 상태 없는 부분은 따로 모듈이다.
 
 ## 2. 새 전쟁 추가 절차
 
