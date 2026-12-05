@@ -2016,6 +2016,8 @@
                 'feat.drive': 'great-patriotic-war/feat.order-v1.mp3',
                 'feat.twin': 'great-patriotic-war/feat.order-v1.mp3',
                 'feat.regroup': 'great-patriotic-war/feat.ride-v1.mp3',
+                // The machine-gun carts' trap waits with bolts drawn (it fell back to the bugle).
+                'feat.ambush': 'great-patriotic-war/feat.brace-v1.mp3',
                 aim: 'great-patriotic-war/aim-v1.mp3',
                 arrive: 'great-patriotic-war/arrive-v1.mp3',
                 air: 'great-patriotic-war/cover-v1.mp3',

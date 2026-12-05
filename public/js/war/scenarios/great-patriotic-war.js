@@ -1916,7 +1916,11 @@
                 'feat.twin': 'feat.order-v1.mp3',
                 'feat.hug': 'feat.brace-v1.mp3',
                 'feat.ambush': 'feat.brace-v1.mp3',
-                'feat.regroup': 'feat.ride-v1.mp3',
+                // A night's redeployment is ordered, not charged (the whistle, 2026-12-05; it had the cavalry's call).
+                'feat.regroup': 'feat.order-v1.mp3',
+                // The cavalry corps' raid rides; a headquarters among its men is cheered (「붉은 전선」's muster). Both were silent.
+                'feat.raid': 'feat.ride-v1.mp3',
+                'feat.rally': '../civil-war/feat.muster-v1.mp3',
                 'feat.close': 'feat.assault-v1.mp3',
                 // (The guns' kinds fire the barrage's volley; a trail and a charge the engine; a summons the whistle; a unit that acts again the cry.)
                 'feat.prep': 'feat.barrage-v1.mp3',
