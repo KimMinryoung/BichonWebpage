@@ -73,7 +73,29 @@ function readScenario(id) {
     return hit.current;
 }
 
+// ── The pages' words (views/public/civil-war.ejs, great-patriotic-war.ejs, war/*.ejs) ──
+// data/war/pages.json: the templates ask for them with wt(key, …values)
+// (res.locals, routes/redirects.js). A text is HTML as the template had it;
+// the values put into {0}, {1}… are escaped. A kept version has its own
+// copy (pageTextOf of the file war-freeze.js put beside its views).
+const PAGES_FILE = path.join(__dirname, '..', 'data', 'war', 'pages.json');
+const escapeHtml = v => String(v).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&#34;', "'": '&#39;' })[c]);
+const pageTextOf = words => (key, ...values) => (words[key] === undefined ? key : words[key].replace(/\{\{|\}\}|\{(\d+)(?::[^}]*)?\}/g, (m, i) => (m === '{{' ? '{' : m === '}}' ? '}' : escapeHtml(values[i]))));
+const pages = { seen: null, text: null };
+function pageText(key, ...values) {
+    let mtime;
+    try {
+        mtime = fs.statSync(PAGES_FILE).mtimeMs;
+        if (mtime !== pages.seen || !pages.text) { pages.text = pageTextOf(JSON.parse(fs.readFileSync(PAGES_FILE, 'utf8'))); pages.seen = mtime; }
+    } catch (error) {
+        if (!pages.text) throw error;
+        if (mtime !== pages.seen) { pages.seen = mtime; console.error(`[war text] pages: kept the last good text: ${error.message}`); }
+    }
+    return pages.text(key, ...values);
+}
+
 module.exports = {
+    PAGES_FILE, pageText, pageTextOf,
     FILE, scriptOf, version: () => read().version, script: () => read().script,
     scenarioFile, scenarioWords, scenarioScriptOf,
     scenarioVersion: id => (readScenario(id) || {}).version || '',

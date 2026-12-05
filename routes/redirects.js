@@ -62,8 +62,9 @@ router.get('/games/war-text/:id.js', (req, res, next) => {
     res.setHeader('Cache-Control', req.query.v === warText.scenarioVersion(req.params.id) ? 'public, max-age=31536000, immutable' : 'no-cache');
     res.send(script);
 });
-// The pages' templates name the words' scripts by their hash (views/public/war/scripts.ejs, games.ejs).
-router.use((req, res, next) => { res.locals.warText = warText; next(); });
+// The pages' templates name the words' scripts by their hash (views/public/war/scripts.ejs, games.ejs)
+// and ask for their own words with wt (data/war/pages.json).
+router.use((req, res, next) => { res.locals.warText = warText; res.locals.wt = warText.pageText; next(); });
 const warLocals = (id, battle = null) => () => {
     const page = battle ? battlePage(id, battle) : gamePage(id);
     return {

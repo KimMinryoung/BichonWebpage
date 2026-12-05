@@ -81,6 +81,8 @@ function freeze() {
     if (words !== null) fs.writeFileSync(path.join(js, 'text.js'), require('../services/war-text').scriptOf(words).script);
     // Each scenario's words beside its script: <id>.text.json for the server
     // (services/war-text.js scenarioWords looks there first), text/<id>.js for the page.
+    // The pages' own words (data/war/pages.json) beside the kept views: services/war-frozen.js gives the views their wt from it.
+    try { fs.writeFileSync(path.join(views, 'pages.json'), execFileSync('git', ['show', `${rev}:data/war/pages.json`], { cwd: ROOT, maxBuffer: 1 << 26, stdio: ['ignore', 'pipe', 'ignore'] })); } catch { /* a revision whose pages carry their words */ }
     const scenarioWords = [];
     for (const file of fs.readdirSync(path.join(js, 'scenarios')).filter(f => f.endsWith('.js'))) {
         const id = file.slice(0, -3);

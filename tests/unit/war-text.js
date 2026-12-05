@@ -101,6 +101,24 @@ for (const id of ['civil-war', 'great-patriotic-war']) {
     assert.equal(made.script, `(window.WarScenarioText=window.WarScenarioText||{})["${id}"]={"a":"b"};\n`);
     assert.equal(warText.scenarioScript(id), warText.scenarioScriptOf(id, fs.readFileSync(warText.scenarioFile(id), 'utf8')).script);
 }
+// ── The pages' words (data/war/pages.json) ──
+// The game pages' templates hold no Korean but in comments, comparisons and
+// the pattern that reads a date; every wt('key', …) names a text, and no text is left over.
+{
+    const words = JSON.parse(fs.readFileSync(warText.PAGES_FILE, 'utf8'));
+    const asked = new Set();
+    for (const view of ['civil-war.ejs', 'great-patriotic-war.ejs', 'war/play.ejs', 'war/portrait-credits.ejs', 'war/scripts.ejs']) {
+        const code = fs.readFileSync(path.join(ROOT, 'views/public', view), 'utf8').replace(/<%#[\s\S]*?%>/g, '');
+        for (const m of code.matchAll(/\bwt\('([^']+)'/g)) {
+            assert.ok(Object.hasOwn(words, m[1]), `${view}: the words have ${m[1]}`);
+            asked.add(m[1]);
+        }
+        const left = code.replace(/[!=]==\s*'[^']*'/g, '').replace(/\.match\(\/.*?\/\)/g, '').split('\n').filter(line => HAN.test(line));
+        assert.deepEqual(left, [], `${view}: its words are in data/war/pages.json`);
+    }
+    assert.deepEqual(Object.keys(words).filter(k => !asked.has(k)), [], 'no text the pages do not ask for');
+    assert.equal(warText.pageTextOf({ a: '<b>{0:name}</b> {{1}}' })('a', '<x>'), '<b>&lt;x&gt;</b> {1}', 'a text is HTML, its values are escaped');
+}
 assert.equal(warText.scenarioScript('../x'), null, 'no file outside the scenarios\' words is read');
 assert.equal(warText.scenarioScript('nothing'), null);
 
