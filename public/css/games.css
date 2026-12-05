@@ -18,7 +18,7 @@
    other game on the right. Same geometry as the CommuLingo crumb (34px row,
    bordered, cream text), but it stays in flow — a game page is one screen of
    play, not a long read that needs the way out pinned. */
-.games-crumb { --games-crumb-gutter: 10px; padding-inline: var(--games-crumb-gutter); }
+.games-crumb { --games-crumb-gutter: 10px; padding-inline: var(--games-crumb-gutter); position: relative; }
 .games-crumb-icon { width: 15px; height: 15px; flex: 0 0 auto; }
 @media (max-width: 560px) { .games-crumb { --games-crumb-gutter: 8px; } .games-crumb-home span { display: none; } }
 .strike-panel { border: 1px solid var(--border); background: var(--bg-surface); padding: 24px; margin-bottom: 20px; min-width: 0; }

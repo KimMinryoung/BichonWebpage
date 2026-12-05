@@ -114,6 +114,8 @@
     const crumbStatus = document.createElement('div');
     crumbStatus.className = 'cw-crumb-status';
     crumb.appendChild(crumbStatus);
+    // Whether the bar is pinned now: while a season is planned and through a battle (war.css).
+    const crumbPinned = () => getComputedStyle(crumb).position === 'sticky';
 
     // ── Helpers ──
 
@@ -238,7 +240,7 @@
     // A tab opened with the screen scrolled past its top starts from the
     // top, under the crumb bar when that is pinned.
     function toTop(box) {
-        const pin = crumb.classList.contains('has-status') ? crumb.getBoundingClientRect().bottom : 0;
+        const pin = crumbPinned() ? crumb.getBoundingClientRect().bottom : 0;
         const top = box.getBoundingClientRect().top;
         if (top < pin) window.scrollBy({ top: top - pin });
     }
@@ -2653,7 +2655,7 @@
         if (!now) return;
         const next = now === 'choice' ? $('cwChoice') : $('cwIncident').querySelector(`[data-decision="${now}"]`);
         if (!next) return;
-        const pin = crumb.classList.contains('has-status') ? crumb.getBoundingClientRect().bottom : 0;
+        const pin = crumbPinned() ? crumb.getBoundingClientRect().bottom : 0;
         window.scrollBy({ top: next.getBoundingClientRect().top - pin - 8 });
     }
 
@@ -2703,7 +2705,7 @@
         document.documentElement.classList.toggle('cw-deck-lock', Boolean(box));
         if (!box) return;
         const hud = $('cwPlay').querySelector('.cw-hud');
-        const pin = crumb.classList.contains('has-status') ? crumb.offsetHeight : 0;
+        const pin = crumbPinned() ? crumb.offsetHeight : 0;
         window.scrollBy({ top: (hud.offsetHeight ? hud : box).getBoundingClientRect().top - pin - 6, behavior: 'instant' });
         const room = window.innerHeight - box.getBoundingClientRect().top - $('cwCommand').offsetHeight;
         box.style.height = `${Math.max(220, Math.floor(room))}px`;

@@ -1,13 +1,16 @@
-// The crumb bar's title on an entry page (.has-crumb-title): on a phone the
-// title cell keeps only a few characters beside the home, shelf and dictionary
-// icons. When it is cut off, tapping it opens the whole title in a strip under
-// the bar; tapping the title or the strip again closes it. The document reader
-// has the same behaviour of its own (commulingo-doc.js, fullTitle).
+// A crumb bar's title that does not fit: on a phone the title cell keeps only
+// a few characters beside the bar's icons and buttons. When it is cut off,
+// tapping it opens the whole title in a strip under the bar; tapping the title
+// or the strip again closes it. For the CommuLingo entry pages
+// (.has-crumb-title) and the war games' pages (.games-crumb, whose bar also
+// gains and loses buttons while a game is played). The document reader has
+// the same behaviour of its own (commulingo-doc.js, fullTitle).
 (function () {
     'use strict';
-    var bar = document.querySelector('.has-crumb-title .commu-crumb');
-    var title = bar && bar.querySelector('.commu-crumb-current');
+    document.querySelectorAll('.has-crumb-title .commu-crumb, .cw-shell .games-crumb').forEach(function (bar) {
+    var title = bar.querySelector('.commu-crumb-current, .games-crumb-current');
     if (!title) return;
+    var stripClass = bar.classList.contains('games-crumb') ? 'games-crumb-full' : 'commu-crumb-full';
     var strip = null;
     function clipped() { return title.scrollWidth > title.clientWidth + 1; }
     function sync() {
@@ -30,7 +33,7 @@
         } else {
             if (!clipped()) return;
             strip = document.createElement('div');
-            strip.className = 'commu-crumb-full';
+            strip.className = stripClass;
             strip.textContent = title.textContent;
             strip.addEventListener('click', toggle);
             bar.appendChild(strip);
@@ -44,5 +47,8 @@
         toggle();
     });
     window.addEventListener('resize', sync);
+    // The bar's own contents change its title's room (the games' bar).
+    if (window.ResizeObserver) new ResizeObserver(sync).observe(title);
     sync();
+    });
 })();

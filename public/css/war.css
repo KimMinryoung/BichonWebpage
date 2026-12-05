@@ -1173,6 +1173,8 @@
    divisions to send, command, commissars, the grain over what the sent
    divisions eat. The jump to the other game gives up its place. */
 .cw-shell .games-crumb.has-status { position: sticky; top: 0; z-index: 50; flex-wrap: nowrap; }
+/* It pins through a battle too, as the bars of the reading pages do. */
+.cw-shell:has(#cwBattle:not([hidden])) .games-crumb { position: sticky; top: 0; z-index: 50; flex-wrap: nowrap; }
 .cw-crumb-status { display: none; margin: 0 0 0 auto; font-size: .8rem; white-space: nowrap; min-width: 0; }
 .games-crumb.has-status .cw-crumb-status { display: flex; flex-direction: column; justify-content: center; }
 .cw-crumb-status dl { display: flex; align-items: baseline; gap: 14px; margin: 0; }

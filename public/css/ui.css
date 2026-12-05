@@ -427,6 +427,26 @@ svg {
 .ui-crumb-link:hover { color: var(--text-on-fill); background: var(--btn-primary); text-decoration: none; }
 .ui-crumb-sep { flex: 0 0 auto; color: var(--text-muted); font-size: var(--text-meta); }
 .ui-crumb-current { min-width: 0; padding-inline: 6px; overflow: hidden; color: var(--text-primary); font-size: var(--text-sm); font-weight: 700; line-height: calc(var(--crumb-height) - 2 * var(--border-width)); text-overflow: ellipsis; white-space: nowrap; }
+/* A title cut off in its bar opens in full in a strip under the bar when tapped (crumb-title.js; the document reader's own in commulingo-doc.js). */
+.ui-crumb-current.is-expandable { cursor: pointer; }
+.ui-crumb-current.is-expandable:hover,
+.ui-crumb-current[aria-expanded="true"] { background: var(--bg-surface-hover); }
+.commu-crumb-full, .games-crumb-full {
+    position: absolute;
+    left: -1px;
+    right: -1px;
+    top: 100%;
+    z-index: 55;
+    padding: 0.5rem 0.75rem;
+    background: var(--bg-surface);
+    border: 1px solid var(--border);
+    color: var(--text-primary);
+    font-size: var(--text-base);
+    font-weight: 700;
+    line-height: 1.45;
+    overflow-wrap: anywhere;
+    cursor: pointer;
+}
 
 .ui-link-group { display: flex; align-items: center; flex-wrap: wrap; gap: var(--space-2); }
 .ui-link-group .btn { margin: 0; }
