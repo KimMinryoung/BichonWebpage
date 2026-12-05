@@ -95,7 +95,11 @@ for (const id of ['civil-war', 'great-patriotic-war']) {
     })(acorn.parse(code, { ecmaVersion: 'latest', sourceType: 'script', locations: true }));
     assert.ok(code.includes(/const WORDS_MODULE = "(.*)";/.exec(freeze)[1]), `${id}: asks for its words as war-freeze.js expects`);
     assert.deepEqual(left, [], `${id}: the scenario's words are in data/war/scenarios/${id}.json, not in its script`);
-    assert.deepEqual(Object.keys(words).filter(k => !asked.has(k)), [], `${id}: no text the scenario does not ask for`);
+    // Names the deployed script still asks for stay in the file until the deploy
+    // (the file is live, the script is not): tests/fixtures/war-text-retiring.json lists them, empty otherwise.
+    const retiring = new Set(require('../fixtures/war-text-retiring.json')[id] || []);
+    assert.deepEqual(Object.keys(words).filter(k => !asked.has(k) && !retiring.has(k)), [], `${id}: no text the scenario does not ask for`);
+    assert.deepEqual([...retiring].filter(k => asked.has(k) || !Object.hasOwn(words, k)), [], `${id}: a retiring name is one the script no longer asks for, still in the file`);
     assert.equal(require(file).title, words['data.title'], `${id}: built from its words`);
     const made = warText.scenarioScriptOf(id, '{"a":"b"}');
     assert.equal(made.script, `(window.WarScenarioText=window.WarScenarioText||{})["${id}"]={"a":"b"};\n`);
