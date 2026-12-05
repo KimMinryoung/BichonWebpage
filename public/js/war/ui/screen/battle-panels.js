@@ -9,7 +9,7 @@
         witness, announce, notice, markTab, toTop, practice, act, sideOf, exitButton, meritsOf, meritStars, foeName, roleNote, center, fortOf,
         renderBattle, cellPx, frameCells } = ui;
     Object.assign(ui, { battleScene, openHelp, battleTabs, battleBrief, terrainKey, fieldBar, forecastLine, pickedStrip, tileCard, verdictBanner,
-        gainOf, victoryBursts, placeVerdict, skyBar, wingInfo, momentBanner, placeMoment, nextUnit, trackOf, fortText, unitInfo, weatherText,
+        gainOf, victoryBursts, placeVerdict, skyBar, wingInfo, foeWingInfo, momentBanner, placeMoment, nextUnit, trackOf, fortText, unitInfo, weatherText,
         hideFeatPeek, showFeatPeek, focusSelected });
 
     // A battle with a scene opens on it once, before its first order: the
@@ -315,7 +315,7 @@
         const raids = B.raidsOf(b.def).filter(r => r.against !== 'enemy' && B.raidOn(b, r));
         if (!wings.length && !raids.length) return null;
         const press = w => {
-            ui.selected = null; ui.inspected = null; ui.endArmed = false;
+            ui.selected = null; ui.inspected = null; ui.endArmed = false; ui.foeWingSeen = null;
             // A fighter goes up at one press; one with an ace opens its card
             // (what the ace does, before it is spent) and goes up only by the
             // card's red button: pressed again, the sky button shuts the card
@@ -332,6 +332,7 @@
             if (go) go.focus({ preventScroll: true });
         };
         const foes = b.foeWings || [];
+        const seeFoe = w => { ui.selected = null; ui.inspected = null; ui.wingArmed = null; ui.endArmed = false; ui.foeWingSeen = ui.foeWingSeen === w.id ? null : w.id; renderBattle(); };
         // A phone shows the enemy's planes on a second short row (the owner
         // kept them in view, 2026-12-03).
         const armed = wings.some(w => w.id === ui.wingArmed);
@@ -361,8 +362,8 @@
                     const held = w.kind === 'fighter' && b.cover && w.hp >= 0;
                     return el('span', {
                         class: 'cw-sky-foe' + (w.hp <= 0 ? ' is-done' : '') + (held ? ' is-held' : ''), title: [w.name, w.sub, raid && raid.ace ? `${raid.ace.who[0]}: ${raid.ace.text}` : null].filter(Boolean).join(' · '),
-                        role: 'button', tabindex: '0', onclick: () => notice(foeWingNote(b, w, raid)),
-                        onkeydown: e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); notice(foeWingNote(b, w, raid)); } },
+                        role: 'button', tabindex: '0', 'aria-pressed': String(ui.foeWingSeen === w.id), onclick: () => seeFoe(w),
+                        onkeydown: e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); seeFoe(w); } },
                         'aria-label': txt('skyBar.15', w.name, w.hp, w.maxHp) + (raid ? txt('skyBar.16', B.raidTurns(raid).join('·')) : ''),
                     }, el('span', { 'aria-hidden': 'true' }, '✈'), w.tag,
                     el('span', { class: 'cw-sky-pips', 'aria-hidden': 'true' }, ...Array.from({ length: w.maxHp }, (_, i) => el('i', { class: i < w.hp ? 'is-on' : null }))),
@@ -371,16 +372,31 @@
                     raid ? el('span', { class: 'cw-sky-raids' }, ...B.raidTurns(raid).map(t => el('i', { class: t < b.turn ? 'is-past' : t === b.turn ? (b.cover ? 'is-off' : 'is-now') : null }, t === b.turn ? (b.cover ? txt('skyBar.18', t) : txt('skyBar.19', t)) : txt('skyBar.20', t)))) : null);
                 })) : null);
     }
-    // What the enemy's planes do, said when they are pressed: a raid's turns, whom it
-    // falls on and how hard (from the board's data, as this battle has it), and what
-    // the player's fighters do about it; the fighters' toll on an attack wing.
-    function foeWingNote(b, w, raid) {
+    // An enemy wing's card, under the sky where it was pressed like the player's own
+    // (the owner, 2026-12-05): a raid's turns, whom it falls on and how hard, from the
+    // board's data as this battle has it, and what the player's fighters do about it;
+    // the fighters' toll on an attack wing. A labelled line each.
+    function foeWingInfo(b, w) {
+        const raid = w.kind === 'strike' ? B.raidsOf(b.def)[w.raid] : null;
         const fighters = (b.wings || []).some(x => x.kind === 'fighter');
-        if (!raid) return txt('foeWingNote.1', w.name || txt('skyBar.5'), b.def.sky) + (fighters ? txt('foeWingNote.2') : '');
-        const turns = B.raidTurns(raid);
-        const marks = raid.units.map(id => B.byId(b, id)).filter(Boolean).map(u => B.tagOf(u));
-        return txt('foeWingNote.3', w.name || txt('skyBar.14', foeName()), turns.length > 2 && turns.every((t, i) => !i || t === turns[i - 1] + 1) ? `${turns[0]}–${turns[turns.length - 1]}` : turns.join('·'), marks.join('·'), B.raidDmg(b, raid))
-            + (fighters ? txt('foeWingNote.4') : '') + (raid.ace ? ` ◆ ${raid.ace.name} (${raid.ace.who[0]}): ${raid.ace.text}` : '');
+        const turns = raid ? B.raidTurns(raid) : [];
+        const run = turns.length > 2 && turns.every((t, i) => !i || t === turns[i - 1] + 1) ? `${turns[0]}–${turns[turns.length - 1]}` : turns.join('·');
+        // The card reads as the player's wing's does (wingInfo: name, planes, the ace, a line
+        // each for what it does), without an order (the owner, 2026-12-05).
+        const lines = raid ? [
+            txt('foeWingNote.2', run),
+            txt('foeWingNote.3', raid.units.map(id => B.byId(b, id)).filter(Boolean).map(u => B.tagOf(u)).join(' · ')),
+            txt('foeWingNote.5', B.raidDmg(b, raid)),
+            fighters ? txt('foeWingNote.7') : null,
+        ] : [
+            txt('foeWingNote.9', b.def.sky),
+            fighters ? txt('foeWingNote.10') : null,
+        ];
+        return el('div', { class: 'cw-wing-info cw-foe-wing-info' },
+            el('h3', {}, w.name || txt('skyBar.14', foeName()), ' ', el('small', {}, [raid ? txt('foeWingNote.11') : txt('skyBar.5'), w.sub].filter(Boolean).join(' · '))),
+            el('p', { class: 'cw-info-hp' }, el('strong', {}, raid ? txt('foeWingNote.1', Math.max(0, w.hp), w.maxHp) : txt('wingInfo.3', Math.max(0, w.hp), w.maxHp)), el('span', { class: 'cw-info-bar is-red', style: `--hp:${(100 * Math.max(0, w.hp) / w.maxHp).toFixed(0)}%`, 'aria-hidden': 'true' })),
+            raid && raid.ace ? giftInfo(raid.ace, null, true) : null,
+            ...lines.filter(Boolean).map(t => el('p', { class: 'cw-note' }, t)));
     }
     // The picked wing's card: what it is, what flying costs, and its order.
     function wingInfo(b, w) {

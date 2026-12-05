@@ -63,6 +63,7 @@
     const lessonAck = new Set();    // battle: the lesson's steps the player has answered        // battle: the supply roads drawn bold with the tiles that shut them (screen state)
     ui.lessonAck = lessonAck;
     ui.wingArmed = null;           // battle: the air wing picked (def.wings; screen state)
+    ui.foeWingSeen = null;         // battle: the enemy's wing whose card is open (b.foeWings; screen state)
     ui.featWhy = null;             // battle: the unit whose waiting feat was pressed, so the reason shows (screen state)
     ui.featArmed = null;           // battle: the unit whose feat is armed (screen state; an aimed one waits for its target, any other for a second press)
     ui.endArmed = false;           // battle: 「턴 종료」 pressed once with units still to act
@@ -398,7 +399,7 @@
         if (ui.help && ui.help.open) { ui.help.close(); return; }
         if (ui.skipReplay()) return;
         if (ui.s.phase === 'battle' && !ui.battleEnded && !$('cwBattle').hidden) {
-            if (ui.wingArmed) { ui.wingArmed = null; ui.renderBattle(); return; }
+            if (ui.wingArmed || ui.foeWingSeen) { ui.wingArmed = null; ui.foeWingSeen = null; ui.renderBattle(); return; }
             if (ui.featArmed || ui.selected || ui.inspected || canBack()) { ui.cancel(); return; }
         }
         notice(txt('backCancel.1'));

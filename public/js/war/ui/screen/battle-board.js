@@ -44,6 +44,9 @@
         // An air wing picked: no unit is, and the board offers the wing's targets.
         if (ui.wingArmed && (ui.selected || ui.inspected || ui.battleEnded || !B.wingOf(b, ui.wingArmed))) ui.wingArmed = null;
         const wing = ui.wingArmed ? B.wingOf(b, ui.wingArmed) : null;
+        // An enemy wing's card, open until something else is picked.
+        if (ui.foeWingSeen && (ui.selected || ui.inspected || ui.wingArmed || ui.battleEnded)) ui.foeWingSeen = null;
+        const foeWing = ui.foeWingSeen ? (b.foeWings || []).find(w => w.id === ui.foeWingSeen) : null;
         const wingFlies = wing && !B.wingBlock(b, wing);
         const moves = unit && !armed && B.canMove(b, unit) ? B.reachable(b, unit) : [];
         const unitEls = new Map();
@@ -65,7 +68,7 @@
         // shows what the ground is (pressed again, it hides).
         if (ui.selected || ui.inspected || ui.battleEnded) ui.tilePicked = null;
         const pickTile = (r, c) => {
-            if (ui.selected || ui.inspected || ui.wingArmed) { ui.selected = null; ui.inspected = null; ui.wingArmed = null; ui.tilePicked = null; return renderBattle(); }
+            if (ui.selected || ui.inspected || ui.wingArmed || ui.foeWingSeen) { ui.selected = null; ui.inspected = null; ui.wingArmed = null; ui.foeWingSeen = null; ui.tilePicked = null; return renderBattle(); }
             if (ui.battleEnded) return;
             ui.tilePicked = ui.tilePicked && ui.tilePicked.r === r && ui.tilePicked.c === c ? null : { r, c };
             renderBattle();
@@ -496,6 +499,7 @@
                 el('div', { class: 'cw-grid-wrap' }, ui.battleEnded ? null : ui.fieldBar(b, posts, empty), ui.battleEnded ? null : ui.skyBar(b),
                     // The picked wing's card right under the sky it was pressed in (the owner, 2026-12-04: its order sat at the screen's bottom).
                     wing && !ui.battleEnded ? el('div', { id: 'cwUnitInfo', class: 'cw-unit-info cw-wing-under', 'data-pane': 'field' }, ui.wingInfo(b, wing)) : null,
+                    foeWing ? el('div', { id: 'cwUnitInfo', class: 'cw-unit-info cw-wing-under', 'data-pane': 'field' }, ui.foeWingInfo(b, foeWing)) : null,
                     ui.battleEnded ? null : el('p', { class: 'visually-hidden' }, txt('drawBattle.17', U.playerUnits, reds.filter(u => !u.acted).length, reds.length)), el('div', { class: 'cw-grid-scroll', 'data-pane': 'field', onscroll: keepVoiceInView, style: `--cw-board-ar:${(cols / rows).toFixed(3)};--cw-cols:${cols}` }, board, moment, verdict, ui.tilePicked ? ui.tileCard(b, ui.tilePicked.r, ui.tilePicked.c, 'cw-tile-info' + (ui.tilePicked.c >= cols / 2 ? ' is-left' : '') + (ui.tilePicked.r < rows / 2 ? ' is-bottom' : '')) : null), ui.battleEnded ? null : el('div', { class: 'cw-edges', 'data-pane': 'field' }), ui.battleEnded ? null : ui.terrainKey(b, ...def.legend.concat([def.rails ? ['track', txt('drawBattle.18', josa((def.units.find(u => u.rail) || { name: txt('drawBattle.19') }).name, '은', '는'))] : null, ['counter', txt('drawBattle.20')], ['move', txt('drawBattle.21')], ['halt', txt('drawBattle.22', foeName())], B.postsOf(def).length ? ['post', txt('drawBattle.23', B.postsOf(def).map(x => x.name).join('·'), josa(foeName(), '이', '가'))] : null, def.supply ? ['supply', txt('drawBattle.24', U.player, foeName())] : null, def.supply && def.supply.enemy ? ['pocket', txt('drawBattle.25')] : null, B.raidsOf(def).some(r => r.against !== 'enemy') ? ['raid', txt('drawBattle.26', foeName())] : null, Object.keys(def.lines).length ? ['flank', txt('drawBattle.27')] : null, ['danger', txt('drawBattle.28', josa(foeName(), '이', '가'))], def.units.some(u => u.feat && u.feat.kind === 'spoil') ? ['stuck', txt('drawBattle.29')] : null, def.units.some(u => u.feat && u.feat.kind === 'creep') ? ['mute', txt('drawBattle.30')] : null].filter(Boolean))
                         .map(([k, label]) => el('span', {}, el('i', { class: 'k-' + k }), label)))),
                 el('aside', { class: 'cw-battle-side' },

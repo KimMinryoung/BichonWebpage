@@ -620,6 +620,8 @@
 .cw-mission .cw-orders { margin: 4px 0 0; }
 .cw-orders > div.is-bare { grid-template-columns: minmax(0, 1fr); }
 .cw-sky-foe { cursor: pointer; }
+.cw-sky-foe[aria-pressed="true"] { outline: 2px solid var(--text-primary); outline-offset: 1px; }
+.cw-foe-wing-info .cw-note { margin: 2px 0 0; }
 .cw-battle-layout { display: grid; grid-template-columns: minmax(0, 1.6fr) minmax(260px, 1fr); gap: 18px; align-items: start; }
 .cw-grid-wrap { min-width: 0; }
 .cw-grid-scroll { position: relative; max-width: 680px; }
