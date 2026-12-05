@@ -2008,8 +2008,14 @@ a.cw-person:hover { color: var(--cw-chip-ink, #fff); text-decoration: none; tran
     .cw-campaign[data-tab="ops"] [data-pane]:not([data-pane="ops"]),
     .cw-campaign[data-tab="cards"] [data-pane]:not([data-pane="cards"]),
     .cw-battle[data-tab="field"] [data-pane]:not([data-pane="field"]),
-    .cw-battle[data-tab="status"] [data-pane]:not([data-pane="status"]),
-    .cw-battle[data-tab="guide"] [data-pane]:not([data-pane="guide"]) { display: none; }
+    .cw-battle[data-tab="status"] [data-pane]:not([data-pane="status"]) { display: none; }
+    /* The second tab top to bottom: the state, the orders, what happened, then the keys kept folded (범례, 하는 법). */
+    .cw-battle[data-tab="status"] .cw-battle-status { order: -6; }
+    .cw-battle[data-tab="status"] .cw-battle-brief { order: -5; margin-bottom: 0; }
+    .cw-battle[data-tab="status"] .cw-battle-events { order: -4; }
+    .cw-battle[data-tab="status"] .cw-terrain-fold { order: -3; }
+    /* (The rows above say what wins and loses, as they stand now.) */
+    .cw-battle[data-tab="status"] .cw-battle-brief > summary > span { display: none; }
 }
 @media (max-width: 720px) {
     /* 「전장」 fills the screen and holds still: the sky, the board (it

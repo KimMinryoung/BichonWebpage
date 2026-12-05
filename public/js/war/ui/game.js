@@ -80,7 +80,7 @@
     let peek = false;               // the dev preview's ?at= (peekAt): nothing saved
     ui.campTab = 'scene';          // plan: 장면 · 결정 · 작전 · 카드
     ui.tabTurn = null;             // the season the tab was set in (a new one opens on 상황)
-    ui.battleTab = 'field';        // battle: 전장 · 현황 · 지시
+    ui.battleTab = 'field';        // battle: 전장 · 상황 (status)
     // The map's entrance: the attackers march in when a season opens, and
     // in its review the beaten are trampled and the winners surge on. It
     // plays once per season and phase, from when the map is first seen;

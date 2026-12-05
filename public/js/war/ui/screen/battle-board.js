@@ -470,7 +470,8 @@
             }),
             posts.length ? row(txt('status.8'), txt('status.9', posts.map(x => x.name).join('·'), def.outlast ? txt('status.10', def.turnLimit) : '', josa(foeName(), '이', '가'), posts.length > 1 ? ((def.breach || 1) > 1 ? txt('status.11', def.breach) : txt('status.12')) : '', empty.length ? txt('status.13', posts.length > 1 ? empty.map(x => x.name).join('·') + ' ' : '') : ''), empty.length ? 'is-alarm' : null) : null,
             def.supply ? row(txt('status.14'), cutNow(B.isPlayer) || cutNow(B.isEnemy) ? [cutNow(B.isEnemy) ? txt('status.15', foeName(), cutNow(B.isEnemy)) : null, cutNow(B.isPlayer) ? txt('status.16', U.playerUnits, cutNow(B.isPlayer)) : null].filter(Boolean).join(' · ') : txt('status.17'), cutNow(B.isPlayer) ? 'is-alarm' : null) : null,
-            dueText ? row(txt('status.18'), dueText) : null,
+            // (A phone's tab has the orders' 증원 right under these rows, which says where they land too.)
+            dueText && !(PHONE.matches && def.mission && def.mission.arrive && !ui.battleEnded) ? row(txt('status.18'), dueText) : null,
             merits.length ? row(txt('status.19'), meritList(merits)) : null,
             def.weather ? row(txt('status.20'), ui.weatherText(b)) : null,
             (b.fog || []).length && b.turn <= Math.max(...b.fog) ? row(txt('status.21'), B.fogged(b) ? txt('status.22', Math.max(...b.fog)) : txt('status.23', b.fog.filter(t => t > b.turn).join('·'))) : null,
@@ -503,7 +504,8 @@
         gridScroll.b = b;
         box.replaceChildren(
             el('header', { class: 'cw-battle-head', 'data-pane': 'status' }, el('p', { class: 'games-kicker' }, def.date), el('h2', { id: 'cwBattleTitle' }, def.title)),
-            ...(ui.battleEnded ? [] : [ui.battleBrief(b)]),
+            // (A phone has the orders under the status rows, in the side column: one tab holds both.)
+            ...(ui.battleEnded || PHONE.matches ? [] : [ui.battleBrief(b)]),
             ...(lesson ? [lesson] : []),
             el('div', { class: 'cw-battle-layout' },
                 el('div', { class: 'cw-grid-wrap' }, ui.battleEnded ? null : ui.fieldBar(b, posts, empty), ui.battleEnded ? null : ui.skyBar(b),
@@ -514,8 +516,9 @@
                         .map(([k, label]) => el('span', {}, el('i', { class: 'k-' + k }), label)))),
                 el('aside', { class: 'cw-battle-side' },
                     el('dl', { class: 'cw-battle-status', 'data-pane': 'status' }, ...status.map(x => el('div', { class: x.tone || null }, el('dt', {}, x.label), el('dd', {}, x.text)))),
+                    PHONE.matches && !ui.battleEnded ? ui.battleBrief(b) : null,
                     targets.length && !ui.battleEnded ? el('div', { id: 'cwForecast', class: 'cw-forecast-box cw-wide-only', 'aria-hidden': 'true' }) : null,
-                    !wing && (unit || foe || hint) ? el('div', { id: 'cwUnitInfo', class: 'cw-unit-info' + ((unit || foe) && !ui.unitInfoOpen ? ' is-shut' : ''), 'data-pane': unit || foe ? 'field' : 'guide' }, unit ? ui.unitInfo(unit) : foe ? ui.unitInfo(foe) : hint) : null,
+                    !wing && (unit || foe || hint) ? el('div', { id: 'cwUnitInfo', class: 'cw-unit-info' + ((unit || foe) && !ui.unitInfoOpen ? ' is-shut' : ''), 'data-pane': unit || foe ? 'field' : 'status' }, unit ? ui.unitInfo(unit) : foe ? ui.unitInfo(foe) : hint) : null,
                     ui.battleEnded ? ui.battleClose(b) : el('div', { class: 'cw-battle-actions' },
                         unit || foe ? ui.pickedStrip(b, unit || foe) : ui.tilePicked ? ui.tileCard(b, ui.tilePicked.r, ui.tilePicked.c, 'cw-act-unit cw-act-tile') : null,
                         closers.length ? el('p', { class: 'cw-pocket-hint' }, txt('drawBattle.31', closers.map(u => u.tag).join('·'))) : null,

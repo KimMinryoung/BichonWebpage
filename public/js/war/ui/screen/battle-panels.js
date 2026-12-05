@@ -83,12 +83,13 @@
     // the screen with the board fixed in it; 「현황」 carries the season's
     // HUD with the battle's state (war.css).
     function battleTabs() {
-        return el('div', { class: 'cw-tabs', role: 'group', 'aria-label': txt('battleTabs.1') }, ...[['field', txt('battleTabs.2')], ['status', txt('battleTabs.3')], ['guide', txt('battleTabs.4')]].map(([id, label]) =>
+        return el('div', { class: 'cw-tabs', role: 'group', 'aria-label': txt('battleTabs.1') }, ...[['field', txt('battleTabs.2')], ['status', txt('battleTabs.3')]].map(([id, label]) =>
             el('button', { type: 'button', 'data-tab': id, 'aria-pressed': String(id === ui.battleTab), onclick: () => { if (id === ui.battleTab) return; ui.battleTab = id; renderBattle(); toTop(id === 'status' ? $('cwPlay') : $('cwBattle')); } }, label)));
     }
 
     // The battle's orders: folded over the board on a wide screen, open in
-    // the 「임무」 tab on a phone; kept as the player left them.
+    // a phone's second tab under the status rows (the tabs 현황 and 임무 said the same
+    // things twice and are one: 2026-12-05, the owner); kept as the player left them.
     let briefOpen = { b: null, open: false };
     function battleBrief(b) {
         if (briefOpen.b !== b) briefOpen = { b, open: PHONE.matches };
@@ -104,7 +105,7 @@
             def.scene ? null : el('p', {}, def.brief[0]),
             ...Object.keys(heads).filter(g => def.mission[g]).map(g => el('section', { class: 'cw-mission' }, el('h4', {}, heads[g]), el('dl', { class: 'cw-orders' }, ...def.mission[g].map(line)))),
         ];
-        const fold = el('details', { class: 'cw-battle-brief', 'data-pane': 'guide', open: briefOpen.open }, el('summary', {}, txt('fold.5'), el('span', {}, ` · ${def.summary}`)), ...body);
+        const fold = el('details', { class: 'cw-battle-brief', 'data-pane': 'status', open: briefOpen.open }, el('summary', {}, txt('fold.5'), el('span', {}, ` · ${def.summary}`)), ...body);
         fold.addEventListener('toggle', () => { briefOpen.open = fold.open; });
         return fold;
     }
@@ -113,8 +114,8 @@
     // player left it while the battle lasts.
     let keyOpen = { b: null, open: false };
     function terrainKey(b, ...items) {
-        if (keyOpen.b !== b) keyOpen = { b, open: !Object.keys(ui.s.battles).length || PHONE.matches };
-        const fold = el('details', { class: 'cw-terrain-fold', 'data-pane': 'guide', open: keyOpen.open }, el('summary', {}, txt('fold.6')), el('p', { class: 'cw-terrain-key' }, ...items));
+        if (keyOpen.b !== b) keyOpen = { b, open: !Object.keys(ui.s.battles).length && !PHONE.matches };
+        const fold = el('details', { class: 'cw-terrain-fold', 'data-pane': 'status', open: keyOpen.open }, el('summary', {}, txt('fold.6')), el('p', { class: 'cw-terrain-key' }, ...items));
         fold.addEventListener('toggle', () => { keyOpen.open = fold.open; });
         return fold;
     }
