@@ -13,7 +13,10 @@ const acorn = require(require.resolve('acorn', { paths: [require.resolve('eslint
 const warText = require('../../services/war-text');
 
 const ROOT = path.join(__dirname, '../..');
-const src = fs.readFileSync(path.join(ROOT, 'public/js/war/ui/game.js'), 'utf8');
+// The screen: game.js and its parts (war/ui/screen/*.js), in the order the page loads them.
+const SCREEN = ['game.js', ...[...fs.readFileSync(path.join(ROOT, 'views/public/war/scripts.ejs'), 'utf8').matchAll(/\/js\/war\/ui\/(screen\/[\w-]+\.js)/g)].map(m => m[1])];
+assert.deepEqual(SCREEN.slice(1).sort(), fs.readdirSync(path.join(ROOT, 'public/js/war/ui/screen')).map(f => `screen/${f}`).sort(), 'the page loads every part of the screen');
+const src = SCREEN.map(f => fs.readFileSync(path.join(ROOT, 'public/js/war/ui', f), 'utf8')).join('\n');
 const text = JSON.parse(fs.readFileSync(warText.FILE, 'utf8'));
 const HAN = /[가-힣ㄱ-ㅎ]/;
 
@@ -42,7 +45,7 @@ const korean = [];
         else if (v && typeof v.type === 'string') walk(v, node, k);
     }
 })(acorn.parse(src, { ecmaVersion: 'latest', sourceType: 'script', locations: true }), null, null);
-assert.deepEqual(korean, [], 'the screen\'s words are in data/war/text.json, not in game.js');
+assert.deepEqual(korean, [], 'the screen\'s words are in data/war/text.json, not in its scripts');
 assert.deepEqual(Object.keys(text).filter(k => !used.has(k)), [], 'no text the screen does not ask for');
 
 // Two texts are cut by another's words: they hold what is cut.

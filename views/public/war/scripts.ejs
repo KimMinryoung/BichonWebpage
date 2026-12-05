@@ -24,4 +24,14 @@
   <script src="/js/war/ui/sound.js?v=<%= assetVersion %>"></script>
   <script src="/games/war-text.js?v=<%= warText.version() %>"></script>
   <script src="/js/war/ui/game.js?v=<%= assetVersion %>"></script>
+  <%# The screen's parts, in this order (each takes from the ones before: war/ui/game.js 「What the screen's parts share」). %>
+  <script src="/js/war/ui/screen/map.js?v=<%= assetVersion %>"></script>
+  <script src="/js/war/ui/screen/fronts.js?v=<%= assetVersion %>"></script>
+  <script src="/js/war/ui/screen/cards.js?v=<%= assetVersion %>"></script>
+  <script src="/js/war/ui/screen/command.js?v=<%= assetVersion %>"></script>
+  <script src="/js/war/ui/screen/battle-marks.js?v=<%= assetVersion %>"></script>
+  <script src="/js/war/ui/screen/battle-board.js?v=<%= assetVersion %>"></script>
+  <script src="/js/war/ui/screen/battle-panels.js?v=<%= assetVersion %>"></script>
+  <script src="/js/war/ui/screen/battle-turn.js?v=<%= assetVersion %>"></script>
+  <script src="/js/war/ui/screen/outcome.js?v=<%= assetVersion %>"></script>
 <% } %>

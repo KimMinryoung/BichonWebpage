@@ -29,6 +29,28 @@
 | [tests/unit/war-golden.js](../tests/unit/war-golden.js) | 「붉은 전선」 골든 마스터(6절) |
 | [tests/unit/war-arms.js](../tests/unit/war-arms.js), [war-supply.js](../tests/unit/war-supply.js) | 전투의 병종 상성·돌파·날씨·공습, 보급·포위·증원·출격·여러 거점·새 한 수를 작은 판으로 |
 
+### 화면 스크립트의 구성 (`war/ui/game.js`와 `war/ui/screen/*.js`)
+
+2026-12-05 소유자 지시로 5,537줄이던 `game.js`를 주제별로 나눴다. 한 화면을 주제로 자른 것이지 독립 모듈이 아니다.
+
+| 파일 | 무엇 |
+| --- | --- |
+| `ui/game.js` | 상태, 도우미, 시작·저장, 첫 판 안내, 현황, 장면·대사, 작전 |
+| `ui/screen/map.js` | 전략 지도: 전선, 경로, 적 표지, 작전 확대 |
+| `ui/screen/fronts.js` | 계획 중인 전선: 힘, 동원, 정치위원, 자리 |
+| `ui/screen/cards.js` | 카드와 결정(돌발 사건·갈림길), 휴대폰의 카드 묶음, 탭 |
+| `ui/screen/command.js` | 지휘 줄(예상·훈장·남은 일)과 시기 결산 |
+| `ui/screen/battle-marks.js` | 전투의 대사와 판 위 표시: 부대 말, 표지, 보급, 되돌려 보기 |
+| `ui/screen/battle-board.js` | 전투판과 그 틀 |
+| `ui/screen/battle-panels.js` | 판 둘레: 도움말, 탭, 막대와 카드, 판정, 하늘, 부대·한 수 카드 |
+| `ui/screen/battle-turn.js` | 전투의 턴: 사건 기록, 명령, 턴과 전투의 끝 |
+| `ui/screen/outcome.js` | 전쟁의 결말, 화면의 키 입력과 시작 |
+
+- **공유.** 부분들은 객체 하나(`ui`, `window.WarScreen`)를 같이 쓴다. 둘 이상의 부분이 읽거나 쓰는 상태는 거기에 있다(`ui.s` 게임, `ui.selected` 손에 든 부대, `ui.replay` …). 한 부분만 쓰는 상태는 그 파일의 `let`이다.
+- **주고받기.** 각 파일 머리의 `const { … } = ui;`가 앞 파일에서 받는 것, `Object.assign(ui, { … })`와 `ui.x = x;`가 다른 파일에 주는 것이다. 뒤 파일의 함수는 `ui.이름(…)`으로 부른다(불릴 때는 이미 실려 있다). 파일이 실릴 때 바로 실행되는 코드에서 뒤 파일의 것을 쓰면 안 된다.
+- **순서.** `views/public/war/scripts.ejs`에 적힌 순서대로 실린다. 새 파일은 거기에 넣는다(`tests/unit/war-text.js`가 폴더의 파일이 모두 실리는지 본다).
+- 다른 이름 없는 변수를 쓰면 `npm run lint`의 `no-undef`가 잡는다. 나눌 때 화면 108개의 글이 전과 같은지 한 번 견주었다.
+
 ### 화면 문구 (`data/war/text.json`)
 
 2026-12-05 소유자: 「게임 스크립트에 문구를 박지 말고 데이터로 따로 빼」(문구 하나 고칠 때마다 배포하던 것을 없애려고), 이어서 「시나리오 글도 빼」. `war/ui/game.js`와 `war/scenarios/*.js`에는 한국어 글이 없다. 스크립트는 키로 글을 부르고, 글은 `data/war/` 아래 `{ 키: 글 }` 파일에 있다.
