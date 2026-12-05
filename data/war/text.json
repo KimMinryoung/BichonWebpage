@@ -652,6 +652,8 @@
  "parts.5": "{0}에 피해 {1:signed}",
  "armsNote.1": "돌파(적 곁에서도 발이 묶이지 않음)",
  "armsNote.2": "병종: {0:join}.",
+ "armsNote.3": "근접 공격을 받을 때 반격 불가",
+ "armsNote.4": "진지 위의 적을 칠 때마다 진지 방어 −1",
  "weatherText.1": "평소",
  "weatherText.2": "{0:next}턴부터 {1:if}",
  "weatherText.3": "평소",

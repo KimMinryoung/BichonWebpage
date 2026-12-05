@@ -559,10 +559,6 @@
             u.person && (U.characters || {})[u.person[1]] ? el('p', { class: 'cw-note cw-character' }, U.characters[u.person[1]]) : null,
             featInfo(b, u),
             ...giftsOf(b, u).map(g => giftInfo(g, g.kind === 'snipe' && b.gifts && b.gifts[g.id] ? txt('unitInfo.7') : null)),
-            // The civil war's cavalry fights from its machine-gun carts; a scenario
-            // names its own skirmishers otherwise (ui.skirmish).
-            u.skirmish ? el('p', { class: 'cw-note' }, txt('unitInfo.8', U.skirmish || txt('unitInfo.9'))) : null,
-            u.flank ? el('p', { class: 'cw-note' }, txt('unitInfo.10', u.flank)) : null,
             armsNote(u),
             u.yielded ? el('p', { class: 'cw-note' }, txt('unitInfo.11', josa(U.player, '으로', '로'))) : null,
             B.cutOff(b, u) ? el('p', { class: 'cw-note cw-note-cut' }, txt('unitInfo.12', B.isEnemy(b, u) ? txt('unitInfo.13') : '')) : null,
@@ -570,13 +566,21 @@
             B.isEnemy(b, u) && u.role ? el('p', { class: 'cw-note' }, roleNote(b, u) + (B.marching(b, u) ? txt('unitInfo.19') : '')) : null);
     }
 
-    // The arms a unit meets unequally (battle.js KINDS vs) and its
-    // breakthrough, a trait of the arm and not a choice of the unit: 「전차에 피해 +3」, 「돌파(적 곁에서도 발이 묶이지 않음)」.
+    // What a unit does beyond its numbers, apart from its feat (기본, as a wing's card has it:
+    // the owner, 2026-12-05): the arms it meets unequally (battle.js KINDS vs), its
+    // breakthrough, a gun's silence when struck in melee and its wear on a fortification,
+    // and the two a unit carries itself (skirmish: the civil war's cavalry fights from its
+    // machine-gun carts, a scenario names its own otherwise, ui.skirmish; flank).
     function armsNote(u) {
-        const vs = Object.entries(u.vs || {}).filter(([, n]) => n);
-        const parts = vs.map(([k, n]) => txt('parts.5', UNIT_KIND[k] || k, signed(n)));
-        if (u.breaks) parts.push(txt('armsNote.1'));
-        return parts.length ? el('p', { class: 'cw-note' }, txt('armsNote.2', parts.join(' · '))) : null;
+        // The arms it meets unequally share a line: a tank's three would crowd a phone's card.
+        const vs = Object.entries(u.vs || {}).filter(([, n]) => n).map(([k, n]) => txt('parts.5', UNIT_KIND[k] || k, signed(n)));
+        const lines = vs.length ? [vs.join(' · ')] : [];
+        if (u.breaks) lines.push(txt('armsNote.1'));
+        if (u.counter === false) lines.push(txt('armsNote.3'));
+        if (u.wears) lines.push(txt('armsNote.4'));
+        if (u.skirmish) lines.push(txt('unitInfo.8', U.skirmish || txt('unitInfo.9')));
+        if (u.flank) lines.push(txt('unitInfo.10', u.flank));
+        return lines.length ? wingLines(txt('wingInfo.20'), lines) : null;
     }
 
     // The board's weather now and its next change (battle.js weather).
