@@ -137,7 +137,7 @@
   "great-patriotic-war": {
    "scenario": "great-patriotic-war",
    "rules": 18,
-   "edition": 17,
+   "edition": 18,
    "results": {
     "yelnya:0.5:reserve": {
      "battle": "yelnya",
@@ -181,7 +181,7 @@
      "cards": [
       "reserve"
      ],
-     "wins": 95,
+     "wins": 92,
      "runs": 200,
      "turns": 7
     },
@@ -191,17 +191,17 @@
      "cards": [
       "reserve"
      ],
-     "wins": 186,
+     "wins": 182,
      "runs": 200,
-     "turns": 4.9
+     "turns": 4.8
     },
     "uranus:2:": {
      "battle": "uranus",
      "margin": 2,
      "cards": [],
-     "wins": 128,
+     "wins": 127,
      "runs": 200,
-     "turns": 5
+     "turns": 5.2
     },
     "kursk:1.9:reserve,tankarmy": {
      "battle": "kursk",

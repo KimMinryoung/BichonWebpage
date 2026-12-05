@@ -86,16 +86,19 @@
     // whether it moves on past the enemy beside it. A board may add kinds
     // or change these (def.kinds; vs merges entry by entry) and a unit may
     // say so itself. tank and at are the armour and the anti-tank gun.
-    // dragoon is the horse of 「조국 전선」, which rides to the fight and fights on
-    // foot: every one of them may move on after its blow (skirmish) and hits
-    // a unit standing alone harder (flank). cav, the civil war's sabres, has
-    // neither (2026-12-05, the owner: two arms, though the screen calls both 기병).
+    // A board's kind may be a sort of one of these arms (as: 'inf'): it is
+    // that arm in every rule here (vs, the planes' weight, a leader's arms)
+    // and adds its own to it: mv and range, which its units need not then
+    // say; skirmish and flank, every unit of it having them (2026-12-05, the
+    // owner: a unit's name on the screen tells its numbers. 「조국 전선」's
+    // motorised foot, garrisons, heavy armour, rockets, and its horse, which
+    // the screen calls 기병 as the civil war's but is an arm of its own).
+    // The unit keeps the arm as kind and the sort as type.
     const KINDS = {
         art: { counter: false, wears: true },
         inf: { vs: { tank: -2 } },
         cav: { vs: { tank: -2 } },
-        dragoon: { vs: { tank: -2 }, skirmish: true, flank: 2 },
-        tank: { breaks: true, vs: { inf: 1, cav: 1, dragoon: 1, at: -1 } },
+        tank: { breaks: true, vs: { inf: 1, cav: 1, at: -1 } },
         at: { vs: { tank: 3 } },
     };
     const PLAIN = { counter: true, wears: false, breaks: false, skirmish: false, flank: 0 };
@@ -103,7 +106,9 @@
     const sidesOf = def => def.sides || { player: 'player', enemy: 'enemy' };
     const kindOf = (def, kind) => {
         const own = def.kinds && def.kinds[kind];
-        return Object.assign({}, PLAIN, KINDS[kind], own, { vs: Object.assign({}, KINDS[kind] && KINDS[kind].vs, own && own.vs) });
+        const arm = own && own.as;
+        const base = arm ? kindOf(def, arm) : Object.assign({}, PLAIN, KINDS[kind], { vs: KINDS[kind] && KINDS[kind].vs });
+        return Object.assign({}, base, own, { vs: Object.assign({}, base.vs, own && own.vs) });
     };
 
     // Whether a unit takes the field. A flag comes from a choice made in
@@ -153,10 +158,10 @@
                 const kind = kindOf(def, u.kind);
                 // A named enemy's gift (u.gift, GIFTS) comes with the feats; the key only where there is one.
                 return Object.assign(u.gift ? { gift: u.gift } : {}, {
-                    id: u.id, tag: tagOf(u), side: u.side, name: u.name, sub: u.sub || '', kind: u.kind,
+                    id: u.id, tag: tagOf(u), side: u.side, name: u.name, sub: u.sub || '', kind: kind.as || u.kind, type: u.kind,
                     role: u.role || null, line: u.line || null, wake: u.wake || 0,
                     person: u.person || null, look: u.look || null, pic: u.pic || null, r: u.at[0], c: u.at[1], hp, maxHp: u.hp,
-                    atk: u.atk + ((own && muster.arms && muster.arms[u.kind]) || 0), def: u.def + (lead ? 1 + (muster.steady || 0) : 0), mv: u.railMv || u.mv, range: u.range || 1, commissar: Boolean(lead), naval: Boolean(u.naval), rail: Boolean(u.rail), flank: u.flank === undefined ? kind.flank : u.flank,
+                    atk: u.atk + ((own && muster.arms && muster.arms[kind.as || u.kind]) || 0), def: u.def + (lead ? 1 + (muster.steady || 0) : 0), mv: u.railMv || (u.mv === undefined ? kind.mv : u.mv), range: u.range || kind.range || 1, commissar: Boolean(lead), naval: Boolean(u.naval), rail: Boolean(u.rail), flank: u.flank === undefined ? kind.flank : u.flank,
                     counter: u.counter === undefined ? kind.counter : u.counter, wears: u.wears === undefined ? kind.wears : u.wears,
                     vs: Object.assign({}, kind.vs, u.vs), breaks: u.breaks === undefined ? kind.breaks : u.breaks,
                     // A feat may hang on a choice of the campaign (feat.flag): without it the unit has none.

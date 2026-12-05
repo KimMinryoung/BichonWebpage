@@ -526,7 +526,7 @@
     // scenario's own words (ui.kinds) over them.
     const UNIT_KIND = Object.assign({ inf: txt('UNIT_KIND.1'), cav: txt('UNIT_KIND.2'), art: txt('UNIT_KIND.3'), tank: txt('UNIT_KIND.4'), at: txt('UNIT_KIND.5'), rail: txt('UNIT_KIND.6') }, U.kinds);
     function kindName(u) {
-        const kind = u.rail ? 'rail' : u.kind;
+        const kind = u.rail ? 'rail' : u.type || u.kind;
         const href = (U.kindLinks || {})[kind];
         const name = UNIT_KIND[kind] || '';
         return href && name ? el('a', Object.assign({ href }, NEW_TAB), name) : name;
@@ -581,7 +581,7 @@
         if (u.counter === false) lines.push(txt('armsNote.3'));
         if (u.wears) lines.push(txt('armsNote.4'));
         // Its arm's own way (a dragoon) needs no name before it; a unit's own has one.
-        if (u.skirmish) lines.push(B.kindOf(ui.s.battle.def, u.kind).skirmish ? txt('armsNote.5') : txt('unitInfo.8', U.skirmish || txt('unitInfo.9')));
+        if (u.skirmish) lines.push(B.kindOf(ui.s.battle.def, u.type || u.kind).skirmish ? txt('armsNote.5') : txt('unitInfo.8', U.skirmish || txt('unitInfo.9')));
         if (u.flank) lines.push(txt('unitInfo.10', u.flank));
         return lines.length ? wingLines(txt('wingInfo.20'), lines) : null;
     }
