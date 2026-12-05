@@ -803,6 +803,8 @@
 .cw-hit:hover { fill-opacity: .4; }
 .cw-place { font-size: 10px; font-weight: 800; fill: var(--text-primary); paint-order: stroke; stroke: var(--bg-surface); stroke-width: 3px; stroke-linejoin: round; pointer-events: none; }
 .cw-place.is-flank { fill: var(--cw-red); font-weight: 800; }
+/* a line turned: its word stays where the zone was, as the result */
+.cw-place.is-flank.is-turned { fill: var(--text-primary); }
 .cw-terrain-fold { margin: 8px 0 0; }
 .cw-terrain-fold summary { cursor: pointer; font-size: .78rem; color: var(--text-secondary); }
 .cw-terrain-key { display: flex; flex-wrap: wrap; gap: 4px 12px; font-size: .78rem; color: var(--text-secondary); margin: 6px 0 0; }

@@ -271,6 +271,7 @@
         if (ok) save();
         if (ok && was && was.result && s.phase === 'battle' && s.battle !== was) { upNext = s.battle; s.battle = was; backFloor = s.log.length; }
         if (ok) heard(name, args);
+        if (ok && name.startsWith('b:') && name !== 'b:end' && s.battle) for (const e of s.battle.events) if (e.type === 'turned') notice(turnedLine(s.battle, e.line));
         if (ok && PLAN_ORDERS.includes(name)) brief.read = true;
         return ok;
     }
@@ -3237,6 +3238,22 @@
     // The outline of the ground that turns a line, while it holds.
     // The defence a line's fortification gives while it stands unturned.
     const fortOf = (def, line) => Math.max(0, ...Object.values(def.terrain).filter(t => t.fort === line).map(t => t.def));
+    // Where a line's label is written: the rear tile nearest its own place
+    // (def.lines[id].label) with no counter on it or on the two to its right.
+    function flankSpot(b, line) {
+        const [lr, lc] = b.def.lines[line].label;
+        const cols = b.def.map[0].length;
+        const free = (r, c) => [0, 1, 2].every(k => c + k >= cols || !B.unitAt(b, r, c + k));
+        let best = null;
+        for (let r = 0; r < b.def.map.length; r++) {
+            for (let c = 0; c < cols; c++) {
+                if (!B.behind(b, line, r, c) || !free(r, c)) continue;
+                const d = Math.abs(r - lr) * 2 + Math.abs(c - Math.floor(lc));
+                if (!best || d < best.d) best = { d, at: [r, c + (lc - Math.floor(lc))] };
+            }
+        }
+        return best ? best.at : [lr, lc];
+    }
     function rearOutline(b, line) {
         const rows = b.def.map.length, cols = b.def.map[0].length;
         const isRear = (r, c) => r >= 0 && c >= 0 && r < rows && c < cols && B.behind(b, line, r, c);
@@ -3750,9 +3767,12 @@
         const open = Object.keys(def.lines).filter(id => !b.turned[id]);
         for (const id of open) board.append(rearOutline(b, id));
         for (const [text, r, c] of def.places.filter(([, r, c]) => !held(r, c))) board.append(svg('text', { x: c * CELL + 4, y: r * CELL + 12, class: 'cw-place' }, text));
-        for (const id of open) {
-            const [r, c] = def.lines[id].label;
-            if (!held(r, c)) board.append(svg('text', { x: c * CELL + 4, y: r * CELL + CELL - 6, class: 'cw-place is-flank' }, `여기 서면 ${def.lines[id].name} 방어 +${fortOf(def, id)}→+1`));
+        // A line's word on the board: what standing behind it does, then (the
+        // line turned, its zone gone) what it did. On the rear tiles no counter covers.
+        for (const id of Object.keys(def.lines)) {
+            const [r, c] = flankSpot(b, id);
+            board.append(svg('text', { x: c * CELL + 4, y: r * CELL + CELL - 6, class: `cw-place is-flank${b.turned[id] ? ' is-turned' : ''}` },
+                b.turned[id] ? `${def.lines[id].name} 우회 · 방어 +${fortOf(def, id)}→+1` : `여기 서면 ${def.lines[id].name} 방어 +${fortOf(def, id)}→+1`));
         }
         // A feat armed that strikes no target shows what it would do before
         // the second press: where its march would reach, where its new unit
@@ -4095,7 +4115,7 @@
             def.weather ? row('날씨', weatherText(b)) : null,
             (b.fog || []).length && b.turn <= Math.max(...b.fog) ? row('안개', B.fogged(b) ? `포 사거리 1 · ${Math.max(...b.fog)}턴까지` : `${b.fog.filter(t => t > b.turn).join('·')}턴에 다시 낀다`) : null,
             def.windTurns ? row('여울', B.fordOpen(b) ? `${def.ford} 열림 · ${def.windTurns - b.turn + 1}턴 남음` : `${def.ford} 물에 잠김`) : null,
-            ...Object.values(def.lines).map((l, i) => row('우회', b.turned[Object.keys(def.lines)[i]] ? `${l.name} 뒤에 섰다 · 방어 +${fortOf(def, Object.keys(def.lines)[i])}→+1` : `${l.name} 뒤 점선 칸에 서면 그 방어 +${fortOf(def, Object.keys(def.lines)[i])}→+1`)),
+            ...Object.values(def.lines).map((l, i) => row('우회', b.turned[Object.keys(def.lines)[i]] ? `${l.name} 우회함 · 방어 +${fortOf(def, Object.keys(def.lines)[i])}→+1 · 수비대 물러남` : `${l.name} 뒤 점선 칸에 한 부대만 서면 방어 +${fortOf(def, Object.keys(def.lines)[i])}→+1 · 끝까지`)),
             !Object.keys(def.sectors).length ? null : row('예비대', b.reserve ? `${foeName()} 예비대가 ${def.sectors[b.reserve].name} 쪽에 묶임` : `${foeName()} 예비대는 아직 그대로`),
         ].filter(Boolean);
         // How to play a turn, in the order it is done.
@@ -4475,7 +4495,7 @@
         if (B.postsOf(def).some(x => x.at[0] === r && x.at[1] === c)) marks.push(`지킬 곳: ${josa(foeName(), '이', '가')} 들어서면 패배`);
         if (def.supply) for (const [side, name] of [['player', U.player], ['enemy', foeName()]]) if ((def.supply[side] || []).some(x => x[0] === r && x[1] === c)) marks.push(`${name}의 보급 기지`);
         if (t.supply) marks.push('보급이 건너는 길');
-        for (const [id, l] of Object.entries(def.lines)) if (!b.turned[id] && B.behind(b, id, r, c)) marks.push(`${l.name}의 뒤: 부대가 서면 그 방어가 +${fortOf(def, id)}→+1로 줄고, 꺾인 수비대는 물러난다`);
+        for (const [id, l] of Object.entries(def.lines)) if (!b.turned[id] && B.behind(b, id, r, c)) marks.push(`${l.name}의 뒤: 한 부대만 서면 그 방어가 끝까지 +${fortOf(def, id)}→+1로 줄고, 꺾인 수비대는 물러난다`);
         return el('div', { class: cls },
             el('p', {}, el('span', { class: 'cw-terrain-key cw-swatch', 'aria-hidden': 'true' }, el('i', { class: 'k-' + (t.ford && !B.fordOpen(b) ? 'river' : t.cls) })),
                 el('strong', {}, place && place[0] !== t.name ? `${place[0]} · ${t.name}` : t.name), el('span', {}, facts.join(' · ')),
@@ -5011,6 +5031,8 @@
         return [list(major), minor.length ? el('details', { class: 'cw-battle-more' }, el('summary', {}, `교전 ${minor.length}건`), list(minor)) : null].filter(Boolean);
     }
 
+    // A line turned, in the board's words: what it costs the defenders.
+    const turnedLine = (b, id) => `${josa(b.def.lines[id].name, '을', '를')} 우회했다: 방어 +${fortOf(b.def, id)}→+1, 수비대는 물러난다.`;
     function eventLines(b) {
         const name = id => (b.units.find(u => u.id === id) || {}).name;
         return b.events.map(e => {
@@ -5018,7 +5040,7 @@
             if (e.type === 'move') return `${josa(name(e.id), '이', '가')} 움직였다.`;
             if (e.type === 'fall') return `${josa(name(e.id), '이', '가')} 무너졌다.`;
             if (e.type === 'water') return `${name(e.id)}: 차오르는 물에 피해 ${e.dmg}`;
-            if (e.type === 'turned') return `${b.def.lines[e.line].name}이 우회되었다. 수비대가 퇴로를 걱정한다.`;
+            if (e.type === 'turned') return turnedLine(b, e.line);
             if (e.type === 'wear') return `포격으로 ${B.terrain(b, e.r, e.c).name}의 방어가 깎였다.`;
             if (e.type === 'reserve') return `${b.def.reserveName}이 ${b.def.sectors[e.sector].name} 쪽으로 향한다.`;
             if (e.type === 'tide') return `바람이 바뀌었다. ${b.def.ford}에 물이 다시 차오른다.`;
@@ -5052,7 +5074,7 @@
         endArmed = false;
         if (!u || (u.acted && !B.canMove(b, u)) || u.hp <= 0) selected = null;
         if (battleOver()) return;
-        const said = text + b.events.filter(e => e.type === 'turned').map(e => `. ${b.def.lines[e.line].name}이 우회되었다.`).join('')
+        const said = text + b.events.filter(e => e.type === 'turned').map(e => `. ${turnedLine(b, e.line)}`).join('')
             + b.events.filter(e => e.type === 'surrender').map(e => `. ${josa(b.units.find(x => x.id === e.id).name, '이', '가')} 투항했다.`).join('');
         renderBattle();
         focusSelected();
