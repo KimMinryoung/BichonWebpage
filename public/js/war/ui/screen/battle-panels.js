@@ -194,8 +194,8 @@
                 foeUnit ? null : featPill(b, u, 'feat-bar'),
                 !foeUnit && featLeft(b, u) && !ui.battleEnded ? el('span', { class: 'cw-feat-brief' }, featBrief(u.feat)) : null,
                 state ? el('span', { class: 'cw-act-state' }, state) : null,
-                // The counter carries its attack and defence; the strip adds what it cannot.
-                el('span', {}, txt('pickedStrip.1', u.hp, u.maxHp, u.mv, u.range > 1 ? txt('pickedStrip.2', B.rangeNow ? B.rangeNow(b, u) : u.range) : ''))),
+                // The counter carries its attack and defence too; the strip says them in words (2026-12-05, the owner).
+                el('span', {}, txt('pickedStrip.4', u.hp, u.maxHp, u.atk, B.defenseOf(b, u), u.mv, u.range > 1 ? txt('pickedStrip.2', B.rangeNow ? B.rangeNow(b, u) : u.range) : ''))),
             // The unit's card (its leader, feat text, notes) folded over the board until asked for.
             el('button', { type: 'button', class: 'cw-toggle cw-info-toggle', 'aria-pressed': String(ui.unitInfoOpen), onclick: () => { ui.unitInfoOpen = !ui.unitInfoOpen; renderBattle(); } }, txt('pickedStrip.3')));
     }
@@ -574,8 +574,11 @@
     function armsNote(u) {
         // The arms it meets unequally, those of one bonus named together (「보병·기병 대상 피해 +1」; the two
         // games' horse, named alike, once), all on one line: a tank's three would crowd a phone's card.
+        // Only the arms the other side brings to this board: 「붉은 전선」 has no tank to be weak against (2026-12-05, the owner).
+        const def = ui.s.battle.def;
+        const met = new Set(def.units.filter(o => o.side !== u.side).map(o => B.kindOf(def, o.kind).as || o.kind));
         const by = new Map();
-        for (const [k, n] of Object.entries(u.vs || {})) if (n) by.set(n, (by.get(n) || new Set()).add(UNIT_KIND[k] || k));
+        for (const [k, n] of Object.entries(u.vs || {})) if (n && met.has(k)) by.set(n, (by.get(n) || new Set()).add(UNIT_KIND[k] || k));
         const lines = by.size ? [[...by].map(([n, names]) => txt('parts.5', [...names].join('·'), signed(n))).join(' · ')] : [];
         if (u.naval) lines.push(txt('armsNote.6'));
         if (u.breaks) lines.push(txt('armsNote.1'));

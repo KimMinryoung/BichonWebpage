@@ -544,6 +544,7 @@
  "pickedStrip.1": "병력 {0:hp}/{1:maxHp} · 이동 {2:mv}{3:if}",
  "pickedStrip.2": " · 사거리 {0:if}",
  "pickedStrip.3": "정보",
+ "pickedStrip.4": "병력 {0:hp}/{1:maxHp} · 공격 {2:atk} · 방어 {3:defenseOf} · 이동 {4:mv}{5:if}",
  "tileCard.1": "보병은 걸어서 건널 수 없음",
  "tileCard.2": "건널 수 없음",
  "tileCard.3": "물에 잠겨 건널 수 없음",
