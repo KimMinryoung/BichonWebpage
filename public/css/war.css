@@ -624,7 +624,10 @@
 .cw-orders > div.is-bare { grid-template-columns: minmax(0, 1fr); }
 .cw-sky-foe { cursor: pointer; }
 .cw-sky-foe[aria-pressed="true"] { outline: 3px solid var(--cw-red); outline-offset: 1px; }
-.cw-foe-wing-info .cw-note { margin: 2px 0 0; }
+/* A wing's card: what its kind does (기본), set apart from what its ace adds (◆ 스킬). */
+.cw-wing-base { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 2px 8px; margin: 6px 0; font-size: .86rem; }
+.cw-wing-base > strong { font-weight: 800; }
+.cw-wing-base ul { margin: 0; padding: 0; list-style: none; display: grid; gap: 2px; }
 .cw-battle-layout { display: grid; grid-template-columns: minmax(0, 1.6fr) minmax(260px, 1fr); gap: 18px; align-items: start; }
 .cw-grid-wrap { min-width: 0; }
 .cw-grid-scroll { position: relative; max-width: 680px; }
@@ -2021,6 +2024,10 @@
        to a wider screen). */
     .cw-battle .cw-wide-only { display: none; }
     .cw-battle[data-tab="field"] .cw-unit-info.is-shut { display: none; }
+    /* A wing's card says what its kind does and what its ace adds: taller than a unit's, its order kept in view at the foot. */
+    .cw-battle[data-tab="field"] .cw-unit-info.cw-wing-under { max-height: 42dvh; }
+    .cw-battle[data-tab="field"] .cw-wing-info .cw-wing-base { flex-basis: 100%; font-size: .8rem; }
+    .cw-battle[data-tab="field"] .cw-wing-info .cw-coach-actions { position: sticky; bottom: -6px; flex-basis: 100%; padding: 4px 0 6px; background: var(--bg-canvas); }
     /* Opened, the card runs its short rows on together (kind, leader, feat, arms); an opened feat text takes its own row. */
     .cw-battle[data-tab="field"] .cw-unit-info > div { display: flex; flex-wrap: wrap; align-items: center; gap: 2px 10px; }
     .cw-battle[data-tab="field"] .cw-unit-info > div > * { margin: 0; }

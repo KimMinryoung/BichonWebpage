@@ -369,10 +369,13 @@
     // The head of a wing's card, the player's or the enemy's: its name, its kind (an attack
     // wing or a fighter) and type, its planes, and its ace. What follows is the side's own:
     // the player's wing has its order (wingInfo), the enemy's what it does (foeWingInfo).
-    const wingHead = (w, ace, aceNote) => [
+    const wingHead = (w, base, ace, aceNote) => [
         el('h3', {}, w.name || txt('skyBar.14', foeName()), ' ', el('small', {}, [w.kind === 'strike' ? txt('wingInfo.1') : txt('wingInfo.2'), w.sub].filter(Boolean).join(' · '))),
         el('p', { class: 'cw-info-hp' }, el('strong', {}, txt('wingInfo.3', Math.max(0, w.hp), w.maxHp)), el('span', { class: 'cw-info-bar is-red', style: `--hp:${(100 * Math.max(0, w.hp) / w.maxHp).toFixed(0)}%`, 'aria-hidden': 'true' })),
-        ace ? giftInfo(ace, aceNote, true) : null,
+        // What its kind does, with or without an ace (기본), then what the ace adds (스킬): the
+        // two were told apart nowhere (the owner, 2026-12-05).
+        el('div', { class: 'cw-wing-base' }, el('strong', {}, txt('wingInfo.20')), el('ul', {}, ...base.filter(Boolean).map(t => el('li', {}, t)))),
+        ace ? giftInfo(ace, aceNote, true, txt('wingInfo.21')) : null,
     ];
     // An enemy wing's card, under the sky where it was pressed like the player's own
     // (the owner, 2026-12-05): a raid's turns, whom it falls on and how hard, from the
@@ -394,9 +397,7 @@
             txt('foeWingInfo.9', b.def.sky),
             fighters ? txt('foeWingInfo.10') : null,
         ];
-        return el('div', { class: 'cw-wing-info cw-foe-wing-info' },
-            ...wingHead(w, raid && raid.ace, null),
-            ...lines.filter(Boolean).map(t => el('p', { class: 'cw-note' }, t)));
+        return el('div', { class: 'cw-wing-info cw-foe-wing-info' }, ...wingHead(w, lines, raid && raid.ace, null));
     }
     // The picked wing's card: what it is, what flying costs, and its order.
     function wingInfo(b, w) {
@@ -404,28 +405,24 @@
         const strike = w.kind === 'strike';
         const escort = (b.wings || []).find(x => x.kind === 'fighter' && !B.wingBlock(b, x));
         return el('div', { class: 'cw-wing-info' },
-            ...wingHead(w, w.ace, b.gifts && w.ace && b.gifts[w.ace.id] && w.ace.kind !== 'escort' ? txt('wingInfo.4') : null),
+            ...wingHead(w, strike ? [txt('wingInfo.16', w.atk)] : [txt('wingInfo.17'), b.def.sky ? txt('wingInfo.18', b.def.sky, b.def.sky) : null, b.def.sky && b.def.skyWing ? txt('wingInfo.19') : null], w.ace, b.gifts && w.ace && b.gifts[w.ace.id] && w.ace.kind !== 'escort' ? txt('wingInfo.4') : null),
             // (A phone's card says each in a few words, so it takes two or three short rows: war.css.)
             wingBare(b, w) ? el('p', { class: 'cw-note cw-note-cut' }, el('span', { class: 'cw-wide-only' }, txt('wingInfo.5', foeName(), b.def.sky, b.def.sky)), el('span', { class: 'cw-narrow-only' }, txt('wingInfo.6', b.def.sky, b.def.sky))) : null,
             wingBare(b, w) && escort ? el('div', { class: 'cw-coach-actions' }, el('button', { type: 'button', class: 'cw-primary', 'data-key': 'escort', onclick: () => { if (act('b:cover', escort.id)) ui.afterBattleAct(txt('onclick.14', escort.name)); } }, txt('wingInfo.14'))) : null,
             why ? el('p', { class: 'cw-note' }, josa(wingState(b, w), '', '') + '.') : strike ? el('p', { class: 'cw-note' }, el('span', { class: 'cw-wide-only' }, txt('wingInfo.9')), el('span', { class: 'cw-narrow-only' }, txt('wingInfo.10'))) : null,
             !strike && !why && b.cover ? el('p', { class: 'cw-note cw-note-cut' }, el('span', { class: 'cw-wide-only' }, txt('wingInfo.11')), el('span', { class: 'cw-narrow-only' }, txt('wingInfo.12'))) : null,
             !strike && !why ? el('div', { class: 'cw-coach-actions' }, el('button', { type: 'button', class: 'cw-primary', 'data-key': 'cover', onclick: () => { const id = w.id; ui.wingArmed = null; if (act('b:cover', id)) ui.afterBattleAct(txt('onclick.14', w.name)); } }, txt('wingInfo.14'))) : null,
-            // What the wing does and the ace's story, folded: the card keeps its numbers and its buttons.
-            el('details', { class: 'cw-info-fold' }, el('summary', {}, txt('wingInfo.15')),
-                el('p', {}, strike
-                    ? txt('wingInfo.16', w.atk)
-                    : txt('wingInfo.17') + (b.def.sky ? txt('wingInfo.18', b.def.sky, b.def.sky) : '') + (b.def.sky && b.def.skyWing ? txt('wingInfo.19') : '')),
-                w.ace && w.ace.history ? el('p', { class: 'cw-note' }, w.ace.history) : null));
+            // The ace's story, folded: the card keeps its numbers and its buttons.
+            w.ace && w.ace.history ? el('details', { class: 'cw-info-fold' }, el('summary', {}, txt('wingInfo.15')), el('p', { class: 'cw-note' }, w.ace.history)) : null);
     }
 
     // A named enemy's gift, or an ace's (battle.js 「Gifts and aces」): its
     // name, whose it is with his face, what it does, and where it comes from.
     const GIFT_SOON = { twice: txt('GIFT_SOON.1'), snipe: txt('GIFT_SOON.2'), outflank: txt('GIFT_SOON.3') };
     ui.GIFT_SOON = GIFT_SOON;
-    function giftInfo(g, note, brief) {
+    function giftInfo(g, note, brief, lead) {
         return el('div', { class: 'cw-gift' },
-            el('p', { class: 'cw-gift-head' }, el('strong', {}, `◆ ${g.name}`), ' ', g.who ? person(g.who) : null),
+            el('p', { class: 'cw-gift-head' }, el('strong', {}, lead ? `◆ ${lead} · ${g.name}` : `◆ ${g.name}`), ' ', g.who ? person(g.who) : null),
             el('p', {}, g.text, note ? ` ${note}` : null),
             g.history && !brief ? el('p', { class: 'cw-note' }, g.history) : null);
     }
