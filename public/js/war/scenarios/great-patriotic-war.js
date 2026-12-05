@@ -219,12 +219,12 @@
             note: tx('cards.pause.note'),
             link: [tx('cards.pause.link.0'), T('stavka')],
         },
-    };
-    cards.lendlease = {
-        title: tx('title#1'), short: tx('short'), advisor: [tx('advisor.0'), 'molotov'], cost: 1, food: 3,
-        text: tx('text'),
-        note: tx('note'),
-        link: [tx('link.0'), T('lend-lease')],
+        lendlease: {
+            title: tx('title#1'), short: tx('short'), advisor: [tx('advisor.0'), 'molotov'], cost: 1, food: 3,
+            text: tx('text'),
+            note: tx('note'),
+            link: [tx('link.0'), T('lend-lease')],
+        },
     };
 
     // ── The twelve seasons ──
@@ -371,6 +371,7 @@
             },
             after: tx('turns.general.after'),
             links: [[tx('turns.general.links.0.0'), T('rzhev')], [tx('turns.general.links.1.0'), T('stavka')], [tx('turns.general.links.2.0'), P('kirill-meretskov')]],
+            battle: 'vyazma',
         },
         {
             id: 'blau', date: tx('turns.blau.date'), end: [1942, 7], title: tx('turns.blau.title'),
@@ -413,6 +414,7 @@
             },
             after: tx('turns.blau.after'),
             links: [[tx('turns.blau.links.0.0'), T('case-blue-fall-blau')], [tx('turns.blau.links.1.0'), D_('fuehrer-directive-41-1942')], [tx('turns.blau.links.2.0'), T('order-no-227')]],
+            battle: 'kharkov',
         },
         {
             id: 'stalingrad', date: tx('turns.stalingrad.date'), end: [1942, 11], title: tx('turns.stalingrad.title'),
@@ -570,6 +572,7 @@
             },
             after: tx('turns.kursk.after'),
             links: [[tx('turns.kursk.links.0.0'), E('battle-of-kursk')], [tx('turns.kursk.links.1.0'), T('operation-citadel')], [tx('turns.kursk.links.2.0'), T('operation-concert')], [tx('turns.kursk.links.3.0'), P('pavel-rotmistrov')]],
+            prelude: 'kuban',
         },
         {
             id: 'dnieper', date: tx('turns.dnieper.date'), end: [1943, 12], title: tx('turns.dnieper.title'),
@@ -670,6 +673,7 @@
             },
             after: tx('turns.korsun.after'),
             links: [[tx('turns.korsun.links.0.0'), E('siege-of-leningrad')], [tx('turns.korsun.links.1.0'), T('road-of-life')], [tx('turns.korsun.links.2.0'), P('leonid-govorov')], [tx('turns.korsun.links.3.0'), P('nikolai-vatutin')]],
+            battle: 'korsun',
         },
         {
             id: 'bagration', date: tx('turns.bagration.date'), end: [1944, 8], title: tx('turns.bagration.title'),
@@ -768,6 +772,7 @@
             },
             after: tx('turns.vistula.after'),
             links: [[tx('turns.vistula.links.0.0'), E('hungary-1944-1945')], [tx('turns.vistula.links.1.0'), E('poland-1944-1948')], [tx('turns.vistula.links.2.0'), E('yalta-potsdam')]],
+            battle: 'budapest',
         },
         {
             id: 'berlin', date: tx('turns.berlin.date'), end: [1945, 5], title: tx('turns.berlin.title'),
@@ -818,6 +823,19 @@
     // the Wehrmacht and its allies the enemy (axis). Every board has
     // supply (battle.js): a unit that cannot trace open ground back to its
     // side's source is cut off, and prisoners leave the board.
+    // Words that several boards share. A named commander's feat is his own:
+    // each has a rule drawn from what he did (dev_docs/great-patriotic-war-game.md,
+    // 「인물의 한 수」), written on his unit's feat with his own voice. The
+    // enemy's named men and the Red air force's aces (battle.js 「Gifts and
+    // aces」): a gift is the enemy's answer to a feat, always at work, or once
+    // when its stated condition holds; no chance in it. Each is a man who was
+    // at that battle, doing that.
+    const HQ_RESTS = tx('HQ_RESTS');
+    const AMBUSH = tx('AMBUSH');
+    const DRIVE = tx('DRIVE') + HQ_RESTS;
+    const RICHTHOFEN = { id: 'richthofen', name: tx('RICHTHOFEN.name'), kind: 'pick', who: [tx('RICHTHOFEN.who.0'), 'wolfram-von-richthofen'],
+        text: tx('RICHTHOFEN.text'),
+        history: tx('RICHTHOFEN.history') };
     const SIDES = { player: 'red', enemy: 'axis' };
 
     // Yelnya, 30 August–8 September 1941: the first ground won back. The
@@ -845,6 +863,7 @@
             { when: 'feat:first-salvo', unit: 'yrs', face: 'red-soldier-41', text: tx('yelnya.voices.3.text') },
             { when: 'surrender', unit: ['y100', 'y303', 'y19'], face: 'red-soldier-41', text: tx('yelnya.voices.4.text') },
             { when: 'goal', unit: ['y100', 'y19', 'y303', 'y107'], face: 'red-soldier-41', text: tx('yelnya.voices.5.text') },
+            { when: 'feat:night-attack', unit: 'yhq', who: [tx('OWN_VOICES.yelnya.0.who.0'), 'zhukov'], text: tx('OWN_VOICES.yelnya.0.text') },
         ],
         goals: [{ at: [2, 4], name: tx('yelnya.goals.0.name') }],
         towns: [[tx('yelnya.towns.0.0'), 2, 4]],
@@ -873,7 +892,7 @@
                 feat: { id: 'first-salvo', name: tx('yelnya.units.yrs.feat.name'), kind: 'barrage', plus: 2, text: tx('yelnya.units.yrs.feat.text'), history: tx('yelnya.units.yrs.feat.history') } },
             { id: 'y309', tag: tx('yelnya.units.y309.tag'), side: 'red', name: tx('yelnya.units.y309.name'), sub: tx('yelnya.units.y309.sub'), kind: 'inf', at: [4, 8], hp: 10, atk: 5, def: 3, mv: 3, card: 'reserve' },
             { id: 'yhq', tag: tx('yelnya.units.yhq.tag'), pic: 'hq', side: 'red', name: tx('yelnya.units.yhq.name'), sub: tx('yelnya.units.yhq.sub'), kind: 'inf', at: [2, 9], hp: 6, atk: 3, def: 3, mv: 2, person: [tx('yelnya.units.yhq.person.0'), 'zhukov'],
-                feat: { id: 'night-attack', name: tx('yelnya.units.yhq.feat.name'), kind: 'order', plus: 2, text: tx('yelnya.units.yhq.feat.text'), history: tx('yelnya.units.yhq.feat.history') } },
+                feat: { id: 'night-attack', name: tx('OWN_FEATS.yelnya.yhq.name'), kind: 'drive', plus: 2, text: DRIVE, history: tx('yelnya.units.yhq.feat.history'), cost: 1 } },
             { id: 'g15', tag: '15', side: 'axis', name: tx('yelnya.units.g15.name'), sub: tx('yelnya.units.g15.sub'), kind: 'inf', at: [1, 3], hp: 12, atk: 6, def: 3, mv: 3, role: 'field', reach: 1 },
             { id: 'g268', tag: '268', side: 'axis', name: tx('yelnya.units.g268.name'), sub: tx('yelnya.units.g268.sub'), kind: 'inf', at: [1, 4], hp: 12, atk: 6, def: 3, mv: 3, role: 'field', reach: 1 },
             { id: 'g292', tag: '292', side: 'axis', name: tx('yelnya.units.g292.name'), sub: tx('yelnya.units.g292.sub'), kind: 'inf', at: [2, 5], hp: 12, atk: 6, def: 3, mv: 3, role: 'field', reach: 1 },
@@ -934,6 +953,7 @@
             { when: 'turn:4', unit: ['p7', 'p2', 'i35'], by: 'agc', text: tx('moscowBattle.voices.4.text') },
             { when: 'cut', unit: ['m1s', 'm20', 'm8g'], face: 'red-soldier-41', text: tx('moscowBattle.voices.5.text') },
             { when: 'goal', unit: ['m1s', 'm20', 'm1b', 'mdv'], face: 'red-soldier-41', text: tx('moscowBattle.voices.6.text') },
+            { when: 'feat:ambush', unit: 'mkt', who: [tx('OWN_VOICES.moscow.0.who.0'), 'mikhail-katukov'], text: tx('OWN_VOICES.moscow.0.text') },
         ],
         goals: [{ at: [0, 3], name: tx('moscowBattle.goals.0.name') }],
         protect: { at: [3, 10], name: tx('moscowBattle.protect.name') },
@@ -956,7 +976,7 @@
             { id: 'm8g', tag: tx('moscowBattle.units.m8g.tag'), side: 'red', name: tx('moscowBattle.units.m8g.name'), sub: tx('moscowBattle.units.m8g.sub'), kind: 'inf', at: [3, 6], hp: 10, atk: 5, def: 3, mv: 3, lead: true, look: 'ushanka',
                 feat: { id: 'stand-fast', name: tx('moscowBattle.units.m8g.feat.name'), kind: 'brace', def: 3, text: tx('moscowBattle.units.m8g.feat.text'), history: tx('moscowBattle.units.m8g.feat.history') } },
             { id: 'mkt', tag: tx('moscowBattle.units.mkt.tag'), side: 'red', name: tx('moscowBattle.units.mkt.name'), sub: tx('moscowBattle.units.mkt.sub'), kind: 'tank', at: [2, 6], hp: 8, atk: 6, def: 3, mv: 4, person: [tx('moscowBattle.units.mkt.person.0'), 'mikhail-katukov'],
-                feat: { id: 'ambush', name: tx('moscowBattle.units.mkt.feat.name'), kind: 'strike', plus: 3, text: tx('moscowBattle.units.mkt.feat.text'), history: tx('moscowBattle.units.mkt.feat.history') } },
+                feat: { id: 'ambush', name: tx('moscowBattle.units.mkt.feat.name'), kind: 'ambush', plus: 3, text: AMBUSH, history: tx('moscowBattle.units.mkt.feat.history') } },
             { id: 'mdv', tag: tx('moscowBattle.units.mdv.tag'), side: 'red', name: tx('moscowBattle.units.mdv.name'), sub: tx('moscowBattle.units.mdv.sub'), kind: 'cav', at: [1, 8], hp: 8, atk: 5, def: 2, mv: 5, skirmish: true, look: 'ushanka', flank: 2 },
             { id: 'mat', tag: tx('moscowBattle.units.mat.tag'), side: 'red', name: tx('moscowBattle.units.mat.name'), kind: 'at', at: [3, 7], hp: 7, atk: 4, def: 2, mv: 2 },
             { id: 'mcd', tag: tx('moscowBattle.units.mcd.tag'), side: 'red', name: tx('moscowBattle.units.mcd.name'), sub: tx('moscowBattle.units.mcd.sub'), kind: 'inf', at: [5, 7], hp: 7, atk: 4, def: 3, mv: 3 },
@@ -980,7 +1000,9 @@
             // spearhead, so Klin stands thin when the 1st Shock Army comes down
             // on it from the north.
             { id: 'i14m', tag: tx('moscowBattle.units.i14m.tag'), side: 'axis', name: tx('moscowBattle.units.i14m.name'), sub: tx('moscowBattle.units.i14m.sub'), kind: 'inf', at: [0, 4], hp: 11, atk: 6, def: 3, mv: 4, role: 'push', reach: 1, wake: 3 },
-            { id: 'p6', tag: tx('moscowBattle.units.p6.tag'), side: 'axis', name: tx('moscowBattle.units.p6.name'), sub: tx('moscowBattle.units.p6.sub'), kind: 'tank', at: [1, 3], hp: 11, atk: 7, def: 3, mv: 4, role: 'push', reach: 1, wake: 3 },
+            { id: 'p6', tag: tx('moscowBattle.units.p6.tag'), side: 'axis', name: tx('moscowBattle.units.p6.name'), sub: tx('moscowBattle.units.p6.sub'), kind: 'tank', at: [1, 3], hp: 11, atk: 7, def: 3, mv: 4, role: 'push', reach: 1, wake: 3, person: [tx('GIFTS.moscow.p6.person.0'), 'erhard-raus'], gift: { id: 'kampfgruppe', name: tx('GIFTS.moscow.p6.gift.name'), kind: 'twice', turns: [4], who: [tx('GIFTS.moscow.p6.gift.who.0'), 'erhard-raus'],
+            text: tx('GIFTS.moscow.p6.gift.text'),
+            history: tx('GIFTS.moscow.p6.gift.history') } },
             { id: 'p10', tag: tx('moscowBattle.units.p10.tag'), side: 'axis', name: tx('moscowBattle.units.p10.name'), sub: tx('moscowBattle.units.p10.sub'), kind: 'tank', at: [4, 0], hp: 12, atk: 7, def: 3, mv: 4, role: 'push', arrive: 2 },
             { id: 'p11', tag: tx('moscowBattle.units.p11.tag'), side: 'axis', name: tx('moscowBattle.units.p11.name'), sub: tx('moscowBattle.units.p11.sub'), kind: 'tank', at: [2, 0], hp: 12, atk: 7, def: 3, mv: 4, role: 'push', arrive: 2 },
         ],
@@ -1017,7 +1039,7 @@
         legend: [['steppe', tx('stalingradBattle.legend.0.1')], ['ruins', tx('stalingradBattle.legend.1.1')], ['works', tx('stalingradBattle.legend.2.1')], ['heights', tx('stalingradBattle.legend.3.1')], ['kremlin', tx('stalingradBattle.legend.4.1')], ['docks', tx('stalingradBattle.legend.5.1')], ['river', tx('stalingradBattle.legend.6.1')], ['crossing', tx('stalingradBattle.legend.7.1')]],
         reward: { lostBy: -6 },
         supply: { player: [[4, 8], [1, 8]], enemy: [[4, 0], [1, 0], [7, 0]] },
-        air: { turns: [1, 2, 3, 4, 5, 6], units: ['s95', 's284', 's10', 's13'], dmg: 2, name: tx('stalingradBattle.air.name'), tag: tx('stalingradBattle.air.tag'), sub: 'Ju 87' },
+        air: { turns: [1, 2, 3, 4, 5, 6], units: ['s95', 's284', 's10', 's13'], dmg: 2, name: tx('stalingradBattle.air.name'), tag: tx('stalingradBattle.air.tag'), sub: 'Ju 87', ace: RICHTHOFEN },
         map: [
             '..rrWWd~.',
             '..rrWWNF.',
@@ -1037,6 +1059,7 @@
             { when: 'turn:2', unit: ['s13', 'shq'], who: [tx('stalingradBattle.voices.4.who.0'), 'alexander-rodimtsev'], text: tx('stalingradBattle.voices.4.text'), src: [tx('stalingradBattle.voices.4.src.0'), ML('memo/russian/chuykov/06')] },
             { when: 'feat:pavlov-house', unit: 'spv', face: 'red-soldier-42', text: tx('stalingradBattle.voices.5.text') },
             { when: 'turn:6', unit: ['a71', 'a295', 'a24'], by: 'ags', text: tx('stalingradBattle.voices.6.text') },
+            { when: 'feat:hugging', unit: 'shq', who: [tx('OWN_VOICES.stalingrad.0.who.0'), 'chuikov'], text: tx('OWN_VOICES.stalingrad.0.text') },
         ],
         goals: [],
         protect: [{ at: [4, 6], name: tx('stalingradBattle.protect.0.name') }, { at: [1, 6], name: tx('stalingradBattle.protect.1.name') }],
@@ -1067,7 +1090,7 @@
             { id: 'spv', tag: tx('stalingradBattle.units.spv.tag'), pic: 'mg', side: 'red', name: tx('stalingradBattle.units.spv.name'), sub: tx('stalingradBattle.units.spv.sub'), kind: 'inf', at: [3, 5], hp: 6, atk: 4, def: 3, mv: 2,
                 feat: { id: 'pavlov-house', name: tx('stalingradBattle.units.spv.feat.name'), kind: 'brace', def: 3, text: tx('stalingradBattle.units.spv.feat.text'), history: tx('stalingradBattle.units.spv.feat.history') } },
             { id: 'shq', tag: tx('stalingradBattle.units.shq.tag'), pic: 'hq', side: 'red', name: tx('stalingradBattle.units.shq.name'), sub: tx('stalingradBattle.units.shq.sub'), kind: 'inf', at: [4, 6], hp: 6, atk: 3, def: 3, mv: 2, person: [tx('stalingradBattle.units.shq.person.0'), 'chuikov'],
-                feat: { id: 'hugging', name: tx('stalingradBattle.units.shq.feat.name'), kind: 'order', plus: 2, text: tx('stalingradBattle.units.shq.feat.text'), history: tx('stalingradBattle.units.shq.feat.history') } },
+                feat: { id: 'hugging', name: tx('stalingradBattle.units.shq.feat.name'), kind: 'hug', plus: 2, text: tx('OWN_FEATS.stalingrad.shq.text') + HQ_RESTS, history: tx('stalingradBattle.units.shq.feat.history') } },
             { id: 'sgun', tag: tx('stalingradBattle.units.sgun.tag'), side: 'red', name: tx('stalingradBattle.units.sgun.name'), sub: tx('stalingradBattle.units.sgun.sub'), kind: 'art', at: [3, 8], hp: 8, atk: 5, def: 1, mv: 1, range: 5,
                 feat: { id: 'volga-guns', name: tx('stalingradBattle.units.sgun.feat.name'), kind: 'barrage', plus: 2, text: tx('stalingradBattle.units.sgun.feat.text'), history: tx('stalingradBattle.units.sgun.feat.history') } },
             { id: 's13', tag: tx('stalingradBattle.units.s13.tag'), side: 'red', name: tx('stalingradBattle.units.s13.name'), sub: tx('stalingradBattle.units.s13.sub'), kind: 'inf', at: [4, 6], hp: 11, atk: 6, def: 3, mv: 3, arrive: 2, person: [tx('stalingradBattle.units.s13.person.0'), 'alexander-rodimtsev'], look: 'helmet',
@@ -1100,6 +1123,11 @@
             [tx('stalingradBattle.orders.4.0'), tx('stalingradBattle.orders.4.1')],
         ],
         history: tx('stalingradBattle.history'),
+        wings: [
+            { id: 'w8f', tag: tx('ACES.stalingrad.add.tag'), name: tx('ACES.stalingrad.add.name'), sub: tx('ACES.stalingrad.add.sub'), kind: 'fighter', hp: 1, ace: { id: 'litvyak', name: tx('ACES.stalingrad.add.ace.name'), kind: 'hunter', cut: 1, turns: 2, who: [tx('ACES.stalingrad.add.ace.who.0'), 'lydia-litvyak'],
+            text: tx('ACES.stalingrad.add.ace.text'),
+            history: tx('ACES.stalingrad.add.ace.history') } },
+        ],
     };
 
     // Uranus, 19–23 November 1942: two pincers through the Romanian armies
@@ -1182,7 +1210,9 @@
             { id: 'r13', tag: tx('uranusBattle.units.r13.tag'), side: 'axis', name: tx('uranusBattle.units.r13.name'), sub: tx('uranusBattle.units.r13.sub'), kind: 'inf', at: [2, 1], hp: 9, atk: 4, def: 2, mv: 3, role: 'field', reach: 1 },
             { id: 'r14', tag: tx('uranusBattle.units.r14.tag'), side: 'axis', name: tx('uranusBattle.units.r14.name'), sub: tx('uranusBattle.units.r14.sub'), kind: 'inf', at: [2, 2], hp: 9, atk: 4, def: 2, mv: 3, role: 'field', reach: 1 },
             { id: 'r5', tag: tx('uranusBattle.units.r5.tag'), side: 'axis', name: tx('uranusBattle.units.r5.name'), sub: tx('uranusBattle.units.r5.sub'), kind: 'inf', at: [2, 4], hp: 9, atk: 4, def: 2, mv: 3, role: 'field', reach: 1 },
-            { id: 'r6', tag: tx('uranusBattle.units.r6.tag'), side: 'axis', name: tx('uranusBattle.units.r6.name'), sub: tx('uranusBattle.units.r6.sub'), kind: 'inf', at: [2, 5], hp: 10, atk: 4, def: 2, mv: 3, role: 'field', reach: 1 },
+            { id: 'r6', tag: tx('uranusBattle.units.r6.tag'), side: 'axis', name: tx('uranusBattle.units.r6.name'), sub: tx('uranusBattle.units.r6.sub'), kind: 'inf', at: [2, 5], hp: 10, atk: 4, def: 2, mv: 3, role: 'field', reach: 1, person: [tx('GIFTS.uranus.r6.person.0'), 'mihail-lascar'], gift: { id: 'lascar', name: tx('GIFTS.uranus.r6.gift.name'), kind: 'stand', who: [tx('GIFTS.uranus.r6.gift.who.0'), 'mihail-lascar'],
+            text: tx('GIFTS.uranus.r6.gift.text'),
+            history: tx('GIFTS.uranus.r6.gift.history') } },
             { id: 'r1t', tag: tx('uranusBattle.units.r1t.tag'), side: 'axis', name: tx('uranusBattle.units.r1t.name'), sub: tx('uranusBattle.units.r1t.sub'), kind: 'tank', at: [3, 3], hp: 8, atk: 5, def: 2, mv: 3, role: 'field', reach: 3 },
             { id: 'g22', tag: tx('uranusBattle.units.g22.tag'), side: 'axis', name: tx('uranusBattle.units.g22.name'), sub: tx('uranusBattle.units.g22.sub'), kind: 'tank', at: [5, 2], hp: 12, atk: 7, def: 3, mv: 4, role: 'field', reach: 9, wake: 2 },
             { id: 'gkl', tag: tx('uranusBattle.units.gkl.tag'), side: 'axis', name: tx('uranusBattle.units.gkl.name'), sub: tx('uranusBattle.units.gkl.sub'), kind: 'inf', at: [5, 8], hp: 8, atk: 4, def: 2, mv: 2, role: 'field', reach: 1 },
@@ -1233,11 +1263,22 @@
         legend: [['steppe', tx('kurskBattle.legend.0.1')], ['forest', tx('kurskBattle.legend.1.1')], ['trench', tx('kurskBattle.legend.2.1')], ['town', tx('kurskBattle.legend.3.1')]],
         reward: { lostBy: -6 },
         supply: { player: [[0, 2], [0, 8], [0, 5]], enemy: [[6, 2], [6, 5], [6, 8]] },
-        air: { turns: [1, 2], units: ['kat1', 'kat2', 'k52'], dmg: 2, name: tx('kurskBattle.air.name'), tag: tx('kurskBattle.air.tag'), sub: 'Ju 87' },
+        air: [
+            // The Kuban won (flag kubanWon): the dive bombers, worn down there, come once and lighter;
+            // a second attack wing as large as the Kuban's own (w4s); and Kozhedub, who shot down his first there,
+            // with the attack wing he covered (w2s).
+            { turns: [1, 2], units: ['kat1', 'kat2', 'k52'], dmg: 2, name: tx('kurskBattle.air.name'), tag: tx('kurskBattle.air.tag'), sub: 'Ju 87', noFlag: 'kubanWon' },
+            { turns: [1], units: ['kat1', 'kat2', 'k52'], dmg: 1, name: tx('kurskBattle.air.name'), tag: tx('kurskBattle.air.tag'), sub: 'Ju 87', flag: 'kubanWon' },
+        ],
         sky: 1, skyWing: { name: tx('kurskBattle.skyWing.name'), tag: tx('kurskBattle.skyWing.tag'), sub: 'Bf 109', hp: 3 },
         wings: [
-            { id: 'w2s', tag: tx('kurskBattle.wings.w2s.tag'), name: tx('kurskBattle.wings.w2s.name'), sub: tx('kurskBattle.wings.w2s.sub'), kind: 'strike', hp: 3, atk: 4 },
-            { id: 'w2f', tag: tx('kurskBattle.wings.w2f.tag'), name: tx('kurskBattle.wings.w2f.name'), sub: tx('kurskBattle.wings.w2f.sub'), kind: 'fighter', hp: 3 },
+            { id: 'w2s', tag: tx('kurskBattle.wings.w2s.tag'), name: tx('kurskBattle.wings.w2s.name'), sub: tx('kurskBattle.wings.w2s.sub'), kind: 'strike', hp: 3, atk: 4, ace: { id: 'kozhedub-first', name: tx('map.0.then.ace.name'), kind: 'escort', plus: 1, who: [tx('map.0.then.ace.who.0'), 'ivan-kozhedub'],
+            text: tx('map.0.then.ace.text'),
+            history: tx('map.0.then.ace.history') } },
+            { id: 'w2f', tag: tx('kurskBattle.wings.w2f.tag'), name: tx('kurskBattle.wings.w2f.name'), sub: tx('kurskBattle.wings.w2f.sub'), kind: 'fighter', hp: 3, ace: { id: 'gorovets', name: tx('ACES.kursk.w2f.name'), kind: 'nine', who: [tx('ACES.kursk.w2f.who.0'), 'alexander-gorovets'],
+            text: tx('ACES.kursk.w2f.text'),
+            history: tx('ACES.kursk.w2f.history') } },
+            { id: 'w4s', tag: tx('concat.0.tag'), name: tx('concat.0.name'), sub: tx('concat.0.sub'), kind: 'strike', hp: 4, atk: 4, flag: 'kubanWon' },
         ],
         map: [
             '..O.....P..',
@@ -1255,6 +1296,8 @@
             { when: 'air', unit: ['kat1', 'kat2', 'k52'], face: 'red-soldier-43', text: tx('kurskBattle.voices.3.text') },
             { when: 'turn:4', unit: ['k5t', 'k5u', 'khq'], who: [tx('kurskBattle.voices.4.who.0'), 'pavel-rotmistrov'], text: tx('kurskBattle.voices.4.text') },
             { when: 'feat:close-in', unit: ['k5t', 'k5u'], face: 'red-soldier-43', text: tx('kurskBattle.voices.5.text') },
+            { when: 'feat:dug-in', unit: 'k1t', who: [tx('OWN_VOICES.kursk.0.who.0'), 'mikhail-katukov'], text: tx('OWN_VOICES.kursk.0.text') },
+            { when: 'feat:shturmovik', unit: 'khq', who: [tx('OWN_VOICES.kursk.1.who.0'), 'nikolai-vatutin'], text: tx('OWN_VOICES.kursk.1.text') },
         ],
         goals: [],
         protect: [{ at: [0, 2], name: tx('kurskBattle.protect.0.name') }, { at: [0, 8], name: tx('kurskBattle.protect.1.name') }],
@@ -1277,14 +1320,14 @@
             { id: 'kat2', tag: tx('kurskBattle.units.kat2.tag'), side: 'red', name: tx('kurskBattle.units.kat2.name'), sub: tx('kurskBattle.units.kat2.sub'), kind: 'at', at: [4, 6], hp: 7, atk: 5, def: 2, mv: 2,
                 feat: { id: 'fire-sack', name: tx('kurskBattle.units.kat2.feat.name'), kind: 'brace', def: 2, text: tx('kurskBattle.units.kat2.feat.text'), history: tx('kurskBattle.units.kat2.feat.history') } },
             { id: 'k1t', tag: tx('kurskBattle.units.k1t.tag'), side: 'red', name: tx('kurskBattle.units.k1t.name'), sub: tx('kurskBattle.units.k1t.sub'), kind: 'tank', at: [2, 2], hp: 10, atk: 6, def: 4, mv: 4, person: [tx('kurskBattle.units.k1t.person.0'), 'mikhail-katukov'],
-                feat: { id: 'dug-in', name: tx('kurskBattle.units.k1t.feat.name'), kind: 'strike', plus: 3, text: tx('kurskBattle.units.k1t.feat.text'), history: tx('kurskBattle.units.k1t.feat.history') } },
+                feat: { id: 'dug-in', name: tx('kurskBattle.units.k1t.feat.name'), kind: 'ambush', plus: 3, text: AMBUSH, history: tx('kurskBattle.units.k1t.feat.history') } },
             { id: 'k2t', tag: tx('kurskBattle.units.k2t.tag'), side: 'red', name: tx('kurskBattle.units.k2t.name'), sub: tx('kurskBattle.units.k2t.sub'), kind: 'tank', at: [2, 7], hp: 9, atk: 6, def: 3, mv: 4, need: 2 },
             { id: 'krs', tag: tx('kurskBattle.units.krs.tag'), pic: 'rocket', side: 'red', name: tx('kurskBattle.units.krs.name'), sub: tx('kurskBattle.units.krs.sub'), kind: 'art', at: [1, 5], hp: 6, atk: 5, def: 1, mv: 2, range: 3,
                 feat: { id: 'counter-prep', name: tx('kurskBattle.units.krs.feat.name'), kind: 'spoil', reach: 4, dmg: 1, text: tx('kurskBattle.units.krs.feat.text'), history: tx('kurskBattle.units.krs.feat.history') } },
             { id: 'khq', tag: tx('kurskBattle.units.khq.tag'), pic: 'hq', side: 'red', name: tx('kurskBattle.units.khq.name'), sub: tx('kurskBattle.units.khq.sub'), kind: 'inf', at: [0, 5], hp: 6, atk: 3, def: 3, mv: 2, person: [tx('kurskBattle.units.khq.person.0'), 'nikolai-vatutin'],
                 feat: { id: 'shturmovik', name: tx('kurskBattle.units.khq.feat.name'), kind: 'sortie', dmg: 4, by: tx('kurskBattle.units.khq.feat.by'), text: tx('kurskBattle.units.khq.feat.text'), history: tx('kurskBattle.units.khq.feat.history') } },
             { id: 'k5t', tag: tx('kurskBattle.units.k5t.tag'), side: 'red', name: tx('kurskBattle.units.k5t.name'), sub: tx('kurskBattle.units.k5t.sub'), kind: 'tank', at: [0, 8], hp: 11, atk: 6, def: 3, mv: 4, arrive: 4, person: [tx('kurskBattle.units.k5t.person.0'), 'pavel-rotmistrov'],
-                feat: { id: 'close-in', name: tx('kurskBattle.units.k5t.feat.name'), kind: 'strike', plus: 3, text: tx('kurskBattle.units.k5t.feat.text'), history: tx('kurskBattle.units.k5t.feat.history') } },
+                feat: { id: 'close-in', name: tx('kurskBattle.units.k5t.feat.name'), kind: 'close', plus: 2, text: tx('OWN_FEATS.kursk.k5t.text'), history: tx('kurskBattle.units.k5t.feat.history') } },
             { id: 'k5u', tag: tx('kurskBattle.units.k5u.tag'), side: 'red', name: tx('kurskBattle.units.k5u.name'), sub: tx('kurskBattle.units.k5u.sub'), kind: 'tank', at: [0, 9], hp: 9, atk: 6, def: 3, mv: 4, arrive: 4 },
             { id: 'k5g', tag: tx('kurskBattle.units.k5g.tag'), side: 'red', name: tx('kurskBattle.units.k5g.name'), sub: tx('kurskBattle.units.k5g.sub'), kind: 'inf', at: [0, 7], hp: 10, atk: 5, def: 3, mv: 3, arrive: 5, card: 'reserve', look: 'helmet' },
             { id: 'k3t', tag: tx('kurskBattle.units.k3t.tag'), side: 'red', name: tx('kurskBattle.units.k3t.name'), sub: tx('kurskBattle.units.k3t.sub'), kind: 'tank', at: [0, 3], hp: 9, atk: 6, def: 3, mv: 4, arrive: 2, card: 'tankarmy' },
@@ -1293,8 +1336,12 @@
             { id: 'i332', tag: '332', side: 'axis', name: tx('kurskBattle.units.i332.name'), sub: tx('kurskBattle.units.i332.sub'), kind: 'inf', at: [5, 0], hp: 9, atk: 5, def: 3, mv: 3, role: 'push', aim: [0, 2] },
             // The 3rd Panzer Division, the 48th Panzer Corps' western wing beside Großdeutschland.
             { id: 'p3', tag: tx('kurskBattle.units.p3.tag'), side: 'axis', name: tx('kurskBattle.units.p3.name'), sub: tx('kurskBattle.units.p3.sub'), kind: 'tank', at: [6, 1], hp: 11, atk: 6, def: 3, mv: 4, role: 'push', aim: [0, 2], wake: 3 },
-            { id: 'lah', tag: tx('kurskBattle.units.lah.tag'), side: 'axis', name: tx('kurskBattle.units.lah.name'), sub: tx('kurskBattle.units.lah.sub'), kind: 'tank', at: [6, 6], hp: 13, atk: 8, def: 4, mv: 3, role: 'push', aim: [0, 8] },
-            { id: 'dr', tag: tx('kurskBattle.units.dr.tag'), side: 'axis', name: tx('kurskBattle.units.dr.name'), sub: tx('kurskBattle.units.dr.sub'), kind: 'tank', at: [6, 7], hp: 12, atk: 7, def: 3, mv: 4, role: 'push', aim: [0, 8] },
+            { id: 'lah', tag: tx('kurskBattle.units.lah.tag'), side: 'axis', name: tx('kurskBattle.units.lah.name'), sub: tx('kurskBattle.units.lah.sub'), kind: 'tank', at: [6, 6], hp: 13, atk: 8, def: 4, mv: 3, role: 'push', aim: [0, 8], gift: { id: 'tiger', name: tx('GIFTS.kursk.lah.gift.name'), kind: 'snipe', range: 2, vs: ['tank'], plus: 2, who: [tx('GIFTS.kursk.lah.gift.who.0'), 'michael-wittmann'],
+                text: tx('GIFTS.kursk.lah.gift.text'),
+                history: tx('GIFTS.kursk.lah.gift.history') } },
+            { id: 'dr', tag: tx('kurskBattle.units.dr.tag'), side: 'axis', name: tx('kurskBattle.units.dr.name'), sub: tx('kurskBattle.units.dr.sub'), kind: 'tank', at: [6, 7], hp: 12, atk: 7, def: 3, mv: 4, role: 'push', aim: [0, 8], gift: { id: 'ss-corps', name: tx('GIFTS.kursk.dr.gift.name'), kind: 'mutual', units: ['lah', 'dr', 'tk'], def: 1, who: [tx('GIFTS.kursk.dr.gift.who.0'), 'paul-hausser'],
+                text: tx('GIFTS.kursk.dr.gift.text'),
+                history: tx('GIFTS.kursk.dr.gift.history') } },
             { id: 'tk', tag: tx('kurskBattle.units.tk.tag'), side: 'axis', name: tx('kurskBattle.units.tk.name'), sub: tx('kurskBattle.units.tk.sub'), kind: 'tank', at: [6, 8], hp: 12, atk: 7, def: 3, mv: 4, role: 'push', aim: [0, 8] },
             { id: 'i167', tag: '167', side: 'axis', name: tx('kurskBattle.units.i167.name'), sub: tx('kurskBattle.units.i167.sub'), kind: 'inf', at: [6, 5], hp: 9, atk: 5, def: 3, mv: 3, role: 'field', reach: 9 },
             { id: 'k3p', tag: tx('kurskBattle.units.k3p.tag'), side: 'axis', name: tx('kurskBattle.units.k3p.name'), sub: tx('kurskBattle.units.k3p.sub'), kind: 'tank', at: [6, 10], hp: 11, atk: 6, def: 3, mv: 4, role: 'push', aim: [0, 8], arrive: 3 },
@@ -1346,12 +1393,17 @@
         ],
         voices: [
             { when: 'feat:corduroy', unit: 'b65', who: [tx('bagrationBattle.voices.0.who.0'), 'pavel-batov'], text: tx('bagrationBattle.voices.0.text') },
-            { when: 'start', unit: ['bhq', 'b9t'], who: [tx('bagrationBattle.voices.1.who.0'), 'konstantin-rokossovsky'], text: tx('bagrationBattle.voices.1.text') },
+            { when: 'start', unit: ['bhq', 'b9t'], who: [tx('bagrationBattle.voices.1.who.0'), 'konstantin-rokossovsky'], text: tx('bagrationBattle.voices.1.text'), with: 'b65' },
+            // Bagration with one main blow (the fork's other answer): the southern
+            // group is not on the board, so Rokossovsky does not send it through
+            // the marsh (the owner, 2026-12-02: he said the same line either way).
+            { when: 'start', unit: ['bhq', 'b9t'], without: 'b65', who: [tx('bagrationBattle.voices.1.who.0'), 'konstantin-rokossovsky'], text: tx('splice.2.text') },
             { when: 'start', unit: ['b134', 'b36'], by: 'agc', text: tx('bagrationBattle.voices.2.text') },
             { when: 'start', unit: ['b65', 'b1g'], who: [tx('bagrationBattle.voices.3.who.0'), 'pavel-batov'], text: tx('bagrationBattle.voices.3.text') },
             { when: 'cut', unit: ['b9t', 'b3a', 'b48'], face: 'red-soldier-43', text: tx('bagrationBattle.voices.4.text') },
             { when: 'air', unit: ['b20p', 'b36', 'b134'], by: 'agc', text: tx('bagrationBattle.voices.5.text') },
             { when: 'goal', unit: ['b65', 'b1g', 'bkm', 'b9t'], face: 'red-soldier-43', text: tx('bagrationBattle.voices.6.text') },
+            { when: 'feat:two-blows', unit: 'bhq', who: [tx('OWN_VOICES.bagration.0.who.0'), 'konstantin-rokossovsky'], text: tx('OWN_VOICES.bagration.0.text') },
         ],
         goals: [{ at: [3, 3], name: tx('bagrationBattle.goals.0.name') }],
         towns: [[tx('bagrationBattle.towns.0.0'), 3, 3]],
@@ -1373,8 +1425,9 @@
             { id: 'b9t', tag: tx('bagrationBattle.units.b9t.tag'), side: 'red', name: tx('bagrationBattle.units.b9t.name'), sub: tx('bagrationBattle.units.b9t.sub'), kind: 'tank', at: [0, 9], hp: 10, atk: 6, def: 3, mv: 4 },
             { id: 'bart', tag: tx('bagrationBattle.units.bart.tag'), side: 'red', name: tx('bagrationBattle.units.bart.name'), sub: tx('bagrationBattle.units.bart.sub'), kind: 'art', at: [2, 9], hp: 7, atk: 6, def: 1, mv: 2, range: 2,
                 feat: { id: 'double-barrage', name: tx('bagrationBattle.units.bart.feat.name'), kind: 'creep', reach: 3, text: tx('bagrationBattle.units.bart.feat.text'), history: tx('bagrationBattle.units.bart.feat.history') } },
+            // His feat only where the two blows were chosen (the fork of the season): with one main blow the staff has no feat.
             { id: 'bhq', tag: tx('bagrationBattle.units.bhq.tag'), pic: 'hq', side: 'red', name: tx('bagrationBattle.units.bhq.name'), sub: tx('bagrationBattle.units.bhq.sub'), kind: 'inf', at: [2, 10], hp: 6, atk: 3, def: 3, mv: 2, person: [tx('bagrationBattle.units.bhq.person.0'), 'konstantin-rokossovsky'],
-                feat: { id: 'air-army', name: tx('bagrationBattle.units.bhq.feat.name'), kind: 'sortie', dmg: 5, by: tx('bagrationBattle.units.bhq.feat.by'), text: tx('bagrationBattle.units.bhq.feat.text'), history: tx('bagrationBattle.units.bhq.feat.history') } },
+                feat: { id: 'two-blows', name: tx('OWN_FEATS.bagration.bhq.name'), kind: 'twin', dmg: 5, by: tx('bagrationBattle.units.bhq.feat.by'), text: tx('OWN_FEATS.bagration.bhq.text') + HQ_RESTS, history: tx('OWN_FEATS.bagration.bhq.history'), flag: 'twoBlows', plus: 3, blows: 2 } },
             { id: 'b65', tag: tx('bagrationBattle.units.b65.tag'), side: 'red', name: tx('bagrationBattle.units.b65.name'), sub: tx('bagrationBattle.units.b65.sub'), kind: 'inf', at: [7, 2], hp: 10, atk: 6, def: 3, mv: 3, flag: 'twoBlows', look: 'helmet', person: [tx('bagrationBattle.units.b65.person.0'), 'pavel-batov'],
                 feat: { id: 'corduroy', name: tx('bagrationBattle.units.b65.feat.name'), kind: 'trail', text: tx('bagrationBattle.units.b65.feat.text'), history: tx('bagrationBattle.units.b65.feat.history') } },
             { id: 'b1g', tag: tx('bagrationBattle.units.b1g.tag'), side: 'red', name: tx('bagrationBattle.units.b1g.name'), sub: tx('bagrationBattle.units.b1g.sub'), kind: 'tank', at: [7, 1], hp: 10, atk: 6, def: 3, mv: 4, flag: 'twoBlows' },
@@ -1394,7 +1447,9 @@
             { id: 'b6', tag: '6', side: 'axis', name: tx('bagrationBattle.units.b6.name'), sub: tx('bagrationBattle.units.b6.sub'), kind: 'inf', at: [3, 7], hp: 10, atk: 6, def: 3, mv: 3, role: 'push', reach: 1, aim: [3, 3], wake: 3 },
             { id: 'b36', tag: '36', side: 'axis', name: tx('bagrationBattle.units.b36.name'), sub: tx('bagrationBattle.units.b36.sub'), kind: 'inf', at: [4, 7], hp: 10, atk: 6, def: 3, mv: 3, role: 'push', reach: 1, aim: [3, 3], wake: 3 },
             { id: 'b20p', tag: tx('bagrationBattle.units.b20p.tag'), side: 'axis', name: tx('bagrationBattle.units.b20p.name'), sub: tx('bagrationBattle.units.b20p.sub'), kind: 'tank', at: [3, 5], hp: 12, atk: 7, def: 3, mv: 4, role: 'field', reach: 9, wake: 2 },
-            { id: 'bgar', tag: tx('bagrationBattle.units.bgar.tag'), side: 'axis', name: tx('bagrationBattle.units.bgar.name'), sub: tx('bagrationBattle.units.bgar.sub'), kind: 'inf', at: [3, 3], hp: 13, atk: 6, def: 4, mv: 2, role: 'field', reach: 0 },
+            { id: 'bgar', tag: tx('bagrationBattle.units.bgar.tag'), side: 'axis', name: tx('bagrationBattle.units.bgar.name'), sub: tx('bagrationBattle.units.bgar.sub'), kind: 'inf', at: [3, 3], hp: 13, atk: 6, def: 4, mv: 2, role: 'field', reach: 0, person: [tx('GIFTS.bagration.bgar.person.0'), 'adolf-hamann'], gift: { id: 'fester-platz', name: tx('GIFTS.bagration.bgar.gift.name'), kind: 'fortress', cut: 1, who: [tx('GIFTS.bagration.bgar.gift.who.0'), 'adolf-hamann'],
+            text: tx('GIFTS.bagration.bgar.gift.text'),
+            history: tx('GIFTS.bagration.bgar.gift.history') } },
             { id: 'b35', tag: '35', side: 'axis', name: tx('bagrationBattle.units.b35.name'), sub: tx('bagrationBattle.units.b35.sub'), kind: 'inf', at: [4, 3], hp: 9, atk: 6, def: 3, mv: 3, role: 'field', reach: 1 },
             { id: 'b12p', tag: tx('bagrationBattle.units.b12p.tag'), side: 'axis', name: tx('bagrationBattle.units.b12p.name'), sub: tx('bagrationBattle.units.b12p.sub'), kind: 'tank', at: [1, 0], hp: 11, atk: 7, def: 3, mv: 4, role: 'field', reach: 9, arrive: 4 },
             { id: 'b45', tag: '45', side: 'axis', name: tx('bagrationBattle.units.b45.name'), sub: tx('bagrationBattle.units.b45.sub'), kind: 'inf', at: [0, 7], hp: 10, atk: 6, def: 3, mv: 3, role: 'push', reach: 1, aim: [3, 3], wake: 3 },
@@ -1408,7 +1463,8 @@
         orders: [
             [tx('bagrationBattle.orders.0.0'), tx('bagrationBattle.orders.0.1')],
             [tx('bagrationBattle.orders.1.0'), tx('bagrationBattle.orders.1.1')],
-            [tx('bagrationBattle.orders.2.0'), tx('bagrationBattle.orders.2.1')],
+            // A road history did not take, answered on the board (great-patriotic-war-game.md 5, 판 12).
+            [tx('bagrationBattle.orders.2.0'), tx('map.0.then.1')],
             [tx('bagrationBattle.orders.3.0'), tx('bagrationBattle.orders.3.1')],
             [tx('bagrationBattle.orders.4.0'), tx('bagrationBattle.orders.4.1')],
             [tx('bagrationBattle.orders.5.0'), tx('bagrationBattle.orders.5.1')],
@@ -1426,19 +1482,23 @@
         title: tx('berlinBattle.title'), date: tx('berlinBattle.date'),
         settle: tx('berlinBattle.settle'), open: tx('berlinBattle.open'), board: tx('berlinBattle.board'), enemyName: tx('berlinBattle.enemyName'),
         huntNote: tx('berlinBattle.huntNote'),
-        legend: [['steppe', tx('berlinBattle.legend.0.1')], ['forest', tx('berlinBattle.legend.1.1')], ['heights', tx('berlinBattle.legend.2.1')], ['city', tx('berlinBattle.legend.3.1')], ['kremlin', tx('berlinBattle.legend.4.1')], ['canal', tx('berlinBattle.legend.5.1')]],
+        legend: [['steppe', tx('berlinBattle.legend.0.1')], ['forest', tx('berlinBattle.legend.1.1')], ['heights', tx('berlinBattle.legend.2.1')], ['city', tx('berlinBattle.legend.3.1')], ['kremlin', tx('berlinBattle.legend.4.1')], ['canal', tx('berlinBattle.legend.5.1')], ['marsh', tx('legend.concat.0.0.1')]],
         supply: { player: [[2, 11], [4, 11], [8, 11]], enemy: [[2, 0], [4, 0]] },
         wings: [
-            { id: 'w16b', tag: tx('berlinBattle.wings.w16b.tag'), name: tx('berlinBattle.wings.w16b.name'), sub: tx('berlinBattle.wings.w16b.sub'), kind: 'strike', hp: 5, atk: 4 },
-            { id: 'w2b', tag: tx('berlinBattle.wings.w2b.tag'), name: tx('berlinBattle.wings.w2b.name'), sub: tx('berlinBattle.wings.w2b.sub'), kind: 'strike', hp: 3, atk: 4 },
+            { id: 'w16b', tag: tx('berlinBattle.wings.w16b.tag'), name: tx('berlinBattle.wings.w16b.name'), sub: tx('berlinBattle.wings.w16b.sub'), kind: 'strike', hp: 5, atk: 4, ace: { id: 'kozhedub', name: tx('ACES.berlin.w16b.name'), kind: 'again', who: [tx('ACES.berlin.w16b.who.0'), 'ivan-kozhedub'],
+                text: tx('ACES.berlin.w16b.text'),
+                history: tx('ACES.berlin.w16b.history') } },
+            { id: 'w2b', tag: tx('berlinBattle.wings.w2b.tag'), name: tx('berlinBattle.wings.w2b.name'), sub: tx('berlinBattle.wings.w2b.sub'), kind: 'strike', hp: 3, atk: 4, ace: { id: 'pokryshkin', name: tx('ACES.berlin.w2b.name'), kind: 'low', who: [tx('ACES.berlin.w2b.who.0'), 'alexander-pokryshkin'],
+                text: tx('ACES.berlin.w2b.text'),
+                history: tx('ACES.berlin.w2b.history') } },
         ],
         map: [
-            '..CCC...h...',
-            '.CCCCC..h...',
-            '.CCRCC..h...',
-            '.CCCCC..h...',
-            '.CCCCC..h...',
-            '..CCC...h...',
+            '..CCC...hm..',
+            '.CCCCC..hm..',
+            '.CCRCC..hm..',
+            '.CCCCC..hm..',
+            '.CCCCC..hm..',
+            '..CCC...hm..',
             '..www...f...',
             '....f.......',
             '............',
@@ -1453,6 +1513,8 @@
             { when: 'turn:6', unit: ['zwk'], by: 'agc', text: tx('berlinBattle.voices.6.text') },
             { when: 'feat:banner', unit: 'e3s', face: 'red-soldier-45', text: tx('berlinBattle.voices.7.text') },
             { when: 'goal', unit: ['e3s', 'e8g', 'e5s', 'e3t'], face: 'red-soldier-45', text: tx('berlinBattle.voices.8.text') },
+            { when: 'feat:tank-armies-in', unit: 'ehq', who: [tx('OWN_VOICES.berlin.0.who.0'), 'zhukov'], text: tx('OWN_VOICES.berlin.0.text') },
+            { when: 'feat:storm-groups', unit: 'e8g', who: [tx('OWN_VOICES.berlin.1.who.0'), 'chuikov'], text: tx('OWN_VOICES.berlin.1.text') },
         ],
         goals: [{ at: [2, 3], name: tx('berlinBattle.goals.0.name') }],
         towns: [],
@@ -1467,6 +1529,8 @@
             C: { name: tx('berlinBattle.terrain.C.name'), cost: 2, def: 2, cls: 'city' },
             R: { name: tx('berlinBattle.terrain.R.name'), cost: 2, def: 3, fort: 'reichstag', cls: 'kremlin' },
             w: { name: tx('berlinBattle.terrain.w.name'), cost: 2, def: 0, cls: 'canal' },
+            // The Oderbruch between the bridgehead and the heights, flooded by the thaw and the released reservoir.
+            m: { name: tx('terrain.m.name#3'), cost: 2, def: 0, cls: 'marsh' },
         },
         units: [
             { id: 'e8g', tag: tx('berlinBattle.units.e8g.tag'), side: 'red', name: tx('berlinBattle.units.e8g.name'), sub: tx('berlinBattle.units.e8g.sub'), kind: 'inf', at: [2, 10], hp: 11, atk: 6, def: 3, mv: 3, lead: true, look: 'helmet', person: [tx('berlinBattle.units.e8g.person.0'), 'chuikov'],
@@ -1482,7 +1546,7 @@
             { id: 'ers', tag: tx('berlinBattle.units.ers.tag'), pic: 'rocket', side: 'red', name: tx('berlinBattle.units.ers.name'), sub: tx('berlinBattle.units.ers.sub'), kind: 'art', at: [3, 11], hp: 6, atk: 5, def: 1, mv: 2, range: 3,
                 feat: { id: 'last-salvo', name: tx('berlinBattle.units.ers.feat.name'), kind: 'barrage', plus: 3, text: tx('berlinBattle.units.ers.feat.text'), history: tx('berlinBattle.units.ers.feat.history') } },
             { id: 'ehq', tag: tx('berlinBattle.units.ehq.tag'), pic: 'hq', side: 'red', name: tx('berlinBattle.units.ehq.name'), sub: tx('berlinBattle.units.ehq.sub'), kind: 'inf', at: [2, 11], hp: 6, atk: 3, def: 3, mv: 2, person: [tx('berlinBattle.units.ehq.person.0'), 'zhukov'],
-                feat: { id: 'tank-armies-in', name: tx('berlinBattle.units.ehq.feat.name'), kind: 'order', plus: 2, text: tx('berlinBattle.units.ehq.feat.text'), history: tx('berlinBattle.units.ehq.feat.history') } },
+                feat: { id: 'tank-armies-in', name: tx('berlinBattle.units.ehq.feat.name'), kind: 'drive', plus: 2, text: DRIVE, history: tx('berlinBattle.units.ehq.feat.history'), cost: 1 } },
             { id: 'epl', tag: tx('berlinBattle.units.epl.tag'), side: 'red', name: tx('berlinBattle.units.epl.name'), sub: tx('berlinBattle.units.epl.sub'), kind: 'inf', at: [0, 9], hp: 9, atk: 5, def: 3, mv: 3, need: 4 },
             // The Poles stood on the northern wing; south of the highway it was Kolpakchi's 69th Army.
             { id: 'e69', tag: tx('berlinBattle.units.e69.tag'), side: 'red', name: tx('berlinBattle.units.e69.name'), sub: tx('berlinBattle.units.e69.sub'), kind: 'inf', at: [5, 10], hp: 10, atk: 5, def: 3, mv: 3, need: 4, look: 'helmet' },
@@ -1494,14 +1558,18 @@
             { id: 'z9b', tag: tx('berlinBattle.units.z9b.tag'), side: 'axis', name: tx('berlinBattle.units.z9b.name'), sub: tx('berlinBattle.units.z9b.sub'), kind: 'inf', at: [2, 8], hp: 11, atk: 5, def: 3, mv: 3, role: 'wall', line: 'seelow' },
             { id: 'z9c', tag: tx('berlinBattle.units.z9c.tag'), side: 'axis', name: tx('berlinBattle.units.z9c.name'), sub: tx('berlinBattle.units.z9c.sub'), kind: 'inf', at: [3, 8], hp: 9, atk: 5, def: 3, mv: 3, role: 'wall', line: 'seelow' },
             { id: 'z9d', tag: tx('berlinBattle.units.z9d.tag'), side: 'axis', name: tx('berlinBattle.units.z9d.name'), sub: tx('berlinBattle.units.z9d.sub'), kind: 'inf', at: [4, 8], hp: 11, atk: 5, def: 3, mv: 3, role: 'wall', line: 'seelow' },
-            { id: 'zpz', tag: tx('berlinBattle.units.zpz.tag'), side: 'axis', name: tx('berlinBattle.units.zpz.name'), sub: tx('berlinBattle.units.zpz.sub'), kind: 'tank', at: [2, 6], hp: 11, atk: 6, def: 3, mv: 4, role: 'field', reach: 4, person: [tx('berlinBattle.units.zpz.person.0'), 'helmuth-weidling'] },
+            { id: 'zpz', tag: tx('berlinBattle.units.zpz.tag'), side: 'axis', name: tx('berlinBattle.units.zpz.name'), sub: tx('berlinBattle.units.zpz.sub'), kind: 'tank', at: [2, 6], hp: 11, atk: 6, def: 3, mv: 4, role: 'field', reach: 4, person: [tx('berlinBattle.units.zpz.person.0'), 'helmuth-weidling'], gift: { id: 'weidling', name: tx('GIFTS.berlin.zpz.gift.name'), kind: 'fallback', to: [2, 3], who: [tx('GIFTS.berlin.zpz.gift.who.0'), 'helmuth-weidling'],
+                text: tx('GIFTS.berlin.zpz.gift.text'),
+                history: tx('GIFTS.berlin.zpz.gift.history') } },
             { id: 'zss', tag: tx('berlinBattle.units.zss.tag'), side: 'axis', name: tx('berlinBattle.units.zss.name'), sub: tx('berlinBattle.units.zss.sub'), kind: 'inf', at: [3, 5], hp: 11, atk: 6, def: 3, mv: 3, role: 'field', reach: 3 },
             { id: 'zv1', tag: tx('berlinBattle.units.zv1.tag'), side: 'axis', name: tx('berlinBattle.units.zv1.name'), sub: tx('berlinBattle.units.zv1.sub'), kind: 'inf', at: [1, 5], hp: 6, atk: 3, def: 2, mv: 2, role: 'field', reach: 2 },
             { id: 'zv2', tag: tx('berlinBattle.units.zv2.tag'), side: 'axis', name: tx('berlinBattle.units.zv2.name'), sub: tx('berlinBattle.units.zv2.sub'), kind: 'inf', at: [5, 3], hp: 6, atk: 3, def: 2, mv: 2, role: 'field', reach: 2 },
             { id: 'zv3', tag: tx('berlinBattle.units.zv3.tag'), side: 'axis', name: tx('berlinBattle.units.zv3.name'), sub: tx('berlinBattle.units.zv3.sub'), kind: 'at', at: [4, 4], hp: 5, atk: 4, def: 2, mv: 2, role: 'field', reach: 2 },
             { id: 'zfl', tag: tx('berlinBattle.units.zfl.tag'), side: 'axis', name: tx('berlinBattle.units.zfl.name'), sub: tx('berlinBattle.units.zfl.sub'), kind: 'art', at: [2, 2], hp: 9, atk: 6, def: 3, mv: 0, range: 3, role: 'field', reach: 0 },
             { id: 'zrt', tag: tx('berlinBattle.units.zrt.tag'), side: 'axis', name: tx('berlinBattle.units.zrt.name'), sub: tx('berlinBattle.units.zrt.sub'), kind: 'inf', at: [2, 3], hp: 12, atk: 5, def: 3, mv: 2, role: 'field', reach: 0 },
-            { id: 'zmk', tag: tx('berlinBattle.units.zmk.tag'), side: 'axis', name: tx('berlinBattle.units.zmk.name'), sub: tx('berlinBattle.units.zmk.sub'), kind: 'inf', at: [3, 3], hp: 9, atk: 5, def: 3, mv: 2, role: 'field', reach: 2 },
+            { id: 'zmk', tag: tx('berlinBattle.units.zmk.tag'), side: 'axis', name: tx('berlinBattle.units.zmk.name'), sub: tx('berlinBattle.units.zmk.sub'), kind: 'inf', at: [3, 3], hp: 9, atk: 5, def: 3, mv: 2, role: 'field', reach: 2, person: [tx('GIFTS.berlin.zmk.person.0'), 'wilhelm-mohnke'], gift: { id: 'mohnke', name: tx('GIFTS.berlin.zmk.gift.name'), kind: 'fanatic', who: [tx('GIFTS.berlin.zmk.gift.who.0'), 'wilhelm-mohnke'],
+                text: tx('GIFTS.berlin.zmk.gift.text'),
+                history: tx('GIFTS.berlin.zmk.gift.history') } },
             { id: 'zwk', tag: tx('berlinBattle.units.zwk.tag'), side: 'axis', name: tx('berlinBattle.units.zwk.name'), sub: tx('berlinBattle.units.zwk.sub'), kind: 'inf', at: [5, 0], hp: 9, atk: 5, def: 3, mv: 3, role: 'field', reach: 9, arrive: 6 },
         ],
         summary: tx('berlinBattle.summary'),
@@ -1551,6 +1619,7 @@
             { when: 'cut', unit: ['k6g', 'k7g', 'k1c', 'k50'], face: 'red-soldier-43', text: tx('kievBattle.voices.4.text') },
             { when: 'surrender', unit: ['k50', 'k51', 'kcz'], face: 'red-soldier-43', text: tx('kievBattle.voices.5.text') },
             { when: 'goal', unit: ['kcz', 'k51', 'k50', 'k5g'], face: 'red-soldier-43', text: tx('kievBattle.voices.6.text') },
+            { when: 'feat:regroup', unit: 'khq2', who: [tx('OWN_VOICES.kiev.0.who.0'), 'nikolai-vatutin'], text: tx('OWN_VOICES.kiev.0.text') },
         ],
         goals: [{ at: [6, 7], name: tx('kievBattle.goals.0.name') }],
         towns: [[tx('kievBattle.towns.0.0'), 6, 7], [tx('kievBattle.towns.1.0'), 5, 4]],
@@ -1584,7 +1653,7 @@
             { id: 'k1c', tag: tx('kievBattle.units.k1c.tag'), side: 'red', name: tx('kievBattle.units.k1c.name'), sub: tx('kievBattle.units.k1c.sub'), kind: 'cav', at: [2, 10], hp: 8, atk: 5, def: 2, mv: 5, skirmish: true, flank: 2, arrive: 3, need: 2 },
             { id: 'kcz', tag: tx('kievBattle.units.kcz.tag'), side: 'red', name: tx('kievBattle.units.kcz.name'), sub: tx('kievBattle.units.kcz.sub'), kind: 'inf', at: [2, 9], hp: 8, atk: 5, def: 3, mv: 3, look: 'helmet' },
             { id: 'khq2', tag: tx('kievBattle.units.khq2.tag'), pic: 'hq', side: 'red', name: tx('kievBattle.units.khq2.name'), sub: tx('kievBattle.units.khq2.sub'), kind: 'inf', at: [0, 10], hp: 6, atk: 3, def: 3, mv: 2, person: [tx('kievBattle.units.khq2.person.0'), 'nikolai-vatutin'],
-                feat: { id: 'regroup', name: tx('kievBattle.units.khq2.feat.name'), kind: 'order', plus: 2, text: tx('kievBattle.units.khq2.feat.text'), history: tx('kievBattle.units.khq2.feat.history') } },
+                feat: { id: 'regroup', name: tx('OWN_FEATS.kiev.khq2.name'), kind: 'regroup', plus: 2, text: tx('OWN_FEATS.kiev.khq2.text') + HQ_RESTS, history: tx('kievBattle.units.khq2.feat.history'), mv: 2 } },
             { id: 'k88', tag: '88', side: 'axis', name: tx('kievBattle.units.k88.name'), sub: tx('kievBattle.units.k88.sub'), kind: 'inf', at: [0, 5], hp: 9, atk: 5, def: 3, mv: 3, role: 'field', reach: 1 },
             { id: 'k208', tag: '208', side: 'axis', name: tx('kievBattle.units.k208.name'), sub: tx('kievBattle.units.k208.sub'), kind: 'inf', at: [2, 5], hp: 9, atk: 5, def: 3, mv: 3, role: 'field', reach: 1 },
             { id: 'k68', tag: '68', side: 'axis', name: tx('kievBattle.units.k68.name'), sub: tx('kievBattle.units.k68.sub'), kind: 'inf', at: [3, 6], hp: 9, atk: 5, def: 3, mv: 3, role: 'field', reach: 1 },
@@ -1607,7 +1676,6 @@
         history: tx('kievBattle.history'),
     };
 
-    const battles = { yelnya, moscow: moscowBattle, stalingrad: stalingradBattle, uranus: uranusBattle, kursk: kurskBattle, bagration: bagrationBattle, kiev: kievBattle, berlin: berlinBattle };
 
     // ── The map ──
     // The trunk railways of 1941 by station [lat, lon] (approximate);
@@ -1801,6 +1869,22 @@
         'lothar-rendulic': { side: 'axis', cap: 'peaked', glasses: 'round', moustache: true, dress: 'feldgrau', photo: { file: 'Bundesarchiv Bild 146-1995-027-32A, Lothar Rendulic.jpg', by: tx('portraits.lothar-rendulic.photo.by'), licence: 'CC BY-SA 3.0 de' } },
         'helmuth-weidling': { side: 'axis', cap: 'stahlhelm', glasses: 'round', dress: 'feldgrau', photo: { file: 'Bundesarchiv Bild 146-1983-028-05, Helmuth Weidling.jpg', by: tx('portraits.helmuth-weidling.photo.by'), licence: 'CC BY-SA 3.0 de' } },
         'ion-antonescu': { side: 'axis', cap: 'peaked', face: 'square', brows: 'heavy', dress: 'epaulets', photo: { file: 'Ion Antonescu 1941.jpg', by: tx('portraits.ion-antonescu.photo.by'), licence: 'Public domain' } },
+        'erhard-raus': { side: 'axis', cap: 'peaked', glasses: 'round', face: 'long', dress: 'feldgrau', photo: { file: 'Unser Heer, Folge 22 (1943), General der Panzertruppen Erhard Raus.png', by: 'Oberkommando des Heeres', licence: 'Public domain' } },
+        'mihail-lascar': { side: 'axis', cap: 'peaked', moustache: true, grey: true, dress: 'feldgrau', photo: { file: 'MihailLascar.jpg', by: 'MAPN', licence: 'CC BY-SA 3.0' } },
+        'michael-wittmann': { side: 'axis', cap: 'peaked', dress: 'feldgrau', photo: { file: 'Wittmann Michael (2-368).jpg', by: 'Buschel', licence: 'Public domain' } },
+        'paul-hausser': { side: 'axis', cap: 'peaked', grey: true, face: 'long', dress: 'feldgrau', photo: { file: 'Bundesarchiv Bild 146-1973-122-16, Paul Hausser (cropped).jpg', by: tx('paul-hausser.photo.by'), licence: 'CC BY-SA 3.0 de' } },
+        'adolf-hamann': { side: 'axis', cap: 'peaked', face: 'square', brows: 'heavy', dress: 'feldgrau', photo: { file: 'Adolf Hamann.jpg', by: tx('adolf-hamann.photo.by'), licence: 'Public domain' } },
+        'wilhelm-mohnke': { side: 'axis', cap: 'stahlhelm', face: 'long', dress: 'feldgrau' },
+        'wolfram-von-richthofen': { side: 'axis', cap: 'peaked', face: 'square', grey: true, dress: 'feldgrau', photo: { file: 'Porträt Generalmajor Wolfram Freiherr von Richthofen, sitzend Bild 183-J1005-0502-001 (cropped).jpg', by: tx('wolfram-von-richthofen.photo.by'), licence: 'Public domain' } },
+        'lydia-litvyak': { side: 'red', cap: 'pilotka', dress: 'leather', photo: { file: 'Lidia Litviak.jpg', by: tx('lydia-litvyak.photo.by'), licence: 'CC0' } },
+        'alexander-gorovets': { side: 'red', cap: 'pilotka', brows: 'heavy', dress: 'tunic' },
+        'ivan-kozhedub': { side: 'red', hair: 'swept', face: 'square', dress: 'tunic', photo: { file: 'Иван Никитович Кожедуб, август 1945 г.jpg', by: 'Boris Ilyich Velyashev', licence: 'Public domain' } },
+        'alexander-pokryshkin': { side: 'red', cap: 'peaked', brows: 'heavy', dress: 'tunic', photo: { file: 'Alexander Pokryshkin 1.jpg', by: tx('alexander-pokryshkin.photo.by'), licence: 'CC BY 4.0' } },
+        'yevdokiya-bershanskaya': { side: 'red', cap: 'pilotka', face: 'square', dress: 'leather', photo: { file: 'Евдокия Давыдовна Бершанская.jpg', by: tx('yevdokiya-bershanskaya.photo.by'), licence: 'Public domain' } },
+        'karl-pfeffer-wildenbruch': { side: 'axis', cap: 'peaked', glasses: 'round', face: 'square', dress: 'feldgrau', photo: { file: 'Bundesarchiv Bild 101III-Ege-237-06A, Karl Pfeffer-Wildenbruch.jpg', by: tx('karl-pfeffer-wildenbruch.photo.by'), licence: 'CC BY-SA 3.0 de' } },
+        'pavel-belov': { side: 'red', cap: 'papakha', face: 'square', moustache: true, dress: 'greatcoat', photo: { file: 'Белов.jpg', by: 'Военные корреспонденты', licence: 'CC0' } },
+        'mikhail-grigoryevich-yefremov': { side: 'red', cap: 'ushanka', face: 'long', dress: 'greatcoat', photo: { file: 'Михаил Григорьевич Ефремов 001.jpg', by: tx('mikhail-grigoryevich-yefremov.photo.by'), licence: 'Public domain' } },
+        'grigory-rechkalov': { side: 'red', cap: 'pilotka', face: 'long', brows: 'heavy', dress: 'leather', photo: { file: 'Grigory Rechkalov.jpg', by: tx('grigory-rechkalov.photo.by'), licence: 'Public domain' } },
     };
 
     // What each speaker was at the time ([season id, title] pairs in
@@ -1991,6 +2075,24 @@
         // By 1941 the cavalry corps rode to the fight and fought on foot; the
         // machine-gun cart was gone from them by 1943.
         skirmish: tx('ui.skirmish'),
+        // What a commander is like, in a line under his name on his unit's card:
+        // the trait his feat is drawn from.
+        characters: {
+            zhukov: tx('zhukov'),
+            chuikov: tx('chuikov'),
+            'mikhail-katukov': tx('mikhail-katukov'),
+            'nikolai-vatutin': tx('nikolai-vatutin'),
+            'pavel-rotmistrov': tx('pavel-rotmistrov'),
+            'konstantin-rokossovsky': tx('konstantin-rokossovsky'),
+            'alexander-rodimtsev': tx('alexander-rodimtsev'),
+            'pavel-batov': tx('pavel-batov'),
+            'pavel-rybalko': tx('pavel-rybalko'),
+            'erhard-raus': tx('erhard-raus'),
+            'mihail-lascar': tx('mihail-lascar'),
+            'adolf-hamann': tx('adolf-hamann'),
+            'helmuth-weidling': tx('helmuth-weidling'),
+            'wilhelm-mohnke': tx('wilhelm-mohnke'),
+        },
     };
 
     // ── The campaign's rules (war/engine.js; schema in dev_docs/war-engine.md) ──
@@ -2007,6 +2109,7 @@
         hunger: tx('texts.hunger'),
         momentumNote: tx('texts.momentumNote'),
         pursuitNote: tx('texts.pursuitNote'),
+        tollNote: tx('top'),
     };
 
     // Stats (0–100) and supply. Manpower: the people left to put in the
@@ -2154,162 +2257,15 @@
             bagration: { picture: 'bagration', terms: ['operation-bagration'], pitch: tx('promo.battles.bagration.pitch') },
             kiev: { picture: 'dnieper', events: ['battle-of-the-dnieper'], pitch: tx('promo.battles.kiev.pitch') },
             berlin: { picture: 'berlin', events: ['battle-of-berlin'], pitch: tx('promo.battles.berlin.pitch') },
+            kuban: { picture: 'kuban', pitch: tx('pitch#1') },
+            kharkov: { picture: 'kharkov1942', terms: ['second-battle-of-kharkov', 'barvenkovo-salient'], pitch: tx('pitch#2') },
+            vyazma: { picture: 'general-offensive', terms: ['rzhev'], pitch: tx('pitch#3') },
+            korsun: { picture: 'korsun', pitch: tx('pitch#4') },
+            budapest: { picture: 'budapest', pitch: tx('pitch#5') },
         },
     };
 
     const rehearsal = { lead: ['reserve'], skip: ['militia', 'pause', 'labour'], guard: { stat: 'manpower', min: 30 }, spread: true };
-    // ── A named commander's feat is his own ──
-    // Each has a rule of his own, drawn from what he did
-    // (dev_docs/great-patriotic-war-game.md, 「인물의 한 수」), laid over the
-    // feat his unit carries on the board above: what is not named here (the
-    // feat's id, its history) stays as written there; a feat that marks
-    // another moment has a new id, and its own voice.
-    const HQ_RESTS = tx('HQ_RESTS');
-    const AMBUSH = tx('AMBUSH');
-    const DRIVE = tx('DRIVE') + HQ_RESTS;
-    const OWN_FEATS = {
-        yelnya: { yhq: { name: tx('OWN_FEATS.yelnya.yhq.name'), kind: 'drive', cost: 1, text: DRIVE } },
-        berlin: { ehq: { kind: 'drive', cost: 1, text: DRIVE } },
-        stalingrad: { shq: { kind: 'hug', text: tx('OWN_FEATS.stalingrad.shq.text') + HQ_RESTS } },
-        moscow: { mkt: { kind: 'ambush', plus: 3, text: AMBUSH } },
-        kursk: {
-            k1t: { kind: 'ambush', plus: 3, text: AMBUSH },
-            k5t: { kind: 'close', plus: 2, text: tx('OWN_FEATS.kursk.k5t.text') },
-        },
-        bagration: { bhq: {
-            // His only where the two blows were chosen (the fork of the season): with one main blow the staff has no feat.
-            id: 'two-blows', flag: 'twoBlows', name: tx('OWN_FEATS.bagration.bhq.name'), kind: 'twin', plus: 3, blows: 2, text: tx('OWN_FEATS.bagration.bhq.text') + HQ_RESTS,
-            history: tx('OWN_FEATS.bagration.bhq.history'),
-        } },
-        kiev: { khq2: { name: tx('OWN_FEATS.kiev.khq2.name'), kind: 'regroup', mv: 2, text: tx('OWN_FEATS.kiev.khq2.text') + HQ_RESTS } },
-    };
-    // The commanders' words at their feats (adapted, like the other voices).
-    const OWN_VOICES = {
-        yelnya: [{ when: 'feat:night-attack', unit: 'yhq', who: [tx('OWN_VOICES.yelnya.0.who.0'), 'zhukov'], text: tx('OWN_VOICES.yelnya.0.text') }],
-        moscow: [{ when: 'feat:ambush', unit: 'mkt', who: [tx('OWN_VOICES.moscow.0.who.0'), 'mikhail-katukov'], text: tx('OWN_VOICES.moscow.0.text') }],
-        stalingrad: [{ when: 'feat:hugging', unit: 'shq', who: [tx('OWN_VOICES.stalingrad.0.who.0'), 'chuikov'], text: tx('OWN_VOICES.stalingrad.0.text') }],
-        kursk: [
-            { when: 'feat:dug-in', unit: 'k1t', who: [tx('OWN_VOICES.kursk.0.who.0'), 'mikhail-katukov'], text: tx('OWN_VOICES.kursk.0.text') },
-            { when: 'feat:shturmovik', unit: 'khq', who: [tx('OWN_VOICES.kursk.1.who.0'), 'nikolai-vatutin'], text: tx('OWN_VOICES.kursk.1.text') },
-        ],
-        bagration: [{ when: 'feat:two-blows', unit: 'bhq', who: [tx('OWN_VOICES.bagration.0.who.0'), 'konstantin-rokossovsky'], text: tx('OWN_VOICES.bagration.0.text') }],
-        kiev: [{ when: 'feat:regroup', unit: 'khq2', who: [tx('OWN_VOICES.kiev.0.who.0'), 'nikolai-vatutin'], text: tx('OWN_VOICES.kiev.0.text') }],
-        berlin: [
-            { when: 'feat:tank-armies-in', unit: 'ehq', who: [tx('OWN_VOICES.berlin.0.who.0'), 'zhukov'], text: tx('OWN_VOICES.berlin.0.text') },
-            { when: 'feat:storm-groups', unit: 'e8g', who: [tx('OWN_VOICES.berlin.1.who.0'), 'chuikov'], text: tx('OWN_VOICES.berlin.1.text') },
-        ],
-    };
-    // What a commander is like, in a line under his name on his unit's card:
-    // the trait his feat is drawn from.
-    ui.characters = {
-        zhukov: tx('zhukov'),
-        chuikov: tx('chuikov'),
-        'mikhail-katukov': tx('mikhail-katukov'),
-        'nikolai-vatutin': tx('nikolai-vatutin'),
-        'pavel-rotmistrov': tx('pavel-rotmistrov'),
-        'konstantin-rokossovsky': tx('konstantin-rokossovsky'),
-        'alexander-rodimtsev': tx('alexander-rodimtsev'),
-        'pavel-batov': tx('pavel-batov'),
-        'pavel-rybalko': tx('pavel-rybalko'),
-    };
-    for (const [battle, units] of Object.entries(OWN_FEATS)) {
-        for (const [id, change] of Object.entries(units)) {
-            const u = battles[battle].units.find(x => x.id === id);
-            u.feat = Object.assign({}, u.feat, change);
-        }
-    }
-    for (const [battle, lines] of Object.entries(OWN_VOICES)) battles[battle].voices.push(...lines);
-    // Bagration with one main blow (the fork's other answer): the southern
-    // group is not on the board, so Rokossovsky does not send it through
-    // the marsh (the owner, 2026-12-02: he said the same line either way).
-    {
-        const opening = battles.bagration.voices.find(v => v.when === 'start' && v.who && v.who[1] === 'konstantin-rokossovsky');
-        opening.with = 'b65';
-        battles.bagration.voices.splice(battles.bagration.voices.indexOf(opening) + 1, 0,
-            { when: 'start', unit: ['bhq', 'b9t'], without: 'b65', who: opening.who, text: tx('splice.2.text') });
-    }
-
-    // The enemy's named men and the Red air force's aces
-    // (battle.js 「Gifts and aces」). A gift is the enemy's answer to a
-    // feat: always at work, or once when its stated condition holds; no
-    // chance in it. Each is a man who was at that battle, doing that.
-    const GIFTS = {
-        moscow: { p6: { person: [tx('GIFTS.moscow.p6.person.0'), 'erhard-raus'], gift: { id: 'kampfgruppe', name: tx('GIFTS.moscow.p6.gift.name'), kind: 'twice', turns: [4], who: [tx('GIFTS.moscow.p6.gift.who.0'), 'erhard-raus'],
-            text: tx('GIFTS.moscow.p6.gift.text'),
-            history: tx('GIFTS.moscow.p6.gift.history') } } },
-        uranus: { r6: { person: [tx('GIFTS.uranus.r6.person.0'), 'mihail-lascar'], gift: { id: 'lascar', name: tx('GIFTS.uranus.r6.gift.name'), kind: 'stand', who: [tx('GIFTS.uranus.r6.gift.who.0'), 'mihail-lascar'],
-            text: tx('GIFTS.uranus.r6.gift.text'),
-            history: tx('GIFTS.uranus.r6.gift.history') } } },
-        kursk: {
-            lah: { gift: { id: 'tiger', name: tx('GIFTS.kursk.lah.gift.name'), kind: 'snipe', range: 2, vs: ['tank'], plus: 2, who: [tx('GIFTS.kursk.lah.gift.who.0'), 'michael-wittmann'],
-                text: tx('GIFTS.kursk.lah.gift.text'),
-                history: tx('GIFTS.kursk.lah.gift.history') } },
-            dr: { gift: { id: 'ss-corps', name: tx('GIFTS.kursk.dr.gift.name'), kind: 'mutual', units: ['lah', 'dr', 'tk'], def: 1, who: [tx('GIFTS.kursk.dr.gift.who.0'), 'paul-hausser'],
-                text: tx('GIFTS.kursk.dr.gift.text'),
-                history: tx('GIFTS.kursk.dr.gift.history') } },
-        },
-        bagration: { bgar: { person: [tx('GIFTS.bagration.bgar.person.0'), 'adolf-hamann'], gift: { id: 'fester-platz', name: tx('GIFTS.bagration.bgar.gift.name'), kind: 'fortress', cut: 1, who: [tx('GIFTS.bagration.bgar.gift.who.0'), 'adolf-hamann'],
-            text: tx('GIFTS.bagration.bgar.gift.text'),
-            history: tx('GIFTS.bagration.bgar.gift.history') } } },
-        berlin: {
-            zpz: { gift: { id: 'weidling', name: tx('GIFTS.berlin.zpz.gift.name'), kind: 'fallback', to: [2, 3], who: [tx('GIFTS.berlin.zpz.gift.who.0'), 'helmuth-weidling'],
-                text: tx('GIFTS.berlin.zpz.gift.text'),
-                history: tx('GIFTS.berlin.zpz.gift.history') } },
-            zmk: { person: [tx('GIFTS.berlin.zmk.person.0'), 'wilhelm-mohnke'], gift: { id: 'mohnke', name: tx('GIFTS.berlin.zmk.gift.name'), kind: 'fanatic', who: [tx('GIFTS.berlin.zmk.gift.who.0'), 'wilhelm-mohnke'],
-                text: tx('GIFTS.berlin.zmk.gift.text'),
-                history: tx('GIFTS.berlin.zmk.gift.history') } },
-        },
-    };
-    const RICHTHOFEN = { id: 'richthofen', name: tx('RICHTHOFEN.name'), kind: 'pick', who: [tx('RICHTHOFEN.who.0'), 'wolfram-von-richthofen'],
-        text: tx('RICHTHOFEN.text'),
-        history: tx('RICHTHOFEN.history') };
-    const ACES = {
-        stalingrad: { add: { id: 'w8f', tag: tx('ACES.stalingrad.add.tag'), name: tx('ACES.stalingrad.add.name'), sub: tx('ACES.stalingrad.add.sub'), kind: 'fighter', hp: 1, ace: { id: 'litvyak', name: tx('ACES.stalingrad.add.ace.name'), kind: 'hunter', cut: 1, turns: 2, who: [tx('ACES.stalingrad.add.ace.who.0'), 'lydia-litvyak'],
-            text: tx('ACES.stalingrad.add.ace.text'),
-            history: tx('ACES.stalingrad.add.ace.history') } } },
-        kursk: { w2f: { id: 'gorovets', name: tx('ACES.kursk.w2f.name'), kind: 'nine', who: [tx('ACES.kursk.w2f.who.0'), 'alexander-gorovets'],
-            text: tx('ACES.kursk.w2f.text'),
-            history: tx('ACES.kursk.w2f.history') } },
-        berlin: {
-            w16b: { id: 'kozhedub', name: tx('ACES.berlin.w16b.name'), kind: 'again', who: [tx('ACES.berlin.w16b.who.0'), 'ivan-kozhedub'],
-                text: tx('ACES.berlin.w16b.text'),
-                history: tx('ACES.berlin.w16b.history') },
-            w2b: { id: 'pokryshkin', name: tx('ACES.berlin.w2b.name'), kind: 'low', who: [tx('ACES.berlin.w2b.who.0'), 'alexander-pokryshkin'],
-                text: tx('ACES.berlin.w2b.text'),
-                history: tx('ACES.berlin.w2b.history') },
-        },
-    };
-    for (const [battle, units] of Object.entries(GIFTS)) {
-        for (const [id, change] of Object.entries(units)) {
-            const u = battles[battle].units.find(x => x.id === id);
-            Object.assign(u, change);
-        }
-    }
-    for (const [battle, wings] of Object.entries(ACES)) {
-        const def = battles[battle];
-        def.wings = (def.wings || []).map(w => (wings[w.id] ? Object.assign({}, w, { ace: wings[w.id] }) : w)).concat(wings.add || []);
-    }
-    battles.stalingrad.air = Object.assign({}, battles.stalingrad.air, { ace: RICHTHOFEN });
-    Object.assign(portraits, {
-        'erhard-raus': { side: 'axis', cap: 'peaked', glasses: 'round', face: 'long', dress: 'feldgrau', photo: { file: 'Unser Heer, Folge 22 (1943), General der Panzertruppen Erhard Raus.png', by: 'Oberkommando des Heeres', licence: 'Public domain' } },
-        'mihail-lascar': { side: 'axis', cap: 'peaked', moustache: true, grey: true, dress: 'feldgrau', photo: { file: 'MihailLascar.jpg', by: 'MAPN', licence: 'CC BY-SA 3.0' } },
-        'michael-wittmann': { side: 'axis', cap: 'peaked', dress: 'feldgrau', photo: { file: 'Wittmann Michael (2-368).jpg', by: 'Buschel', licence: 'Public domain' } },
-        'paul-hausser': { side: 'axis', cap: 'peaked', grey: true, face: 'long', dress: 'feldgrau', photo: { file: 'Bundesarchiv Bild 146-1973-122-16, Paul Hausser (cropped).jpg', by: tx('paul-hausser.photo.by'), licence: 'CC BY-SA 3.0 de' } },
-        'adolf-hamann': { side: 'axis', cap: 'peaked', face: 'square', brows: 'heavy', dress: 'feldgrau', photo: { file: 'Adolf Hamann.jpg', by: tx('adolf-hamann.photo.by'), licence: 'Public domain' } },
-        'wilhelm-mohnke': { side: 'axis', cap: 'stahlhelm', face: 'long', dress: 'feldgrau' },
-        'wolfram-von-richthofen': { side: 'axis', cap: 'peaked', face: 'square', grey: true, dress: 'feldgrau', photo: { file: 'Porträt Generalmajor Wolfram Freiherr von Richthofen, sitzend Bild 183-J1005-0502-001 (cropped).jpg', by: tx('wolfram-von-richthofen.photo.by'), licence: 'Public domain' } },
-        'lydia-litvyak': { side: 'red', cap: 'pilotka', dress: 'leather', photo: { file: 'Lidia Litviak.jpg', by: tx('lydia-litvyak.photo.by'), licence: 'CC0' } },
-        'alexander-gorovets': { side: 'red', cap: 'pilotka', brows: 'heavy', dress: 'tunic' },
-        'ivan-kozhedub': { side: 'red', hair: 'swept', face: 'square', dress: 'tunic', photo: { file: 'Иван Никитович Кожедуб, август 1945 г.jpg', by: 'Boris Ilyich Velyashev', licence: 'Public domain' } },
-        'alexander-pokryshkin': { side: 'red', cap: 'peaked', brows: 'heavy', dress: 'tunic', photo: { file: 'Alexander Pokryshkin 1.jpg', by: tx('alexander-pokryshkin.photo.by'), licence: 'CC BY 4.0' } },
-    });
-    Object.assign(ui.characters, {
-        'erhard-raus': tx('erhard-raus'),
-        'mihail-lascar': tx('mihail-lascar'),
-        'adolf-hamann': tx('adolf-hamann'),
-        'helmuth-weidling': tx('helmuth-weidling'),
-        'wilhelm-mohnke': tx('wilhelm-mohnke'),
-    });
 
     // The air battle over the Kuban (April–June 1943), fought
     // before Kursk in the same season (the turn's `prelude`, engine.js): the
@@ -2317,7 +2273,7 @@
     // and who holds the air decides whether it gets there. Pokryshkin's
     // regiment and the night bombers of the 46th Guards are its aces. A win
     // (`wins`) sends a second attack wing to Kursk.
-    battles.kuban = {
+    const kuban = {
         id: 'kuban', sides: SIDES, ground: 'summer', front: 'caucasus', final: false, prisoners: true, wins: 'kubanWon',
         scene: { picture: 'kuban' }, title: tx('title#2'), date: tx('date#1'), settle: tx('settle#1'), board: tx('board#1'), enemyName: tx('enemyName#1'),
         legend: [['steppe', tx('legend.0.1#1')], ['marsh', tx('legend.1.1#1')], ['hill', tx('legend.2.1#1')], ['trench', tx('legend.3.1#1')], ['town', tx('legend.4.1#1')]],
@@ -2331,13 +2287,18 @@
         sky: 2, skyWing: { name: tx('skyWing.name'), tag: tx('skyWing.tag'), sub: 'Bf 109', hp: 4 },
         air: { turns: [1, 2, 3, 4, 5, 6], units: ['q55', 'q383', 'q61', 'qtk'], dmg: 3, name: tx('air.name#1'), tag: tx('air.tag'), sub: tx('air.sub') },
         wings: [
-            { id: 'w16g', tag: tx('wings.w16g.tag'), name: tx('wings.w16g.name'), sub: tx('wings.w16g.sub'), kind: 'fighter', hp: 4, ace: { id: 'kuban-stairs', name: tx('wings.w16g.ace.name'), kind: 'stairs', who: [tx('wings.w16g.ace.who.0'), 'alexander-pokryshkin'],
+            { id: 'w16g', tag: tx('wings.w16g.tag'), name: tx('wings.w16g.name'), sub: tx('wings.w16g.sub'), kind: 'fighter', hp: 3, ace: { id: 'kuban-stairs', name: tx('wings.w16g.ace.name'), kind: 'stairs', who: [tx('wings.w16g.ace.who.0'), 'alexander-pokryshkin'],
                 text: tx('wings.w16g.ace.text'),
                 history: tx('wings.w16g.ace.history') } },
             { id: 'w230', tag: tx('wings.w230.tag'), name: tx('wings.w230.name'), sub: 'Il-2', kind: 'strike', hp: 4, atk: 4 },
             { id: 'w46', tag: tx('wings.w46.tag'), name: tx('wings.w46.name'), sub: tx('wings.w46.sub'), kind: 'strike', hp: 5, atk: 3, ace: { id: 'night-witches', name: tx('wings.w46.ace.name'), kind: 'night', who: [tx('wings.w46.ace.who.0'), 'yevdokiya-bershanskaya'],
                 text: tx('wings.w46.ace.text'),
                 history: tx('wings.w46.ace.history') } },
+            // Rechkalov's flight of the same regiment flies beside
+            // Pokryshkin's (the regiment's planes are split between the two).
+            { id: 'wrech', tag: tx('concat.0.wrech.tag'), name: tx('concat.0.wrech.name'), sub: tx('concat.0.wrech.sub'), kind: 'fighter', hp: 2, ace: { id: 'nineteen', name: tx('concat.0.wrech.ace.name'), kind: 'tally', cut: 1, who: [tx('concat.0.wrech.ace.who.0'), 'grigory-rechkalov'],
+                text: tx('concat.0.wrech.ace.text'),
+                history: tx('concat.0.wrech.ace.history') } },
         ],
         units: [
             { id: 'q55', tag: tx('units.q55.tag'), side: 'red', name: tx('units.q55.name'), sub: tx('units.q55.sub'), kind: 'inf', at: [1, 6], hp: 10, atk: 5, def: 3, mv: 3, lead: true, look: 'helmet' },
@@ -2371,32 +2332,9 @@
             [tx('orders.3.0#1'), tx('orders.3.1#1')],
         ],
         history: tx('history#1'),
+        // What the win carries on, a card under the won board's verdict (def.gain: { title, lines }).
+        gain: { title: tx('title#3'), lines: [tx('lines.0'), tx('lines.1')] },
     };
-    turns.find(t => t.id === 'kursk').prelude = 'kuban';
-    // What the win carries on, a card under the won board's verdict (def.gain: { title, lines }).
-    battles.kuban.gain = { title: tx('title#3'), lines: [tx('lines.0'), tx('lines.1')] };
-    {
-        // Kursk, the Kuban won: a second attack wing as large as the Kuban's own, and the dive bombers, worn down there, come once and lighter; and Kozhedub, who shot down his first there, with the attack wing he covered.
-        const def = battles.kursk;
-        def.wings = def.wings.map(w => (w.id === 'w2s' ? Object.assign({}, w, { ace: { id: 'kozhedub-first', name: tx('map.0.then.ace.name'), kind: 'escort', plus: 1, who: [tx('map.0.then.ace.who.0'), 'ivan-kozhedub'],
-            text: tx('map.0.then.ace.text'),
-            history: tx('map.0.then.ace.history') } }) : w))
-            .concat({ id: 'w4s', tag: tx('concat.0.tag'), name: tx('concat.0.name'), sub: tx('concat.0.sub'), kind: 'strike', hp: 4, atk: 4, flag: 'kubanWon' });
-        def.air = [Object.assign({}, def.air, { noFlag: 'kubanWon' }), Object.assign({}, def.air, { turns: [1], dmg: 1, flag: 'kubanWon' })];
-    }
-    Object.assign(portraits, { 'yevdokiya-bershanskaya': { side: 'red', cap: 'pilotka', face: 'square', dress: 'leather', photo: { file: 'Евдокия Давыдовна Бершанская.jpg', by: tx('yevdokiya-bershanskaya.photo.by'), licence: 'Public domain' } } });
-    Object.assign(portraits, { 'karl-pfeffer-wildenbruch': { side: 'axis', cap: 'peaked', glasses: 'round', face: 'square', dress: 'feldgrau', photo: { file: 'Bundesarchiv Bild 101III-Ege-237-06A, Karl Pfeffer-Wildenbruch.jpg', by: tx('karl-pfeffer-wildenbruch.photo.by'), licence: 'CC BY-SA 3.0 de' } } });
-    Object.assign(portraits, { 'pavel-belov': { side: 'red', cap: 'papakha', face: 'square', moustache: true, dress: 'greatcoat', photo: { file: 'Белов.jpg', by: 'Военные корреспонденты', licence: 'CC0' } } });
-    Object.assign(portraits, { 'mikhail-grigoryevich-yefremov': { side: 'red', cap: 'ushanka', face: 'long', dress: 'greatcoat', photo: { file: 'Михаил Григорьевич Ефремов 001.jpg', by: tx('mikhail-grigoryevich-yefremov.photo.by'), licence: 'Public domain' } } });
-    // Rechkalov's flight of the same regiment flies beside
-    // Pokryshkin's (the regiment's planes are split between the two).
-    battles.kuban.wings = battles.kuban.wings.map(w => (w.id === 'w16g' ? Object.assign({}, w, { hp: 3 }) : w)).concat([
-        { id: 'wrech', tag: tx('concat.0.wrech.tag'), name: tx('concat.0.wrech.name'), sub: tx('concat.0.wrech.sub'), kind: 'fighter', hp: 2, ace: { id: 'nineteen', name: tx('concat.0.wrech.ace.name'), kind: 'tally', cut: 1, who: [tx('concat.0.wrech.ace.who.0'), 'grigory-rechkalov'],
-            text: tx('concat.0.wrech.ace.text'),
-            history: tx('concat.0.wrech.ace.history') } },
-    ]);
-    Object.assign(portraits, { 'grigory-rechkalov': { side: 'red', cap: 'pilotka', face: 'long', brows: 'heavy', dress: 'leather', photo: { file: 'Grigory Rechkalov.jpg', by: tx('grigory-rechkalov.photo.by'), licence: 'Public domain' } } });
-    promo.battles.kuban = { picture: 'kuban', pitch: tx('pitch#1') };
 
     // Two battles history lost, in the seasons that had none.
     // Each pays only a win (reward.wonBy); lost, the season goes as it did.
@@ -2408,7 +2346,7 @@
     // crossings (Savintsy, Izyum), which are its posts: with a German on
     // both the battle is lost. From turn 3 Kleist comes from the south for
     // them: the tank corps go for Kharkov or turn to hold the neck.
-    battles.kharkov = {
+    const kharkov = {
         id: 'kharkov', sides: SIDES, ground: 'summer', front: 'southwest', final: false, prisoners: true, when: { choice: 'attack' },
         scene: { picture: 'kharkov1942' },
         title: tx('title#4'), date: tx('date#2'),
@@ -2516,8 +2454,6 @@
         ],
         history: tx('history#2'),
     };
-    turns.find(t => t.id === 'blau').battle = 'kharkov';
-    promo.battles.kharkov = { picture: 'kharkov1942', terms: ['second-battle-of-kharkov', 'barvenkovo-salient'], pitch: tx('pitch#2') };
 
     // Vyazma, February 1942 (the Rzhev–Vyazma offensive): Yefremov's 33rd
     // Army has gone through the gap north of Yukhnov for Vyazma, Belov's
@@ -2526,7 +2462,7 @@
     // dropped between them. West is left. The 33rd Army is fed through the
     // corridor on the right edge; from turn 2 the 20th Panzer and the XII
     // Corps come from its two shoulders to shut it.
-    battles.vyazma = {
+    const vyazma = {
         id: 'vyazma', sides: SIDES, front: 'west', final: false, prisoners: true,
         scene: { picture: 'general-offensive' },
         title: tx('title#5'), date: tx('date#3'),
@@ -2613,11 +2549,10 @@
             [tx('orders.2.0#3'), [tx('orders.2.1.0#2'), tx('orders.2.1.1#2')]],
             [tx('orders.3.0#3'), tx('orders.3.1#3')],
             [tx('orders.4.0#2'), tx('orders.4.1#2')],
+            [tx('concat.0.0.0#2'), tx('concat.0.0.1#2')],
         ],
         history: tx('history#3'),
     };
-    turns.find(t => t.id === 'general').battle = 'vyazma';
-    promo.battles.vyazma = { picture: 'general-offensive', terms: ['rzhev'], pitch: tx('pitch#3') };
 
     // Korsun, 3–17 February 1944: the ring is shut and has two faces. The
     // pocket (Stemmermann) sits about Korsun and is fed by its airfield;
@@ -2626,7 +2561,7 @@
     // Zvenigorodka through seven turns, or sooner by taking Korsun. The
     // thaw turns the fields to mud from turn 2; on turn 6 the pocket
     // breaks for the hill.
-    battles.korsun = {
+    const korsun = {
         id: 'korsun', sides: SIDES, front: 'southwest', final: false, outlast: true, prisoners: true,
         scene: { picture: 'korsun' },
         title: tx('title#6'), date: tx('date#4'),
@@ -2728,8 +2663,6 @@
         ],
         history: tx('history#4'),
     };
-    turns.find(t => t.id === 'korsun').battle = 'korsun';
-    promo.battles.korsun = { picture: 'korsun', pitch: tx('pitch#4') };
 
     // Budapest, 26 December 1944–13 February 1945: the ring is shut. The
     // Danube runs down column 5: Pest (flat, east) and Buda (hills, west)
@@ -2738,7 +2671,7 @@
     // Hill. Gille's IV SS Panzer Corps comes from the west edge on turn 2
     // (Konrad I), Breith's armour on turn 4 (Konrad III), at the back of
     // the corps that storm Buda.
-    battles.budapest = {
+    const budapest = {
         id: 'budapest', sides: SIDES, front: 'south', final: false, prisoners: true,
         scene: { picture: 'budapest' },
         title: tx('title#7'), date: tx('date#5'),
@@ -2842,23 +2775,10 @@
             [tx('orders.2.0#5'), tx('orders.2.1#3')],
             [tx('orders.3.0#5'), tx('orders.3.1#4')],
             [tx('orders.4.0#4'), tx('orders.4.1#4')],
+            [tx('concat.0.0.0#1'), tx('concat.0.0.1#1')],
         ],
         history: tx('history#5'),
     };
-    turns.find(t => t.id === 'vistula').battle = 'budapest';
-    promo.battles.budapest = { picture: 'budapest', pitch: tx('pitch#5') };
-
-    // The roads history did not take, answered on the boards
-    // (great-patriotic-war-game.md 5, 판 12).
-    battles.bagration.orders = battles.bagration.orders.map(([k, v]) => (k === tx('bagrationBattle.orders.2.0') ? [k, tx('map.0.then.1')] : [k, v]));
-    // The Oderbruch between the bridgehead and the heights, flooded by the thaw and the released reservoir.
-    Object.assign(battles.berlin, {
-        map: battles.berlin.map.map((row, r) => (r <= 5 ? row.slice(0, 9) + 'm' + row.slice(10) : row)),
-        terrain: Object.assign({}, battles.berlin.terrain, { m: { name: tx('terrain.m.name#3'), cost: 2, def: 0, cls: 'marsh' } }),
-        legend: battles.berlin.legend.concat([['marsh', tx('legend.concat.0.0.1')]]),
-    });
-    battles.budapest.orders = battles.budapest.orders.concat([[tx('concat.0.0.0#1'), tx('concat.0.0.1#1')]]);
-    battles.vyazma.orders = battles.vyazma.orders.concat([[tx('concat.0.0.0#2'), tx('concat.0.0.1#2')]]);
 
     // The enemy's commanders: on a front a threat names as his
     // (`lead`), his rule stands in for his army group's trait. Each works
@@ -2937,8 +2857,8 @@
         vistula: { south: 'friessner', west: 'harpe', north: 'schorner' },
         berlin: { west: { lead: 'heinrici', pressure: 8 }, south: 'wohler', north: 'rendulic' },
     };
-    texts.tollNote = tx('top');
 
+    const battles = { yelnya, moscow: moscowBattle, stalingrad: stalingradBattle, uranus: uranusBattle, kursk: kurskBattle, bagration: bagrationBattle, kiev: kievBattle, berlin: berlinBattle, kuban, kharkov, vyazma, korsun, budapest };
     const data = {
         id: 'great-patriotic-war', title: tx('data.title'), saveVersion: 1, edition: 17, factions, troops, fronts, frontOrder, startLines, cards, turns, battles, epilogue,
         map, ui, portraits, pictures, pictureDir: '/images/great-patriotic-war/', roles, glossary,

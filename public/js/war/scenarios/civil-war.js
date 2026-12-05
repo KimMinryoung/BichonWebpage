@@ -763,6 +763,7 @@
             },
             after: tx('turns.counter.after'),
             links: [[tx('turns.counter.links.0.0'), T('kharkov-operation-1919')], [tx('turns.counter.links.1.0'), T('rostov-novocherkassk-operation-1920')], [tx('turns.counter.links.2.0'), T('kuban-novorossiysk-operation-1920')], [tx('turns.counter.links.3.0'), T('great-siberian-ice-march')], [tx('turns.counter.links.4.0'), T('novorossiysk-evacuation-1920')], [tx('turns.counter.links.5.0'), T('first-cavalry-army')], [tx('turns.counter.links.6.0'), P('alexander-kolchak')]],
+            battle: 'yegorlyk',
         },
         {
             id: 'poland', date: tx('turns.poland.date'), end: [1920, 8], title: tx('turns.poland.title'),
@@ -869,6 +870,14 @@
     // muster (a new unit beside it), ride (move +mv this turn, past the
     // enemy). Units sharing a feat share its one use.
     // The battles' two sides (war/battle.js): the units' side ids.
+    // The Whites' and the Poles' named men (battle.js 「Gifts and
+    // aces」): each a man who was at that battle, doing that. No chance in
+    // it: a gift works always, or on its stated turn, or once when its
+    // condition holds.
+    const KAPPEL = [tx('KAPPEL.0'), 'vladimir-kappel'], KUTEPOV = [tx('KUTEPOV.0'), 'alexander-kutepov'];
+    const OFFICERS = { id: 'officers', name: tx('OFFICERS.name'), kind: 'unshaken', who: KUTEPOV,
+        text: tx('OFFICERS.text'),
+        history: tx('OFFICERS.history') };
     const SIDES = { player: 'red', enemy: 'white' };
     const THIRD_ASSAULT = {
         id: 'third-assault', name: tx('THIRD_ASSAULT.name'), kind: 'assault', after: 2, plus: 2,
@@ -982,7 +991,9 @@
             { id: 'w3', tag: tx('perekop.units.w3.tag'), look: 'cossack', side: 'white', name: tx('perekop.units.w3.name'), sub: tx('perekop.units.w3.sub'), kind: 'inf', at: [5, 7], hp: 11, atk: 3, def: 2, mv: 3, role: 'field', reach: 2 },
             // The guns on the Litovsky peninsula that cover the ford (the fog of the first two turns hides the crossing from them).
             { id: 'wlg', tag: tx('perekop.units.wlg.tag'), side: 'white', name: tx('perekop.units.wlg.name'), sub: tx('perekop.units.wlg.sub'), kind: 'art', at: [5, 6], hp: 8, atk: 4, def: 1, mv: 2, range: 3, role: 'field', reach: 0 },
-            { id: 'w4', tag: tx('perekop.units.w4.tag'), side: 'white', name: tx('perekop.units.w4.name'), sub: tx('perekop.units.w4.sub'), kind: 'cav', at: [9, 6], hp: 13, atk: 6, def: 2, mv: 5, role: 'strike', person: [tx('perekop.units.w4.person.0'), 'ivan-barbovich'] },
+            { id: 'w4', tag: tx('perekop.units.w4.tag'), side: 'white', name: tx('perekop.units.w4.name'), sub: tx('perekop.units.w4.sub'), kind: 'cav', at: [9, 6], hp: 13, atk: 6, def: 2, mv: 5, role: 'strike', person: [tx('perekop.units.w4.person.0'), 'ivan-barbovich'], gift: { id: 'barbovich', name: tx('GIFTS.perekop.w4.gift.name'), kind: 'pounce', rows: [5, 7], cols: [4, 9], plus: 3, who: [tx('GIFTS.perekop.w4.gift.who.0'), 'ivan-barbovich'],
+            text: tx('GIFTS.perekop.w4.gift.text'),
+            history: tx('GIFTS.perekop.w4.gift.history') } },
             { id: 'w5', tag: tx('perekop.units.w5.tag'), look: 'officer', side: 'white', name: tx('perekop.units.w5.name'), sub: tx('perekop.units.w5.sub'), kind: 'inf', at: [8, 2], hp: 13, atk: 4, def: 3, mv: 3, role: 'field', reach: 2 },
             { id: 'w6', tag: tx('perekop.units.w6.tag'), look: 'officer', side: 'white', name: tx('perekop.units.w6.name'), sub: tx('perekop.units.w6.sub'), kind: 'inf', at: [8, 5], hp: 12, atk: 4, def: 3, mv: 3, role: 'field', reach: 2 },
             { id: 'wc1', tag: tx('perekop.units.wc1.tag'), side: 'white', name: tx('perekop.units.wc1.name'), sub: tx('perekop.units.wc1.sub'), kind: 'inf', at: [7, 11], hp: 11, atk: 4, def: 3, mv: 3, role: 'field', line: 'chongar', reach: 1 },
@@ -1063,6 +1074,7 @@
             { when: 'feat:sabres', unit: 'ssmb', face: 'red-soldier', text: tx('simbirsk.voices.5.text') },
             { when: 'goal', unit: ['sgai', 's2r', 'slat', 'sinz', 'spen'], face: 'red-soldier', text: tx('simbirsk.voices.6.text') },
             { when: 'surrender', unit: ['sgai', 's2r', 'slat', 'sinz', 'spen'], face: 'red-soldier', text: tx('simbirsk.voices.7.text') },
+            { when: 'feat:iron-division', unit: 'sgai', who: [tx('OWN_VOICES.simbirsk.0.who.0'), 'hayk-bzhishkyan'], text: tx('OWN_VOICES.simbirsk.0.text') },
         ],
         goals: [{ at: [5, 8], name: tx('simbirsk.goals.0.name') }],
         // The Inza line: Okhotnichya, the Sviyaga bridge, the city's station.
@@ -1128,7 +1140,9 @@
             { id: 'wgar', tag: tx('simbirsk.units.wgar.tag'), side: 'white', name: tx('simbirsk.units.wgar.name'), sub: tx('simbirsk.units.wgar.sub'), kind: 'inf', at: [4, 8], hp: 6, atk: 3, def: 2, mv: 3, role: 'field', reach: 2 },
             // Kappel's brigade, back from Kazan by steamer on the 14th: it
             // hunts the unit left alone and strikes it 2 harder.
-            { id: 'wkp', tag: tx('simbirsk.units.wkp.tag'), side: 'white', name: tx('simbirsk.units.wkp.name'), sub: tx('simbirsk.units.wkp.sub'), kind: 'inf', at: [0, 9], hp: 11, atk: 6, def: 3, mv: 4, role: 'field', wake: 2, flank: 2, person: [tx('simbirsk.units.wkp.person.0'), 'vladimir-kappel'], reach: 9 },
+            { id: 'wkp', tag: tx('simbirsk.units.wkp.tag'), side: 'white', name: tx('simbirsk.units.wkp.name'), sub: tx('simbirsk.units.wkp.sub'), kind: 'inf', at: [0, 9], hp: 11, atk: 6, def: 3, mv: 4, role: 'field', wake: 2, flank: 2, person: [tx('simbirsk.units.wkp.person.0'), 'vladimir-kappel'], reach: 9, gift: { id: 'kappel-march', name: tx('GIFTS.simbirsk.wkp.gift.name'), kind: 'outflank', turn: 3, to: [1, 5], who: KAPPEL,
+            text: tx('GIFTS.simbirsk.wkp.gift.text'),
+            history: tx('GIFTS.simbirsk.wkp.gift.history') } },
             { id: 'wkc', tag: tx('simbirsk.units.wkc.tag'), side: 'white', name: tx('simbirsk.units.wkc.name'), sub: tx('simbirsk.units.wkc.sub'), kind: 'cav', at: [0, 10], hp: 6, atk: 5, def: 2, mv: 5, role: 'field', wake: 2, flank: 2, reach: 9 },
         ],
         summary: tx('simbirsk.summary'),
@@ -1183,6 +1197,7 @@
             { when: 'turn:6', unit: ['wk1', 'wk3', 'wk2'], by: 'komuch', text: tx('kazan.voices.6.text') },
             { when: 'feat:night-raid', unit: 'kfl', who: [tx('kazan.voices.7.who.0'), 'fyodor-raskolnikov'], text: tx('kazan.voices.7.text') },
             { when: 'surrender', unit: ['k5l', 'k5c', 'ksl', 'k2a'], face: 'red-soldier', text: tx('kazan.voices.8.text') },
+            { when: 'feat:sviyazhsk', unit: 'ktr', who: [tx('OWN_VOICES.kazan.0.who.0'), 'trotsky'], text: tx('OWN_VOICES.kazan.0.text') },
         ],
         goals: [{ at: [2, 7], name: tx('kazan.goals.0.name') }],
         // The Moscow–Kazan line: Sviyazhsk, its bridge over the Volga, Kazan.
@@ -1226,7 +1241,9 @@
             { id: 'wk4', tag: tx('kazan.units.wk4.tag'), side: 'white', name: tx('kazan.units.wk4.name'), kind: 'art', at: [3, 7], hp: 8, atk: 4, def: 1, mv: 2, range: 2, role: 'field', reach: 1 },
             // The right bank across from Kazan, taken on 9 September.
             { id: 'wku', tag: tx('kazan.units.wku.tag'), side: 'white', name: tx('kazan.units.wku.name'), sub: tx('kazan.units.wku.sub'), kind: 'inf', at: [5, 7], hp: 8, atk: 4, def: 2, mv: 3, role: 'field', reach: 1 },
-            { id: 'wkp', tag: tx('kazan.units.wkp.tag'), side: 'white', name: tx('kazan.units.wkp.name'), sub: tx('kazan.units.wkp.sub'), kind: 'cav', at: [7, 10], hp: 13, atk: 6, def: 2, mv: 4, role: 'raid', person: [tx('kazan.units.wkp.person.0'), 'vladimir-kappel'] },
+            { id: 'wkp', tag: tx('kazan.units.wkp.tag'), side: 'white', name: tx('kazan.units.wkp.name'), sub: tx('kazan.units.wkp.sub'), kind: 'cav', at: [7, 10], hp: 13, atk: 6, def: 2, mv: 4, role: 'raid', person: [tx('kazan.units.wkp.person.0'), 'vladimir-kappel'], gift: { id: 'sviyazhsk-raid', name: tx('GIFTS.kazan.wkp.gift.name'), kind: 'outflank', turn: 2, to: [7, 0], who: KAPPEL,
+            text: tx('GIFTS.kazan.wkp.gift.text'),
+            history: tx('GIFTS.kazan.wkp.gift.history') } },
         ],
         summary: tx('kazan.summary'),
         brief: [
@@ -1336,7 +1353,9 @@
             { id: 'tdm', tag: tx('tsaritsyn.units.tdm.tag'), look: 'cossack', side: 'red', name: tx('tsaritsyn.units.tdm.name'), sub: tx('tsaritsyn.units.tdm.sub'), kind: 'cav', at: [2, 7], hp: 8, atk: 5, def: 2, mv: 5, need: 3, person: [tx('tsaritsyn.units.tdm.person.0'), 'boris-dumenko'],
                 feat: { id: 'drive-off', name: tx('tsaritsyn.units.tdm.feat.name'), kind: 'rout', plus: 2, text: tx('tsaritsyn.units.tdm.feat.text'), history: tx('tsaritsyn.units.tdm.feat.history') } },
             { id: 'twk', tag: tx('tsaritsyn.units.twk.tag'), look: 'worker', side: 'red', name: tx('tsaritsyn.units.twk.name'), kind: 'inf', at: [1, 9], hp: 7, atk: 3, def: 3, mv: 3, need: 6 },
-            { id: 'wmm', tag: tx('tsaritsyn.units.wmm.tag'), look: 'cossack', side: 'white', name: tx('tsaritsyn.units.wmm.name'), sub: tx('tsaritsyn.units.wmm.sub'), kind: 'cav', at: [0, 3], hp: 12, atk: 6, def: 3, mv: 4, role: 'raid', person: [tx('tsaritsyn.units.wmm.person.0'), 'konstantin-mamontov'] },
+            { id: 'wmm', tag: tx('tsaritsyn.units.wmm.tag'), look: 'cossack', side: 'white', name: tx('tsaritsyn.units.wmm.name'), sub: tx('tsaritsyn.units.wmm.sub'), kind: 'cav', at: [0, 3], hp: 12, atk: 6, def: 3, mv: 4, role: 'raid', person: [tx('tsaritsyn.units.wmm.person.0'), 'konstantin-mamontov'], gift: { id: 'mamontov', name: tx('GIFTS.tsaritsyn.wmm.gift.name'), kind: 'raider', vs: ['art'], plus: 2, who: [tx('GIFTS.tsaritsyn.wmm.gift.who.0'), 'konstantin-mamontov'],
+            text: tx('GIFTS.tsaritsyn.wmm.gift.text'),
+            history: tx('GIFTS.tsaritsyn.wmm.gift.history') } },
             { id: 'wd1', tag: tx('tsaritsyn.units.wd1.tag'), look: 'cossack', side: 'white', name: tx('tsaritsyn.units.wd1.name'), sub: tx('tsaritsyn.units.wd1.sub'), kind: 'inf', at: [5, 5], hp: 12, atk: 6, def: 3, mv: 3, role: 'push', wake: 3 },
             { id: 'wd2', tag: tx('tsaritsyn.units.wd2.tag'), look: 'cossack', side: 'white', name: tx('tsaritsyn.units.wd2.name'), sub: tx('tsaritsyn.units.wd2.sub'), kind: 'inf', at: [3, 5], hp: 12, atk: 6, def: 3, mv: 3, role: 'push', wake: 3 },
             { id: 'wda', tag: tx('tsaritsyn.units.wda.tag'), side: 'white', name: tx('tsaritsyn.units.wda.name'), kind: 'art', at: [4, 4], hp: 8, atk: 5, def: 2, mv: 2, range: 2, role: 'field', reach: 1 },
@@ -1437,15 +1456,15 @@
             { id: 'otw', tag: tx('orel.units.otw.tag'), look: 'worker', side: 'red', name: tx('orel.units.otw.name'), sub: tx('orel.units.otw.sub'), kind: 'inf', at: [0, 7], hp: 8, atk: 4, def: 3, mv: 3, need: 6 },
             { id: 'otr', tag: tx('orel.units.otr.tag'), side: 'red', name: tx('orel.units.otr.name'), sub: tx('orel.units.otr.sub'), kind: 'art', rail: true, at: [2, 4], hp: 6, atk: 4, def: 2, mv: 2, railMv: 6, range: 2, card: 'train', person: [tx('orel.units.otr.person.0'), 'trotsky'],
                 feat: { id: 'train-reserve', name: tx('orel.units.otr.feat.name'), kind: 'rally', heal: 2, reach: 2, text: tx('orel.units.otr.feat.text'), history: tx('orel.units.otr.feat.history') } },
-            { id: 'wo1', tag: tx('orel.units.wo1.tag'), look: 'officer', side: 'white', name: tx('orel.units.wo1.name'), sub: tx('orel.units.wo1.sub'), kind: 'inf', at: [3, 6], hp: 9, atk: 4, def: 3, mv: 3, role: 'field', reach: 2 },
-            { id: 'wo2', tag: tx('orel.units.wo2.tag'), look: 'officer', side: 'white', name: tx('orel.units.wo2.name'), sub: tx('orel.units.wo2.sub'), kind: 'inf', at: [4, 6], hp: 9, atk: 4, def: 3, mv: 3, role: 'field', reach: 0 },
+            { id: 'wo1', tag: tx('orel.units.wo1.tag'), look: 'officer', side: 'white', name: tx('orel.units.wo1.name'), sub: tx('orel.units.wo1.sub'), kind: 'inf', at: [3, 6], hp: 9, atk: 4, def: 3, mv: 3, role: 'field', reach: 2, gift: OFFICERS },
+            { id: 'wo2', tag: tx('orel.units.wo2.tag'), look: 'officer', side: 'white', name: tx('orel.units.wo2.name'), sub: tx('orel.units.wo2.sub'), kind: 'inf', at: [4, 6], hp: 9, atk: 4, def: 3, mv: 3, role: 'field', reach: 0, gift: OFFICERS },
             // The station is ringed: the third regiment west of it.
-            { id: 'wo3', tag: tx('orel.units.wo3.tag'), look: 'officer', side: 'white', name: tx('orel.units.wo3.name'), sub: tx('orel.units.wo3.sub'), kind: 'inf', at: [4, 5], hp: 9, atk: 4, def: 3, mv: 3, role: 'field', reach: 2 },
+            { id: 'wo3', tag: tx('orel.units.wo3.tag'), look: 'officer', side: 'white', name: tx('orel.units.wo3.name'), sub: tx('orel.units.wo3.sub'), kind: 'inf', at: [4, 5], hp: 9, atk: 4, def: 3, mv: 3, role: 'field', reach: 2, gift: OFFICERS },
             { id: 'wo4', tag: tx('orel.units.wo4.tag'), look: 'officer', side: 'white', name: tx('orel.units.wo4.name'), sub: tx('orel.units.wo4.sub'), kind: 'inf', at: [4, 7], hp: 9, atk: 4, def: 3, mv: 3, role: 'field', reach: 2 },
             { id: 'wob', tag: tx('orel.units.wob.tag'), side: 'white', name: tx('orel.units.wob.name'), kind: 'art', at: [3, 7], hp: 5, atk: 4, def: 1, mv: 2, range: 2, role: 'field', reach: 1 },
             // (war-oob/orel.md) The Kornilov regiments took Orel on 13 October behind armoured trains, up the Kursk line.
             { id: 'wbt', tag: tx('orel.units.wbt.tag'), side: 'white', name: tx('orel.units.wbt.name'), sub: tx('orel.units.wbt.sub'), kind: 'art', rail: true, at: [6, 6], hp: 7, atk: 4, def: 3, mv: 2, railMv: 4, range: 2, role: 'field', reach: 1 },
-            { id: 'wok', tag: tx('orel.units.wok.tag'), look: 'officer', side: 'white', name: tx('orel.units.wok.name'), sub: tx('orel.units.wok.sub'), kind: 'inf', at: [3, 9], hp: 8, atk: 5, def: 2, mv: 4, role: 'raid' },
+            { id: 'wok', tag: tx('orel.units.wok.tag'), look: 'officer', side: 'white', name: tx('orel.units.wok.name'), sub: tx('orel.units.wok.sub'), kind: 'inf', at: [3, 9], hp: 8, atk: 5, def: 2, mv: 4, role: 'raid', gift: OFFICERS },
             { id: 'wd1', tag: tx('orel.units.wd1.tag'), look: 'officer', side: 'white', name: tx('orel.units.wd1.name'), sub: tx('orel.units.wd1.sub'), kind: 'inf', at: [5, 3], hp: 9, atk: 4, def: 3, mv: 3, role: 'field', reach: 2 },
             { id: 'wd2', tag: tx('orel.units.wd2.tag'), look: 'officer', side: 'white', name: tx('orel.units.wd2.name'), sub: tx('orel.units.wd2.sub'), kind: 'inf', at: [6, 1], hp: 7, atk: 4, def: 3, mv: 3, role: 'field', reach: 2 },
         ],
@@ -1551,7 +1570,9 @@
             { id: 'wpost', tag: tx('ufa.units.wpost.tag'), side: 'white', name: tx('ufa.units.wpost.name'), sub: tx('ufa.units.wpost.sub'), kind: 'inf', at: [1, 6], hp: 4, atk: 3, def: 2, mv: 3, role: 'field', reach: 2 },
             { id: 'wf1', tag: tx('ufa.units.wf1.tag'), side: 'white', name: tx('ufa.units.wf1.name'), sub: tx('ufa.units.wf1.sub'), kind: 'inf', at: [5, 5], hp: 9, atk: 4, def: 3, mv: 3, role: 'field', reach: 2 },
             { id: 'wf2', tag: tx('ufa.units.wf2.tag'), side: 'white', name: tx('ufa.units.wf2.name'), sub: tx('ufa.units.wf2.sub'), kind: 'inf', at: [7, 5], hp: 8, atk: 4, def: 3, mv: 3, role: 'field', reach: 2 },
-            { id: 'wbat', tag: tx('ufa.units.wbat.tag'), side: 'white', name: tx('ufa.units.wbat.name'), kind: 'art', at: [5, 8], hp: 5, atk: 4, def: 1, mv: 2, range: 2, role: 'field', reach: 1 },
+            { id: 'wbat', tag: tx('ufa.units.wbat.tag'), side: 'white', name: tx('ufa.units.wbat.name'), kind: 'art', at: [5, 8], hp: 5, atk: 4, def: 1, mv: 2, range: 2, role: 'field', reach: 1, gift: { id: 'ufa-guns', name: tx('GIFTS.ufa.wbat.gift.name'), kind: 'snipe', range: 3, from: 5, plus: 2, who: [tx('GIFTS.ufa.wbat.gift.who.0'), 'sergei-voitsekhovsky'],
+            text: tx('GIFTS.ufa.wbat.gift.text'),
+            history: tx('GIFTS.ufa.wbat.gift.history') } },
             { id: 'wcity', tag: tx('ufa.units.wcity.tag'), side: 'white', name: tx('ufa.units.wcity.name'), sub: tx('ufa.units.wcity.sub'), kind: 'inf', at: [6, 9], hp: 8, atk: 4, def: 3, mv: 3, role: 'field', reach: 0 },
             { id: 'wstu', tag: tx('ufa.units.wstu.tag'), side: 'white', name: tx('ufa.units.wstu.name'), sub: tx('ufa.units.wstu.sub'), kind: 'inf', at: [4, 9], hp: 5, atk: 3, def: 1, mv: 3, role: 'raid', wake: 4 },
             { id: 'w8b', tag: tx('ufa.units.w8b.tag'), side: 'white', name: tx('ufa.units.w8b.name'), sub: tx('ufa.units.w8b.sub'), kind: 'inf', at: [3, 10], hp: 8, atk: 3, def: 2, mv: 3, role: 'raid', wake: 4 },
@@ -1663,7 +1684,9 @@
             { id: 'wp2', tag: tx('warsaw.units.wp2.tag'), side: 'white', name: tx('warsaw.units.wp2.name'), sub: tx('warsaw.units.wp2.sub'), kind: 'inf', at: [4, 3], hp: 10, atk: 4, def: 3, mv: 3, role: 'hold' },
             { id: 'wwa', tag: tx('warsaw.units.wwa.tag'), side: 'white', name: tx('warsaw.units.wwa.name'), sub: tx('warsaw.units.wwa.sub'), kind: 'inf', at: [4, 1], hp: 10, atk: 3, def: 2, mv: 3, role: 'hold' },
             { id: 'wart', tag: tx('warsaw.units.wart.tag'), side: 'white', name: tx('warsaw.units.wart.name'), kind: 'art', at: [3, 1], hp: 6, atk: 3, def: 2, mv: 2, range: 2, role: 'hold' },
-            { id: 'w5', tag: tx('warsaw.units.w5.tag'), side: 'white', name: tx('warsaw.units.w5.name'), sub: tx('warsaw.units.w5.sub'), kind: 'inf', at: [0, 3], hp: 10, atk: 5, def: 3, mv: 3, role: 'hold' },
+            { id: 'w5', tag: tx('warsaw.units.w5.tag'), side: 'white', name: tx('warsaw.units.w5.name'), sub: tx('warsaw.units.w5.sub'), kind: 'inf', at: [0, 3], hp: 10, atk: 5, def: 3, mv: 3, role: 'hold', person: [tx('GIFTS.warsaw.w5.person.0'), 'wladyslaw-sikorski'], gift: { id: 'wkra', name: tx('GIFTS.warsaw.w5.gift.name'), kind: 'twice', turns: [3], who: [tx('GIFTS.warsaw.w5.gift.who.0'), 'wladyslaw-sikorski'],
+            text: tx('GIFTS.warsaw.w5.gift.text'),
+            history: tx('GIFTS.warsaw.w5.gift.history') } },
             { id: 'wl1', tag: tx('warsaw.units.wl1.tag'), side: 'white', name: tx('warsaw.units.wl1.name'), sub: tx('warsaw.units.wl1.sub'), kind: 'inf', at: [10, 3], hp: 10, atk: 5, def: 3, mv: 3, role: 'push', wake: 2 },
             { id: 'wl3', tag: tx('warsaw.units.wl3.tag'), side: 'white', name: tx('warsaw.units.wl3.name'), sub: tx('warsaw.units.wl3.sub'), kind: 'inf', at: [10, 7], hp: 8, atk: 4, def: 3, mv: 3, role: 'push', wake: 2 },
             { id: 'wcv', tag: tx('warsaw.units.wcv.tag'), side: 'white', name: tx('warsaw.units.wcv.name'), sub: tx('warsaw.units.wcv.sub'), kind: 'cav', at: [10, 4], hp: 8, atk: 5, def: 2, mv: 5, role: 'push', wake: 2 },
@@ -1708,7 +1731,6 @@
         { id: 'southwest', name: tx('railways.southwest.name'), pts: [[50.45, 30.52], [50.08, 29.92], [49.72, 28.83], [49.89, 28.60], [50.18, 27.06], [50.51, 26.25], [50.08, 25.15], [49.91, 24.62], [49.84, 24.03]] },
     ];
 
-    const battles = { simbirsk, kazan, tsaritsyn, ufa, orel, warsaw, perekop };
 
     // The portraits (war/art.js): each person's headgear, hair, face, what
     // they wore and what they are drawn with. side colours the square behind
@@ -1797,6 +1819,11 @@
         'vladimir-kappel': { side: 'white', cap: 'peaked', moustache: true, beard: 'short', dress: 'epaulets', photo: { file: 'Каппель, Владимир Оскарович.jpg', by: tx('portraits.vladimir-kappel.photo.by'), licence: 'Public domain', v: 2 } },
         'mikhail-hanzhin': { side: 'white', cap: 'peaked', moustache: true, dress: 'epaulets', photo: { file: 'MV Khanzhin.jpg', by: tx('portraits.mikhail-hanzhin.photo.by'), licence: 'Public domain' } },
         'ivan-barbovich': { side: 'white', cap: 'papakha', face: 'square', moustache: true, dress: 'epaulets', photo: { file: 'Ivan Barbovich.jpg', by: tx('portraits.ivan-barbovich.photo.by'), licence: 'Public domain' } },
+        'sergei-voitsekhovsky': { side: 'white', cap: 'peaked', moustache: true, face: 'long', dress: 'epaulets', photo: { file: 'Sergei Wojciechowski.jpg', by: tx('sergei-voitsekhovsky.photo.by'), licence: 'Public domain' } },
+        'wladyslaw-sikorski': { side: 'national', cap: 'maciejowka', moustache: true, face: 'square', dress: 'epaulets', photo: { file: 'Sikorski prime minister.jpg', by: tx('wladyslaw-sikorski.photo.by'), licence: 'Public domain' } },
+        'oka-gorodovikov': { side: 'red', cap: 'papakha', face: 'square', brows: 'heavy', moustache: 'great', dress: 'tunic', photo: { file: 'Oka Gorodovikov.jpg', by: tx('oka-gorodovikov.photo.by'), licence: 'Public domain' } },
+        timoshenko: { side: 'red', cap: 'budenovka', face: 'long', dress: 'tunic', photo: { file: 'Semyon Timoshenko.jpg', by: tx('timoshenko.photo.by'), licence: 'CC BY 4.0' } },
+        'alexander-pavlov': { side: 'white', cap: 'peaked', face: 'long', moustache: true, beard: 'short', dress: 'epaulets' },
     };
 
     // What each speaker was at the time, shown beside the name: a title, or
@@ -2071,6 +2098,30 @@
         // Battle units' kinds as the unit card names them (war/ui/game.js unitInfo).
         kinds: { rail: tx('ui.kinds.rail') },
         kindLinks: { rail: T('armoured-train'), cav: T('red-army-cavalry') },
+        // What a commander is like, in a line under his name on his unit's card:
+        // the trait his feat is drawn from (a named commander's feat is his own:
+        // dev_docs/civil-war-game.md 4.7).
+        characters: {
+            tukhachevsky: tx('tukhachevsky'),
+            'hayk-bzhishkyan': tx('hayk-bzhishkyan'),
+            'fyodor-raskolnikov': tx('fyodor-raskolnikov'),
+            trotsky: tx('trotsky'),
+            voroshilov: tx('voroshilov'),
+            'grigory-kulik': tx('grigory-kulik'),
+            'dmitry-zhloba': tx('dmitry-zhloba'),
+            'ivan-kutyakov': tx('ivan-kutyakov'),
+            'vitaly-primakov': tx('vitaly-primakov'),
+            'semyon-budyonny': tx('semyon-budyonny'),
+            'vasily-blyukher': tx('vasily-blyukher'),
+            'vladimir-azin': tx('vladimir-azin'),
+            'boris-dumenko': tx('boris-dumenko'),
+            'vasily-chapayev': tx('vasily-chapayev'),
+            'semyon-karetnik': tx('semyon-karetnik'),
+            'filipp-mironov': tx('filipp-mironov'),
+            'wladyslaw-sikorski': tx('wladyslaw-sikorski'),
+            'oka-gorodovikov': tx('oka-gorodovikov'),
+            timoshenko: tx('timoshenko'),
+        },
     };
 
     // ── The campaign's rules (war/engine.js; schema in dev_docs/war-engine.md) ──
@@ -2089,6 +2140,7 @@
         hunger: tx('texts.hunger'),
         momentumNote: tx('texts.momentumNote'),
         pursuitNote: tx('texts.pursuitNote'),
+        tollNote: tx('top'),
     };
 
     const WORKERS_UPKEEP = 2;
@@ -2271,6 +2323,8 @@
                 pitch: tx('promo.battles.warsaw.pitch') },
             perekop: { picture: 'battle-perekop', terms: ['perekop-chongar-operation'],
                 pitch: tx('promo.battles.perekop.pitch') },
+            yegorlyk: { picture: 'battle-yegorlyk', terms: ['first-cavalry-army'],
+                pitch: tx('pitch') },
         },
     };
 
@@ -2278,77 +2332,7 @@
     // train to the heaviest front, no requisition, the party's cohesion
     // kept at 40.
     const rehearsal = { lead: ['train'], skip: ['requisition'], guard: { stat: 'cohesion', min: 40 } };
-    // ── A named commander's feat is his own ──
-    // Each has a rule of his own (dev_docs/civil-war-game.md 4.7), on his
-    // unit above; a feat that marks its own moment has its own voice.
-    const OWN_VOICES = {
-        simbirsk: [{ when: 'feat:iron-division', unit: 'sgai', who: [tx('OWN_VOICES.simbirsk.0.who.0'), 'hayk-bzhishkyan'], text: tx('OWN_VOICES.simbirsk.0.text') }],
-        kazan: [{ when: 'feat:sviyazhsk', unit: 'ktr', who: [tx('OWN_VOICES.kazan.0.who.0'), 'trotsky'], text: tx('OWN_VOICES.kazan.0.text') }],
-    };
-    // What a commander is like, in a line under his name on his unit's card:
-    // the trait his feat is drawn from.
-    ui.characters = {
-        tukhachevsky: tx('tukhachevsky'),
-        'hayk-bzhishkyan': tx('hayk-bzhishkyan'),
-        'fyodor-raskolnikov': tx('fyodor-raskolnikov'),
-        trotsky: tx('trotsky'),
-        voroshilov: tx('voroshilov'),
-        'grigory-kulik': tx('grigory-kulik'),
-        'dmitry-zhloba': tx('dmitry-zhloba'),
-        'ivan-kutyakov': tx('ivan-kutyakov'),
-        'vitaly-primakov': tx('vitaly-primakov'),
-        'semyon-budyonny': tx('semyon-budyonny'),
-        'vasily-blyukher': tx('vasily-blyukher'),
-        'vladimir-azin': tx('vladimir-azin'),
-        'boris-dumenko': tx('boris-dumenko'),
-        'vasily-chapayev': tx('vasily-chapayev'),
-        'semyon-karetnik': tx('semyon-karetnik'),
-        'filipp-mironov': tx('filipp-mironov'),
-    };
-    for (const [battle, lines] of Object.entries(OWN_VOICES)) battles[battle].voices.push(...lines);
 
-    // The Whites' and the Poles' named men (battle.js 「Gifts and
-    // aces」): each a man who was at that battle, doing that. No chance in
-    // it: a gift works always, or on its stated turn, or once when its
-    // condition holds.
-    const KAPPEL = [tx('KAPPEL.0'), 'vladimir-kappel'], KUTEPOV = [tx('KUTEPOV.0'), 'alexander-kutepov'];
-    const OFFICERS = { id: 'officers', name: tx('OFFICERS.name'), kind: 'unshaken', who: KUTEPOV,
-        text: tx('OFFICERS.text'),
-        history: tx('OFFICERS.history') };
-    const GIFTS = {
-        simbirsk: { wkp: { gift: { id: 'kappel-march', name: tx('GIFTS.simbirsk.wkp.gift.name'), kind: 'outflank', turn: 3, to: [1, 5], who: KAPPEL,
-            text: tx('GIFTS.simbirsk.wkp.gift.text'),
-            history: tx('GIFTS.simbirsk.wkp.gift.history') } } },
-        kazan: { wkp: { gift: { id: 'sviyazhsk-raid', name: tx('GIFTS.kazan.wkp.gift.name'), kind: 'outflank', turn: 2, to: [7, 0], who: KAPPEL,
-            text: tx('GIFTS.kazan.wkp.gift.text'),
-            history: tx('GIFTS.kazan.wkp.gift.history') } } },
-        tsaritsyn: { wmm: { gift: { id: 'mamontov', name: tx('GIFTS.tsaritsyn.wmm.gift.name'), kind: 'raider', vs: ['art'], plus: 2, who: [tx('GIFTS.tsaritsyn.wmm.gift.who.0'), 'konstantin-mamontov'],
-            text: tx('GIFTS.tsaritsyn.wmm.gift.text'),
-            history: tx('GIFTS.tsaritsyn.wmm.gift.history') } } },
-        ufa: { wbat: { gift: { id: 'ufa-guns', name: tx('GIFTS.ufa.wbat.gift.name'), kind: 'snipe', range: 3, from: 5, plus: 2, who: [tx('GIFTS.ufa.wbat.gift.who.0'), 'sergei-voitsekhovsky'],
-            text: tx('GIFTS.ufa.wbat.gift.text'),
-            history: tx('GIFTS.ufa.wbat.gift.history') } } },
-        orel: { wo1: { gift: OFFICERS }, wo2: { gift: OFFICERS }, wo3: { gift: OFFICERS }, wok: { gift: OFFICERS } },
-        warsaw: { w5: { person: [tx('GIFTS.warsaw.w5.person.0'), 'wladyslaw-sikorski'], gift: { id: 'wkra', name: tx('GIFTS.warsaw.w5.gift.name'), kind: 'twice', turns: [3], who: [tx('GIFTS.warsaw.w5.gift.who.0'), 'wladyslaw-sikorski'],
-            text: tx('GIFTS.warsaw.w5.gift.text'),
-            history: tx('GIFTS.warsaw.w5.gift.history') } } },
-        perekop: { w4: { gift: { id: 'barbovich', name: tx('GIFTS.perekop.w4.gift.name'), kind: 'pounce', rows: [5, 7], cols: [4, 9], plus: 3, who: [tx('GIFTS.perekop.w4.gift.who.0'), 'ivan-barbovich'],
-            text: tx('GIFTS.perekop.w4.gift.text'),
-            history: tx('GIFTS.perekop.w4.gift.history') } } },
-    };
-    for (const [battle, units] of Object.entries(GIFTS)) {
-        for (const [id, change] of Object.entries(units)) {
-            const u = battles[battle].units.find(x => x.id === id);
-            Object.assign(u, change);
-        }
-    }
-    Object.assign(portraits, {
-        'sergei-voitsekhovsky': { side: 'white', cap: 'peaked', moustache: true, face: 'long', dress: 'epaulets', photo: { file: 'Sergei Wojciechowski.jpg', by: tx('sergei-voitsekhovsky.photo.by'), licence: 'Public domain' } },
-        'wladyslaw-sikorski': { side: 'national', cap: 'maciejowka', moustache: true, face: 'square', dress: 'epaulets', photo: { file: 'Sikorski prime minister.jpg', by: tx('wladyslaw-sikorski.photo.by'), licence: 'Public domain' } },
-    });
-    Object.assign(ui.characters, {
-        'wladyslaw-sikorski': tx('wladyslaw-sikorski'),
-    });
 
     // The enemy's commanders: on a front a threat names as his
     // (`lead`), his rule stands in for his army's trait. Each works another
@@ -2402,7 +2386,6 @@
         orel: { south: 'kutepov', volga: 'wrangel', northwest: 'yudenich', west: 'pilsudski' }, counter: { north: 'miller', northwest: 'yudenich' },
         poland: { west: 'pilsudski', crimea: 'wrangel', southwest: { lead: 'petliura', pressure: 9 } }, perekop: { crimea: 'wrangel' },
     };
-    texts.tollNote = tx('top');
 
     // ── Yegorlykskaya, 25 February – 2 March 1920 ──
     // The season of the counter-offensive had no battle. The 1st Cavalry
@@ -2417,7 +2400,7 @@
     // railway) to south (the road to Belaya Glina). Terrain: . the snowed
     // steppe (mud from the thaw), b a hollow (balka), E the stanitsa, A
     // Ataman station, S Sredny Yegorlyk, I the Ilovaysky farms.
-    battles.yegorlyk = {
+    const yegorlyk = {
         id: 'yegorlyk', sides: SIDES, ground: 'steppe', front: 'south', final: false,
         scene: { picture: 'battle-yegorlyk' },
         title: tx('title'), date: tx('date'),
@@ -2513,20 +2496,9 @@
         ],
         history: tx('history'),
     };
-    turns.find(t => t.id === 'counter').battle = 'yegorlyk';
-    promo.battles.yegorlyk = { picture: 'battle-yegorlyk', terms: ['first-cavalry-army'],
-        pitch: tx('pitch') };
-    Object.assign(portraits, {
-        'oka-gorodovikov': { side: 'red', cap: 'papakha', face: 'square', brows: 'heavy', moustache: 'great', dress: 'tunic', photo: { file: 'Oka Gorodovikov.jpg', by: tx('oka-gorodovikov.photo.by'), licence: 'Public domain' } },
-        timoshenko: { side: 'red', cap: 'budenovka', face: 'long', dress: 'tunic', photo: { file: 'Semyon Timoshenko.jpg', by: tx('timoshenko.photo.by'), licence: 'CC BY 4.0' } },
-        'alexander-pavlov': { side: 'white', cap: 'peaked', face: 'long', moustache: true, beard: 'short', dress: 'epaulets' },
-    });
-    Object.assign(ui.characters, {
-        'oka-gorodovikov': tx('oka-gorodovikov'),
-        timoshenko: tx('timoshenko'),
-    });
 
 
+    const battles = { simbirsk, kazan, tsaritsyn, ufa, orel, warsaw, perekop, yegorlyk };
     const data = {
         id: 'civil-war', title: tx('data.title'), saveVersion: 1, edition: 13, factions, troops, fronts, frontOrder, startLines, cards, turns, battles, epilogue,
         map, ui, portraits, pictures, pictureDir: '/images/civil-war/', roles, glossary,
