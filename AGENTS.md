@@ -12,6 +12,7 @@ On the production server, create and modify files and run Git as the `grass` use
 - The CommuLingo admin MCP and pipeline ticks run in their own container (`leninbot-frontend-mcp`, `mcp/main.js`); `scripts/deploy --mcp-only` replaces it alone when a change touches only the editing code. The website has no CommuLingo editing screens or API.
 - The dev preview (`leninbot-frontend-dev`) is off by default: `scripts/dev-preview start` when a task needs it, `stop` when done.
 - Production reads host-mounted `data/` live: write a complete replacement and move it into place in one step.
+- The war games' screen wording is data, `data/war/text.json` (live as soon as it is saved, no deploy; commit and push after): [war engine, 「화면 문구」](dev_docs/war-engine.md#화면-문구-datawartextjson). Scenario texts and page templates still ship with the code.
 - Troubleshooting (503 lists, `/ready` `db:false`, network): [operations reference](dev_docs/frontend-operations.md#장애-점검).
 
 ## CommuLingo data

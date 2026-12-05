@@ -1,6 +1,7 @@
 <%# The war engine and a scenario, in load order. Locals: id (the scenario);
     ui true for the play screen (the art and the screen itself); warGate
-    (the page's, services/war-frozen.js) for the version gate before them. %>
+    (the page's, services/war-frozen.js) for the version gate before them;
+    warTextVersion (the page's) names the screen's words (services/war-text.js). %>
 <% if (locals.warGate) { %>
   <script src="/js/war-gate.js?v=<%= assetVersion %>" data-gate="<%= JSON.stringify(warGate) %>"></script>
 <% } %>
@@ -18,5 +19,6 @@
   <script src="/js/war/ui/basemap.js?v=<%= assetVersion %>"></script>
   <script src="/js/war/ui/report.js?v=<%= assetVersion %>"></script>
   <script src="/js/war/ui/sound.js?v=<%= assetVersion %>"></script>
+  <script src="/games/war-text.js?v=<%= locals.warTextVersion || '' %>"></script>
   <script src="/js/war/ui/game.js?v=<%= assetVersion %>"></script>
 <% } %>

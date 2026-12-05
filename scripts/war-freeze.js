@@ -31,6 +31,8 @@ const opt = (name, fallback) => {
     const a = args.find(x => x.startsWith(`--${name}=`));
     return a ? a.slice(name.length + 3) : fallback;
 };
+// How the running pages name the screen's words (views/public/war/scripts.ejs).
+const TEXT_SRC = '"/games/war-text.js?v=<%= locals.warTextVersion || \'\' %>"';
 const dirsOf = tag => [`public/js/war-frozen/${tag}`, `public/css/war-frozen/${tag}`, `views/public/war-frozen/${tag}`];
 const readManifest = () => JSON.parse(fs.readFileSync(MANIFEST, 'utf8'));
 const writeManifest = m => fs.writeFileSync(MANIFEST, JSON.stringify(m, null, 2) + '\n');
@@ -68,18 +70,29 @@ function freeze() {
     fs.cpSync(path.join(stage, 'views/public'), views, { recursive: true });
     fs.rmSync(stage, { recursive: true, force: true });
 
+    // The screen's words (data/war/text.json, served live for the running
+    // version) are kept as the revision had them, as a script of their own.
+    // A revision from before the words were data has none, and asks for none.
+    let words = null;
+    try { words = execFileSync('git', ['show', `${rev}:data/war/text.json`], { cwd: ROOT, maxBuffer: 1 << 26, stdio: ['ignore', 'pipe', 'ignore'] }).toString(); } catch { words = null; }
+    if (words !== null) fs.writeFileSync(path.join(js, 'text.js'), require('../services/war-text').scriptOf(words).script);
+
     // The views name their scripts, styles and the site's partials from where they now stand.
     const rewrite = file => {
         const text = fs.readFileSync(file, 'utf8')
             .replaceAll("include('../partials/", "include('../../../partials/")
             .replaceAll('"/js/war/', `"/js/war-frozen/${tag}/`)
             .replaceAll('"/css/war.css', `"/css/war-frozen/${tag}/war.css`)
-            .replaceAll('"/css/games.css', `"/css/war-frozen/${tag}/games.css`);
+            .replaceAll('"/css/games.css', `"/css/war-frozen/${tag}/games.css`)
+            // The screen's words as the revision had them (below), not the live text.
+            .replaceAll(TEXT_SRC, `"/js/war-frozen/${tag}/text.js"`);
         fs.writeFileSync(file, text);
         return text;
     };
     const walk = dir => fs.readdirSync(dir, { withFileTypes: true }).flatMap(e => (e.isDirectory() ? walk(path.join(dir, e.name)) : [path.join(dir, e.name)]));
     const texts = walk(views).filter(f => f.endsWith('.ejs')).map(rewrite).join('\n');
+    if (words !== null && !texts.includes(`/js/war-frozen/${tag}/text.js`)) throw new Error('the kept pages do not name their own words (views/public/war/scripts.ejs changed how it names /games/war-text.js)');
+    if (words === null && texts.includes('/games/war-text.js')) throw new Error('the revision\'s pages ask for the screen\'s words but it has no data/war/text.json');
     if (!texts.includes('/js/war-gate.js')) throw new Error('the revision\'s pages have no version gate (views/public/war/scripts.ejs): a save could not leave them');
 
     // Each page's map and battles, drawn now from the kept scenario.

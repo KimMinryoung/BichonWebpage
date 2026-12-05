@@ -44,6 +44,14 @@ router.get('/nonogram/index.html', (req, res) => {
 const { warMap, SCENARIOS } = require('../services/war-map');
 const { battlesOf, battlePage, gamePage } = require('../services/war-promos');
 const { gateOf, frozenPage } = require('../services/war-frozen');
+const warText = require('../services/war-text');
+// The words of the war games' screen (data/war/text.json, read live): the
+// pages name this script by the text's hash, so it may be kept for good.
+router.get('/games/war-text.js', (req, res) => {
+    res.type('application/javascript');
+    res.setHeader('Cache-Control', req.query.v === warText.version() ? 'public, max-age=31536000, immutable' : 'no-cache');
+    res.send(warText.script());
+});
 // A war's page: the whole war, or one battle of it (battle: its id) played
 // on its own. Each with its title, words and share image.
 const warLocals = (id, battle = null) => () => {
@@ -54,6 +62,7 @@ const warLocals = (id, battle = null) => () => {
         pageImage: page ? page.image : null,
         // The whole war keeps a save: the gate sends it to the version that plays it.
         warGate: battle ? null : gateOf(id),
+        warTextVersion: warText.version(),
     };
 };
 // The games list: each war with its poster and its battles to play one at a

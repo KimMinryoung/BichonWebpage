@@ -8,6 +8,12 @@
 (function () {
     'use strict';
 
+    // The screen's words are data (data/war/text.json through /games/war-text.js,
+    // services/war-text.js): txt(key, …values) is the text of key with {0}, {1}…
+    // filled in. No Korean is written here but josa's particles and the few
+    // names looked up in a scenario (tests/unit/war-text.js).
+    const WORDS = window.WarText || {};
+    const txt = (key, ...values) => (WORDS[key] === undefined ? key : WORDS[key].replace(/\{\{|\}\}|\{(\d+)(?::[^}]*)?\}/g, (m, i) => (m === '{{' ? '{' : m === '}}' ? '}' : String(values[i]))));
     const D = window.WarScenarios[document.getElementById('cwPlay').dataset.scenario];
     const G = window.WarEngine.create(D);
     const B = window.WarBattle;
@@ -19,7 +25,7 @@
     // colours on the board and on the history map.
     if (U.theme) document.querySelector('.cw-shell').classList.add('cw-theme-' + U.theme);
     // The plain words for the bar's two numbers and a division's share (ui.words).
-    const W = Object.assign({ strength: '전투력', pressure: '압력', perDivision: `${U.unit}당` }, U.words);
+    const W = Object.assign({ strength: txt('W.1'), pressure: txt('W.2'), perDivision: txt('W.3', U.unit) }, U.words);
     const KEY = U.save;
     const { el, svg, link, picture, signed, josa, textWidth, NEW_TAB } = window.WarDom;
     const { CELL, star, starIcon, planeGlyph, unitPicture, MAP_MARKS, markOf } = window.WarGlyphs;
@@ -152,7 +158,7 @@
                 srcset: small ? `${D.pictureDir}${id}-v1-sm.webp ${small}w, ${src} ${p.w}w` : null,
                 sizes: small ? (p.poster ? '(max-width: 720px) 45vw, 260px' : '(max-width: 720px) 100vw, 760px') : null,
             }),
-            el('figcaption', {}, p.caption, ' · ', el('a', Object.assign({ href: p.credit[1] }, NEW_TAB), p.caption.includes(p.credit[0]) ? '위키미디어 공용' : p.credit[0])));
+            el('figcaption', {}, p.caption, ' · ', el('a', Object.assign({ href: p.credit[1] }, NEW_TAB), p.caption.includes(p.credit[0]) ? txt('figure.1') : p.credit[0])));
     }
 
     // One voice of the time in its own words, with where it was written.
@@ -186,7 +192,7 @@
             seen.add(g.term);
             out.push(text.slice(last, m.index));
             const open = glossOpen.has(g.term);
-            const note = el('span', { class: 'cw-gloss', hidden: !open }, g.gloss, g.href ? ' ' : null, g.href ? el('a', Object.assign({ href: g.href }, NEW_TAB), '더 읽기 ↗') : null);
+            const note = el('span', { class: 'cw-gloss', hidden: !open }, g.gloss, g.href ? ' ' : null, g.href ? el('a', Object.assign({ href: g.href }, NEW_TAB), txt('note.1')) : null);
             out.push(el('button', {
                 type: 'button', class: 'cw-term', 'aria-expanded': String(open),
                 onclick: e => {
@@ -323,7 +329,7 @@
     const sideOf = (b, u) => (B.isPlayer(b, u) ? 'red' : 'white');
     // A front against history: ▼ behind, ▲ ahead, nothing when even. Red
     // stays the Red Army's colour alone.
-    const trendMark = d => d ? el('span', { class: 'cw-trend', title: `역사보다 도시 ${Math.abs(d)}개 ${d < 0 ? '뒤처짐' : '앞섬'}` }, (d < 0 ? '▼' : '▲') + Math.abs(d)) : null;
+    const trendMark = d => d ? el('span', { class: 'cw-trend', title: txt('trendMark.1', Math.abs(d), d < 0 ? txt('trendMark.2') : txt('trendMark.3')) }, (d < 0 ? '▼' : '▲') + Math.abs(d)) : null;
 
 
     // ── Setup ──
@@ -357,7 +363,7 @@
             if (wingArmed) { wingArmed = null; renderBattle(); return; }
             if (featArmed || selected || inspected || canBack()) { cancel(); return; }
         }
-        notice('되돌릴 것이 없다 · 게임을 나가려면 위의 「나가기」');
+        notice(txt('backCancel.1'));
     }
     // The way out: the crumb bar's button. A war is saved, so it leaves at
     // once; a battle on its own page is not, so the first press only arms it.
@@ -366,12 +372,12 @@
         const unsaved = practice && !battleEnded;
         if (unsaved && !exitArmed) {
             exitArmed = true;
-            exitButton.textContent = '한 번 더: 저장 안 됨';
-            setTimeout(() => { exitArmed = false; exitButton.textContent = '나가기'; document.querySelectorAll('.cw-field-exit').forEach(b => { b.textContent = '나가기'; }); }, 3500);
+            exitButton.textContent = txt('onclick.1');
+            setTimeout(() => { exitArmed = false; exitButton.textContent = txt('onclick.2'); document.querySelectorAll('.cw-field-exit').forEach(b => { b.textContent = txt('onclick.3'); }); }, 3500);
             return;
         }
         location.href = '/games/';
-    } }, '나가기');
+    } }, txt('exitButton.1'));
     crumb.append(exitButton);
 
     // Pushed on a press in the game: a browser skips an entry pushed without one.
@@ -414,24 +420,24 @@
         try { saved = G.restore(localStorage.getItem(KEY)); } catch (_) { saved = null; }
         if (saved && saved.phase !== 'done') {
             $('cwContinue').hidden = false;
-            $('cwContinue').textContent = `이어하기: ${D.turns[saved.turn].date} ${D.turns[saved.turn].title}`;
+            $('cwContinue').textContent = txt('initSetup.1', D.turns[saved.turn].date, D.turns[saved.turn].title);
             // A battle already under way skips the review that opened it.
             $('cwContinue').onclick = () => startGame(saved, saved.phase === 'battle' && saved.log.some(e => e[0].startsWith('b:')));
         } else if (saved && G.canRetryBattle(saved)) {
             // A war lost in a battle: that battle again.
             $('cwContinue').hidden = false;
-            $('cwContinue').textContent = `${saved.battle.def.title} 처음부터 다시`;
+            $('cwContinue').textContent = txt('initSetup.2', saved.battle.def.title);
             $('cwContinue').onclick = retryBattle.bind(null, saved);
         } else if (saved && G.canRetrySeason(saved)) {
             // A war lost by a season's plan: that plan again.
             $('cwContinue').hidden = false;
-            $('cwContinue').textContent = `${D.turns[saved.turn].date} 다시 계획하기`;
+            $('cwContinue').textContent = txt('initSetup.3', D.turns[saved.turn].date);
             $('cwContinue').onclick = retrySeason.bind(null, saved);
         }
         // With a save to go back to, continuing is the main action.
         if (!$('cwContinue').hidden) $('cwStart').classList.remove('cw-primary');
         $('cwStart').onclick = () => {
-            if (saved && saved.phase !== 'done' && !window.confirm('저장된 게임을 지우고 새로 시작할까요?')) return;
+            if (saved && saved.phase !== 'done' && !window.confirm(txt('initSetup.4'))) return;
             startGame(G.start());
             report.begin();
             save();
@@ -472,7 +478,7 @@
             return startGame(state, true);
         }
         $('cwSetup').querySelector('.cw-setup-actions').replaceChildren(...Object.values(D.battles).map(b =>
-            el('button', { type: 'button', onclick: () => { location.search = '?battle=' + b.id; } }, `${b.title} 연습`)));
+            el('button', { type: 'button', onclick: () => { location.search = '?battle=' + b.id; } }, txt('initPractice.1', b.title))));
     }
 
     // ── Render ──
@@ -545,21 +551,21 @@
         render();
         const box = $('cwCoach');
         if (box) box.scrollIntoView({ block: 'center', behavior: stillMotion() ? 'auto' : 'smooth' });
-    } }, '처음 안내');
+    } }, txt('coachToggle.1'));
     $('cwHistoryToggle').before(coachToggle);
 
     function coachSteps() {
         const battle = G.battleOf(s);
-        const settle = (G.nextBattleOf(s) ? G.nextBattleOf(s).settle : '이 시기를 보낸다').replace(/\s*→$/, '');
+        const settle = (G.nextBattleOf(s) ? G.nextBattleOf(s).settle : txt('settle.1')).replace(/\s*→$/, '');
         const decided = G.incidentsOf(s).every(inc => G.responseOf(s, inc)) && Boolean(s.plan.choice);
         const front = $('cwFronts').querySelector('article.cw-front');
         return [
-            { id: 'stats', ack: true, done: campTab !== 'scene', at: G.turnData(s).scene ? $('cwScene') : $('cwBrief'), text: `${(U.coach && U.coach.stats) || `위의 막대가 나라의 형편입니다. ${U.hud.map(h => h.label).join('·')}${josa(U.hud[U.hud.length - 1].label, '이', '가')} 무너지면 버티지 못합니다.`} 맨 위 줄의 ${U.unit}·지휘력·${U.food}은 이번 시기에 쓸 몫입니다. 먼저 이 시기의 장면을 보세요.` },
-            { id: 'decide', done: decided, at: G.incidentsOf(s).length && !G.incidentsOf(s).every(inc => G.responseOf(s, inc)) ? $('cwIncident') : $('cwChoice'), text: '지도부가 실제로 부딪친 문제입니다. 누가 무엇을 주장했는지 읽고 하나를 고르세요. 버튼 아래 줄이 그 길의 득실이고, 시기가 끝나면 역사의 선택과 견줍니다. 밑줄 친 말을 누르면 풀이가 나옵니다.' },
-            { id: 'fronts', done: G.allocated(s) > 0, at: front, inside: true, text: `−·+로 ${josa(U.unit, '을', '를')} 보냅니다. 막대가 ${W.strength}, 그 아래 칸이 ${W.pressure}입니다. ${josa(W.strength, '이', '가')} ${W.pressure}에 닿으면 역사대로, 넘을수록 도시를 더 지키고, 모자라면 잃습니다. 위의 전선 버튼으로 다른 전선을 엽니다.` },
-            { id: 'cards', ack: true, done: s.plan.cards.length > 0, at: $('cwCards'), text: '지휘력으로 조언자의 카드를 씁니다. 남은 지휘력은 다음 시기로 넘어가지 않습니다.' },
-            { id: 'send', at: $('cwCommand'), text: (battle ? `준비가 끝나면 「${settle}」를 누르세요. 이번 시기에는 ${josa(battle.title, '을', '를')} 직접 지휘합니다.` : `준비가 끝나면 「${settle}」를 누르세요. 지도에서 결과를 보고 역사와 견줍니다.`)
-                + (U.medal ? ` 버튼 옆 「예상」이 이 계획의 결과를 역사와 견줍니다. ${U.medal.rule} ${josa(U.medal.name, '을', '를')} 받습니다.` : '') },
+            { id: 'stats', ack: true, done: campTab !== 'scene', at: G.turnData(s).scene ? $('cwScene') : $('cwBrief'), text: txt('coachSteps.1', (U.coach && U.coach.stats) || txt('coachSteps.2', U.hud.map(h => h.label).join('·'), josa(U.hud[U.hud.length - 1].label, '이', '가')), U.unit, U.food) },
+            { id: 'decide', done: decided, at: G.incidentsOf(s).length && !G.incidentsOf(s).every(inc => G.responseOf(s, inc)) ? $('cwIncident') : $('cwChoice'), text: txt('coachSteps.3') },
+            { id: 'fronts', done: G.allocated(s) > 0, at: front, inside: true, text: txt('coachSteps.4', josa(U.unit, '을', '를'), W.strength, W.pressure, josa(W.strength, '이', '가'), W.pressure) },
+            { id: 'cards', ack: true, done: s.plan.cards.length > 0, at: $('cwCards'), text: txt('coachSteps.5') },
+            { id: 'send', at: $('cwCommand'), text: (battle ? txt('coachSteps.6', settle, josa(battle.title, '을', '를')) : txt('coachSteps.7', settle))
+                + (U.medal ? txt('coachSteps.8', U.medal.rule, josa(U.medal.name, '을', '를')) : '') },
         ];
     }
 
@@ -582,14 +588,14 @@
         const away = pane && tabOf(pane.dataset.pane) !== campTab ? tabOf(pane.dataset.pane) : null;
         // A phone keeps it to one line, opened by a press (the text then in full).
         const strip = PHONE.matches && coach.open !== step.id;
-        const box = el('aside', { id: 'cwCoach', class: 'cw-coach' + (strip ? ' is-strip' : ''), 'aria-label': '처음 안내' },
-            el('p', { class: 'cw-coach-step' }, `${strip ? '' : '처음 '}안내 ${i + 1}/${steps.length}`),
+        const box = el('aside', { id: 'cwCoach', class: 'cw-coach' + (strip ? ' is-strip' : ''), 'aria-label': txt('box.1') },
+            el('p', { class: 'cw-coach-step' }, txt('box.2', strip ? '' : txt('box.3'), i + 1, steps.length)),
             strip ? el('button', { type: 'button', class: 'cw-coach-line', 'aria-expanded': 'false', onclick: () => { coach.open = step.id; render(); } }, step.text)
                 : el('p', {}, step.text),
             el('div', { class: 'cw-coach-actions' },
-                away ? el('button', { type: 'button', class: 'cw-primary', onclick: () => showPane(step.at.id, true) }, `「${$('cwTabs').querySelector(`[data-tab="${away}"]`).textContent}」 탭으로`)
-                    : step.ack && !step.done ? el('button', { type: 'button', class: 'cw-primary', onclick: () => { coach.ack.add(step.id); render(); } }, '알겠다') : null,
-                el('button', { type: 'button', class: 'cw-coach-off', 'aria-label': '안내 끄기', onclick: () => { coachDone(); render(); } }, strip ? '×' : '안내 끄기')));
+                away ? el('button', { type: 'button', class: 'cw-primary', onclick: () => showPane(step.at.id, true) }, txt('box.4', $('cwTabs').querySelector(`[data-tab="${away}"]`).textContent))
+                    : step.ack && !step.done ? el('button', { type: 'button', class: 'cw-primary', onclick: () => { coach.ack.add(step.id); render(); } }, txt('box.5')) : null,
+                el('button', { type: 'button', class: 'cw-coach-off', 'aria-label': txt('box.6'), onclick: () => { coachDone(); render(); } }, strip ? '×' : txt('box.7'))));
         if (away) $('cwCampaign').querySelector(`[data-pane="${campTab}"]`).before(box);
         else if (step.inside) step.at.querySelector('header').after(box);
         else step.at.before(box);
@@ -612,12 +618,12 @@
         const moved = ready && r.ledger ? U.hud.map(h => [U.cardStats[h.stat], r.stats[h.stat] - r.ledger.from[h.stat]]) : [];
         if (ready && medalOf(r) && medalHeard !== r) { medalHeard = r; S.play('medal'); }
         bar.replaceChildren(
-            el('p', {}, el('strong', {}, `${t.date} 전선의 움직임`), ready ? null : el('span', {}, ' · 전선이 움직이는 중…')),
+            el('p', {}, el('strong', {}, txt('renderUnveil.1', t.date)), ready ? null : el('span', {}, txt('renderUnveil.2'))),
             // replaceChildren writes a null as the text "null".
-            ...(moved.length ? [el('ul', { class: 'cw-ledger-causes cw-unveil-stats', 'aria-label': '수치 변화' },
+            ...(moved.length ? [el('ul', { class: 'cw-ledger-causes cw-unveil-stats', 'aria-label': txt('renderUnveil.3') },
                 ...moved.map(([label, n]) => el('li', { class: n > 0 ? 'is-plus' : n < 0 ? 'is-minus' : '' }, label, el('b', {}, signed(n)))))] : []),
             ...(ready && medalOf(r) ? [el('span', { class: 'cw-medal-chip is-got' }, medalIcon(), U.medal.name)] : []),
-            ...(ready ? [el('button', { type: 'button', class: 'cw-primary', 'data-key': 'unveil', onclick: openReview }, '결산 보기 →')] : []));
+            ...(ready ? [el('button', { type: 'button', class: 'cw-primary', 'data-key': 'unveil', onclick: openReview }, txt('renderUnveil.4'))] : []));
         if (!ready) unveilTimer = window.setTimeout(renderUnveil, motion.at === null ? 250 : wait - (performance.now() - motion.at) + 30);
         else if (document.activeElement === document.body || !document.activeElement) bar.querySelector('button').focus({ preventScroll: true });
     }
@@ -628,7 +634,7 @@
         historyMap = true;
         render();
         $('cwReview').scrollIntoView({ block: 'start' });
-        announce(`${D.turns[s.records[s.records.length - 1].turn].date}의 결산`);
+        announce(txt('openReview.1', D.turns[s.records[s.records.length - 1].turn].date));
     }
 
     // After a season is settled: the map alone first, scrolled into view.
@@ -650,7 +656,7 @@
         const t = G.turnData(s);
         // The war's own calendar (a newer one splits a season of an older save).
         const days = G.calendar(s);
-        $('cwDate').textContent = `${days.indexOf(s.turn) + 1}/${days.length} 시기 · ${t.date}`;
+        $('cwDate').textContent = txt('renderHud.1', days.indexOf(s.turn) + 1, days.length, t.date);
         $('cwTitle').textContent = t.title;
         const cal = $('cwCalendar');
         cal.style.setProperty('--cw-seasons', days.length);
@@ -664,7 +670,7 @@
                 // A phone has no hover: pressed, the season's date and name are said.
                 onclick: () => notice(`${turn.date} · ${turn.title}`),
             }, el('b', { class: 'cw-cal-year', 'aria-hidden': newYear ? null : 'true' }, newYear ? year : '\u00a0'), el('i', { class: 'cw-cal-bar' }),
-            el('span', {}, month ? `${month}월` : ''), el('small', {}, turn.title));
+            el('span', {}, month ? txt('renderHud.2', month) : ''), el('small', {}, turn.title));
         }));
         const plan = s.plan;
         const supply = s.phase === 'plan' ? G.forecast(s).supply : null;
@@ -673,12 +679,12 @@
         const stat = (label, value, note, warn, crumbed) => [el('div', { class: [warn ? 'is-warn' : '', crumbed ? 'is-crumb' : ''].join(' ').trim() }, el('dt', {}, label), el('dd', {}, el('strong', {}, value), note ? el('small', {}, note) : null))];
         const items = [];
         if (s.phase === 'plan') {
-            items.push(...stat(U.unit, `${G.free(s)} / ${plan.divisions}`, `보낼 ${U.unit} / 전체`, false, true));
-            items.push(...stat('지휘력', `${plan.command} / ${commandTotal()}`, `남음 / 전체 · ${U.cardStats[D.command.stat]} ${s.stats[D.command.stat]}에 따름 · 다음 시기로 안 넘어감`, plan.command < 3, true));
-            items.push(...stat(U.leader, `${plan.commissars - G.commissarsUsed(s)} / ${plan.commissars}`, '남음 / 전체', false, true));
-            items.push(...stat(U.food, String(s.food), `이번 시기 +${supply.income}, 필요 ${supply.need}`, supply.ratio < 1, true));
+            items.push(...stat(U.unit, `${G.free(s)} / ${plan.divisions}`, txt('renderHud.3', U.unit), false, true));
+            items.push(...stat(txt('renderHud.4'), `${plan.command} / ${commandTotal()}`, txt('renderHud.5', U.cardStats[D.command.stat], s.stats[D.command.stat]), plan.command < 3, true));
+            items.push(...stat(U.leader, `${plan.commissars - G.commissarsUsed(s)} / ${plan.commissars}`, txt('renderHud.6'), false, true));
+            items.push(...stat(U.food, String(s.food), txt('renderHud.7', supply.income, supply.need), supply.ratio < 1, true));
         } else {
-            items.push(...stat(U.food, String(s.food), '남은 비축'));
+            items.push(...stat(U.food, String(s.food), txt('renderHud.8')));
         }
         // The republic's standing as gauges out of 100, each marked where it
         // starts to hurt.
@@ -702,18 +708,18 @@
         const cell = ([label, value, warn, icon]) => el('div', { class: warn ? 'is-warn' : '' },
             el('dt', icon ? { title: label } : {}, icon || label, icon ? el('span', { class: 'visually-hidden' }, label) : null), el('dd', {}, value));
         crumbStatus.replaceChildren(...(planning ? [
-            el('dl', { class: 'cw-crumb-left', 'aria-label': '이번 시기에 남은 자원' },
-                el('span', { class: 'cw-crumb-kicker', 'aria-hidden': 'true' }, '남은 자원'),
+            el('dl', { class: 'cw-crumb-left', 'aria-label': txt('renderHud.9') },
+                el('span', { class: 'cw-crumb-kicker', 'aria-hidden': 'true' }, txt('renderHud.10')),
                 ...[
                     [U.unit, `${G.free(s)}/${plan.divisions}`, false],
-                    ['지휘력', String(plan.command), false],
+                    [txt('renderHud.11'), String(plan.command), false],
                     [U.leader, String(plan.commissars - G.commissarsUsed(s)), false, starIcon()],
                     // The Stavka's reserve, its stacked marks, while it is offered (2026-12-04, the owner).
                     ...G.turnData(s).cards.filter(cid => markOf(D.cards[cid]) === 'reserve' && G.cardOffered(s, cid))
                         .map(cid => [D.cards[cid].title, s.plan.cards.some(c => c.id === cid) ? '0' : '1', false, MAP_MARKS.reserve.icon()]),
                     [U.food, supply.have >= supply.need ? String(supply.have - supply.need) : `−${supply.need - supply.have}`, supply.ratio < 1],
                 ].map(cell)),
-            el('dl', { class: 'cw-crumb-hud', 'aria-label': '나라의 형편' },
+            el('dl', { class: 'cw-crumb-hud', 'aria-label': txt('renderHud.12') },
                 ...U.hud.map(h => cell([h.label, String(s.stats[h.stat]), h.warnBelow !== undefined && s.stats[h.stat] < h.warnBelow]))),
         ] : []));
         $('cwArmy').hidden = s.phase !== 'plan';
@@ -733,7 +739,7 @@
         if (opt && opt.divisions) changes.push({ label: opt.label, n: opt.divisions });
         const open = $('cwArmy').querySelector('details');
         $('cwArmy').replaceChildren(el('details', { open: open && open.open },
-            el('summary', {}, el('strong', {}, `${U.player} · ${U.unit} ${s.plan.divisions}개`),
+            el('summary', {}, el('strong', {}, txt('renderArmy.1', U.player, U.unit, s.plan.divisions)),
                 el('span', { class: 'cw-army-line' }, t.army.map(([id, n]) => `${D.troops[id].name} ${n}`).join(' · ')),
                 ...changes.map(c => el('span', { class: 'cw-army-change ' + (c.n < 0 ? 'is-minus' : 'is-plus') }, `${c.label}: ${U.unit} ${signed(c.n)}`))),
             el('ul', { class: 'cw-troops' }, ...t.army.map(([id, n]) => {
@@ -741,7 +747,7 @@
                 return el('li', {},
                     el('span', { class: 'cw-troop-pips', 'aria-hidden': 'true' }, ...Array.from({ length: n }, () => el('i'))),
                     el('strong', {}, troop.link ? el('a', Object.assign({ href: troop.link }, NEW_TAB), troop.name) : troop.name),
-                    el('span', { class: 'cw-sr' }, ` ${n}개`),
+                    el('span', { class: 'cw-sr' }, txt('renderArmy.2', n)),
                     el('small', {}, troop.note));
             }))));
     }
@@ -767,7 +773,7 @@
                 el('p', { class: 'cw-scene-lead' }, ...glossed(sc.lead, seen)),
                 el('div', { class: 'cw-scene-story' }, ...t.brief.map(p => el('p', {}, ...glossed(p, seen)))),
                 sc.witness ? witness(sc.witness, seen) : null,
-                el('button', { type: 'button', class: 'cw-primary cw-step-next', 'data-key': 'scene-next', onclick: () => stepTo('state') }, '무엇을 결정할까 →')));
+                el('button', { type: 'button', class: 'cw-primary cw-step-next', 'data-key': 'scene-next', onclick: () => stepTo('state') }, txt('renderScene.1'))));
     }
 
     // On to a step of the season, from its top.
@@ -794,7 +800,7 @@
         const story = t.brief.map(p => el('p', {}, ...glossed(p, seen)));
         let body = story;
         if (s.phase === 'plan') {
-            const fold = el('details', { class: 'cw-brief-fold', open: brief.open === null ? !t.scene : brief.open }, el('summary', {}, '이 시기의 상황'), ...story);
+            const fold = el('details', { class: 'cw-brief-fold', open: brief.open === null ? !t.scene : brief.open }, el('summary', {}, txt('fold.1')), ...story);
             fold.addEventListener('toggle', () => { brief.open = fold.open; });
             body = [fold];
         }
@@ -802,7 +808,7 @@
         const above = $('cwBrief').getBoundingClientRect().top < 0;
         // replaceChildren writes a null as the text "null".
         $('cwBrief').replaceChildren(...body, ...(voices.length ? [el('details', { class: 'cw-voice-log', open: open && open.open },
-            el('summary', {}, '이 시기의 목소리'),
+            el('summary', {}, txt('renderBrief.1')),
             el('ul', {}, ...voices.map(v => el('li', {}, el('strong', {}, speakerName(v)), v.who && !v.op && roleOf(v.who[1]) ? el('small', {}, ` ${roleOf(v.who[1])}`) : null, ' 「', v.text, '」 ', sourceOf(v)))))] : []));
         voiceReplay.hidden = !voices.length;
         const moved = $('cwFronts').getBoundingClientRect().top - anchor;
@@ -825,7 +831,7 @@
         voice.until = null;
         voice.list = voicesOf();
         renderVoice();
-    } }, '대사 다시');
+    } }, txt('voiceReplay.1'));
     $('cwHistoryToggle').before(voiceReplay);
 
     function speakerName(v) {
@@ -847,7 +853,7 @@
 
     function sourceOf(v) {
         if (v.op) return el('small', { class: 'cw-voice-src' }, v.date);
-        return v.src ? el('small', { class: 'cw-voice-src' }, link(v.src)) : el('small', { class: 'cw-voice-src is-made' }, '각색');
+        return v.src ? el('small', { class: 'cw-voice-src' }, link(v.src)) : el('small', { class: 'cw-voice-src is-made' }, txt('sourceOf.1'));
     }
 
     function voicesOf() {
@@ -1032,7 +1038,7 @@
         return el('div', {
             class: `cw-voice ${side}${below ? ' is-below' : ''}${fresh ? ' is-new' : ''}`,
             style: `left:${left.toFixed(1)}px;top:${ay.toFixed(1)}px;width:${width}px;--tail:${tail.toFixed(1)}px`,
-            role: 'button', tabindex: '0', 'aria-label': `${name}: ${v.text}. 다음 대사`,
+            role: 'button', tabindex: '0', 'aria-label': txt('bubble.1', name, v.text),
             onclick: e => { if (!e.target.closest('a, button')) next(); },
             onkeydown: e => { if ((e.key === 'Enter' || e.key === ' ') && e.target === e.currentTarget) { e.preventDefault(); next(); } },
         },
@@ -1042,9 +1048,9 @@
             el('p', { class: 'cw-voice-text' }, v.text),
             // The source, then the way on without waiting for the line's time.
             el('div', { class: 'cw-voice-foot' }, el('p', { title: v.src ? v.src[0] : null }, sourceOf(v)),
-                el('button', { type: 'button', class: 'cw-voice-next', 'aria-label': `다음 대사 (${count})`, onclick: next },
-                    el('span', { 'aria-hidden': 'true' }, count), count.split('/')[0] === count.split('/')[1] ? ' 닫기' : ' 다음 ›'))),
-        el('button', { type: 'button', class: 'cw-voice-close', 'aria-label': '대사 건너뛰기', onclick: skip }, '×'));
+                el('button', { type: 'button', class: 'cw-voice-next', 'aria-label': txt('bubble.2', count), onclick: next },
+                    el('span', { 'aria-hidden': 'true' }, count), count.split('/')[0] === count.split('/')[1] ? txt('bubble.3') : txt('bubble.4')))),
+        el('button', { type: 'button', class: 'cw-voice-close', 'aria-label': txt('bubble.5'), onclick: skip }, '×'));
     }
 
     // ── Battle voices ──
@@ -1696,7 +1702,7 @@
         const fate = result && fateOf(result) ? ' is-' + fateOf(result) : '';
         // The lead attacker's trait on this front sets how its marker comes in.
         const lead = foes.length && G.traitOf(s, foes[0], G.threatsOf(s)[id]);
-        const g = svg('g', { class: `cw-foe-marker k-${kind}${fate} m-${(lead && lead.motion) || 'march'}`, tabindex: '0', role: 'button', 'aria-label': `${D.fronts[id].name}: ${foes.map(f => foeAs(f, id).name).join(', ')}. 카드로 이동` });
+        const g = svg('g', { class: `cw-foe-marker k-${kind}${fate} m-${(lead && lead.motion) || 'march'}`, tabindex: '0', role: 'button', 'aria-label': txt('g.1', D.fronts[id].name, foes.map(f => foeAs(f, id).name).join(', ')) });
         // The arrow at the city under attack: the last one held, or Moscow.
         const target = line > 0 ? pts[Math.min(line, n) - 1] : points.hub;
         const tx = target.x - x, ty = target.y - y;
@@ -1750,15 +1756,15 @@
             const mx = x + TAB / 2 - across / 2 + (i % PER_ROW) * MARK + 0.75, my = y + 10 + Math.floor(i / PER_ROW) * MARK;
             body.append(svg('rect', { x: mx, y: my, width: MARK - 1.5, height: MARK - 1.5, class: 'cw-foe-mark k-' + kind, style: `--m:${i}` }));
         }
-        if (forecast) g.setAttribute('aria-label', g.getAttribute('aria-label').replace('. 카드로', `, ${W.pressure} ${marks}, ${W.strength} ${forecast.strength}. 카드로`));
+        if (forecast) g.setAttribute('aria-label', g.getAttribute('aria-label').replace(txt('foeMarker.anchor'), txt('foeMarker.1', W.pressure, marks, W.strength, forecast.strength)));
         // The enemy broke here: what he left behind, tagged under his marker.
         const spoil = result && !forecast && s.records.length && (s.records[s.records.length - 1].spoils || []).some(x => x.front === id);
         if (spoil) {
             const tag = svg('g', { class: 'cw-spoils-tag' });
             tag.append(svg('rect', { x: x - 20, y: y + 10 + rowH, width: 40, height: 15 }));
-            tag.append(svg('text', { x, y: y + 21.5 + rowH, 'text-anchor': 'middle' }, '노획'));
+            tag.append(svg('text', { x, y: y + 21.5 + rowH, 'text-anchor': 'middle' }, txt('foeMarker.2')));
             g.append(tag);
-            g.setAttribute('aria-label', g.getAttribute('aria-label').replace('. 카드로', ', 노획. 카드로'));
+            g.setAttribute('aria-label', g.getAttribute('aria-label').replace(txt('foeMarker.anchor'), txt('foeMarker.3')));
             best.box.y1 += 18;
         }
         const go = () => {
@@ -1925,17 +1931,17 @@
         const railCards = Object.values(D.cards).filter(c => c.onRail);
         $('cwMapLegend').replaceChildren(...(historyMap ? D.map.historyLegend.map(key) : [
             ...D.map.legend.map(key),
-            key(['cw-key-badge', `공격해 오는 세력 · 칸 하나 = ${W.pressure} 1`]),
-            key(['cw-key-frontline', '전선 · 점선은 역사의 전선']),
-            key(['cw-key-ring', '점선 고리: 이번 시기에 잃거나 되찾을 도시(예상)']),
-            el('span', {}, el('b', { class: 'cw-key-num' }, '3.5'), `${W.strength} · `, el('i', { class: 'cw-key-pip' }), `${W.strength} 1 · `, starIcon(), ` ${U.leader} ${D.leaders.strength} · `, el('b', { class: 'cw-key-card' }, `+${railCards[0] ? railCards[0].bonus : 3}`), '카드'),
+            key(['cw-key-badge', txt('renderControlPhase.1', W.pressure)]),
+            key(['cw-key-frontline', txt('renderControlPhase.2')]),
+            key(['cw-key-ring', txt('renderControlPhase.3')]),
+            el('span', {}, el('b', { class: 'cw-key-num' }, '3.5'), `${W.strength} · `, el('i', { class: 'cw-key-pip' }), `${W.strength} 1 · `, starIcon(), ` ${U.leader} ${D.leaders.strength} · `, el('b', { class: 'cw-key-card' }, `+${railCards[0] ? railCards[0].bonus : 3}`), txt('renderControlPhase.4')),
             // What the map draws without a word of its own: the cards'
             // marks while planning, the wedges and tags of a season's result.
             ...(s.phase === 'plan' ? [
-                el('span', {}, '철길 위 표지: 보낸 카드'),
+                el('span', {}, txt('renderControlPhase.5')),
             ] : [
-                el('span', {}, el('b', { class: 'cw-key-word' }, '긴 쐐기'), '뚫림 · ', el('b', { class: 'cw-key-word' }, '막힌 쐐기'), '막음'),
-                el('span', {}, el('b', { class: 'cw-key-word' }, '▲▼n'), '역사 대비 도시'),
+                el('span', {}, el('b', { class: 'cw-key-word' }, txt('renderControlPhase.6')), txt('renderControlPhase.7'), el('b', { class: 'cw-key-word' }, txt('renderControlPhase.8')), txt('renderControlPhase.9')),
+                el('span', {}, el('b', { class: 'cw-key-word' }, '▲▼n'), txt('renderControlPhase.10')),
             ]),
         ]));
     }
@@ -1943,7 +1949,7 @@
     function renderFronts(planning) {
         const box = $('cwFronts');
         // While planning the row of fronts says it all; the heading stays for screen readers.
-        const items = [el('h3', { id: 'cwFrontsTitle', class: planning ? 'visually-hidden' : null }, planning ? '이번 시기의 전선' : '전선의 결과')];
+        const items = [el('h3', { id: 'cwFrontsTitle', class: planning ? 'visually-hidden' : null }, planning ? txt('items.1') : txt('items.2'))];
         if (!planning) { box.replaceChildren(...items, ...reviewFronts()); return; }
         const fc = G.forecast(s);
         const threats = G.threatsOf(s);
@@ -1964,13 +1970,13 @@
             const tab = document.querySelector(`[data-key="pick-${picked}"]`);
             if (tab) tab.focus();
         };
-        items.push(el('div', { class: 'cw-front-tabs', role: 'group', 'aria-label': '전선 고르기 (←·→)', onkeydown: step }, ...active.map(id => {
+        items.push(el('div', { class: 'cw-front-tabs', role: 'group', 'aria-label': txt('renderFronts.1'), onkeydown: step }, ...active.map(id => {
             const d = s.lines[id] + fc.fronts[id].change - D.fronts[id].history[s.turn];
             const doomed = look.doom === id;
             return el('button', {
                 type: 'button', class: 'cw-front-tab' + (doomed ? ' is-doom' : ''), 'data-key': `pick-${id}`, 'aria-pressed': String(id === picked), 'aria-controls': 'cwFront-' + id, tabindex: id === picked ? '0' : '-1',
                 onclick: () => { picked = id; render(); showFront(id); },
-                'aria-label': `${D.fronts[id].name} ${s.plan.alloc[id]}${U.unit}` + (d ? `, 예상 역사보다 도시 ${Math.abs(d)}개 ${d < 0 ? '뒤처짐' : '앞섬'}` : '') + (doomed ? ', 이대로면 패배' : ''),
+                'aria-label': `${D.fronts[id].name} ${s.plan.alloc[id]}${U.unit}` + (d ? txt('renderFronts.2', Math.abs(d), d < 0 ? txt('renderFronts.3') : txt('renderFronts.4')) : '') + (doomed ? txt('renderFronts.5') : ''),
             }, (fid => fid ? picture(A.shield(fid, D.factions[fid])) : null)(((threats[id] || {}).foes || [])[0]), el('strong', {}, D.fronts[id].short), el('span', {}, `${s.plan.alloc[id]}${U.unit}`), trendMark(d));
         })));
         for (const id of active) {
@@ -1984,9 +1990,9 @@
             const step = nextStep(id);
             const hint = el('span', { class: 'cw-front-hint', 'aria-hidden': 'true' });
             const stepper = el('div', { class: 'cw-stepper', role: 'group', 'aria-label': `${D.fronts[id].name} ${U.unit}` },
-                el('button', { type: 'button', 'data-key': `less-${id}`, 'aria-label': `${D.fronts[id].short}에서 ${U.unit} 하나 빼기`, disabled: n === 0, onclick: () => { act('alloc', id, n - 1); render(); } }, '−'),
-                el('output', { 'aria-live': 'polite', 'aria-label': `${n}개 ${U.unit}` }, `${n}${U.unit}`),
-                el('button', { type: 'button', 'data-key': `more-${id}`, 'aria-label': `${D.fronts[id].short}에 ${U.unit} 하나 보내기`, disabled: G.free(s) === 0, onclick: () => { act('alloc', id, n + 1); render(); } }, '+'));
+                el('button', { type: 'button', 'data-key': `less-${id}`, 'aria-label': txt('stepper.1', D.fronts[id].short, U.unit), disabled: n === 0, onclick: () => { act('alloc', id, n - 1); render(); } }, '−'),
+                el('output', { 'aria-live': 'polite', 'aria-label': txt('stepper.2', n, U.unit) }, `${n}${U.unit}`),
+                el('button', { type: 'button', 'data-key': `more-${id}`, 'aria-label': txt('stepper.3', D.fronts[id].short, U.unit), disabled: G.free(s) === 0, onclick: () => { act('alloc', id, n + 1); render(); } }, '+'));
             // What the player does here first, then what it gives, then the
             // enemy (folded on a phone, its pressure summed on the fold).
             const card = el('article', { class: 'cw-front', id: 'cwFront-' + id, tabindex: '-1' },
@@ -1995,14 +2001,14 @@
                 el('div', { class: 'cw-front-controls' }, stepper, ...stepButtons(id, step), ...frontCards(id), commissarToggle(id)),
                 seatPanel(id),
                 railRow(f),
-                meter(id, f, line, s.turn, s.plan.choice, '예상', shortNote(step)),
+                meter(id, f, line, s.turn, s.plan.choice, txt('card.1'), shortNote(step)),
                 musterRow(id),
                 foeFold(id, f, threat));
             bindSpotlight(card, id);
             bindHints(card, hint);
             items.push(card);
         }
-        if (fc.supply.ratio < 1) items.push(el('p', { class: 'cw-warn' }, `${josa(U.food, '이', '가')} 모자랍니다: 필요 ${fc.supply.need}, 가진 것 ${fc.supply.have}. 모든 전선의 ${josa(W.strength, '이', '가')} ${Math.round((1 - (FED + (1 - FED) * fc.supply.ratio)) * 100)}% 줄어듭니다.`));
+        if (fc.supply.ratio < 1) items.push(el('p', { class: 'cw-warn' }, txt('renderFronts.6', josa(U.food, '이', '가'), fc.supply.need, fc.supply.have, josa(W.strength, '이', '가'), Math.round((1 - (FED + (1 - FED) * fc.supply.ratio)) * 100))));
         box.replaceChildren(...items);
     }
 
@@ -2019,12 +2025,12 @@
         const out = [];
         if (step.more && step.more <= G.free(s)) out.push(el('button', {
             type: 'button', class: 'cw-step is-more', 'data-key': `step-${id}`,
-            'aria-label': `${U.unit} ${step.more}개 더 보내 다음 결과로`, title: `${U.unit} +${step.more}: 더 나은 결과`, 'data-hint': `${U.unit} +${step.more}: 더 나은 결과`,
+            'aria-label': txt('stepButtons.1', U.unit, step.more), title: txt('stepButtons.2', U.unit, step.more), 'data-hint': txt('stepButtons.3', U.unit, step.more),
             onclick: () => { act('alloc', id, n + step.more); render(); },
         }, `+${step.more} ▲`));
         if (step.spare) out.push(el('button', {
             type: 'button', class: 'cw-step is-spare', 'data-key': `spare-${id}`,
-            'aria-label': `결과는 그대로, ${U.unit} ${step.spare}개 빼기`, title: `${U.unit} −${step.spare}: 결과 그대로`, 'data-hint': `${U.unit} −${step.spare}: 결과 그대로`,
+            'aria-label': txt('stepButtons.4', U.unit, step.spare), title: txt('stepButtons.5', U.unit, step.spare), 'data-hint': txt('stepButtons.6', U.unit, step.spare),
             onclick: () => { act('alloc', id, n - step.spare); render(); },
         }, `−${step.spare} =`));
         return out;
@@ -2032,7 +2038,7 @@
 
     function shortNote(step) {
         return step.more && step.more > G.free(s)
-            ? el('span', { class: 'cw-step-short', 'aria-label': `다음 결과까지 ${U.unit} ${step.more}개 더 필요` }, `더 나은 결과까지 ${U.unit} ${step.more}개 모자람`) : null;
+            ? el('span', { class: 'cw-step-short', 'aria-label': txt('shortNote.1', U.unit, step.more) }, txt('shortNote.2', U.unit, step.more)) : null;
     }
 
     // The enemy on a front: who comes, what they want, their traits and
@@ -2061,13 +2067,13 @@
         if (threat.unled && D.commanders[threat.unled]) {
             const c = D.commanders[threat.unled], by = G.personOf(threat.unledBy);
             rules.unshift(el('div', { class: 'cw-foe-rule is-lead is-unled' }, person(c.who), el('strong', { class: 'cw-foe-rule-name' }, el('s', {}, c.trait.name)),
-                el('span', { class: 'cw-foe-rule-text' }, `${by ? by.who[0].split(' ').pop() : U.leader}: 이번 시기 꺼짐`)));
+                el('span', { class: 'cw-foe-rule-text' }, txt('foeFold.1', by ? by.who[0].split(' ').pop() : U.leader))));
         }
         const fold = el('details', { class: 'cw-foe-fold', open },
-            el('summary', {}, el('strong', {}, '적 정보'), ...(rules.length ? [] : foes), by && !rules.length ? el('b', { class: by > 0 ? 'is-bites' : 'is-works' }, `특성 ${W.pressure} ${signed(by)}`) : null),
+            el('summary', {}, el('strong', {}, txt('fold.2')), ...(rules.length ? [] : foes), by && !rules.length ? el('b', { class: by > 0 ? 'is-bites' : 'is-works' }, txt('fold.3', W.pressure, signed(by))) : null),
             foeList(threat.foes, rules.length ? [] : f.traits, id),
             el('p', { class: 'cw-threat' }, ...glossed(threat.text, new Set()), ' ', person(threat.who)),
-            f.pressureParts.length ? el('p', { class: 'cw-parts' }, `${W.pressure} ${f.pressure} = 기본 ${threat.pressure} + ${f.pressureParts.join(' + ')}`) : null,
+            f.pressureParts.length ? el('p', { class: 'cw-parts' }, txt('fold.4', W.pressure, f.pressure, threat.pressure, f.pressureParts.join(' + '))) : null,
             strengthSum(f));
         fold.addEventListener('toggle', () => { foeOpen = fold.open; });
         return rules.length ? el('div', { class: 'cw-foe-box' }, el('div', { class: 'cw-foe-rules' }, ...rules), fold) : fold;
@@ -2077,7 +2083,7 @@
     // share, then each bonus (or loss) in the order the forecast adds them.
     function strengthSum(f) {
         const terms = [];
-        if (f.divisions) terms.push(`${U.unit} ${f.divisions}개 × ${W.perDivision} ${+f.perDivision.toFixed(2)}`);
+        if (f.divisions) terms.push(txt('strengthSum.1', U.unit, f.divisions, W.perDivision, +f.perDivision.toFixed(2)));
         for (const b of f.bonuses || []) terms.push(`${b.label} ${signed(b.v)}`);
         return terms.length ? el('p', { class: 'cw-parts' }, `${W.strength} ${f.strength} = ${terms.join(' + ')}`) : null;
     }
@@ -2086,7 +2092,7 @@
     // said only when there are some (kept or fresh ones count whole).
     function railRow(f) {
         if (!f.moved) return null;
-        return el('p', { class: 'cw-rail-row is-moved' }, el('strong', {}, `철도로 옮겨 온 ${f.moved}${josa(U.unit, '은', '는')} 힘 절반`));
+        return el('p', { class: 'cw-rail-row is-moved' }, el('strong', {}, txt('railRow.1', f.moved, josa(U.unit, '은', '는'))));
     }
 
     // The fewest more divisions that give this front a better result, and
@@ -2105,20 +2111,20 @@
         if (!m || m.def.front !== id) return null;
         const lead = m.muster.commissar ? m.units.find(u => m.def.units.find(d => d.id === u.id).lead) : null;
         const notes = [];
-        if (m.muster.fed < 1) notes.push(`굶주려 병력 ×${m.muster.fed}`);
+        if (m.muster.fed < 1) notes.push(txt('musterRow.1', m.muster.fed));
         const aide = G.personOf(s.plan.commissar[id]);
-        if (lead) notes.push(`${aide ? aide.who[0].split(' ').pop() : U.leader}: ${lead.name} 방어 +${1 + (m.muster.steady || 0)}`);
-        if (m.muster.arms) for (const [k, v] of Object.entries(m.muster.arms)) notes.push(`${aide.who[0].split(' ').pop()}: ${({ inf: '보병', cav: '기병', art: '포병', tank: '전차' }[k]) || k} 공격 +${v}`);
+        if (lead) notes.push(txt('musterRow.2', aide ? aide.who[0].split(' ').pop() : U.leader, lead.name, 1 + (m.muster.steady || 0)));
+        if (m.muster.arms) for (const [k, v] of Object.entries(m.muster.arms)) notes.push(txt('musterRow.3', aide.who[0].split(' ').pop(), ({ inf: txt('musterRow.4'), cav: txt('musterRow.5'), art: txt('musterRow.6'), tank: txt('musterRow.7') }[k]) || k, v));
         // A battle before the settlement moves this front's strength: the
         // bar above assumes it goes as history did (its own words, stakes,
         // where history lost it or it opens a front's last cities).
-        if (!m.def.final) notes.push(m.def.stakes || `예상은 역사처럼 이길 때 · ${m.def.reward.quick ? `${m.def.reward.quick}턴 안에 이기면 ${W.strength} +${m.def.reward.quickBy}, ` : ''}지면 ${signed(m.def.reward.lostBy)}`);
+        if (!m.def.final) notes.push(m.def.stakes || txt('musterRow.8', m.def.reward.quick ? txt('musterRow.9', m.def.reward.quick, W.strength, m.def.reward.quickBy) : '', signed(m.def.reward.lostBy)));
         return el('div', { class: 'cw-muster' },
-            el('p', {}, el('strong', {}, `${m.def.title} 편성`), notes.length ? ` · ${notes.join(' · ')}` : null),
+            el('p', {}, el('strong', {}, txt('musterRow.10', m.def.title)), notes.length ? ` · ${notes.join(' · ')}` : null),
             musterStep(id, m),
             el('ul', {}, ...m.units.map(u => el('li', { class: u.joins ? 'is-in' : 'is-out' },
                 el('span', {}, u.name),
-                u.joins ? null : el('small', {}, u.card ? `${josa(D.cards[u.card].short || D.cards[u.card].title, '을', '를')} 보내면` : `${W.strength} ${u.at}부터`)))));
+                u.joins ? null : el('small', {}, u.card ? txt('musterRow.11', josa(D.cards[u.card].short || D.cards[u.card].title, '을', '를')) : txt('musterRow.12', W.strength, u.at))))));
     }
 
     // The next unit the battle waits for on strength, and the divisions it
@@ -2137,8 +2143,8 @@
             if (mm.units.find(u => u.id === wait.id).joins) more = k;
         }
         if (more === null) return null;
-        if (more <= G.free(s)) return el('button', { type: 'button', class: 'cw-step is-muster', 'data-key': `muster-${id}`, onclick: () => { act('alloc', id, n + more); render(); } }, `${U.unit} +${more} → ${wait.name} 합류`);
-        return el('p', { class: 'cw-muster-short' }, `${josa(wait.name, '이', '가')} 오려면 ${U.unit} ${more}개 더`);
+        if (more <= G.free(s)) return el('button', { type: 'button', class: 'cw-step is-muster', 'data-key': `muster-${id}`, onclick: () => { act('alloc', id, n + more); render(); } }, txt('musterStep.1', U.unit, more, wait.name));
+        return el('p', { class: 'cw-muster-short' }, txt('musterStep.2', josa(wait.name, '이', '가'), U.unit, more));
     }
 
     // The commissar on this front. With a single commissar already sent
@@ -2158,20 +2164,20 @@
         const none = G.commissarsUsed(s) >= s.plan.commissars;
         const empty = !on && !s.plan.alloc[id];
         const from = !on && !empty && none && s.plan.commissars === 1 ? Object.keys(s.plan.commissar).find(f => s.plan.commissar[f]) : null;
-        const why = empty ? `${josa(U.unit, '을', '를')} 먼저 보내야 ${josa(U.leader, '을', '를')} 붙일 수 있다`
-            : !on && none && !from ? `${U.leader} ${s.plan.commissars}명을 모두 보냈다. 다른 전선에서 먼저 빼야 한다` : null;
+        const why = empty ? txt('why.1', josa(U.unit, '을', '를'), josa(U.leader, '을', '를'))
+            : !on && none && !from ? txt('why.2', U.leader, s.plan.commissars) : null;
         return el('button', {
             type: 'button', class: 'cw-seat ' + (on ? 'is-on' : why ? 'is-off' : 'is-open') + (from ? ' is-elsewhere' : ''), 'data-key': `commissar-${id}`, 'aria-pressed': String(Boolean(on)),
             'aria-disabled': why ? 'true' : null,
-            'data-hint': why || (from ? `${D.fronts[from].short}에서 이리로` : null),
-            'aria-label': from ? `${U.leader}, ${D.fronts[from].short}에서 이리로` : why ? `${U.leader}: ${why}` : null,
+            'data-hint': why || (from ? txt('commissarToggle.1', D.fronts[from].short) : null),
+            'aria-label': from ? txt('commissarToggle.2', U.leader, D.fronts[from].short) : why ? `${U.leader}: ${why}` : null,
             onclick: () => {
                 if (why) { notice(why); return; }
                 if (from) act('commissar', from, false);
                 act('commissar', id, !on);
                 render();
             },
-        }, seatMark(on ? 'on' : why ? 'off' : 'open'), starIcon(), el('span', {}, U.leader), from ? el('small', {}, `${D.fronts[from].short}에서`) : null);
+        }, seatMark(on ? 'on' : why ? 'off' : 'open'), starIcon(), el('span', {}, U.leader), from ? el('small', {}, txt('commissarToggle.3', D.fronts[from].short)) : null);
     }
     const seatMark = state => el('b', { class: 'cw-seat-mark', 'aria-hidden': 'true' }, state === 'on' ? '✓' : state === 'off' ? '—' : '+');
 
@@ -2183,8 +2189,8 @@
         const p = G.personOf(here);
         const open = seatOpen === id;
         const any = [...G.peopleOf(s), ...(G.namelessSeats(s) ? ['*'] : [])].some(who => who === here || G.canSeat(s, id, who));
-        const why = here || any ? null : !s.plan.alloc[id] ? `${josa(U.unit, '을', '를')} 먼저 보내야 ${josa(U.leader, '을', '를')} 붙일 수 있다`
-            : `${U.leader} ${s.plan.commissars}명을 모두 보냈다. 다른 전선에서 먼저 빼야 한다`;
+        const why = here || any ? null : !s.plan.alloc[id] ? txt('why.3', josa(U.unit, '을', '를'), josa(U.leader, '을', '를'))
+            : txt('why.4', U.leader, s.plan.commissars);
         return el('button', {
             type: 'button', class: 'cw-seat ' + (here ? 'is-on' : why ? 'is-off' : 'is-open') + (p ? ' has-face' : ''), 'data-key': `commissar-${id}`,
             'aria-pressed': String(Boolean(here)), 'aria-expanded': why ? null : String(open), 'aria-controls': why ? null : `cwSeats-${id}`,
@@ -2196,7 +2202,7 @@
                 render();
             },
         }, p ? el('span', { class: 'cw-seat-face' }, picture(A.portrait(p.who[1]))) : seatMark(here ? 'on' : why ? 'off' : 'open'),
-        p ? null : starIcon(), el('span', {}, p ? p.who[0].split(' ').pop() : U.leader), p && p.pin ? el('small', {}, '고정') : null,
+        p ? null : starIcon(), el('span', {}, p ? p.who[0].split(' ').pop() : U.leader), p && p.pin ? el('small', {}, txt('seatButton.1')) : null,
         why ? null : el('b', { class: 'cw-seat-caret', 'aria-hidden': 'true' }, open ? '▴' : '▾'));
     }
 
@@ -2212,15 +2218,15 @@
             const fixed = p.pin && (on ? true : G.fixedHere(s, who));
             const can = !on && G.canSeat(s, id, who);
             const state = on ? 'on' : can ? 'open' : 'off';
-            const tag = on ? (p.pin ? '고정' : '여기 · 빼기') : fixed ? `고정 · ${D.fronts[at].short}` : can ? (at ? `${D.fronts[at].short}에서 옮김` : '보내기')
-                : at ? `${D.fronts[at].short}에 있음` : !s.plan.alloc[id] ? `${U.unit} 없음` : '자리 없음';
+            const tag = on ? (p.pin ? txt('rows.1') : txt('rows.2')) : fixed ? txt('rows.3', D.fronts[at].short) : can ? (at ? txt('rows.4', D.fronts[at].short) : txt('rows.5'))
+                : at ? txt('rows.6', D.fronts[at].short) : !s.plan.alloc[id] ? txt('rows.7', U.unit) : txt('rows.8');
             const v = G.leaderStrength(who, id);
             return el('button', {
                 type: 'button', class: 'cw-seat-row is-' + state, 'data-key': `seat-${id}-${who}`, 'aria-pressed': String(on), 'aria-disabled': state === 'off' || (on && p.pin) ? 'true' : null,
                 onclick: () => {
-                    if (on && p.pin) { notice(p.pinNote || '뺄 수 없다'); return; }
+                    if (on && p.pin) { notice(p.pinNote || txt('onclick.4')); return; }
                     if (on) { act('commissar', id, false); render(); return; }
-                    if (!can) { notice(fixed ? (p.pinNote || '옮길 수 없다') : `${josa(p.who[0], '은', '는')} 지금 보낼 수 없다: ${tag}`); return; }
+                    if (!can) { notice(fixed ? (p.pinNote || txt('onclick.5')) : txt('onclick.6', josa(p.who[0], '은', '는'), tag)); return; }
                     act('commissar', id, who);
                     render();
                 },
@@ -2235,14 +2241,14 @@
             rows.push(el('button', {
                 type: 'button', class: 'cw-seat-row is-' + state, 'data-key': `seat-${id}-nameless`, 'aria-pressed': String(on), 'aria-disabled': state === 'off' ? 'true' : null,
                 onclick: () => {
-                    if (on) act('commissar', id, false); else if (can) act('commissar', id, '*'); else { notice('자리가 없다'); return; }
+                    if (on) act('commissar', id, false); else if (can) act('commissar', id, '*'); else { notice(txt('onclick.7')); return; }
                     render();
                 },
             }, seatMark(state), el('span', { class: 'cw-seat-face is-star' }, starIcon()),
             el('span', { class: 'cw-seat-text' }, el('strong', {}, U.leader), el('small', {}, `${W.strength} +${D.leaders.strength}`)),
-            el('em', { class: 'cw-seat-tag' }, on ? '여기 · 빼기' : can ? '보내기' : '자리 없음')));
+            el('em', { class: 'cw-seat-tag' }, on ? txt('seatPanel.1') : can ? txt('seatPanel.2') : txt('seatPanel.3'))));
         }
-        return el('div', { class: 'cw-seats', id: `cwSeats-${id}`, role: 'group', 'aria-label': `${D.fronts[id].short}에 보낼 ${U.leader}` }, ...rows);
+        return el('div', { class: 'cw-seats', id: `cwSeats-${id}`, role: 'group', 'aria-label': txt('seatPanel.4', D.fronts[id].short, U.leader) }, ...rows);
     }
 
     // The front's name row shows the hint of the button under the pointer
@@ -2269,15 +2275,15 @@
             return el('button', {
                 type: 'button', class: 'cw-seat ' + (here ? 'is-on' : blocked ? 'is-off' : 'is-open') + (away ? ' is-elsewhere' : ''), 'data-key': `${cid}-${id}`, 'aria-pressed': String(Boolean(here)),
                 'aria-disabled': blocked ? 'true' : null,
-                'data-hint': away ? `${away}에서 이리로` : blocked && s.plan.command < card.cost ? '지휘력이 모자랍니다' : null,
-                'aria-label': `${name}, ${W.strength} +${card.bonus}` + (away ? `, ${away}에서 이리로` : ''), title: `${card.title}, ${W.strength} +${card.bonus}`,
+                'data-hint': away ? txt('frontCards.1', away) : blocked && s.plan.command < card.cost ? txt('frontCards.2') : null,
+                'aria-label': `${name}, ${W.strength} +${card.bonus}` + (away ? txt('frontCards.3', away) : ''), title: `${card.title}, ${W.strength} +${card.bonus}`,
                 onclick: () => {
-                    if (blocked) { if (s.plan.command < card.cost) notice('지휘력이 모자랍니다'); return; }
+                    if (blocked) { if (s.plan.command < card.cost) notice(txt('onclick.8')); return; }
                     if (played) act('unplay', cid);
                     if (!here) act('play', cid, id);
                     render();
                 },
-            }, seatMark(here ? 'on' : blocked ? 'off' : 'open'), mark ? MAP_MARKS[mark].icon() : null, el('span', mark ? { class: 'visually-hidden' } : {}, name), mark ? el('b', { 'aria-hidden': 'true' }, `+${card.bonus}`) : null, away ? el('small', {}, `${away}에서`) : null);
+            }, seatMark(here ? 'on' : blocked ? 'off' : 'open'), mark ? MAP_MARKS[mark].icon() : null, el('span', mark ? { class: 'visually-hidden' } : {}, name), mark ? el('b', { 'aria-hidden': 'true' }, `+${card.bonus}`) : null, away ? el('small', {}, txt('frontCards.4', away)) : null);
         });
     }
 
@@ -2302,7 +2308,7 @@
             return el('div', { class: 'cw-foe-entry' },
                 el('details', { class: 'cw-foe is-' + f.kind },
                     el('summary', {}, f.flag ? flag(f.flag) : el('i', { class: 'cw-foe-dot' }), foeAs(fid, front).name, own ? el('small', {}, own.name) : null),
-                    el('p', {}, f.note, f.link ? ' ' : null, f.link ? el('a', Object.assign({ href: f.link }, NEW_TAB), '더 읽기 ↗') : null),
+                    el('p', {}, f.note, f.link ? ' ' : null, f.link ? el('a', Object.assign({ href: f.link }, NEW_TAB), txt('foeList.1')) : null),
                     own ? el('p', { class: 'cw-foe-trait' }, el('strong', {}, own.name), ' ', own.text) : null),
                 tr ? traitRule(tr) : null);
         }));
@@ -2313,8 +2319,8 @@
     function traitRule(tr) {
         const state = !tr.counted ? null : tr.on ? (tr.by > 0 ? 'is-bites' : 'is-works') : (tr.by > 0 ? 'is-blunted' : null);
         const mark = state === 'is-blunted'
-            ? el('b', { 'aria-label': `${W.pressure} ${signed(tr.by)} 막음` }, el('s', {}, signed(tr.by)))
-            : state ? el('b', { 'aria-label': `${W.pressure} ${signed(tr.by)} 적용` }, signed(tr.by)) : null;
+            ? el('b', { 'aria-label': txt('mark.1', W.pressure, signed(tr.by)) }, el('s', {}, signed(tr.by)))
+            : state ? el('b', { 'aria-label': txt('mark.2', W.pressure, signed(tr.by)) }, signed(tr.by)) : null;
         return el('p', { class: 'cw-trait ' + (state || 'is-idle') }, tr.rule, mark);
     }
 
@@ -2345,7 +2351,7 @@
         const pct = v => Math.min(100, Math.max(0, v / top * 100));
         const at = v => `${pct(v).toFixed(2)}%`;
         const span = (from, to) => `left:${at(from)};width:${(pct(to) - pct(from)).toFixed(2)}%`;
-        const versus = after => after === hist ? '역사대로' : after > hist ? `역사보다 ${after - hist}개 앞섬` : `역사보다 ${hist - after}개 뒤처짐`;
+        const versus = after => after === hist ? txt('versus.1') : after > hist ? txt('versus.2', after - hist) : txt('versus.3', hist - after);
         const kind = holderOf(id, turn).kind;
         // The pressure in the attacker's marks, one unit each on the bar's
         // scale; the enemy's momentum hatched, and the pressure the pursuit
@@ -2359,10 +2365,10 @@
             // next fight: the momentum of an enemy that broke through, or the
             // pursuit of one that broke.
             el('span', { class: 'cw-foe-count', style: `margin-left:calc(${at(f.pressure + pursued)} + 5px)` }, `${W.pressure} ${f.pressure}`,
-                current.overflow ? el('span', { class: 'cw-next is-momentum' }, `(막지 못한 적의 기세: 다음 시기 ${W.pressure} +${current.overflow * G.MOMENTUM})`) : null,
-                current.pursuit ? el('span', { class: 'cw-next is-pursuit' }, `(무너진 적을 추격: 다음 시기 ${W.pressure} −${current.pursuit * G.PURSUIT})`) : null,
+                current.overflow ? el('span', { class: 'cw-next is-momentum' }, txt('foeRow.1', W.pressure, current.overflow * G.MOMENTUM)) : null,
+                current.pursuit ? el('span', { class: 'cw-next is-pursuit' }, txt('foeRow.2', W.pressure, current.pursuit * G.PURSUIT)) : null,
                 // What the enemy commander's rule leaves on the next fight here, or takes now.
-                current.next ? el('span', { class: 'cw-next ' + (current.next > 0 ? 'is-momentum' : 'is-pursuit') }, `(${f.fx.name}: 다음 시기 ${W.pressure} ${signed(current.next)})`) : null,
+                current.next ? el('span', { class: 'cw-next ' + (current.next > 0 ? 'is-momentum' : 'is-pursuit') }, txt('foeRow.3', f.fx.name, W.pressure, signed(current.next))) : null,
                 current.toll ? el('span', { class: 'cw-next ' + ((current.toll.food || current.toll.by || current.toll.divisions) > 0 ? 'is-pursuit' : 'is-momentum') }, `(${f.fx.name}: ${tollWord(current.toll)})`) : null));
         const bar = el('div', { class: 'cw-meter-bar', 'aria-hidden': 'true' },
             ...bands.map(b => el('span', { class: `cw-meter-band ${b.tone}`, style: span(b.from, b.to === null ? top : b.to) })),
@@ -2371,18 +2377,18 @@
         // Each band's start, labelled by what it gives against history where
         // that changes (the momentum and pursuit bands between keep their
         // tick without a word): across both bars, the words under them.
-        const ticks = bands.slice(1).map((b, i) => el('i', { class: 'cw-meter-tick', style: `left:${at(b.from)}`, title: `${W.strength} ${b.from}부터 ${versus(b.after)}` },
-            b.after === bands[i].after ? null : el('small', {}, b.after === hist ? '역사' : (b.after > hist ? '▲' : '▼') + Math.abs(b.after - hist))));
+        const ticks = bands.slice(1).map((b, i) => el('i', { class: 'cw-meter-tick', style: `left:${at(b.from)}`, title: txt('ticks.1', W.strength, b.from, versus(b.after)) },
+            b.after === bands[i].after ? null : el('small', {}, b.after === hist ? txt('ticks.2') : (b.after > hist ? '▲' : '▼') + Math.abs(b.after - hist))));
         return el('div', { class: 'cw-meter' },
             el('div', { class: 'cw-meter-top' },
                 el('span', { class: 'cw-meter-strength' }, el('strong', {}, `${W.strength} ${f.strength}`), note || null),
-                el('span', { class: 'cw-sr' }, `, ${W.pressure} ${f.pressure}. ${U.unit} ${f.divisions || 0}개, ${W.perDivision} ${f.perDivision || 0}${(f.bonuses || []).map(b => `, ${b.label} ${signed(b.v)}`).join('')}`)),
+                el('span', { class: 'cw-sr' }, txt('meter.1', W.pressure, f.pressure, U.unit, f.divisions || 0, W.perDivision, f.perDivision || 0, (f.bonuses || []).map(b => `, ${b.label} ${signed(b.v)}`).join('')))),
             // The strength right under its number, the enemy's pressure under
             // it as thick, on one scale: the two to compare.
             // Pressed (a phone has no hover), the ticks are read out: from which strength the result changes.
-            el('div', { class: 'cw-meter-scale', onclick: bands.length > 1 ? () => notice(bands.slice(1).map(b => `${W.strength} ${b.from}부터 ${versus(b.after)}`).join(' · ')) : null }, bar, foeRow, ...ticks),
+            el('div', { class: 'cw-meter-scale', onclick: bands.length > 1 ? () => notice(bands.slice(1).map(b => txt('meter.2', W.strength, b.from, versus(b.after))).join(' · ')) : null }, bar, foeRow, ...ticks),
             el('div', { class: 'cw-stake-head' },
-                now === '예상' ? null : el('span', { class: 'cw-stake-verdict ' + current.tone }, `${now}: ${versus(current.after)}`),
+                now === txt('card.1') ? null : el('span', { class: 'cw-stake-verdict ' + current.tone }, `${now}: ${versus(current.after)}`),
 ),
             stakeRow(id, line, current.after, hist, turn, now));
     }
@@ -2400,7 +2406,7 @@
             // A division moved by rail brings TRANSFER of its share.
             const moved = i >= f.divisions - (f.moved || 0);
             const w = moved ? per * G.TRANSFER : per;
-            out.push(el('span', { class: 'cw-seg is-div' + (moved ? ' is-moved' : ''), style: span(x, x + w), title: moved ? `철도로 옮겨 온 ${U.unit} (힘 절반)` : null }));
+            out.push(el('span', { class: 'cw-seg is-div' + (moved ? ' is-moved' : ''), style: span(x, x + w), title: moved ? txt('strengthSegments.1', U.unit) : null }));
             x += w;
         }
         const bonuses = f.bonuses || [];
@@ -2424,7 +2430,7 @@
         const foe = holderOf(id, turn).kind;
         const items = [];
         for (let i = 0; i < cities.length; i++) {
-            if (i === hist) items.push(el('li', { class: 'cw-stake-hist', 'aria-hidden': 'true' }, el('span', {}, '역사')));
+            if (i === hist) items.push(el('li', { class: 'cw-stake-hist', 'aria-hidden': 'true' }, el('span', {}, txt('stakeRow.1'))));
             const held = i < line, will = i < after;
             const dot = svg('svg', { viewBox: '0 0 24 24', class: 'cw-stake-dot', 'aria-hidden': 'true' });
             dot.append(svg('circle', { cx: 12, cy: 12, r: 5.5, class: 'cw-city ' + (held ? 'is-held' : 'is-lost k-' + foe) }));
@@ -2432,7 +2438,7 @@
                 dot.append(svg('circle', { cx: 12, cy: 12, r: 9.5, class: 'cw-ring-under' }));
                 dot.append(svg('circle', { cx: 12, cy: 12, r: 9.5, class: 'cw-ring ' + (will ? 'is-red' : 'k-' + foe) }));
             }
-            const fate = held === will ? (held ? `${josa(U.player, '이', '가')} 지킴` : '적이 지킴') : (will ? `${josa(U.player, '이', '가')} 되찾음` : '적에게 넘어감');
+            const fate = held === will ? (held ? txt('fate.1', josa(U.player, '이', '가')) : txt('fate.2')) : (will ? txt('fate.3', josa(U.player, '이', '가')) : txt('fate.4'));
             // A city whose taking pays this season: what it gives, filled
             // once the plan takes it.
             const prize = s.phase === 'plan' && i === (G.prizeOf(s, id) || {}).at - 1 ? G.prizeOf(s, id) : null;
@@ -2440,31 +2446,31 @@
             items.push(el('li', { class: held !== will ? 'is-changing' : '' }, dot, el('span', {}, cities[i][0]), el('span', { class: 'cw-sr' }, ` ${now}: ${fate}`),
                 gift ? el('span', { class: 'cw-stake-prize' + (will ? ' is-won' : ''), title: prize.what }, ...gift.map(g => el('span', {}, g))) : null));
         }
-        if (hist === cities.length) items.push(el('li', { class: 'cw-stake-hist', 'aria-hidden': 'true' }, el('span', {}, '역사')));
-        return el('ol', { class: 'cw-stake', 'aria-label': `${D.fronts[id].short}에 걸린 도시` }, ...items);
+        if (hist === cities.length) items.push(el('li', { class: 'cw-stake-hist', 'aria-hidden': 'true' }, el('span', {}, txt('stakeRow.2'))));
+        return el('ol', { class: 'cw-stake', 'aria-label': txt('stakeRow.3', D.fronts[id].short) }, ...items);
     }
 
     // The command a stat value gives, the next tier up, and a split that
     // costs a leader.
     function commandNote(c) {
         const up = D.command.tiers.slice().reverse().find(([min]) => min > c);
-        const next = up ? ` · ${up[0]}이면 ${up[1]}` : '';
+        const next = up ? txt('next.1', up[0], up[1]) : '';
         const split = U.hud.find(h => h.command).split;
-        return `지휘력 ${G.commandOf(c)}${next}` + (split && (D.leaders.fewer || []).some(f => G.when(s, f.when)) ? ` · ${split}` : '');
+        return txt('commandNote.1', G.commandOf(c), next) + (split && (D.leaders.fewer || []).some(f => G.when(s, f.when)) ? ` · ${split}` : '');
     }
 
-    const tooMany = () => `이미 보낸 ${josa(U.unit, '이', '가')} 너무 많습니다. 먼저 ${josa(U.unit, '을', '를')} 빼세요.`;
+    const tooMany = () => txt('tooMany.1', josa(U.unit, '이', '가'), josa(U.unit, '을', '를'));
 
     function effectText(card, id) {
         const out = [];
-        if (card.bonus) out.push(`고른 전선 ${W.strength} +${card.bonus}`);
+        if (card.bonus) out.push(txt('effectText.1', W.strength, card.bonus));
         if (card.divisions) out.push(`${U.unit} ${signed(card.divisions)}`);
         if (card.food) out.push(`${U.food} ${signed(card.food)}`);
         for (const [k, label] of Object.entries(U.cardStats)) {
-            if (card[k]) out.push(`${label} ${signed(G.cardStat(s, card, id, k))}` + (card.escalates ? ' (쓸 때마다 커짐)' : ''));
+            if (card[k]) out.push(`${label} ${signed(G.cardStat(s, card, id, k))}` + (card.escalates ? txt('effectText.2') : ''));
         }
-        if (card.needs === 'unrest') out.push(s.unrest ? `${U.unrest}에 묶인 ${U.unit} ${G.cardDivisions(s, card)}개 복귀` : `${U.unrest}에 묶인 ${U.unit}의 절반 복귀`);
-        if (card.calm) out.push(`${card.calm.fronts.map(id => D.fronts[id].short).join('·')} ${W.pressure} −${card.calm.by}(이번과 다음 시기)`);
+        if (card.needs === 'unrest') out.push(s.unrest ? txt('effectText.3', U.unrest, U.unit, G.cardDivisions(s, card)) : txt('effectText.4', U.unrest, U.unit));
+        if (card.calm) out.push(txt('effectText.5', card.calm.fronts.map(id => D.fronts[id].short).join('·'), W.pressure, card.calm.by));
         if (card.effect) out.push(card.effect);
         return out.join(' · ');
     }
@@ -2484,8 +2490,8 @@
         const left = s.plan.command, total = commandTotal();
         const pips = el('span', { class: 'cw-cmd-pips', 'aria-hidden': 'true' },
             ...Array.from({ length: total }, (_, i) => el('i', { class: i < left ? 'is-left' : 'is-spent' })));
-        return el('h3', { id: 'cwCardsTitle', 'aria-label': `조언자의 카드, 지휘력 ${total} 가운데 ${left} 남음` },
-            `조언자의 카드 · 지휘력 ${left} 남음`, total ? pips : null);
+        return el('h3', { id: 'cwCardsTitle', 'aria-label': txt('cardsHead.1', total, left) },
+            txt('cardsHead.2', left), total ? pips : null);
     }
     let cardAt = null;              // phone: the card picked in the list (screen state)
     let cardTurn = null;            // the season it was picked in
@@ -2496,12 +2502,12 @@
         if (!cardAt) return box.replaceChildren(head);
         const stateOf = id => {
             const played = s.plan.cards.find(c => c.id === id);
-            if (played) return ['is-played', played.target ? `✓ ${D.fronts[played.target].short}` : '✓ 씀'];
+            if (played) return ['is-played', played.target ? `✓ ${D.fronts[played.target].short}` : txt('stateOf.1')];
             const card = D.cards[id];
             const can = card.target === 'front' ? G.activeFronts(s).some(f => (!card.fronts || card.fronts.includes(f)) && G.canPlay(s, id, f)) : G.canPlay(s, id);
-            return can ? ['', `지휘력 ${card.cost}`] : ['is-off', '못 씀'];
+            return can ? ['', txt('stateOf.2', card.cost)] : ['is-off', txt('stateOf.3')];
         };
-        const list = el('div', { class: 'cw-card-rows', role: 'group', 'aria-label': '카드 고르기' }, ...offered.map(id => {
+        const list = el('div', { class: 'cw-card-rows', role: 'group', 'aria-label': txt('list.1') }, ...offered.map(id => {
             const [cls, tag] = stateOf(id);
             return el('button', {
                 type: 'button', class: 'cw-card-row' + (cls ? ' ' + cls : ''), 'data-key': `card-${id}`, 'aria-pressed': String(id === cardAt),
@@ -2511,19 +2517,19 @@
         const id = cardAt;
         const card = D.cards[id];
         const played = s.plan.cards.find(c => c.id === id);
-        const unplay = () => { if (!act('unplay', id)) notice(`이미 전선에 보낸 ${josa(U.unit, '이', '가')} 있어 되돌릴 수 없습니다. 먼저 ${josa(U.unit, '을', '를')} 빼세요.`); render(); };
+        const unplay = () => { if (!act('unplay', id)) notice(txt('unplay.1', josa(U.unit, '이', '가'), josa(U.unit, '을', '를'))); render(); };
         let foot;
         if (card.target === 'front') {
             // The fronts it may go to, the one it is on pressed (pressed again, it comes back).
             const fronts = G.activeFronts(s).filter(f => !card.fronts || card.fronts.includes(f));
-            foot = el('div', { class: 'cw-card-foot', role: 'group', 'aria-label': `${card.title}${josa(card.title, '을', '를')} 보낼 전선` }, el('span', { class: 'cw-card-foot-label', 'aria-hidden': 'true' }, '보낼 전선'), ...fronts.map(f => {
+            foot = el('div', { class: 'cw-card-foot', role: 'group', 'aria-label': txt('renderCardDeck.1', card.title, josa(card.title, '을', '를')) }, el('span', { class: 'cw-card-foot-label', 'aria-hidden': 'true' }, txt('renderCardDeck.2')), ...fronts.map(f => {
                 const here = played && played.target === f;
                 const blocked = !played && !G.canPlay(s, id, f);
                 return el('button', {
                     type: 'button', 'data-key': `send-${id}-${f}`, 'aria-pressed': String(Boolean(here)), 'aria-disabled': blocked ? 'true' : null, class: blocked ? 'is-off' : null,
                     onclick: () => {
                         if (here) return unplay();
-                        if (blocked) { notice(s.plan.command < card.cost ? `지휘력 ${card.cost}이 필요하다 (남은 지휘력 ${s.plan.command})` : '이 전선에는 보낼 수 없다'); return; }
+                        if (blocked) { notice(s.plan.command < card.cost ? txt('onclick.9', card.cost, s.plan.command) : txt('onclick.10')); return; }
                         if (played) act('unplay', id);
                         act('play', id, f);
                         render();
@@ -2531,15 +2537,15 @@
                 }, here ? `✓ ${D.fronts[f].short}` : D.fronts[f].short);
             }));
         } else if (played) {
-            foot = el('div', { class: 'cw-card-foot' }, el('button', { type: 'button', 'data-key': `unplay-${id}`, onclick: unplay }, '사용함 · 취소'));
+            foot = el('div', { class: 'cw-card-foot' }, el('button', { type: 'button', 'data-key': `unplay-${id}`, onclick: unplay }, txt('renderCardDeck.3')));
         } else {
             const idle = card.needs === 'unrest' && !s.unrest;
             const why = G.canPlay(s, id) ? null
                 : idle ? card.idle || null
-                : s.plan.command < card.cost ? `지휘력 ${card.cost}이 필요하다 (남은 지휘력 ${s.plan.command})`
-                : card.divisions < 0 ? `${U.unit} ${-card.divisions}개가 있어야 한다` : null;
+                : s.plan.command < card.cost ? txt('why.5', card.cost, s.plan.command)
+                : card.divisions < 0 ? txt('why.6', U.unit, -card.divisions) : null;
             foot = el('div', { class: 'cw-card-foot' + (why ? ' is-blocked' : '') },
-                el('button', { type: 'button', class: 'cw-primary', 'data-key': `play-${id}`, disabled: !G.canPlay(s, id), onclick: () => { act('play', id); render(); } }, idle ? `${josa(U.unrest, '이', '가')} 없어 못 씀` : `쓰기 (지휘력 ${card.cost})`),
+                el('button', { type: 'button', class: 'cw-primary', 'data-key': `play-${id}`, disabled: !G.canPlay(s, id), onclick: () => { act('play', id); render(); } }, idle ? txt('renderCardDeck.4', josa(U.unrest, '이', '가')) : txt('renderCardDeck.5', card.cost)),
                 why ? el('p', { class: 'cw-note' }, why) : null);
         }
         const read = el('div', { class: 'cw-deck-read cw-card-read' + (played ? ' is-played' : ''), tabindex: '0', role: 'region', 'aria-label': card.title },
@@ -2558,7 +2564,7 @@
     // read says so, so the card and the mark on the board read as one
     // (2026-12-04, the owner).
     const cardMark = card => { const m = markOf(card); return m ? MAP_MARKS[m].icon() : null; };
-    const markGuide = card => markOf(card) ? el('p', { class: 'cw-card-mark' }, '작전에선 ', cardMark(card), ' 표시') : null;
+    const markGuide = card => markOf(card) ? el('p', { class: 'cw-card-mark' }, txt('markGuide.1'), cardMark(card), txt('markGuide.2')) : null;
 
     function renderCards() {
         const t = G.turnData(s);
@@ -2572,25 +2578,25 @@
             const played = s.plan.cards.find(c => c.id === id);
             let control;
             if (played) {
-                control = el('button', { type: 'button', 'data-key': `unplay-${id}`, onclick: () => { if (!act('unplay', id)) notice(`이미 전선에 보낸 ${josa(U.unit, '이', '가')} 있어 되돌릴 수 없습니다. 먼저 ${josa(U.unit, '을', '를')} 빼세요.`); render(); } },
-                    played.target ? `${D.fronts[played.target].short}에 보냄 · 취소` : '사용함 · 취소');
+                control = el('button', { type: 'button', 'data-key': `unplay-${id}`, onclick: () => { if (!act('unplay', id)) notice(txt('onclick.11', josa(U.unit, '이', '가'), josa(U.unit, '을', '를'))); render(); } },
+                    played.target ? txt('renderCards.1', D.fronts[played.target].short) : txt('renderCards.2'));
             } else if (card.target === 'front') {
                 control = el('button', { type: 'button', onclick: () => { showPane('cwFronts'); const box = $('cwFronts'); box.scrollIntoView({ block: 'start' }); const first = box.querySelector(`[data-key^="${id}-"]`); if (first) first.focus({ preventScroll: true }); } },
-                    PHONE.matches ? '전선 카드에서 보내기' : '전선 카드에서 보내기 ↑');
+                    PHONE.matches ? txt('renderCards.3') : txt('renderCards.4'));
             } else {
                 const idle = card.needs === 'unrest' && !s.unrest;
                 // Why a card cannot be played is written under its button, not left to a hover.
                 const why = G.canPlay(s, id) ? null
                     : idle ? card.idle || null
-                    : s.plan.command < card.cost ? `지휘력 ${card.cost}이 필요하다 (남은 지휘력 ${s.plan.command})`
-                    : card.divisions < 0 ? `${U.unit} ${-card.divisions}개가 있어야 한다` : null;
-                const button = el('button', { type: 'button', 'data-key': `play-${id}`, disabled: !G.canPlay(s, id), onclick: () => { act('play', id); render(); } }, idle ? `${josa(U.unrest, '이', '가')} 없어 못 씀` : `쓰기 (지휘력 ${card.cost})`);
+                    : s.plan.command < card.cost ? txt('why.7', card.cost, s.plan.command)
+                    : card.divisions < 0 ? txt('why.8', U.unit, -card.divisions) : null;
+                const button = el('button', { type: 'button', 'data-key': `play-${id}`, disabled: !G.canPlay(s, id), onclick: () => { act('play', id); render(); } }, idle ? txt('button.1', josa(U.unrest, '이', '가')) : txt('button.2', card.cost));
                 control = why ? el('div', { class: 'cw-card-blocked' }, button, el('p', { class: 'cw-note' }, why)) : button;
             }
             grid.append(el('article', { class: 'cw-card' + (played ? ' is-played' : '') },
                 el('h4', {}, cardMark(card), card.title, ' ', el('small', { class: 'cw-advisor' }, person(card.advisor))),
                 el('p', { class: 'cw-effect' }, effectText(card, id)), markGuide(card),
-                el('details', { class: 'cw-card-more' }, el('summary', {}, '설명'),
+                el('details', { class: 'cw-card-more' }, el('summary', {}, txt('renderCards.5')),
                     el('p', {}, card.text), card.witness ? witness(card.witness) : null, card.note ? el('p', { class: 'cw-note' }, card.note) : null,
                     card.link ? el('p', { class: 'cw-note' }, link(card.link)) : null),
                 control));
@@ -2606,7 +2612,7 @@
         const line = v => el('li', {}, v.who ? speaker(v.who) : el('strong', { class: 'cw-talk-as' }, v.as), el('q', {}, v.text));
         const more = c.talk.slice(2);
         return [el('p', {}, ...text), el('ul', { class: 'cw-talk' }, ...c.talk.slice(0, 2).map(line)),
-            ...(more.length ? [el('details', { class: 'cw-talk-more' }, el('summary', {}, `다른 목소리 ${more.length}`), el('ul', { class: 'cw-talk' }, ...more.map(line)))] : [])];
+            ...(more.length ? [el('details', { class: 'cw-talk-more' }, el('summary', {}, txt('setting.1', more.length)), el('ul', { class: 'cw-talk' }, ...more.map(line)))] : [])];
     }
 
     // What a way does at once, as chips: the stats, divisions and grain it
@@ -2668,21 +2674,21 @@
     }
     function deckSteps() {
         const incs = G.incidentsOf(s);
-        const list = incs.map((inc, i) => [inc.id, incs.length > 1 ? `사건 ${i + 1}` : '사건', inc.title, Boolean(G.responseOf(s, inc))])
-            .concat([['choice', '갈림길', G.turnData(s).choice.title, Boolean(s.plan.choice)]]);
+        const list = incs.map((inc, i) => [inc.id, incs.length > 1 ? txt('list.2', i + 1) : txt('list.3'), inc.title, Boolean(G.responseOf(s, inc))])
+            .concat([['choice', txt('list.4'), G.turnData(s).choice.title, Boolean(s.plan.choice)]]);
         const done = decideNow() === null;
         if (list.length < 2 && !done) return null;
         const shown = deckShown();
-        return el('div', { class: 'cw-deck-steps', role: 'group', 'aria-label': '이 시기의 결정' },
+        return el('div', { class: 'cw-deck-steps', role: 'group', 'aria-label': txt('deckSteps.1') },
             ...(list.length > 1 ? list.map(([id, label, title, chosen]) => el('button', {
-                type: 'button', 'data-key': `deck-${id}`, 'aria-pressed': String(id === shown), 'aria-label': `${label}: ${title}${chosen ? ', 고름' : ''}`,
+                type: 'button', 'data-key': `deck-${id}`, 'aria-pressed': String(id === shown), 'aria-label': `${label}: ${title}${chosen ? txt('deckSteps.2') : ''}`,
                 onclick: () => { if (id === deckAt) return; deckAt = id; render(); },
             }, chosen ? `✓ ${label}` : label)) : []),
-            done ? el('button', { type: 'button', class: 'cw-primary', 'data-key': 'decide-next', onclick: () => stepTo('ops') }, '작전으로 →') : null);
+            done ? el('button', { type: 'button', class: 'cw-primary', 'data-key': 'decide-next', onclick: () => stepTo('ops') }, txt('deckSteps.3')) : null);
     }
     // A decision's parts as a phone lays them out.
     function deckParts(head, read, options) {
-        return [deckSteps(), ...head, el('div', { class: 'cw-deck-read', tabindex: '0', role: 'region', 'aria-label': '사연과 조언' }, ...read), options].filter(Boolean);
+        return [deckSteps(), ...head, el('div', { class: 'cw-deck-read', tabindex: '0', role: 'region', 'aria-label': txt('deckParts.1') }, ...read), options].filter(Boolean);
     }
 
     // The shown decision (or the cards) fills the room between the pinned
@@ -2729,12 +2735,12 @@
         const waits = !deck && now !== 'choice' && !s.plan.choice;
         box.classList.toggle('is-folded', waits);
         if (waits) return box.replaceChildren();
-        const head = [el('p', { class: 'games-kicker' }, s.plan.choice ? '이 시기의 갈림길' : '이 시기의 갈림길 · 반드시 하나를 고릅니다'), el('h3', { id: 'cwChoiceTitle' }, c.title)];
+        const head = [el('p', { class: 'games-kicker' }, s.plan.choice ? txt('head.1') : txt('head.2')), el('h3', { id: 'cwChoiceTitle' }, c.title)];
         const read = [...(c.picture ? [figure(c.picture, 'cw-choice-picture')] : []), ...setting(c)];
         if (deck) return box.replaceChildren(...deckParts(head, read, choiceOptions(c)));
         // replaceChildren writes a null as the text "null".
         box.replaceChildren(...[...head, ...read, choiceOptions(c),
-            now === null ? el('button', { type: 'button', class: 'cw-primary cw-step-next', 'data-key': 'decide-next', onclick: () => stepTo('ops') }, '작전으로 →') : null].filter(Boolean));
+            now === null ? el('button', { type: 'button', class: 'cw-primary cw-step-next', 'data-key': 'decide-next', onclick: () => stepTo('ops') }, txt('renderChoice.1')) : null].filter(Boolean));
     }
 
     // The season's incidents: what happened, and the answers to each; a
@@ -2747,14 +2753,14 @@
         const deck = PHONE.matches;
         box.classList.toggle('is-deck', deck);
         const parts = (inc, i) => {
-            const kicker = `돌발 사건${list.length > 1 ? ` ${list.indexOf(inc) + 1}/${list.length}` : ''}`;
-            return [[el('p', { class: 'games-kicker' }, G.responseOf(s, inc) ? kicker : `${kicker} · 대응을 하나 고릅니다`),
+            const kicker = txt('parts.1', list.length > 1 ? ` ${list.indexOf(inc) + 1}/${list.length}` : '');
+            return [[el('p', { class: 'games-kicker' }, G.responseOf(s, inc) ? kicker : txt('parts.2', kicker)),
                 el('h3', { id: i ? null : 'cwIncidentTitle' }, inc.title)],
             setting(inc),
             el('div', { class: 'cw-options', role: 'group', 'aria-label': inc.title }, ...inc.options.map(o => optionButton(o, `respond-${o.id}`, s.plan.responses[inc.id] === o.id, () => {
                 if (!act('respond', o.id)) {
                     const card = (o.bars || []).map(id => D.cards[id]).find(Boolean);
-                    notice(card && s.plan.cards.some(c => o.bars.includes(c.id)) ? `먼저 「${card.title}」 카드를 거두세요.` : tooMany());
+                    notice(card && s.plan.cards.some(c => o.bars.includes(c.id)) ? txt('parts.3', card.title) : tooMany());
                     return render();
                 }
                 decidedNow();
@@ -2847,9 +2853,9 @@
     // 「이대로면 레닌그라드 함락 · 생산 −10 · 지휘 −10」.
     function doomNote(id, look) {
         const front = D.fronts[id];
-        if (look.doom === id) return el('p', { class: 'cw-doom', role: 'note' }, el('strong', {}, `이대로면 ${lastCity(id, front.defeat.at)} 함락`), ' · 전쟁에서 진다');
-        if (look.risk === id) return el('p', { class: 'cw-doom is-risk', role: 'note' }, el('strong', {}, `${josa(G.battleOf(s).title, '을', '를')} 지면 ${lastCity(id, front.defeat.at)} 함락`), ' · 전쟁에서 진다');
-        if (look.falls.includes(id)) return el('p', { class: 'cw-doom is-fall', role: 'note' }, el('strong', {}, `이대로면 ${lastCity(id, front.onLost.at)} 함락`), (fx => fx.length ? ` · ${fx.map(([k, v]) => `${U.cardStats[k] || k} ${signed(v)}`).join(' · ')}` : null)(Object.entries(front.onLost.effects || {})));
+        if (look.doom === id) return el('p', { class: 'cw-doom', role: 'note' }, el('strong', {}, txt('doomNote.1', lastCity(id, front.defeat.at))), txt('doomNote.2'));
+        if (look.risk === id) return el('p', { class: 'cw-doom is-risk', role: 'note' }, el('strong', {}, txt('doomNote.3', josa(G.battleOf(s).title, '을', '를'), lastCity(id, front.defeat.at))), txt('doomNote.4'));
+        if (look.falls.includes(id)) return el('p', { class: 'cw-doom is-fall', role: 'note' }, el('strong', {}, txt('doomNote.5', lastCity(id, front.onLost.at))), (fx => fx.length ? ` · ${fx.map(([k, v]) => `${U.cardStats[k] || k} ${signed(v)}`).join(' · ')}` : null)(Object.entries(front.onLost.effects || {})));
         return null;
     }
 
@@ -2857,12 +2863,12 @@
     // fronts against history and the medal the plan would earn.
     function outlookChip(look) {
         const battle = G.battleOf(s);
-        if (look.doom) return el('p', { class: 'cw-outlook is-doom', role: 'status' }, `${josa(lastCity(look.doom, D.fronts[look.doom].defeat.at), '이', '가')} 떨어진다 → 패배`);
+        if (look.doom) return el('p', { class: 'cw-outlook is-doom', role: 'status' }, txt('outlookChip.1', josa(lastCity(look.doom, D.fronts[look.doom].defeat.at), '이', '가')));
         const sum = look.sum;
-        const about = [sum ? `이 계획이면 역사보다 도시 ${Math.abs(sum)}곳 ${sum > 0 ? '앞선다' : '뒤진다'}` : '이 계획이면 전선이 역사대로 움직인다', battle && !battle.final ? '전투가 역사처럼 끝날 때의 예상이다' : null, U.medal ? `${U.medal.name}: ${U.medal.rule}` : null].filter(Boolean).join(' · ');
-        return el('p', { class: 'cw-outlook' + (sum > 0 ? ' is-ahead' : sum < 0 ? ' is-behind' : ''), role: 'status', title: battle && !battle.final ? '전투가 역사처럼 끝날 때의 예상' : null, onclick: () => notice(about) },
-            el('span', {}, '예상 '), el('b', {}, sum ? `${sum > 0 ? '▲' : '▼'}${Math.abs(sum)}` : '역사대로'),
-            U.medal ? el('span', { class: 'cw-medal-chip' + (look.medal ? ' is-got' : ''), title: `${U.medal.name}: ${U.medal.rule}`, 'aria-label': `${U.medal.name} ${look.medal ? '받음' : `못 받음, ${U.medal.rule} 받는다`}` },
+        const about = [sum ? txt('about.1', Math.abs(sum), sum > 0 ? txt('about.2') : txt('about.3')) : txt('about.4'), battle && !battle.final ? txt('about.5') : null, U.medal ? `${U.medal.name}: ${U.medal.rule}` : null].filter(Boolean).join(' · ');
+        return el('p', { class: 'cw-outlook' + (sum > 0 ? ' is-ahead' : sum < 0 ? ' is-behind' : ''), role: 'status', title: battle && !battle.final ? txt('outlookChip.2') : null, onclick: () => notice(about) },
+            el('span', {}, txt('outlookChip.3')), el('b', {}, sum ? `${sum > 0 ? '▲' : '▼'}${Math.abs(sum)}` : txt('outlookChip.4')),
+            U.medal ? el('span', { class: 'cw-medal-chip' + (look.medal ? ' is-got' : ''), title: `${U.medal.name}: ${U.medal.rule}`, 'aria-label': `${U.medal.name} ${look.medal ? txt('outlookChip.5') : txt('outlookChip.6', U.medal.rule)}` },
                 medalIcon(), U.medal.short || U.medal.name) : null);
     }
 
@@ -2887,7 +2893,7 @@
     }
 
     // What must still be chosen before the season can be sent.
-    const missingSteps = () =>[G.incidentsOf(s).some(inc => !G.responseOf(s, inc)) ? ['돌발 사건', 'cwIncident'] : null, !s.plan.choice ? ['갈림길', 'cwChoice'] : null].filter(Boolean);
+    const missingSteps = () =>[G.incidentsOf(s).some(inc => !G.responseOf(s, inc)) ? [txt('missingSteps.1'), 'cwIncident'] : null, !s.plan.choice ? [txt('missingSteps.2'), 'cwChoice'] : null].filter(Boolean);
 
     function renderCommand() {
         const kept = G.free(s);
@@ -2899,9 +2905,9 @@
         // next. The fronts are done once any division is sent: those kept
         // back are a reserve that eats half.
         const steps = [
-            G.incidentsOf(s).length ? { done: G.incidentsOf(s).every(inc => G.responseOf(s, inc)), label: '돌발 사건', target: 'cwIncident', guide: '돌발 사건에 어떻게 대응할지 고른다' } : null,
-            { done: Boolean(s.plan.choice), label: '갈림길', target: 'cwChoice', guide: '이 시기의 갈림길에서 길을 고른다' },
-            { done: G.allocated(s) > 0, label: `${U.unit} ${G.allocated(s)}/${s.plan.divisions}`, target: 'cwFronts', guide: `필요한 만큼 ${josa(U.unit, '을', '를')} 보낸다 (남기면 예비)` },
+            G.incidentsOf(s).length ? { done: G.incidentsOf(s).every(inc => G.responseOf(s, inc)), label: txt('steps.1'), target: 'cwIncident', guide: txt('steps.2') } : null,
+            { done: Boolean(s.plan.choice), label: txt('steps.3'), target: 'cwChoice', guide: txt('steps.4') },
+            { done: G.allocated(s) > 0, label: `${U.unit} ${G.allocated(s)}/${s.plan.divisions}`, target: 'cwFronts', guide: txt('steps.5', josa(U.unit, '을', '를')) },
         ].filter(Boolean);
         const next = steps.find(x => !x.done);
         // On a phone the tabs stand in for the chips: one with a step left is marked.
@@ -2913,7 +2919,7 @@
         if (unsent > 0) left.add(tabOf($('cwFronts').closest('[data-pane]').dataset.pane));
         $('cwTabs').querySelectorAll('button').forEach(b => {
             b.classList.toggle('is-undone', left.has(b.dataset.tab));
-            if (left.has(b.dataset.tab)) b.setAttribute('aria-label', `${b.textContent}, 할 일 남음`); else b.removeAttribute('aria-label');
+            if (left.has(b.dataset.tab)) b.setAttribute('aria-label', txt('renderCommand.1', b.textContent)); else b.removeAttribute('aria-label');
         });
         $('cwTodo').replaceChildren(...steps.map(x => el('button', {
             type: 'button', class: 'cw-todo-item' + (x.done ? ' is-done' : x === next ? ' is-next' : ''), onclick: () => go(x.target),
@@ -2925,15 +2931,15 @@
         if (!first && guide) guide.remove();
         $('cwCommand').classList.toggle('has-guide', first);
         if (first) {
-            const opsName = ($('cwTabs').querySelector(`[data-tab="${tabOf($('cwFronts').closest('[data-pane]').dataset.pane)}"]`) || { textContent: '작전' }).textContent;
-            guide.replaceChildren(el('span', {}, '다음 할 일'), next ? next.guide
-                : unsent > 0 ? `${U.unit} ${unsent}개 남음 — 「${opsName}」 탭에서 보내거나 예비로 둔다`
-                    : `준비가 끝났다. 「${(G.nextBattleOf(s) ? G.nextBattleOf(s).settle : '이 시기를 보낸다').replace(/\s*→$/, '')}」를 누른다`);
+            const opsName = ($('cwTabs').querySelector(`[data-tab="${tabOf($('cwFronts').closest('[data-pane]').dataset.pane)}"]`) || { textContent: txt('opsName.1') }).textContent;
+            guide.replaceChildren(el('span', {}, txt('renderCommand.2')), next ? next.guide
+                : unsent > 0 ? txt('renderCommand.3', U.unit, unsent, opsName)
+                    : txt('renderCommand.4', (G.nextBattleOf(s) ? G.nextBattleOf(s).settle : txt('renderCommand.5')).replace(/\s*→$/, '')));
             guide.onclick = () => next ? go(next.target) : unsent > 0 ? go('cwFronts') : $('cwSettle').focus();
         }
         const missing = missingSteps().map(([label]) => label);
-        $('cwCommandNote').textContent = missing.length ? `${missing.join('과 ')}을 골라야 보낼 수 있다`
-            : `${U.food} 소비 ${G.forecast(s).supply.need}` + (saved > 0 ? ` (예비 −${saved})` : '');
+        $('cwCommandNote').textContent = missing.length ? txt('renderCommand.6', missing.join(txt('renderCommand.7')))
+            : txt('renderCommand.8', U.food, G.forecast(s).supply.need) + (saved > 0 ? txt('renderCommand.9', saved) : '');
         // The plan's outlook beside it: the war lost, or the fronts against history.
         const look = outlook();
         const old2 = $('cwOutlook');
@@ -2945,9 +2951,9 @@
         // Pressed before the season is ready, it says what is missing and goes there.
         $('cwSettle').classList.toggle('is-waiting', !G.canSettle(s));
         $('cwSettle').classList.toggle('is-armed', doomArmed !== null);
-        $('cwSettle').textContent = doomArmed !== null ? '그래도 보낸다 →' : G.nextBattleOf(s) ? G.nextBattleOf(s).settle : '이 시기를 보낸다 →';
+        $('cwSettle').textContent = doomArmed !== null ? txt('renderCommand.10') : G.nextBattleOf(s) ? G.nextBattleOf(s).settle : txt('renderCommand.11');
         if (doomArmed !== null) $('cwCommand').prepend(el('p', { class: 'cw-settle-alert', role: 'alert' },
-            `이대로 보내면 ${josa(lastCity(look.doom, D.fronts[look.doom].defeat.at), '이', '가')} 떨어져 전쟁에서 진다. 한 번 더 누르면 보낸다.`));
+            txt('renderCommand.12', josa(lastCity(look.doom, D.fronts[look.doom].defeat.at), '이', '가'))));
     }
 
     function reviewFronts() {
@@ -2956,7 +2962,7 @@
             const d = f.after - f.history;
             return withSpotlight(id, el('article', { class: 'cw-front is-result' },
                 el('header', {}, el('h4', {}, D.fronts[id].name, trendMark(d))),
-                meter(id, f, f.before, r.turn, r.choice, '결과')));
+                meter(id, f, f.before, r.turn, r.choice, txt('reviewFronts.1'))));
         });
     }
 
@@ -2970,7 +2976,7 @@
         const result = foughtText(r);
         // A battle with a reward moves its front's strength; one that opens
         // a front's last cities says what it decided.
-        const effect = def.reward ? [` · ${D.fronts[def.front].name} ${W.strength} `, v ? signed(v.v) : r.result === 'won' && def.reward.quick ? `그대로(${def.reward.quick}턴 안에 이겨야 +${def.reward.quickBy})` : '그대로'] : [` · ${def.outcome[r.result === 'won' ? 'won' : 'lost']}`];
+        const effect = def.reward ? [` · ${D.fronts[def.front].name} ${W.strength} `, v ? signed(v.v) : r.result === 'won' && def.reward.quick ? txt('effect.1', def.reward.quick, def.reward.quickBy) : txt('effect.2')] : [` · ${def.outcome[r.result === 'won' ? 'won' : 'lost']}`];
         return el('div', { class: 'cw-history' },
             el('p', { class: 'games-kicker' }, def.title),
             el('p', {}, el('strong', {}, result), ...effect, battleFeats(def, r)),
@@ -2980,9 +2986,9 @@
 
     // How a fought battle went: won in n turns, held to the end, lost.
     function foughtText(r) {
-        if (r.assumed) return '역사대로 이겼다 (전투가 생기기 전의 저장)';
-        if (r.result !== 'won') return '이기지 못했다';
-        return r.held ? `${r.turns}턴을 버텼다` : `${r.turns}턴에 이겼다`;
+        if (r.assumed) return txt('foughtText.1');
+        if (r.result !== 'won') return txt('foughtText.2');
+        return r.held ? txt('foughtText.3', r.turns) : txt('foughtText.4', r.turns);
     }
 
     // A battle's merits (ui.merits, 2026-11-02): the win, a quick one (its
@@ -2999,19 +3005,19 @@
         const quickBy = def.reward && def.reward.quick ? def.reward.quickBy : 0;
         const carry = def.reward && def.reward.quick && def.reward.carry ? def.reward.carry : null;
         return [
-            { id: 'won', label: '승리', got: won, open: !r },
-            par ? { id: 'quick', label: `${par}턴 안에` + (quickBy ? ` · ${W.strength} +${quickBy}` : '') + (carry ? ` · 다음 시기 ${W.pressure} −${-carry.pressure}` : ''), got: won && turn <= par, open: !r && turn <= par } : null,
-            lost === undefined ? null : { id: 'whole', label: U.merits.whole, got: won && lost === 0, open: !r && lost === 0, note: lost ? `${lost}부대 잃음` : null },
+            { id: 'won', label: txt('meritsOf.1'), got: won, open: !r },
+            par ? { id: 'quick', label: txt('meritsOf.2', par) + (quickBy ? ` · ${W.strength} +${quickBy}` : '') + (carry ? txt('meritsOf.3', W.pressure, -carry.pressure) : ''), got: won && turn <= par, open: !r && turn <= par } : null,
+            lost === undefined ? null : { id: 'whole', label: U.merits.whole, got: won && lost === 0, open: !r && lost === 0, note: lost ? txt('meritsOf.4', lost) : null },
         ].filter(Boolean);
     }
 
     function meritList(merits, cls) {
         if (!merits.length) return null;
-        return el('ul', { class: 'cw-merits' + (cls ? ' ' + cls : ''), 'aria-label': `전공 ${merits.filter(m => m.got).length}/${merits.length}` },
+        return el('ul', { class: 'cw-merits' + (cls ? ' ' + cls : ''), 'aria-label': txt('meritList.1', merits.filter(m => m.got).length, merits.length) },
             ...merits.map(m => el('li', { class: m.got ? 'is-got' : m.open ? 'is-open' : 'is-missed' },
                 el('span', { class: 'cw-merit-star', 'aria-hidden': 'true' }, m.got ? '★' : '☆'), m.label,
                 m.note ? el('small', {}, ` · ${m.note}`) : null,
-                el('span', { class: 'cw-sr' }, m.got ? ' 얻음' : m.open ? ' 아직 얻을 수 있음' : ' 놓침'))));
+                el('span', { class: 'cw-sr' }, m.got ? txt('meritList.2') : m.open ? txt('meritList.3') : txt('meritList.4')))));
     }
     const meritStars = merits => merits.map(m => (m.got ? '★' : '☆')).join('');
 
@@ -3019,7 +3025,7 @@
     function battleFeats(def, r) {
         const all = def.units.map(u => u.feat).filter(Boolean);
         const names = (r.feats || []).map(id => all.find(f => f.id === id)).filter(Boolean).map(f => `★ ${f.name}`);
-        return [names.length ? ` · ${names.join(', ')}` : '', r.captured ? ` · 투항한 적 ${r.captured}부대` : ''].join('');
+        return [names.length ? ` · ${names.join(', ')}` : '', r.captured ? txt('battleFeats.1', r.captured) : ''].join('');
     }
 
     // What the broken enemy left behind this season, and the prisoners
@@ -3027,19 +3033,19 @@
     function spoilsOf(r) {
         if (!r.spoils || !r.spoils.length) return null;
         const items = r.spoils.map(x => {
-            if (x.battle) return el('li', {}, el('strong', {}, D.battles[x.battle].title), ` · ${D.battles[x.battle].enemyName || U.enemy} ${x.captured}개 부대가 총을 내려놓았다`);
+            if (x.battle) return el('li', {}, el('strong', {}, D.battles[x.battle].title), txt('items.3', D.battles[x.battle].enemyName || U.enemy, x.captured));
             if (x.prize) {
                 const city = D.fronts[x.front].cities[D.fronts[x.front].prize.at - 1][0];
-                return el('li', {}, el('strong', {}, `${city} 탈환`), ` · ${x.what}` + (x.food ? ` · ${U.food} +${x.food}` : ''));
+                return el('li', {}, el('strong', {}, txt('items.4', city)), ` · ${x.what}` + (x.food ? ` · ${U.food} +${x.food}` : ''));
             }
             const f = x.foe && D.factions[x.foe];
             return el('li', {}, f ? picture(A.shield(x.foe, f)) : null, el('strong', {}, D.fronts[x.front].name),
-                ` · 무너진 ${f ? foeAs(x.foe, x.front).short + '의 ' : '적의 '}${x.what || `탄약과 ${U.food}`} · ${U.food} +${x.food}`);
+                txt('items.5', f ? foeAs(x.foe, x.front).short + txt('items.6') : txt('items.7'), x.what || txt('items.8', U.food), U.food, x.food));
         });
         return el('div', { class: 'cw-history cw-spoils' },
-            el('p', { class: 'games-kicker' }, '노획'),
+            el('p', { class: 'games-kicker' }, txt('spoilsOf.1')),
             el('ul', {}, ...items),
-            s.captured ? el('p', {}, el('strong', {}, `포로 편입: 다음 시기 ${U.unit} +${s.captured}`)) : null);
+            s.captured ? el('p', {}, el('strong', {}, txt('spoilsOf.2', U.unit, s.captured))) : null);
     }
 
     // The season told as the fronts' dispatches (2026-11-02): on each front
@@ -3057,23 +3063,23 @@
             let what;
             // A city the Reds held when the war began is retaken; one past it, taken.
             const back = f.after <= D.startLines[id];
-            if (f.after > f.before) { what = `${josa(names(f.before, f.after), '을', '를')} ${back ? '되찾았다' : '차지했다'}`; taken.push([names(f.before, f.after), back]); }
-            else if (f.after < f.before) { what = `${josa(foe, '이', '가')} ${josa(names(f.after, f.before), '을', '를')} 빼앗았다`; fell.push(names(f.after, f.before)); }
-            else if (f.after) what = `${front.cities[f.after - 1][0]}에서 버텼다`;
-            else what = `${josa(foe, '이', '가')} 전선을 쥐고 있다`;
+            if (f.after > f.before) { what = `${josa(names(f.before, f.after), '을', '를')} ${back ? txt('rows.9') : txt('rows.10')}`; taken.push([names(f.before, f.after), back]); }
+            else if (f.after < f.before) { what = txt('rows.11', josa(foe, '이', '가'), josa(names(f.after, f.before), '을', '를')); fell.push(names(f.after, f.before)); }
+            else if (f.after) what = txt('rows.12', front.cities[f.after - 1][0]);
+            else what = txt('rows.13', josa(foe, '이', '가'));
             const d = f.after - f.history;
             // Ahead of history: where history's enemy came further than ours did,
             // it is the enemy that moved (it took those cities too); where the
             // front went forward, history's own troops stopped short of them.
-            const hist = d > 0 ? (f.history < f.before ? `역사에서는 ${josa(foe, '이', '가')} ${front.cities[f.history][0]}까지 빼앗았다` : `역사에서는 ${names(f.history, f.after)}까지 가지 못했다`) : d < 0 ? `역사에서는 ${josa(names(f.after, f.history), '을', '를')} 쥐고 있었다` : '역사와 같다';
+            const hist = d > 0 ? (f.history < f.before ? txt('rows.14', josa(foe, '이', '가'), front.cities[f.history][0]) : txt('rows.15', names(f.history, f.after))) : d < 0 ? txt('rows.16', josa(names(f.after, f.history), '을', '를')) : txt('rows.17');
             return el('li', { class: d > 0 ? 'is-ahead' : d < 0 ? 'is-behind' : '' },
                 el('strong', {}, front.name), ' ', what, '. ', el('span', { class: 'cw-dispatch-hist' }, (d > 0 ? '▲ ' : d < 0 ? '▼ ' : '') + hist + '.'));
         });
         const head = taken.length || fell.length
-            ? [...taken.map(([n, back]) => `${n} ${back ? '탈환' : '점령'}`), fell.length ? `${fell.join('·')} 함락` : null].filter(Boolean).join(' · ')
-            : '전선은 그대로';
+            ? [...taken.map(([n, back]) => `${n} ${back ? txt('head.3') : txt('head.4')}`), fell.length ? txt('head.5', fell.join('·')) : null].filter(Boolean).join(' · ')
+            : txt('head.6');
         return el('div', { class: 'cw-dispatch' },
-            el('p', { class: 'cw-dispatch-kicker' }, `전선 통신 · ${D.turns[r.turn].date}`),
+            el('p', { class: 'cw-dispatch-kicker' }, txt('dispatchOf.1', D.turns[r.turn].date)),
             el('p', { class: 'cw-dispatch-head' }, head + (taken.length && !fell.length ? '!' : '')),
             el('ul', {}, ...rows));
     }
@@ -3087,30 +3093,30 @@
         const same = r.choice === c.history;
         const next = s.phase === 'battle'
             ? el('button', { type: 'button', class: 'cw-primary', onclick: () => { reviewSeen = true; historyMap = false; S.play('battle'); render(); $('cwBattle').scrollIntoView({ block: 'start' }); } }, s.battle.def.open)
-            : el('button', { type: 'button', class: 'cw-primary', onclick: () => { act('next'); historyMap = false; render(); $('cwPlay').scrollIntoView({ block: 'start' }); holdMotion(); announce(`${G.turnData(s).date} ${G.turnData(s).title}`); } }, '다음 시기로 →');
+            : el('button', { type: 'button', class: 'cw-primary', onclick: () => { act('next'); historyMap = false; render(); $('cwPlay').scrollIntoView({ block: 'start' }); holdMotion(); announce(`${G.turnData(s).date} ${G.turnData(s).title}`); } }, txt('next.2'));
         reviewGlossed = new Set();
         // The verdict first (2026-10-29): the cities held against history's,
         // then the gauges; the history behind the choices folds below.
         const ahead = Object.values(r.fronts).reduce((sum, f) => sum + f.after - f.history, 0);
         const reviewItems = [
-            el('h3', { id: 'cwReviewTitle' }, `${t.date}의 결산`),
+            el('h3', { id: 'cwReviewTitle' }, txt('reviewItems.1', t.date)),
             dispatchOf(r),
             el('div', { class: 'cw-season-head' },
                 el('p', { class: 'cw-season-verdict ' + (ahead > 0 ? 'is-ahead' : ahead < 0 ? 'is-behind' : 'is-even') },
-                    ahead ? `역사보다 도시 ${Math.abs(ahead)}개 ${ahead > 0 ? '앞섬' : '뒤처짐'}` : '역사와 같은 전선'),
+                    ahead ? txt('reviewItems.2', Math.abs(ahead), ahead > 0 ? txt('reviewItems.3') : txt('reviewItems.4')) : txt('reviewItems.5')),
                 medalOf(r) ? el('p', { class: 'cw-medal-award' + (stillMotion() || medalSeen.has(r) ? '' : ' is-fresh') },
-                    medalIcon('is-big'), el('span', {}, el('strong', {}, U.medal.name), el('small', {}, `${U.medal.rule} · ${s.records.filter(medalOf).length}번째`))) : null),
+                    medalIcon('is-big'), el('span', {}, el('strong', {}, U.medal.name), el('small', {}, txt('reviewItems.6', U.medal.rule, s.records.filter(medalOf).length)))) : null),
             medalOf(r) && s.records.filter(medalOf).length === 1 && U.medal.note ? el('p', { class: 'cw-note' }, U.medal.note) : null,
             ledgerOf(r),
             ...(notes => notes.length ? [el('ul', { class: 'cw-notes' }, ...notes.map(n => el('li', {}, n)))] : [])(r.ledger ? r.notes.filter(n => !inLedger(r).has(n)) : r.notes),
             spoilsOf(r),
             foughtBattle(),
             el('details', { class: 'cw-history-fold' },
-                el('summary', {}, `역사에서는 · ${same ? '역사와 같은 선택' : '역사와 다른 선택'}`),
+                el('summary', {}, txt('reviewItems.7', same ? txt('reviewItems.8') : txt('reviewItems.9'))),
                 ...incidentHistory(t, r),
                 el('div', { class: 'cw-history' },
                     el('h4', {}, c.title),
-                    el('p', {}, el('strong', {}, `당신: ${mine.label}`), ' · ', el('strong', {}, `역사: ${theirs.label}`), same ? ' (같은 선택)' : ''),
+                    el('p', {}, el('strong', {}, txt('reviewItems.10', mine.label)), ' · ', el('strong', {}, txt('reviewItems.11', theirs.label)), same ? txt('reviewItems.12') : ''),
                     el('p', {}, ...glossed(c.after, reviewGlossed)),
                     el('p', { class: 'cw-links' }, ...c.links.map(link)),
                     el('p', {}, ...glossed(t.after, reviewGlossed)),
@@ -3138,13 +3144,13 @@
             const ahead = marks.find(([v]) => v <= b && !crossed.some(m => m[0] === v));
             // A line's words run from it toward the gauge's wider side, so none leaves the screen.
             const edge = v => (v - lo) / (hi - lo) < 0.5 ? ' is-near-start' : ' is-near-end';
-            const mark = ([v, label], cls) => el('i', { class: 'cw-gauge-mark ' + cls + edge(v), style: `left:${pct(v)}` }, el('span', {}, cls === 'is-rose' ? `${v} 회복` : cls === 'is-fell' ? `${v} 아래: ${label}` : cls === 'is-in-force' ? `${v} 아래라 ${label}` : `${v} 아래면 ${label}`));
+            const mark = ([v, label], cls) => el('i', { class: 'cw-gauge-mark ' + cls + edge(v), style: `left:${pct(v)}` }, el('span', {}, cls === 'is-rose' ? txt('mark.3', v) : cls === 'is-fell' ? txt('mark.4', v, label) : cls === 'is-in-force' ? txt('mark.5', v, label) : txt('mark.6', v, label)));
             const causes = r.ledger.items.filter(x => x.d[h.stat]);
             return el('div', { class: 'cw-ledger-row' + (diff > 0 ? ' is-up' : diff < 0 ? ' is-down' : ''), style: `--k:${k}` },
                 el('p', { class: 'cw-ledger-head' }, el('strong', {}, h.label),
                     el('span', { class: 'cw-ledger-value' }, `${a} → `, el('b', {}, String(b))),
                     el('span', { class: 'cw-ledger-delta' }, signed(diff))),
-                el('div', { class: 'cw-gauge', role: 'img', 'aria-label': `${h.label} ${a}에서 ${b}로` + crossed.map(([v, l]) => `, ${v} ${b < v ? '아래로' : '위로'}: ${l}`).join('') },
+                el('div', { class: 'cw-gauge', role: 'img', 'aria-label': txt('rows.18', h.label, a, b) + crossed.map(([v, l]) => `, ${v} ${b < v ? txt('rows.19') : txt('rows.20')}: ${l}`).join('') },
                     el('i', { class: 'cw-gauge-keep', style: `width:${pct(Math.min(a, b))}` }),
                     diff ? el('i', { class: 'cw-gauge-change', style: `left:${pct(Math.min(a, b))};width:${pct(lo + Math.abs(diff))}` }) : null,
                     ...crossed.map(m => mark(m, b < m[0] ? 'is-fell' : 'is-rose')),
@@ -3175,10 +3181,10 @@
     function statMarks(stat) {
         const below = w => w && w.stat && w.stat[0] === stat && w.stat[1] === '<' ? w.stat[2] : null;
         const marks = [];
-        for (const l of D.unrest.levels) if (below(l.when) !== null) marks.push([below(l.when), `봉기로 ${U.unit} ${l.n}개 묶임`]);
+        for (const l of D.unrest.levels) if (below(l.when) !== null) marks.push([below(l.when), txt('statMarks.1', U.unit, l.n)]);
         for (const f of D.leaders.fewer || []) if (below(f.when) !== null) marks.push([below(f.when), `${U.leader} −${f.n}`]);
-        for (const u of D.economy.upkeep || []) if (below(u.when) !== null && u.label) marks.push([below(u.when), `시기마다 ${Object.entries(u.each || {}).map(([k, v]) => `${U.cardStats[k]} ${signed(v)}`).join(', ')}`]);
-        if (D.command.stat === stat) D.command.tiers.forEach(([v], i, all) => { if (v > 0 && all[i + 1]) marks.push([v, `지휘력 ${all[i + 1][1]}`]); });
+        for (const u of D.economy.upkeep || []) if (below(u.when) !== null && u.label) marks.push([below(u.when), txt('statMarks.2', Object.entries(u.each || {}).map(([k, v]) => `${U.cardStats[k]} ${signed(v)}`).join(', '))]);
+        if (D.command.stat === stat) D.command.tiers.forEach(([v], i, all) => { if (v > 0 && all[i + 1]) marks.push([v, txt('statMarks.3', all[i + 1][1])]); });
         return marks.sort((x, y) => y[0] - x[0]);
     }
 
@@ -3188,11 +3194,11 @@
         const was = G.commandOf(r.ledger.from[stat]), now = G.commandOf(r.stats[stat]);
         const chip = (text, n) => el('li', { class: n > 0 ? 'is-plus' : n < 0 ? 'is-minus' : '' }, text);
         const items = [
-            chip(was === now ? `지휘력 ${now}` : `지휘력 ${was} → ${now}`, now - was),
+            chip(was === now ? txt('items.9', now) : txt('items.10', was, now), now - was),
             ...G.mobilizeSources(s).map(x => chip(`${x.label} · ${U.unit} ${signed(x.n)}`, x.n)),
             ...(D.leaders.fewer || []).filter(f => G.when(s, f.when)).map(f => chip(`${U.leader} −${f.n}`, -f.n)),
         ];
-        return el('div', { class: 'cw-ledger-next' }, el('p', { class: 'games-kicker' }, '다음 시기'), el('ul', { class: 'cw-ledger-causes' }, ...items));
+        return el('div', { class: 'cw-ledger-next' }, el('p', { class: 'games-kicker' }, txt('nextSeason.1')), el('ul', { class: 'cw-ledger-causes' }, ...items));
     }
 
     // The season's incident in the review: the answer given, history's, and
@@ -3202,9 +3208,9 @@
             const mine = inc.options.find(o => o.id === picked);
             const theirs = inc.options.find(o => o.id === inc.history);
             return el('div', { class: 'cw-history' },
-                el('p', { class: 'games-kicker' }, '돌발 사건'),
+                el('p', { class: 'games-kicker' }, txt('incidentHistory.1')),
                 el('h4', {}, inc.title),
-                el('p', {}, el('strong', {}, `당신: ${mine.label}`), ' · ', el('strong', {}, `역사: ${theirs.label}`), mine === theirs ? ' (같은 대응)' : ''),
+                el('p', {}, el('strong', {}, txt('incidentHistory.2', mine.label)), ' · ', el('strong', {}, txt('incidentHistory.3', theirs.label)), mine === theirs ? txt('incidentHistory.4') : ''),
                 el('p', {}, ...glossed(inc.after, reviewGlossed)),
                 el('p', { class: 'cw-links' }, ...inc.links.map(link)));
         });
@@ -3218,19 +3224,19 @@
     // The battle's enemy by name (the Polish army at Warsaw), else the war's.
     const foeName = () => (s.battle && s.battle.def.enemyName) || U.enemy;
     const roleNote = (b, u) => ({
-        wall: () => `${b.def.lines[u.line].name}을 지킨다. 방어선이 우회되면 공격할 상대가 없거나 병력이 절반 아래일 때 물러난다.`,
-        hold: () => `자리를 지키며 닿는 ${josa(U.playerUnits, '을', '를')} 친다.`,
+        wall: () => txt('wall.1', b.def.lines[u.line].name),
+        hold: () => txt('hold.1', josa(U.playerUnits, '을', '를')),
         strike: () => b.def.strikeNote,
         raid: () => b.def.raidNote,
         push: () => b.def.pushNote,
         hunt: () => b.def.huntNote,
-        guard: () => `제자리 둘레를 지키다가 가까이 온 ${josa(U.playerUnits, '을', '를')} 치러 나온다.`,
+        guard: () => txt('guard.1', josa(U.playerUnits, '을', '를')),
         // A field unit (battle.js fieldPlan): what it will do is told by what it is about.
-        field: () => (b.def.goals.some(g => g.at[0] === u.r && g.at[1] === u.c) ? '목표를 지키며 자리를 뜨지 않는다. 닿는 부대를 친다.'
-            : B.cutOff(b, u) ? '포위되었다. 보급 기지 쪽으로 뚫고 나오려 한다.'
-                : u.hp * 2 < u.maxHp ? '병력이 꺾여 제자리로 물러나 엄폐한다.'
-                    : (u.reach || 3) >= 9 ? '판 어디든 움직인다. 가장 크게 칠 수 있는 자리로 옮겨 치고, 목표를 위협하는 부대에게 다가온다.'
-                        : `제자리에서 ${u.reach === 0 ? 0 : u.reach || 3}칸 안을 움직인다. 가장 크게 칠 수 있는 자리로 옮겨 치고, 칠 상대가 없으면 다가오는 부대를 맞으러 간다.`),
+        field: () => (b.def.goals.some(g => g.at[0] === u.r && g.at[1] === u.c) ? txt('field.1')
+            : B.cutOff(b, u) ? txt('field.2')
+                : u.hp * 2 < u.maxHp ? txt('field.3')
+                    : (u.reach || 3) >= 9 ? txt('field.4')
+                        : txt('field.5', u.reach === 0 ? 0 : u.reach || 3)),
     }[u.role] || (() => ''))();
     const center = (r, c) => [c * CELL + CELL / 2, r * CELL + CELL / 2];
 
@@ -3311,8 +3317,8 @@
     // dark square with what is barred in white (an arrow: moving; the
     // attack's triangle: striking) under a red bar.
     const STATUS = {
-        move: { name: '이동 불가', d: 'M3 7.5h8M8 4.5l3 3-3 3' },
-        strike: { name: '공격 불가', d: 'M7.5 3.2l4.3 7.8h-8.6z', solid: true },
+        move: { name: txt('STATUS.1'), d: 'M3 7.5h8M8 4.5l3 3-3 3' },
+        strike: { name: txt('STATUS.2'), d: 'M7.5 3.2l4.3 7.8h-8.6z', solid: true },
     };
     function statusMarks(g, x, y, kinds) {
         kinds.forEach((kind, i) => {
@@ -3324,7 +3330,7 @@
     }
 
     // What an enemy commander's rule takes or gives at the season's end, in a few words.
-    const tollWord = t => (t.food ? `${U.foodWord || '보급'} ${signed(t.food)}` : t.stat ? `${(D.ui.cardStats || {})[t.stat] || t.stat} ${signed(t.by)}` : `다음 시기 ${U.unit} ${signed(t.divisions)}`);
+    const tollWord = t => (t.food ? `${U.foodWord || txt('tollWord.1')} ${signed(t.food)}` : t.stat ? `${(D.ui.cardStats || {})[t.stat] || t.stat} ${signed(t.by)}` : txt('tollWord.2', U.unit, signed(t.divisions)));
 
     function badge(x, y, text, cls) {
         // Hangul is about half as wide again as the digits and signs.
@@ -3355,11 +3361,11 @@
                 const len = Math.hypot(x2 - x1, y2 - y1) || 1;
                 const k = 14 / len;
                 g.append(svg('path', { d: `M${x1 + (x2 - x1) * k} ${y1 + (y2 - y1) * k}L${x2 - (x2 - x1) * k} ${y2 - (y2 - y1) * k}`, class: `cw-blow is-${sideOf(b, a)}`, 'marker-end': `url(#cwHead-${sideOf(b, a)})` }));
-                g.append(badge((x1 + x2) / 2 + 17, (y1 + y2) / 2 - 8, d.hp <= 0 ? '격파' : `−${e.dmg}`, 'is-' + sideOf(b, a)));
+                g.append(badge((x1 + x2) / 2 + 17, (y1 + y2) / 2 - 8, d.hp <= 0 ? txt('eventArrows.1') : `−${e.dmg}`, 'is-' + sideOf(b, a)));
             } else if (e.type === 'splash' || e.type === 'starve') {
                 // A barrage's fringe, a pocket's hunger: what it took, on the unit.
                 const d = b.units.find(u => u.id === (e.to || e.id));
-                if (d) g.append(badge(d.c * CELL + 40, d.r * CELL - 2, d.hp <= 0 ? '격파' : `−${e.dmg}`, e.type === 'starve' ? 'is-preview' : 'is-red'));
+                if (d) g.append(badge(d.c * CELL + 40, d.r * CELL - 2, d.hp <= 0 ? txt('eventArrows.2') : `−${e.dmg}`, e.type === 'starve' ? 'is-preview' : 'is-red'));
             } else if (e.type === 'air') {
                 // A raid: the plane over the unit it struck, in its side's
                 // colours, once the planes flown over the board (air.js) have gone.
@@ -3479,10 +3485,10 @@
         const struck = b.turn > 1 || b.units.some(u => B.isEnemy(b, u) && u.hp < u.maxHp);
         const steps = [].concat(
             lessonParts.basics ? [
-                { id: 'b-march', text: `${josa(U.playerUnits, '을', '를')} 누르고 밝은 칸을 눌러 옮긴다. 칸 구석의 숫자는 드는 이동력.`, ack: true, done: marched },
-                { id: 'b-halt', text: `굵은 막대가 그어진 칸은 ${foeName()} 곁이다. 거기서 이동이 끝난다.`, ack: true, done: struck },
-                { id: 'b-strike', text: (PHONE.matches ? '적을 한 번 누르면 피해와 반격이 뜨고, 다시 누르면 친다.' : '적에 포인터를 올리면 피해와 반격이 뜨고, 누르면 친다.') + ' 그 적 곁에 아군이 있으면 협공 +1(둘까지).', ack: true, done: struck },
-                { id: 'b-turn', text: '★ 부대는 전투마다 한 번 「결정적 한 수」: ★을 누르면 판에 결과가 보이고, 판에서 적·넓어진 칸·그 부대를 누르면 쓴다. 다 두면 「턴 종료」.', ack: true, done: b.turn > 1 },
+                { id: 'b-march', text: txt('steps.6', josa(U.playerUnits, '을', '를')), ack: true, done: marched },
+                { id: 'b-halt', text: txt('steps.7', foeName()), ack: true, done: struck },
+                { id: 'b-strike', text: (PHONE.matches ? txt('steps.8') : txt('steps.9')) + txt('steps.10'), ack: true, done: struck },
+                { id: 'b-turn', text: txt('steps.11'), ack: true, done: b.turn > 1 },
             ] : [],
             L.supply ? [
                 { id: 'supply', text: L.supply, ack: true, done: closed },
@@ -3502,11 +3508,11 @@
         // One slim row over the board: the step, its line, 「다음」 and ×.
         // A phone cuts the line to one row; pressed, it shows in full.
         const shut = PHONE.matches && lessonOpen !== step.id;
-        return el('aside', { class: 'cw-lesson' + (shut ? ' is-shut' : ''), 'aria-label': '전투 안내', 'data-pane': 'field' },
-            shut ? el('button', { type: 'button', class: 'cw-lesson-line', 'aria-expanded': 'false', onclick: () => { lessonOpen = step.id; renderBattle(); } }, el('span', { class: 'cw-lesson-step' }, `안내 ${i + 1}/${steps.length}`), step.text)
-                : el('p', {}, el('span', { class: 'cw-lesson-step' }, `안내 ${i + 1}/${steps.length}`), step.text),
-            step.ack ? el('button', { type: 'button', class: 'cw-lesson-next', onclick: () => { if (step.last) return done(); lessonAck.add(step.id); renderBattle(); } }, step.last ? '닫기' : '다음') : null,
-            el('button', { type: 'button', class: 'cw-lesson-close', 'aria-label': '안내 끄기', title: '안내 끄기', onclick: done }, '×'));
+        return el('aside', { class: 'cw-lesson' + (shut ? ' is-shut' : ''), 'aria-label': txt('lessonBox.1'), 'data-pane': 'field' },
+            shut ? el('button', { type: 'button', class: 'cw-lesson-line', 'aria-expanded': 'false', onclick: () => { lessonOpen = step.id; renderBattle(); } }, el('span', { class: 'cw-lesson-step' }, txt('lessonBox.2', i + 1, steps.length)), step.text)
+                : el('p', {}, el('span', { class: 'cw-lesson-step' }, txt('lessonBox.3', i + 1, steps.length)), step.text),
+            step.ack ? el('button', { type: 'button', class: 'cw-lesson-next', onclick: () => { if (step.last) return done(); lessonAck.add(step.id); renderBattle(); } }, step.last ? txt('lessonBox.4') : txt('lessonBox.5')) : null,
+            el('button', { type: 'button', class: 'cw-lesson-close', 'aria-label': txt('lessonBox.6'), title: txt('lessonBox.7'), onclick: done }, '×'));
     }
 
     // Faint by default; the roads stand out, with the tiles that shut them,
@@ -3569,7 +3575,7 @@
                 const [, dx, dy] = edge;
                 const tx = cx + dx * (CELL / 2 - 14), ty = cy + dy * (CELL / 2 - 8);
                 const tag = svg('g', { class: 'cw-supply-base ' + cls });
-                tag.append(svg('rect', { x: tx - 13, y: ty - 6.5, width: 26, height: 13 }), svg('text', { x: tx, y: ty + 3.5, 'text-anchor': 'middle' }, '보급'));
+                tag.append(svg('rect', { x: tx - 13, y: ty - 6.5, width: 26, height: 13 }), svg('text', { x: tx, y: ty + 3.5, 'text-anchor': 'middle' }, txt('supplyMarks.1')));
                 g.append(tag);
             }
         }
@@ -3595,7 +3601,7 @@
         g.append(body);
         g.append(svg('path', { d: `M${x + 6} ${y + 40}L${x + 42} ${y + 8}`, class: 'cw-wreck-slash' }));
         g.append(svg('path', { d: `M${x + 6} ${y + 26}L${x + 30} ${y + 4}`, class: 'cw-wreck-slash is-second' }));
-        g.append(svg('text', { x: x + CELL / 2, y: y + 4, 'text-anchor': 'middle', class: 'cw-wreck-word' }, '격파'));
+        g.append(svg('text', { x: x + CELL / 2, y: y + 4, 'text-anchor': 'middle', class: 'cw-wreck-word' }, txt('wreck.1')));
         return g;
     }
 
@@ -3772,7 +3778,7 @@
         for (const id of Object.keys(def.lines)) {
             const [r, c] = flankSpot(b, id);
             board.append(svg('text', { x: c * CELL + 4, y: r * CELL + CELL - 6, class: `cw-place is-flank${b.turned[id] ? ' is-turned' : ''}` },
-                b.turned[id] ? `${def.lines[id].name} 우회 성공 · 방어 +${fortOf(def, id)}→+1` : `여기 서면 ${def.lines[id].name} 방어 +${fortOf(def, id)}→+1`));
+                b.turned[id] ? txt('drawBattle.1', def.lines[id].name, fortOf(def, id)) : txt('drawBattle.2', def.lines[id].name, fortOf(def, id))));
         }
         // A feat armed that strikes no target shows what it would do before
         // the second press: where its march would reach, where its new unit
@@ -3780,7 +3786,7 @@
         // stand would raise are badges on the units below).
         const ghost = armed && !B.featAimed(unit) ? unit.feat : null;
         // An armed feat without a target, used at the unit itself (or a muster's tile).
-        const useFeat = () => { featArmed = null; if (act('b:feat', unit.id)) afterBattleAct(`${unit.name}의 ${unit.feat.name}`); };
+        const useFeat = () => { featArmed = null; if (act('b:feat', unit.id)) afterBattleAct(txt('useFeat.1', unit.name, unit.feat.name)); };
         if (ghost) {
             // (label null: one tile of a wide field, pressed by pointer only; the keyboard uses the feat at the unit.)
             const press = (r, c, label, go) => {
@@ -3797,23 +3803,23 @@
                 mark(m.r, m.c, null);
                 // A march's tile: the feat and the move in one press (two orders; a take-back undoes both, takeBackOrder).
                 const t = B.terrain(b, m.r, m.c);
-                press(m.r, m.c, `${ghost.name}: ${t.name} ${m.r + 1}행 ${m.c + 1}열로 이동`, () => {
+                press(m.r, m.c, txt('drawBattle.3', ghost.name, t.name, m.r + 1, m.c + 1), () => {
                     featArmed = null;
                     if (!act('b:feat', unit.id)) return;
                     const moved = act('b:move', unit.id, m.r, m.c);
-                    afterBattleAct(`${unit.name}의 ${ghost.name}` + (moved ? ', 이동' + (autoHalt(unit) ? ', 칠 적이 없어 대기' : '') : ''));
+                    afterBattleAct(txt('drawBattle.4', unit.name, ghost.name) + (moved ? txt('drawBattle.5') + (autoHalt(unit) ? txt('drawBattle.6') : '') : ''));
                 });
             }
             // A feat that covers ground (a bombardment's reach, a rally's, an ambush's): any tile of it uses the feat (2026-12-04, the owner).
             for (const m of B.featField(b, unit)) { mark(m.r, m.c, null); press(m.r, m.c, null, useFeat); }
             const spot = ghost.kind === 'muster' && B.musterSpot(b, unit);
-            if (spot) { mark(spot.r, spot.c, ghost.unit.tag || ghost.unit.name); press(spot.r, spot.c, `${ghost.name}: ${ghost.unit.name} 합류`, useFeat); }
+            if (spot) { mark(spot.r, spot.c, ghost.unit.tag || ghost.unit.name); press(spot.r, spot.c, txt('drawBattle.7', ghost.name, ghost.unit.name), useFeat); }
         }
         const beside = (u, o) => Math.abs(u.r - o.r) + Math.abs(u.c - o.c) === 1;
         for (const m of moves) {
             const t = B.terrain(b, m.r, m.c);
-            const hit = svg('rect', { x: m.c * CELL + 3, y: m.r * CELL + 3, width: CELL - 6, height: CELL - 6, class: 'cw-hit', tabindex: '0', role: 'button', 'aria-label': `${t.name} ${m.r + 1}행 ${m.c + 1}열로 이동` });
-            const go = () => { if (act('b:move', unit.id, m.r, m.c)) afterBattleAct(`${unit.name} 이동` + (autoHalt(unit) ? ', 칠 적이 없어 대기' : '')); };
+            const hit = svg('rect', { x: m.c * CELL + 3, y: m.r * CELL + 3, width: CELL - 6, height: CELL - 6, class: 'cw-hit', tabindex: '0', role: 'button', 'aria-label': txt('hit.1', t.name, m.r + 1, m.c + 1) });
+            const go = () => { if (act('b:move', unit.id, m.r, m.c)) afterBattleAct(txt('go.1', unit.name) + (autoHalt(unit) ? txt('go.2') : '')); };
             hit.addEventListener('click', go);
             hit.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); go(); } });
             board.append(hit);
@@ -3823,7 +3829,7 @@
             board.append(svg('text', { x: m.c * CELL + CELL - 6, y: m.r * CELL + 13, 'text-anchor': 'end', class: 'cw-move-cost', 'aria-hidden': 'true' }, String(m.cost)));
             if (B.halts(b, unit, m.r, m.c)) {
                 hit.classList.add('is-halt');
-                hit.setAttribute('aria-label', hit.getAttribute('aria-label') + `: ${foeName()} 곁이라 여기서 멈춘다`);
+                hit.setAttribute('aria-label', hit.getAttribute('aria-label') + txt('drawBattle.8', foeName()));
                 board.append(svg('rect', { x: m.c * CELL + 8, y: m.r * CELL + CELL - 10, width: CELL - 16, height: 4, class: 'cw-halt-bar', 'aria-hidden': 'true' }));
             }
             // A tile that would shut the enemy's supply says so before the
@@ -3832,9 +3838,9 @@
             const doomed = def.supply && def.supply.enemy ? B.wouldCut(b, unit, m.r, m.c) : [];
             if (doomed.length) {
                 hit.classList.add('is-cutting');
-                hit.setAttribute('aria-label', hit.getAttribute('aria-label') + `: ${foeName()} ${doomed.length}부대의 보급이 끊긴다`);
+                hit.setAttribute('aria-label', hit.getAttribute('aria-label') + txt('drawBattle.9', foeName(), doomed.length));
                 const tag = svg('g', { class: 'cw-cut-tag', 'aria-hidden': 'true' });
-                tag.append(svg('rect', { x: m.c * CELL + 4, y: m.r * CELL + CELL / 2 - 7, width: CELL - 8, height: 14 }), svg('text', { x: m.c * CELL + CELL / 2, y: m.r * CELL + CELL / 2 + 3.5, 'text-anchor': 'middle' }, `포위 ${doomed.length}`));
+                tag.append(svg('rect', { x: m.c * CELL + 4, y: m.r * CELL + CELL / 2 - 7, width: CELL - 8, height: 14 }), svg('text', { x: m.c * CELL + CELL / 2, y: m.r * CELL + CELL / 2 + 3.5, 'text-anchor': 'middle' }, txt('drawBattle.10', doomed.length)));
                 board.append(tag);
                 const show = on => () => { for (const d of doomed) { const g = unitEls.get(d.id); if (g) g.classList.toggle('is-doomed', on); } };
                 for (const on of ['pointerenter', 'pointerdown', 'focus']) hit.addEventListener(on, show(true));
@@ -3898,7 +3904,7 @@
                 tabindex: '0', role: 'button',
                 style: lunge ? `--lx:${Math.sign(foeHit.c - u.c) * 9}px;--ly:${Math.sign(foeHit.r - u.r) * 9}px;--since:${Math.round(performance.now() - fallAt.get(blow))}ms`
                     : leap !== null ? `--since:${cheer - 300 - leap * 90}ms` : null,
-                'aria-label': `${B.isPlayer(b, u) ? U.player : foeName()} ${u.name}${u.yielded ? '(투항해 넘어옴)' : ''}, 병력 ${u.hp}/${u.maxHp}, 공격 ${u.atk}, 방어 ${B.defenseOf(b, u)}${B.cutOff(b, u) ? ', 포위됨' : ''}${bombed.has(u.id) ? (b.cover ? ', 전투기가 폭격을 막는다' : `, 이번 턴 끝에 폭격당함 피해 ${bombed.get(u.id)}`) : ''}` + (p ? `, 공격 시 피해 ${p.dmg}${p.counter ? `, 반격 ${p.counter}` : ''}${p.wears ? ', 진지 방어 1 감소' : ''}${p.surrender ? ', 투항시킴' : ''}` : '') + (featLeft(b, u) ? `, 결정적 한 수 ${u.feat.name}` : '') + (done ? ', 행동 마침' : ''),
+                'aria-label': txt('g.2', B.isPlayer(b, u) ? U.player : foeName(), u.name, u.yielded ? txt('g.3') : '', u.hp, u.maxHp, u.atk, B.defenseOf(b, u), B.cutOff(b, u) ? txt('g.4') : '', bombed.has(u.id) ? (b.cover ? txt('g.5') : txt('g.6', bombed.get(u.id))) : '') + (p ? txt('g.7', p.dmg, p.counter ? txt('g.8', p.counter) : '', p.wears ? txt('g.9') : '', p.surrender ? txt('g.10') : '') : '') + (featLeft(b, u) ? txt('g.11', u.feat.name) : '') + (done ? txt('g.12') : ''),
             });
             // A counter on the board: a flat square of the side's colour,
             // its name, what it is and its strength.
@@ -3911,14 +3917,14 @@
             // Cut off from supply: a tag hung under the counter's foot, its strength cells left in sight.
             if (B.cutOff(b, u)) {
                 g.append(svg('rect', { x: x + 4, y: y + CELL - 5.5, width: CELL - 8, height: 9, class: 'cw-cut-band' }));
-                g.append(svg('text', { x: x + CELL / 2, y: y + CELL + 1.6, 'text-anchor': 'middle', class: 'cw-cut-text' }, `포위 −${B.cutRule(b).hurt}`));
+                g.append(svg('text', { x: x + CELL / 2, y: y + CELL + 1.6, 'text-anchor': 'middle', class: 'cw-cut-text' }, txt('drawBattle.11', B.cutRule(b).hurt)));
             }
             if (B.isEnemy(b, u)) g.append(svg('rect', { x: x + 1.5, y: y + 1.5, width: CELL - 3, height: CELL - 3, class: 'cw-doom-ring' }));
             unitEls.set(u.id, g);
             // Fog: a gun's reach cut to the tiles beside it, said on the gun.
             if (u.range > 1 && B.fogged(b) && !battleEnded) {
                 const tag = svg('g', { class: 'cw-fog-tag', 'aria-hidden': 'true' });
-                tag.append(svg('rect', { x: x - 4, y: y - 7, width: CELL + 8, height: 13 }), svg('text', { x: x + CELL / 2, y: y + 3, 'text-anchor': 'middle' }, `사거리 ${u.range}→1`));
+                tag.append(svg('rect', { x: x - 4, y: y - 7, width: CELL + 8, height: 13 }), svg('text', { x: x + CELL / 2, y: y + 3, 'text-anchor': 'middle' }, txt('drawBattle.12', u.range)));
                 g.append(tag);
             }
             // The enemy's raid at this turn's end comes for this unit (not while the fighters cover the turn).
@@ -3946,51 +3952,51 @@
             // What the number cannot say: a surrender, a fortification worn.
             // An armed feat aimed at no one target touches this unit (it carries the feat's gold badge): pressing it uses the feat.
             let touched = false;
-            const note = p && [p.surrender ? '투항' : null, p.wears ? '포격' : null].filter(Boolean).join(' ');
+            const note = p && [p.surrender ? txt('note.2') : null, p.wears ? txt('note.3') : null].filter(Boolean).join(' ');
             // (An armed feat's blow shows where any blow does, on the strength cells, in gold: .is-feat-target.)
             if (note) g.append(badge(x + CELL + 2, y - 17, note, isTarget && armed ? 'is-feat' : 'is-preview'));
             // An order's weight on the enemies a flanking blow can reach; a stand's on the unit itself.
-            if (ghost && ghost.kind === 'order' && B.isEnemy(b, u) && b.units.some(o => o.hp > 0 && B.isPlayer(b, o) && beside(u, o))) { touched = true; g.append(badge(x + CELL + 2, y - 17, `협공 +${ghost.plus}`, 'is-feat')); }
+            if (ghost && ghost.kind === 'order' && B.isEnemy(b, u) && b.units.some(o => o.hp > 0 && B.isPlayer(b, o) && beside(u, o))) { touched = true; g.append(badge(x + CELL + 2, y - 17, txt('drawBattle.13', ghost.plus), 'is-feat')); }
             if (ghost && B.isEnemy(b, u) && u.hp > 0) {
                 const far = Math.abs(u.r - unit.r) + Math.abs(u.c - unit.c);
                 const text = ghost.kind === 'prep' ? (B.targets(b, unit).includes(u) ? `−${Math.min(u.hp - 1, ghost.dmg)}` : null)
-                    : ghost.kind === 'spoil' ? (far <= ghost.reach ? `−${Math.min(u.hp - 1, ghost.dmg)} · 발 묶임` : null)
-                    : ghost.kind === 'creep' ? (far <= (ghost.reach || 2) ? '반격 못 함' : null)
+                    : ghost.kind === 'spoil' ? (far <= ghost.reach ? txt('text.1', Math.min(u.hp - 1, ghost.dmg)) : null)
+                    : ghost.kind === 'creep' ? (far <= (ghost.reach || 2) ? txt('text.2') : null)
                     // A summons: on every broken enemy that can give up, the units beside it of the ring it would take.
-                    : ghost.kind === 'parley' ? (u.hp * 2 < u.maxHp && !(u.gift && ['fanatic', 'stand', 'airlift'].includes(u.gift.kind)) ? `항복 ${b.units.filter(o => o.hp > 0 && B.isPlayer(b, o) && beside(u, o)).length}/${ghost.ring || 2}` : null) : null;
+                    : ghost.kind === 'parley' ? (u.hp * 2 < u.maxHp && !(u.gift && ['fanatic', 'stand', 'airlift'].includes(u.gift.kind)) ? txt('text.3', b.units.filter(o => o.hp > 0 && B.isPlayer(b, o) && beside(u, o)).length, ghost.ring || 2) : null) : null;
                 if (text) { touched = true; g.append(badge(x + CELL + 2, y - 17, text, 'is-feat')); }
             }
             if (ghost && B.isPlayer(b, u)) {
                 const near = b.units.some(o => o.hp > 0 && B.isEnemy(b, o) && beside(u, o));
-                const text = ghost.kind === 'hug' ? (near ? '포격·폭격 면함' : null)
-                    : ghost.kind === 'regroup' ? (u.id !== unit.id && !u.moved ? `이동 ${u.mv}→${u.mv + (ghost.mv || 0)}` : null)
-                    : ghost.kind === 'trail' ? (u.id !== unit.id && !u.moved ? '험한 땅 이동 1' : null)
-                    : ghost.kind === 'rally' ? (u.id !== unit.id && u.hp < u.maxHp && Math.abs(u.r - unit.r) + Math.abs(u.c - unit.c) <= (ghost.reach || 2) ? `병력 +${Math.min(ghost.heal || 0, u.maxHp - u.hp)}` : null)
+                const text = ghost.kind === 'hug' ? (near ? txt('text.4') : null)
+                    : ghost.kind === 'regroup' ? (u.id !== unit.id && !u.moved ? txt('text.5', u.mv, u.mv + (ghost.mv || 0)) : null)
+                    : ghost.kind === 'trail' ? (u.id !== unit.id && !u.moved ? txt('text.6') : null)
+                    : ghost.kind === 'rally' ? (u.id !== unit.id && u.hp < u.maxHp && Math.abs(u.r - unit.r) + Math.abs(u.c - unit.c) <= (ghost.reach || 2) ? txt('text.7', Math.min(ghost.heal || 0, u.maxHp - u.hp)) : null)
                     : u.id !== unit.id ? null
-                    : ghost.kind === 'ambush' ? `매복 +${ghost.plus}`
-                    : ghost.kind === 'twin' ? `첫 ${ghost.blows || 2}공격 +${ghost.plus}`
-                    : ghost.kind === 'again' ? '재행동' : null;
+                    : ghost.kind === 'ambush' ? txt('text.8', ghost.plus)
+                    : ghost.kind === 'twin' ? txt('text.9', ghost.blows || 2, ghost.plus)
+                    : ghost.kind === 'again' ? txt('text.10') : null;
                 if (text) { touched = true; g.append(badge(x + CELL + 2, y - 17, text, 'is-feat')); }
             }
             // A unit lying in wait, and one the enemy's guns and planes spare this turn.
-            if (!ghost && !battleEnded && B.isPlayer(b, u) && (u.ambush || B.hugging(b, u))) g.append(badge(x + CELL + 2, y - 17, u.ambush ? '매복 중' : '포격 면함', 'is-feat'));
+            if (!ghost && !battleEnded && B.isPlayer(b, u) && (u.ambush || B.hugging(b, u))) g.append(badge(x + CELL + 2, y - 17, u.ambush ? txt('drawBattle.14') : txt('drawBattle.15'), 'is-feat'));
             // What the unit cannot do now, as marks on its corner: move (pinned), strike back (under the curtain of fire).
             if (!battleEnded) statusMarks(g, x, y, [B.stuck(b, u) ? 'move' : null, B.muted(b, u) ? 'strike' : null].filter(Boolean));
             // An enemy's gift that will work in the enemy turn now coming: told on its counter beforehand.
             if (!ghost && !battleEnded && giftsNow.has(u.id)) g.append(badge(x + CELL + 2, y - 17, `◆ ${GIFT_SOON[u.gift.kind] || u.gift.name}`, 'is-foe-gift'));
-            if (ghost && ghost.kind === 'brace' && u.id === unit.id) g.append(badge(x + CELL + 2, y - 17, `방어 ${B.defenseOf(b, u)}→${B.defenseOf(b, u) + (ghost.def || 0)}`, 'is-feat'));
+            if (ghost && ghost.kind === 'brace' && u.id === unit.id) g.append(badge(x + CELL + 2, y - 17, txt('drawBattle.16', B.defenseOf(b, u), B.defenseOf(b, u) + (ghost.def || 0)), 'is-feat'));
             const pick = () => {
                 if (battleEnded) return;
                 // One press strikes, on a phone too: every target already
                 // shows its blow on the board (the owner, 2026-12-03).
                 if (isTarget && wingFlies) {
                     wingArmed = null;
-                    if (act('b:sortie', wing.id, u.id)) afterBattleAct(`${wing.name} 출격: ${u.name}에 피해 ${p.dmg}, 기체 ${p.loss} 잃음`);
+                    if (act('b:sortie', wing.id, u.id)) afterBattleAct(txt('pick.1', wing.name, u.name, p.dmg, p.loss));
                 } else if (isTarget && armed) {
                     featArmed = null;
-                    if (act('b:feat', unit.id, u.id)) afterBattleAct(p.own ? `${unit.name}의 ${unit.feat.name}: ${josa(u.name, '이', '가')} 재행동 (병력 ${p.dmg} 희생)` : `${unit.name}의 ${unit.feat.name}: ${u.name}에 피해 ${p.dmg}`);
+                    if (act('b:feat', unit.id, u.id)) afterBattleAct(p.own ? txt('pick.2', unit.name, unit.feat.name, josa(u.name, '이', '가'), p.dmg) : txt('pick.3', unit.name, unit.feat.name, u.name, p.dmg));
                 } else if (isTarget) {
-                    if (act('b:attack', unit.id, u.id)) afterBattleAct(`${josa(unit.name, '이', '가')} ${josa(u.name, '을', '를')} 공격: 피해 ${p.dmg}` + (p.counter ? `, 반격 ${p.counter}` : ''));
+                    if (act('b:attack', unit.id, u.id)) afterBattleAct(txt('pick.4', josa(unit.name, '이', '가'), josa(u.name, '을', '를'), p.dmg) + (p.counter ? txt('pick.5', p.counter) : ''));
                 } else if (ghost && !featMarches(unit) && (u.id === unit.id || touched)) {
                     useFeat();
                 } else if (B.isPlayer(b, u)) {
@@ -4094,46 +4100,46 @@
         const cutNow = side => b.units.filter(u => u.hp > 0 && side(b, u) && B.cutOff(b, u)).length;
         const due = side => [...new Set(b.pending.filter(u => side(b, u)).map(u => u.arrive))].sort((a, z) => a - z);
         const dueText = [
-            due(B.isPlayer).map(t => `${t}턴 ${b.pending.filter(u => B.isPlayer(b, u) && u.arrive === t).map(u => u.tag).join('·')}`).join(', '),
-            due(B.isEnemy).length ? `${foeName()} ${due(B.isEnemy).map(t => `${t}턴`).join('·')}` : '',
+            due(B.isPlayer).map(t => txt('dueText.1', t, b.pending.filter(u => B.isPlayer(b, u) && u.arrive === t).map(u => u.tag).join('·'))).join(', '),
+            due(B.isEnemy).length ? `${foeName()} ${due(B.isEnemy).map(t => txt('dueText.2', t)).join('·')}` : '',
         ].filter(Boolean).join(' · ');
         const merits = meritsOf(def, b, battleEnded ? s.battles[def.id] : null);
         const status = [
-            row('턴', `${Math.min(b.turn, def.turnLimit)} / ${def.turnLimit}`),
+            row(txt('status.1'), `${Math.min(b.turn, def.turnLimit)} / ${def.turnLimit}`),
 
             ...def.goals.map(g => {
                 const holder = B.unitAt(b, ...g.at);
-                const win = def.goalsAll ? `${g.name}에도 서야 승리` : `${g.name}에 서면 승리`;
-                return row('목표', holder && B.isEnemy(b, holder)
-                    ? `${win} · ${josa(holder.name, '이', '가')} 지킴 (${holder.hp}/${holder.maxHp})`
-                    : holder && B.isPlayer(b, holder) ? `${win} · ${josa(holder.name, '이', '가')} 섰다` : `${win} · ${josa(foeName(), '이', '가')} 없음`, 'is-goal');
+                const win = def.goalsAll ? txt('status.2', g.name) : txt('status.3', g.name);
+                return row(txt('status.4'), holder && B.isEnemy(b, holder)
+                    ? txt('status.5', win, josa(holder.name, '이', '가'), holder.hp, holder.maxHp)
+                    : holder && B.isPlayer(b, holder) ? txt('status.6', win, josa(holder.name, '이', '가')) : txt('status.7', win, josa(foeName(), '이', '가')), 'is-goal');
             }),
-            posts.length ? row('지킬 곳', `${posts.map(x => x.name).join('·')}${def.outlast ? ` · ${def.turnLimit}턴 끝까지 지키면 승리` : ''} · ${josa(foeName(), '이', '가')} ${posts.length > 1 ? ((def.breach || 1) > 1 ? `${def.breach}곳에 ` : '한 곳이라도 ') : ''}들어서면 패배${empty.length ? ` · 지금 ${posts.length > 1 ? empty.map(x => x.name).join('·') + ' ' : ''}비었음` : ''}`, empty.length ? 'is-alarm' : null) : null,
-            def.supply ? row('보급', cutNow(B.isPlayer) || cutNow(B.isEnemy) ? [cutNow(B.isEnemy) ? `${foeName()} ${cutNow(B.isEnemy)}부대 포위됨` : null, cutNow(B.isPlayer) ? `${U.playerUnits} ${cutNow(B.isPlayer)}개 포위됨` : null].filter(Boolean).join(' · ') : '끊긴 부대 없음', cutNow(B.isPlayer) ? 'is-alarm' : null) : null,
-            dueText ? row('증원', dueText) : null,
-            merits.length ? row('전공', meritList(merits)) : null,
-            def.weather ? row('날씨', weatherText(b)) : null,
-            (b.fog || []).length && b.turn <= Math.max(...b.fog) ? row('안개', B.fogged(b) ? `포 사거리 1 · ${Math.max(...b.fog)}턴까지` : `${b.fog.filter(t => t > b.turn).join('·')}턴에 다시 낀다`) : null,
-            def.windTurns ? row('여울', B.fordOpen(b) ? `${def.ford} 열림 · ${def.windTurns - b.turn + 1}턴 남음` : `${def.ford} 물에 잠김`) : null,
-            ...Object.values(def.lines).map((l, i) => row('우회', b.turned[Object.keys(def.lines)[i]] ? `${l.name} 우회 성공 · 방어 +${fortOf(def, Object.keys(def.lines)[i])}→+1 · 수비대 물러남` : `${l.name} 뒤 점선 칸에 부대가 서면 방어 +${fortOf(def, Object.keys(def.lines)[i])}→+1 · 끝까지`)),
-            !Object.keys(def.sectors).length ? null : row('예비대', b.reserve ? `${foeName()} 예비대가 ${def.sectors[b.reserve].name} 쪽에 묶임` : `${foeName()} 예비대는 아직 그대로`),
+            posts.length ? row(txt('status.8'), txt('status.9', posts.map(x => x.name).join('·'), def.outlast ? txt('status.10', def.turnLimit) : '', josa(foeName(), '이', '가'), posts.length > 1 ? ((def.breach || 1) > 1 ? txt('status.11', def.breach) : txt('status.12')) : '', empty.length ? txt('status.13', posts.length > 1 ? empty.map(x => x.name).join('·') + ' ' : '') : ''), empty.length ? 'is-alarm' : null) : null,
+            def.supply ? row(txt('status.14'), cutNow(B.isPlayer) || cutNow(B.isEnemy) ? [cutNow(B.isEnemy) ? txt('status.15', foeName(), cutNow(B.isEnemy)) : null, cutNow(B.isPlayer) ? txt('status.16', U.playerUnits, cutNow(B.isPlayer)) : null].filter(Boolean).join(' · ') : txt('status.17'), cutNow(B.isPlayer) ? 'is-alarm' : null) : null,
+            dueText ? row(txt('status.18'), dueText) : null,
+            merits.length ? row(txt('status.19'), meritList(merits)) : null,
+            def.weather ? row(txt('status.20'), weatherText(b)) : null,
+            (b.fog || []).length && b.turn <= Math.max(...b.fog) ? row(txt('status.21'), B.fogged(b) ? txt('status.22', Math.max(...b.fog)) : txt('status.23', b.fog.filter(t => t > b.turn).join('·'))) : null,
+            def.windTurns ? row(txt('status.24'), B.fordOpen(b) ? txt('status.25', def.ford, def.windTurns - b.turn + 1) : txt('status.26', def.ford)) : null,
+            ...Object.values(def.lines).map((l, i) => row(txt('status.27'), b.turned[Object.keys(def.lines)[i]] ? txt('status.28', l.name, fortOf(def, Object.keys(def.lines)[i])) : txt('status.29', l.name, fortOf(def, Object.keys(def.lines)[i])))),
+            !Object.keys(def.sectors).length ? null : row(txt('status.30'), b.reserve ? txt('status.31', foeName(), def.sectors[b.reserve].name) : txt('status.32', foeName())),
         ].filter(Boolean);
         // How to play a turn, in the order it is done.
         const howto = foe || battleEnded ? null : el('ol', { class: 'cw-battle-howto' },
-            el('li', {}, `${josa(U.playerUnits, '을', '를')} 누르면 갈 수 있는 밝은 칸과 칠 수 있는 적이 보입니다.`),
-            el('li', {}, '칸을 눌러 옮기고, 적을 눌러 칩니다. 부대마다 한 턴에 한 번씩입니다.'),
-            el('li', {}, '모두 움직였으면 「턴 종료」. 「… 되돌리기」(Esc)는 이번 턴의 명령을 하나씩 되돌립니다.'),
-            el('li', {}, `${foeName()} 부대를 누르면 다음 턴에 그 부대가 칠 수 있는 칸이 보입니다. 포병은 진지 위의 적을 칠 때마다 방어를 1 깎습니다.`),
-            el('li', {}, '부대를 고르지 않은 채 빈 칸을 누르면 그 땅의 방어·이동이 보입니다.'),
-            el('li', {}, `말뜻: 「곁」은 상하좌우 네 칸. 「협공」은 치려는 적의 곁에 다른 ${U.playerUnits}가 있는 공격(부대마다 피해 +1, 둘까지). 「포위」는 보급이 끊긴 것.`),
-            el('li', {}, `굵은 막대가 그어진 칸은 ${foeName()} 곁: 이동이 거기서 끝납니다. 칸 구석의 숫자는 드는 이동력.`),
-            def.supply && def.supply.enemy ? el('li', {}, `${foeName()}의 보급 띠를 끊으면 그 뒤의 적이 포위됩니다. 부대를 고르면 끊는 칸에 「포위 n」이 붙습니다.`) : null,
-            (b.wings || []).length ? el('li', {}, '판 위 「하늘」 줄의 ✈ 단추가 항공 부대입니다. 전투기는 누르면 그 턴의 하늘을 맡고(◆ 에이스가 탄 것은 카드가 열리고 붉은 「출격」으로 뜬다), 습격기는 누른 뒤 판에서 칠 적을 고릅니다.') : null);
+            el('li', {}, txt('howto.1', josa(U.playerUnits, '을', '를'))),
+            el('li', {}, txt('howto.2')),
+            el('li', {}, txt('howto.3')),
+            el('li', {}, txt('howto.4', foeName())),
+            el('li', {}, txt('howto.5')),
+            el('li', {}, txt('howto.6', U.playerUnits)),
+            el('li', {}, txt('howto.7', foeName())),
+            def.supply && def.supply.enemy ? el('li', {}, txt('howto.8', foeName())) : null,
+            (b.wings || []).length ? el('li', {}, txt('howto.9')) : null);
         // Folded (the first battle's lesson teaches the board); open for a player who left it open (kept in the browser).
         let howtoShut = true;
         try { howtoShut = localStorage.getItem(KEY + '-howto') !== 'open'; } catch (_) { howtoShut = true; }
-        const hint = howto ? el('details', { class: 'cw-howto-fold', open: !howtoShut }, el('summary', {}, '하는 법'), howto,
-            help ? el('p', { class: 'cw-howto-more' }, el('button', { type: 'button', 'data-key': 'rules', onclick: () => openHelp('battle') }, '도움말에서 전투 규칙 보기')) : null) : null;
+        const hint = howto ? el('details', { class: 'cw-howto-fold', open: !howtoShut }, el('summary', {}, txt('hint.1')), howto,
+            help ? el('p', { class: 'cw-howto-more' }, el('button', { type: 'button', 'data-key': 'rules', onclick: () => openHelp('battle') }, txt('hint.2'))) : null) : null;
         if (hint) hint.addEventListener('toggle', () => { try { localStorage.setItem(KEY + '-howto', hint.open ? 'open' : 'shut'); } catch (_) { /* opens again next time */ } });
         // The board is built anew on each press; a board scrolled sideways
         // stays where the player left it while the battle lasts.
@@ -4149,7 +4155,7 @@
                 el('div', { class: 'cw-grid-wrap' }, battleEnded ? null : fieldBar(b, posts, empty), battleEnded ? null : skyBar(b),
                     // The picked wing's card right under the sky it was pressed in (the owner, 2026-12-04: its order sat at the screen's bottom).
                     wing && !battleEnded ? el('div', { id: 'cwUnitInfo', class: 'cw-unit-info cw-wing-under', 'data-pane': 'field' }, wingInfo(b, wing)) : null,
-                    battleEnded ? null : el('p', { class: 'visually-hidden' }, `${U.playerUnits}: 행동할 수 있는 부대 ${reds.filter(u => !u.acted).length} / ${reds.length}`), el('div', { class: 'cw-grid-scroll', 'data-pane': 'field', onscroll: keepVoiceInView, style: `--cw-board-ar:${(cols / rows).toFixed(3)};--cw-cols:${cols}` }, board, moment, verdict, tilePicked ? tileCard(b, tilePicked.r, tilePicked.c, 'cw-tile-info' + (tilePicked.c >= cols / 2 ? ' is-left' : '') + (tilePicked.r < rows / 2 ? ' is-bottom' : '')) : null), battleEnded ? null : el('div', { class: 'cw-edges', 'data-pane': 'field' }), battleEnded ? null : terrainKey(b, ...def.legend.concat([def.rails ? ['track', `철도 (${josa((def.units.find(u => u.rail) || { name: '열차' }).name, '은', '는')} 철길로만)`] : null, ['counter', '말: ▲ 공격 · 방패 방어(땅 포함) · 큰 숫자 병력'], ['move', '갈 수 있는 칸 (숫자: 이동력)'], ['halt', `${foeName()} 곁: 이동 끝`], B.postsOf(def).length ? ['post', `${B.postsOf(def).map(x => x.name).join('·')}: ${josa(foeName(), '이', '가')} 들어서면 패배`] : null, def.supply ? ['supply', `보급선 (붉은 띠 ${U.player}, 회색 띠 ${foeName()}, 「보급」 표가 보급 기지 · 붉은 빗금은 내 부대가 막은 칸)`] : null, def.supply && def.supply.enemy ? ['pocket', '「포위 n」: 그 칸에 서면 끊기는 적 부대 수 · 붉은 테두리: 포위된 적'] : null, B.raidsOf(def).some(r => r.against !== 'enemy') ? ['raid', `✈ −n: 이번 턴 끝에 ${foeName()} 공습을 맞을 부대`] : null, Object.keys(def.lines).length ? ['flank', '점선 칸: 부대가 서면 그 방어선의 방어가 +1로 준다'] : null, ['danger', `${josa(foeName(), '이', '가')} 칠 수 있는 칸`], def.units.some(u => u.feat && u.feat.kind === 'spoil') ? ['stuck', '이동 불가: 다음 차례에 움직이지 못함'] : null, def.units.some(u => u.feat && u.feat.kind === 'creep') ? ['mute', '공격 불가: 이번 턴 반격하지 못함'] : null].filter(Boolean))
+                    battleEnded ? null : el('p', { class: 'visually-hidden' }, txt('drawBattle.17', U.playerUnits, reds.filter(u => !u.acted).length, reds.length)), el('div', { class: 'cw-grid-scroll', 'data-pane': 'field', onscroll: keepVoiceInView, style: `--cw-board-ar:${(cols / rows).toFixed(3)};--cw-cols:${cols}` }, board, moment, verdict, tilePicked ? tileCard(b, tilePicked.r, tilePicked.c, 'cw-tile-info' + (tilePicked.c >= cols / 2 ? ' is-left' : '') + (tilePicked.r < rows / 2 ? ' is-bottom' : '')) : null), battleEnded ? null : el('div', { class: 'cw-edges', 'data-pane': 'field' }), battleEnded ? null : terrainKey(b, ...def.legend.concat([def.rails ? ['track', txt('drawBattle.18', josa((def.units.find(u => u.rail) || { name: txt('drawBattle.19') }).name, '은', '는'))] : null, ['counter', txt('drawBattle.20')], ['move', txt('drawBattle.21')], ['halt', txt('drawBattle.22', foeName())], B.postsOf(def).length ? ['post', txt('drawBattle.23', B.postsOf(def).map(x => x.name).join('·'), josa(foeName(), '이', '가'))] : null, def.supply ? ['supply', txt('drawBattle.24', U.player, foeName())] : null, def.supply && def.supply.enemy ? ['pocket', txt('drawBattle.25')] : null, B.raidsOf(def).some(r => r.against !== 'enemy') ? ['raid', txt('drawBattle.26', foeName())] : null, Object.keys(def.lines).length ? ['flank', txt('drawBattle.27')] : null, ['danger', txt('drawBattle.28', josa(foeName(), '이', '가'))], def.units.some(u => u.feat && u.feat.kind === 'spoil') ? ['stuck', txt('drawBattle.29')] : null, def.units.some(u => u.feat && u.feat.kind === 'creep') ? ['mute', txt('drawBattle.30')] : null].filter(Boolean))
                         .map(([k, label]) => el('span', {}, el('i', { class: 'k-' + k }), label)))),
                 el('aside', { class: 'cw-battle-side' },
                     el('dl', { class: 'cw-battle-status', 'data-pane': 'status' }, ...status.map(x => el('div', { class: x.tone || null }, el('dt', {}, x.label), el('dd', {}, x.text)))),
@@ -4157,26 +4163,26 @@
                     !wing && (unit || foe || hint) ? el('div', { id: 'cwUnitInfo', class: 'cw-unit-info' + ((unit || foe) && !unitInfoOpen ? ' is-shut' : ''), 'data-pane': unit || foe ? 'field' : 'guide' }, unit ? unitInfo(unit) : foe ? unitInfo(foe) : hint) : null,
                     battleEnded ? battleClose(b) : el('div', { class: 'cw-battle-actions' },
                         unit || foe ? pickedStrip(b, unit || foe) : tilePicked ? tileCard(b, tilePicked.r, tilePicked.c, 'cw-act-unit cw-act-tile') : null,
-                        closers.length ? el('p', { class: 'cw-pocket-hint' }, `포위 가능: ${closers.map(u => u.tag).join('·')}`) : null,
+                        closers.length ? el('p', { class: 'cw-pocket-hint' }, txt('drawBattle.31', closers.map(u => u.tag).join('·'))) : null,
                         postOpen(b) ? el('p', { class: 'cw-post-alarm' },
-                            el('span', { class: 'cw-wide-only' }, `${josa(postOpen(b).name, '이', '가')} 비었다. ${josa(foeName(), '이', '가')} 다음 턴에 들어오면 이 전투에서 진다.`),
-                            el('span', { class: 'cw-narrow-only' }, `${postOpen(b).name} 비었다 · 다음 턴 ${josa(foeName(), '이', '가')} 들어오면 패배`)) : null,
+                            el('span', { class: 'cw-wide-only' }, txt('drawBattle.32', josa(postOpen(b).name, '이', '가'), josa(foeName(), '이', '가'))),
+                            el('span', { class: 'cw-narrow-only' }, txt('drawBattle.33', postOpen(b).name, josa(foeName(), '이', '가')))) : null,
                         // A phone keeps two rows that never wrap (war.css): the tabs with the toggles, then the orders.
                         el('div', { class: 'cw-act-views' },
                             battleTabs(),
-                            el('button', { type: 'button', 'data-key': 'menace', class: 'cw-toggle', 'aria-pressed': String(menaceAll), 'aria-label': `${foeName()} 위협`, onclick: () => { menaceAll = !menaceAll; renderBattle(); } }, el('span', { class: 'cw-wide-only' }, `${foeName()} `), '위협'),
+                            el('button', { type: 'button', 'data-key': 'menace', class: 'cw-toggle', 'aria-pressed': String(menaceAll), 'aria-label': txt('drawBattle.34', foeName()), onclick: () => { menaceAll = !menaceAll; renderBattle(); } }, el('span', { class: 'cw-wide-only' }, `${foeName()} `), txt('drawBattle.35')),
                             // The battle's lines so far, said again from the first (the map's 「대사 다시」).
-                            (def.voices || []).length ? el('button', { type: 'button', 'data-key': 'voices-again', class: 'cw-toggle', 'aria-label': '대사 다시 보기', onclick: () => { bVoice.i = 0; bVoice.until = null; renderBattleVoice(); } }, '대사', el('span', { class: 'cw-wide-only' }, ' 다시')) : null,
-                            S.has ? el('button', { type: 'button', 'data-key': 'sound', class: 'cw-toggle', 'aria-pressed': String(S.isOn()), onclick: () => { S.toggle(); renderBattle(); } }, '소리') : null,
-                            def.supply ? el('button', { type: 'button', 'data-key': 'supply', class: 'cw-toggle', 'aria-pressed': String(supplyShown), onclick: () => { supplyShown = !supplyShown; renderBattle(); } }, '보급선') : null),
+                            (def.voices || []).length ? el('button', { type: 'button', 'data-key': 'voices-again', class: 'cw-toggle', 'aria-label': txt('drawBattle.36'), onclick: () => { bVoice.i = 0; bVoice.until = null; renderBattleVoice(); } }, txt('drawBattle.37'), el('span', { class: 'cw-wide-only' }, txt('drawBattle.38'))) : null,
+                            S.has ? el('button', { type: 'button', 'data-key': 'sound', class: 'cw-toggle', 'aria-pressed': String(S.isOn()), onclick: () => { S.toggle(); renderBattle(); } }, txt('drawBattle.39')) : null,
+                            def.supply ? el('button', { type: 'button', 'data-key': 'supply', class: 'cw-toggle', 'aria-pressed': String(supplyShown), onclick: () => { supplyShown = !supplyShown; renderBattle(); } }, txt('drawBattle.40')) : null),
                         el('div', { class: 'cw-act-orders' },
-                        canBack() ? el('button', { type: 'button', 'data-key': 'undo', title: 'Esc · 우클릭', onclick: takeBackOrder }, `${(ORDER_WORDS[lastOrder()[0]] || '명령').replace('결정적 ', '')} 되돌리기`) : null,
-                        unit && !unit.acted ? el('button', { type: 'button', 'data-key': 'wait', onclick: () => { if (act('b:wait', unit.id)) afterBattleAct(`${unit.name} 대기`); } }, el('span', { class: 'cw-wide-only' }, '이 부대 '), '대기') : null,
-                        ready && !(unit && !unit.acted && ready === 1) ? el('button', { type: 'button', class: 'cw-wide-only', 'data-key': 'next-unit', title: 'N', onclick: nextUnit }, '다음 부대') : null,
+                        canBack() ? el('button', { type: 'button', 'data-key': 'undo', title: txt('drawBattle.41'), onclick: takeBackOrder }, txt('drawBattle.42', (ORDER_WORDS[lastOrder()[0]] || txt('drawBattle.43')).replace(txt('undo.strip'), ''))) : null,
+                        unit && !unit.acted ? el('button', { type: 'button', 'data-key': 'wait', onclick: () => { if (act('b:wait', unit.id)) afterBattleAct(txt('onclick.12', unit.name)); } }, el('span', { class: 'cw-wide-only' }, txt('drawBattle.44')), txt('drawBattle.45')) : null,
+                        ready && !(unit && !unit.acted && ready === 1) ? el('button', { type: 'button', class: 'cw-wide-only', 'data-key': 'next-unit', title: 'N', onclick: nextUnit }, txt('drawBattle.46')) : null,
                         el('button', { type: 'button', class: 'cw-primary' + (endArmed ? ' is-armed' : ''), 'data-key': 'end', title: 'E', onclick: endTurn },
-                            replay ? `${foeName()}의 차례 · 건너뛰기` : endArmed ? (postOpen(b) ? `${josa(postOpen(b).name, "을", "를")} 비운 채 턴 종료` : '한 번 더 누르면 턴 종료') : ready || airReady ? ['턴 종료 ', el('span', { class: 'cw-wide-only' }, `(${[ready ? `${ready}부대` : null, airReady ? `항공 ${airReady}` : null].filter(Boolean).join(' · ')} 남음)`), el('span', { class: 'cw-narrow-only' }, `(${[ready ? String(ready) : null, airReady ? `✈${airReady}` : null].filter(Boolean).join(' · ')})`)] : '턴 종료 →'))),
+                            replay ? txt('drawBattle.47', foeName()) : endArmed ? (postOpen(b) ? txt('drawBattle.48', josa(postOpen(b).name, "을", "를")) : txt('drawBattle.49')) : ready || airReady ? [txt('drawBattle.50'), el('span', { class: 'cw-wide-only' }, txt('drawBattle.51', [ready ? txt('drawBattle.52', ready) : null, airReady ? txt('drawBattle.53', airReady) : null].filter(Boolean).join(' · '))), el('span', { class: 'cw-narrow-only' }, `(${[ready ? String(ready) : null, airReady ? `✈${airReady}` : null].filter(Boolean).join(' · ')})`)] : txt('drawBattle.54')))),
                     b.events.length ? el('div', { class: 'cw-battle-events', 'data-pane': 'status' },
-                        el('p', { class: 'games-kicker' }, whiteMoved ? `지난 ${foeName()}의 차례` : '방금 일어난 일'),
+                        el('p', { class: 'games-kicker' }, whiteMoved ? txt('drawBattle.55', foeName()) : txt('drawBattle.56')),
                         ...eventLog(b)) : null)));
         if (scrolled) box.querySelector('.cw-grid-scroll').scrollTo(...scrolled);
         markTab(box, battleEnded ? null : battleTab);
@@ -4261,7 +4267,7 @@
         // 「다음 부대」 (N) in the strip's middle: picks the next unit yet to act and slides the board to it.
         const ready = b.units.filter(u => B.isPlayer(b, u) && u.hp > 0 && !u.acted);
         const next = ready.length && !(ready.length === 1 && ready[0].id === selected)
-            ? el('button', { type: 'button', class: 'cw-edge cw-edge-next', 'data-key': 'edge-next', onclick: nextUnit }, '다음 부대 ›') : null;
+            ? el('button', { type: 'button', class: 'cw-edge cw-edge-next', 'data-key': 'edge-next', onclick: nextUnit }, txt('next.3')) : null;
         if (wrap.scrollWidth <= wrap.clientWidth + 2) return edges.replaceChildren(...[next].filter(Boolean));
         const things = [
             ...b.def.goals.map(g => ({ name: g.name, cells: [g.at] })),
@@ -4275,11 +4281,11 @@
             const t = things.find(x => side(x.cells, dir).length);
             const mine = side(ours.map(u => [u.r, u.c]), dir);
             const far = side(foes.map(u => [u.r, u.c]), dir);
-            const name = t ? t.name : mine.length ? `우리 부대 ${mine.length}` : far.length ? `${foeName()} ${far.length}` : null;
+            const name = t ? t.name : mine.length ? txt('mark.7', mine.length) : far.length ? `${foeName()} ${far.length}` : null;
             if (!name) return null;
             const cells = t ? t.cells : mine.length ? mine : far;
             return el('button', {
-                type: 'button', class: 'cw-edge ' + (dir < 0 ? 'is-left' : 'is-right'), 'aria-label': `${name} 쪽으로 판 옮기기`,
+                type: 'button', class: 'cw-edge ' + (dir < 0 ? 'is-left' : 'is-right'), 'aria-label': txt('mark.8', name),
                 onclick: () => frameCells(cells, true),
             }, dir < 0 ? `◀ ${name}` : `${name} ▶`);
         };
@@ -4301,7 +4307,7 @@
                 // The story and how it is won; the rest stays in the board's 「작전 지시」.
                 el('div', { class: 'cw-scene-story' }, ...def.brief.slice(0, 2).map(p => el('p', {}, p))),
                 def.scene.witness ? witness(def.scene.witness) : null,
-                el('button', { type: 'button', class: 'cw-primary cw-step-next', 'data-key': 'battle-scene-next', onclick: () => { scenesShown.add(key); renderBattle(); toTop($('cwBattle')); } }, '전투를 지휘한다 →'))));
+                el('button', { type: 'button', class: 'cw-primary cw-step-next', 'data-key': 'battle-scene-next', onclick: () => { scenesShown.add(key); renderBattle(); toTop($('cwBattle')); } }, txt('battleScene.1')))));
         markTab(box, null);
         return true;
     }
@@ -4327,24 +4333,24 @@
     if (help) {
         const words = D.glossary || [];
         if (words.length) {
-            const rows = words.map(g => el('div', {}, el('dt', {}, g.term), el('dd', {}, g.gloss, g.href ? el('a', Object.assign({ href: g.href }, NEW_TAB), '더 읽기 ↗') : null)));
-            const none = el('p', { class: 'cw-rule-note', hidden: true }, '찾는 말이 없습니다.');
-            const find = el('input', { type: 'search', class: 'cw-help-find', placeholder: '말 찾기', 'aria-label': '말 찾기', oninput: e => {
+            const rows = words.map(g => el('div', {}, el('dt', {}, g.term), el('dd', {}, g.gloss, g.href ? el('a', Object.assign({ href: g.href }, NEW_TAB), txt('rows.21')) : null)));
+            const none = el('p', { class: 'cw-rule-note', hidden: true }, txt('none.1'));
+            const find = el('input', { type: 'search', class: 'cw-help-find', placeholder: txt('find.1'), 'aria-label': txt('find.2'), oninput: e => {
                 const q = e.target.value.trim();
                 rows.forEach((row, i) => { row.hidden = Boolean(q) && !(words[i].term.includes(q) || words[i].gloss.includes(q)); });
                 none.hidden = rows.some(row => !row.hidden);
             } });
-            help.append(el('section', { class: 'cw-rule', 'data-help': 'words' }, el('h3', {}, '말뜻'), find, el('dl', { class: 'cw-help-words' }, ...rows), none));
+            help.append(el('section', { class: 'cw-rule', 'data-help': 'words' }, el('h3', {}, txt('top.1')), find, el('dl', { class: 'cw-help-words' }, ...rows), none));
         }
         const topics = [...help.querySelectorAll('section[data-help]')];
         help.replaceChildren(
-            el('header', { class: 'cw-help-head' }, el('h2', { id: 'cwHelpTitle' }, '도움말'), el('button', { type: 'button', onclick: () => help.close() }, '닫기')),
-            el('div', { class: 'cw-help-menu', role: 'group', 'aria-label': '도움말 차례' }, ...topics.map(t => el('button', { type: 'button', 'data-topic': t.dataset.help, onclick: () => helpShow(t.dataset.help) }, t.querySelector('h3').textContent))),
+            el('header', { class: 'cw-help-head' }, el('h2', { id: 'cwHelpTitle' }, txt('top.2')), el('button', { type: 'button', onclick: () => help.close() }, txt('top.3'))),
+            el('div', { class: 'cw-help-menu', role: 'group', 'aria-label': txt('top.4') }, ...topics.map(t => el('button', { type: 'button', 'data-topic': t.dataset.help, onclick: () => helpShow(t.dataset.help) }, t.querySelector('h3').textContent))),
             el('div', { class: 'cw-help-body' }, ...topics));
         // A press outside the box (the backdrop is the dialog itself) closes it.
         help.addEventListener('click', e => { if (e.target === help) help.close(); });
         // Its way in from any screen: the end of the page's crumb bar (a phone has room for a mark only).
-        crumb.append(el('button', { type: 'button', class: 'cw-help-open', 'aria-label': '도움말', 'data-help-open': true }, el('span', {}, '도움말'), el('b', { 'aria-hidden': 'true' }, '?')));
+        crumb.append(el('button', { type: 'button', class: 'cw-help-open', 'aria-label': txt('top.5'), 'data-help-open': true }, el('span', {}, txt('top.6')), el('b', { 'aria-hidden': 'true' }, '?')));
         // A bare opener (the crumb's, the page's row) opens on the battle's topic while a battle is on.
         document.querySelectorAll('[data-help-open]').forEach(b => b.addEventListener('click', () => {
             const named = b.dataset.helpOpen && b.dataset.helpOpen !== 'true' ? b.dataset.helpOpen : null;
@@ -4356,7 +4362,7 @@
     // the screen with the board fixed in it; 「현황」 carries the season's
     // HUD with the battle's state (war.css).
     function battleTabs() {
-        return el('div', { class: 'cw-tabs', role: 'group', 'aria-label': '화면 고르기' }, ...[['field', '전장'], ['status', '현황'], ['guide', '지시']].map(([id, label]) =>
+        return el('div', { class: 'cw-tabs', role: 'group', 'aria-label': txt('battleTabs.1') }, ...[['field', txt('battleTabs.2')], ['status', txt('battleTabs.3')], ['guide', txt('battleTabs.4')]].map(([id, label]) =>
             el('button', { type: 'button', 'data-tab': id, 'aria-pressed': String(id === battleTab), onclick: () => { if (id === battleTab) return; battleTab = id; renderBattle(); toTop(id === 'status' ? $('cwPlay') : $('cwBattle')); } }, label)));
     }
 
@@ -4374,7 +4380,7 @@
             el('dl', { class: 'cw-orders' }, ...def.orders.map(([label, text]) => el('div', {}, el('dt', {}, label),
                 el('dd', {}, Array.isArray(text) ? el('ol', {}, ...text.map(step => el('li', {}, step))) : text)))),
         ];
-        const fold = el('details', { class: 'cw-battle-brief', 'data-pane': 'guide', open: briefOpen.open }, el('summary', {}, '작전 지시', el('span', {}, ` · ${def.summary}`)), ...body);
+        const fold = el('details', { class: 'cw-battle-brief', 'data-pane': 'guide', open: briefOpen.open }, el('summary', {}, txt('fold.5'), el('span', {}, ` · ${def.summary}`)), ...body);
         fold.addEventListener('toggle', () => { briefOpen.open = fold.open; });
         return fold;
     }
@@ -4384,7 +4390,7 @@
     let keyOpen = { b: null, open: false };
     function terrainKey(b, ...items) {
         if (keyOpen.b !== b) keyOpen = { b, open: !Object.keys(s.battles).length || PHONE.matches };
-        const fold = el('details', { class: 'cw-terrain-fold', 'data-pane': 'guide', open: keyOpen.open }, el('summary', {}, '지형 범례'), el('p', { class: 'cw-terrain-key' }, ...items));
+        const fold = el('details', { class: 'cw-terrain-fold', 'data-pane': 'guide', open: keyOpen.open }, el('summary', {}, txt('fold.6')), el('p', { class: 'cw-terrain-key' }, ...items));
         fold.addEventListener('toggle', () => { keyOpen.open = fold.open; });
         return fold;
     }
@@ -4399,14 +4405,14 @@
             return el('span', { class: 'cw-field-goal' + (holder && B.isPlayer(b, holder) ? ' is-held' : '') }, g.name);
         });
         return el('p', { class: 'cw-field-bar', 'data-pane': 'field' },
-            el('strong', { class: left <= 1 ? 'is-last' : null }, `턴 ${Math.min(b.turn, def.turnLimit)}/${def.turnLimit}`),
-            goals.length ? el('span', {}, def.goalsAll ? '모두 점령: ' : '목표: ', ...goals.flatMap((g, i) => (i ? [def.goalsAll ? ' + ' : ' 또는 ', g] : [g]))) : null,
+            el('strong', { class: left <= 1 ? 'is-last' : null }, txt('fieldBar.1', Math.min(b.turn, def.turnLimit), def.turnLimit)),
+            goals.length ? el('span', {}, def.goalsAll ? txt('fieldBar.2') : txt('fieldBar.3'), ...goals.flatMap((g, i) => (i ? [def.goalsAll ? ' + ' : txt('fieldBar.4'), g] : [g]))) : null,
             // An empty post says 「(빔)」 in the alarm's colour (the line never wraps: war.css).
-            posts.length ? el('span', { class: 'cw-field-posts' }, '지킬 곳: ', ...posts.flatMap((x, i) => [i ? '·' : null, el('span', { class: empty.includes(x) ? 'is-alarm' : null }, x.name + (empty.includes(x) ? '(빔)' : ''))])) : null,
+            posts.length ? el('span', { class: 'cw-field-posts' }, txt('fieldBar.5'), ...posts.flatMap((x, i) => [i ? '·' : null, el('span', { class: empty.includes(x) ? 'is-alarm' : null }, x.name + (empty.includes(x) ? txt('fieldBar.6') : ''))])) : null,
             // A phone's 「전장」 covers the crumb bar and its 「?」: the help popup opens from here.
-            help ? el('button', { type: 'button', class: 'cw-field-help', 'aria-label': '도움말', onclick: () => openHelp('battle') }, '?') : null,
+            help ? el('button', { type: 'button', class: 'cw-field-help', 'aria-label': txt('fieldBar.7'), onclick: () => openHelp('battle') }, '?') : null,
             // …and so does the crumb bar's 「나가기」: back on a phone only takes orders back.
-            el('button', { type: 'button', class: 'cw-field-help cw-field-exit', onclick: e => { exitButton.click(); e.currentTarget.textContent = exitButton.textContent; } }, '나가기'));
+            el('button', { type: 'button', class: 'cw-field-help cw-field-exit', onclick: e => { exitButton.click(); e.currentTarget.textContent = exitButton.textContent; } }, txt('fieldBar.8')));
     }
 
     // A blow in its parts (battle.js hitParts), as a row of chips that add
@@ -4419,25 +4425,25 @@
         const chips = [];
         if (k) {
             const thinned = k.share < 1 || k.weak < 1;
-            chips.push(chip(thinned ? `공격 ${k.atk} → ${r1(k.power + (k.numb || 0))}` : `공격 ${k.atk}`));
-            if (k.share < 1) chips.push(chip(`병력 ${a.hp}/${a.maxHp}`, 'is-note'));
-            if (k.weak < 1) chips.push(chip('포위되어 절반', 'is-note'));
-            if (k.numb) chips.push(chip(`${(B.weatherOf(b) || {}).name || '날씨'} −${k.numb}`, 'is-minus'));
-            if (k.ring) chips.push(chip(`협공 +${k.ring}`, 'is-plus'));
-            if (k.flank) chips.push(chip(`측면 +${k.flank}`, 'is-plus'));
-            if (k.order) chips.push(chip(`명령 +${k.order}`, 'is-plus'));
-            if (k.arms) chips.push(chip(`${UNIT_KIND[d.kind] || '병종'} 상대 ${signed(k.arms)}`, k.arms > 0 ? 'is-plus' : 'is-minus'));
-            if (k.plus) chips.push(chip(`${a.feat ? a.feat.name : '한 수'} +${k.plus}`, 'is-plus'));
-            if (k.twin) chips.push(chip(`주공 +${k.twin}`, 'is-plus'));
-            if (k.pierce) chips.push(chip(`바짝 붙어 방어 절반 +${k.pierce}`, 'is-plus'));
-            chips.push(chip(`방어 −${k.def}`, 'is-minus'));
+            chips.push(chip(thinned ? txt('forecastLine.1', k.atk, r1(k.power + (k.numb || 0))) : txt('forecastLine.2', k.atk)));
+            if (k.share < 1) chips.push(chip(txt('forecastLine.3', a.hp, a.maxHp), 'is-note'));
+            if (k.weak < 1) chips.push(chip(txt('forecastLine.4'), 'is-note'));
+            if (k.numb) chips.push(chip(`${(B.weatherOf(b) || {}).name || txt('forecastLine.5')} −${k.numb}`, 'is-minus'));
+            if (k.ring) chips.push(chip(txt('forecastLine.6', k.ring), 'is-plus'));
+            if (k.flank) chips.push(chip(txt('forecastLine.7', k.flank), 'is-plus'));
+            if (k.order) chips.push(chip(txt('forecastLine.8', k.order), 'is-plus'));
+            if (k.arms) chips.push(chip(txt('forecastLine.9', UNIT_KIND[d.kind] || txt('forecastLine.10'), signed(k.arms)), k.arms > 0 ? 'is-plus' : 'is-minus'));
+            if (k.plus) chips.push(chip(`${a.feat ? a.feat.name : txt('forecastLine.11')} +${k.plus}`, 'is-plus'));
+            if (k.twin) chips.push(chip(txt('forecastLine.12', k.twin), 'is-plus'));
+            if (k.pierce) chips.push(chip(txt('forecastLine.13', k.pierce), 'is-plus'));
+            chips.push(chip(txt('forecastLine.14', k.def), 'is-minus'));
             if (k.ground) chips.push(chip(`${B.terrain(b, d.r, d.c).name} ${signed(-k.ground)}`, k.ground > 0 ? 'is-minus' : 'is-plus'));
-            if (k.bare) chips.push(chip(`포위된 적 +${k.bare}`, 'is-plus'));
+            if (k.bare) chips.push(chip(txt('forecastLine.15', k.bare), 'is-plus'));
         }
-        const ends = [p.dmg >= d.hp ? '격파' : null, p.surrender ? '투항' : null, p.wears ? '진지 방어 −1' : null].filter(Boolean);
+        const ends = [p.dmg >= d.hp ? txt('ends.1') : null, p.surrender ? txt('ends.2') : null, p.wears ? txt('ends.3') : null].filter(Boolean);
         return el('p', { class: 'cw-forecast' },
-            el('strong', {}, `${d.tag || d.name} 피해 ${p.dmg}`),
-            p.loss ? el('span', { class: 'cw-forecast-back' }, `기체 −${p.loss}`) : p.counter ? el('span', { class: 'cw-forecast-back' }, `반격 −${p.counter}`) : el('span', { class: 'cw-forecast-safe' }, '반격 없음'),
+            el('strong', {}, txt('forecastLine.16', d.tag || d.name, p.dmg)),
+            p.loss ? el('span', { class: 'cw-forecast-back' }, txt('forecastLine.17', p.loss)) : p.counter ? el('span', { class: 'cw-forecast-back' }, txt('forecastLine.18', p.counter)) : el('span', { class: 'cw-forecast-safe' }, txt('forecastLine.19')),
             ...ends.map(t => el('span', { class: 'cw-forecast-end' }, t)),
             k ? el('span', { class: 'cw-sum' }, ...chips) : null);
     }
@@ -4452,10 +4458,10 @@
         // Only what the board does not show: the bright tiles, the marked
         // targets say the rest.
         // An enemy's strip says only whether it moves next turn: how it moves is a sentence, and the card (「정보」) holds it.
-        const state = foeUnit ? (u.role && B.marching(b, u) ? '다음 턴에 움직인다' : null)
+        const state = foeUnit ? (u.role && B.marching(b, u) ? txt('state.1') : null)
             // An armed feat's buttons (and an aimed one's 「판에서 칠 적을 고른다」) stand by its star.
             : featArmed === u.id ? null
-            : u.acted ? (B.canMove(b, u) ? '쳤다 · 아직 움직일 수 있다' : null)
+            : u.acted ? (B.canMove(b, u) ? txt('state.2') : null)
             // A feat that waits says why, where its button is.
             : featWhy === u.id && featLeft(b, u) && B.featBlock(b, u) ? `★ ${featWait(b, u)}` : null;
         return el('div', { class: 'cw-act-unit' },
@@ -4465,9 +4471,9 @@
                 !foeUnit && featLeft(b, u) && !battleEnded ? el('span', { class: 'cw-feat-brief' }, featBrief(u.feat)) : null,
                 state ? el('span', { class: 'cw-act-state' }, state) : null,
                 // The counter carries its attack and defence; the strip adds what it cannot.
-                el('span', {}, `병력 ${u.hp}/${u.maxHp} · 이동 ${u.mv}${u.range > 1 ? ` · 사거리 ${B.rangeNow ? B.rangeNow(b, u) : u.range}` : ''}`)),
+                el('span', {}, txt('pickedStrip.1', u.hp, u.maxHp, u.mv, u.range > 1 ? txt('pickedStrip.2', B.rangeNow ? B.rangeNow(b, u) : u.range) : ''))),
             // The unit's card (its leader, feat text, notes) folded over the board until asked for.
-            el('button', { type: 'button', class: 'cw-toggle cw-info-toggle', 'aria-pressed': String(unitInfoOpen), onclick: () => { unitInfoOpen = !unitInfoOpen; renderBattle(); } }, '정보'));
+            el('button', { type: 'button', class: 'cw-toggle cw-info-toggle', 'aria-pressed': String(unitInfoOpen), onclick: () => { unitInfoOpen = !unitInfoOpen; renderBattle(); } }, txt('pickedStrip.3')));
     }
 
     // A tile's ground: its swatch as in the key, its name, what it does to
@@ -4480,26 +4486,26 @@
         const ground = B.groundOf(b, r, c);
         const place = (def.places || []).find(([, pr, pc]) => pr === r && pc === c);
         const facts = [];
-        if (t.water && !t.span) facts.push('보병은 걸어서 건널 수 없음');
-        else if (t.cost >= 99) facts.push('건널 수 없음');
-        else if (t.ford && !B.fordOpen(b)) facts.push('물에 잠겨 건널 수 없음');
+        if (t.water && !t.span) facts.push(txt('tileCard.1'));
+        else if (t.cost >= 99) facts.push(txt('tileCard.2'));
+        else if (t.ford && !B.fordOpen(b)) facts.push(txt('tileCard.3'));
         else {
-            facts.push(t.fort && ground !== t.def ? `방어 ${fortText(b, r, c)}` : `방어 ${signed(ground)}`);
-            facts.push(`이동 ${t.cost}`);
+            facts.push(t.fort && ground !== t.def ? txt('tileCard.4', fortText(b, r, c)) : txt('tileCard.5', signed(ground)));
+            facts.push(txt('tileCard.6', t.cost));
         }
-        if (t.fort && t.def) facts.push('포격으로 깎임');
-        if (B.onRail(b, r, c)) facts.push('철길');
+        if (t.fort && t.def) facts.push(txt('tileCard.7'));
+        if (B.onRail(b, r, c)) facts.push(txt('tileCard.8'));
         const marks = [];
         const goal = def.goals.find(g => g.at[0] === r && g.at[1] === c);
-        if (goal) marks.push(`목표: ${josa(U.playerUnits, '이', '가')} 서면 승리`);
-        if (B.postsOf(def).some(x => x.at[0] === r && x.at[1] === c)) marks.push(`지킬 곳: ${josa(foeName(), '이', '가')} 들어서면 패배`);
-        if (def.supply) for (const [side, name] of [['player', U.player], ['enemy', foeName()]]) if ((def.supply[side] || []).some(x => x[0] === r && x[1] === c)) marks.push(`${name}의 보급 기지`);
-        if (t.supply) marks.push('보급이 건너는 길');
-        for (const [id, l] of Object.entries(def.lines)) if (!b.turned[id] && B.behind(b, id, r, c)) marks.push(`${l.name}의 뒤: 부대가 서면 그 방어가 끝까지 +${fortOf(def, id)}→+1로 줄고, 꺾인 수비대는 물러난다`);
+        if (goal) marks.push(txt('tileCard.9', josa(U.playerUnits, '이', '가')));
+        if (B.postsOf(def).some(x => x.at[0] === r && x.at[1] === c)) marks.push(txt('tileCard.10', josa(foeName(), '이', '가')));
+        if (def.supply) for (const [side, name] of [['player', U.player], ['enemy', foeName()]]) if ((def.supply[side] || []).some(x => x[0] === r && x[1] === c)) marks.push(txt('tileCard.11', name));
+        if (t.supply) marks.push(txt('tileCard.12'));
+        for (const [id, l] of Object.entries(def.lines)) if (!b.turned[id] && B.behind(b, id, r, c)) marks.push(txt('tileCard.13', l.name, fortOf(def, id)));
         return el('div', { class: cls },
             el('p', {}, el('span', { class: 'cw-terrain-key cw-swatch', 'aria-hidden': 'true' }, el('i', { class: 'k-' + (t.ford && !B.fordOpen(b) ? 'river' : t.cls) })),
                 el('strong', {}, place && place[0] !== t.name ? `${place[0]} · ${t.name}` : t.name), el('span', {}, facts.join(' · ')),
-                cls.includes('cw-tile-info') ? el('button', { type: 'button', class: 'cw-tile-close', 'aria-label': '지형 정보 닫기', onclick: () => { tilePicked = null; renderBattle(); } }, '×') : null),
+                cls.includes('cw-tile-info') ? el('button', { type: 'button', class: 'cw-tile-close', 'aria-label': txt('tileCard.14'), onclick: () => { tilePicked = null; renderBattle(); } }, '×') : null),
             ...marks.map(m => el('p', { class: 'cw-act-state' }, m)));
     }
 
@@ -4513,7 +4519,7 @@
         return el('div', { class: 'cw-verdict-row', 'aria-hidden': 'true' },
             el('div', { class: 'cw-verdict ' + (won ? 'is-won' : 'is-lost'), style: `--since:${Math.round(performance.now() - verdictAt)}ms` },
                 el('span', { class: 'cw-verdict-title' }, b.def.title),
-                el('strong', {}, won ? '승리' : '패배'),
+                el('strong', {}, won ? txt('verdictBanner.1') : txt('verdictBanner.2')),
                 // How it went is said once, in the closing row under the board.
                 won && s.battles[b.def.id] ? el('span', { class: 'cw-verdict-merits' }, meritStars(meritsOf(b.def, b, s.battles[b.def.id]))) : null),
             // What the win carries into the war (def.gain), a card of its own right under the verdict.
@@ -4529,13 +4535,13 @@
         if (b.result !== 'won') return null;
         if (b.def.gain) return b.def.gain;
         // The war's last battle won: the war is. (Not a battle played alone.)
-        if (!practice && b.def.final && s.phase === 'done' && s.outcome && s.outcome.kind === 'won') return { title: D.title, lines: ['전쟁에서 승리했다'] };
+        if (!practice && b.def.final && s.phase === 'done' && s.outcome && s.outcome.kind === 'won') return { title: D.title, lines: [txt('gainOf.1')] };
         if (practice || s.phase === 'battle' || !b.def.reward || (G.battleOf(s) || {}).id !== b.def.id) return null;
         const v = G.battleResult(s, b.def.front);
         if (!v || v.v <= 0) return null;
         // (A quick win's carry into the next season, as the merit says it.)
-        const carry = b.def.reward.quick && b.def.reward.carry ? [`다음 시기 ${W.pressure} ${signed(b.def.reward.carry.pressure)}`] : [];
-        return { title: '승리 보상', lines: [`${D.fronts[b.def.front].name} ${W.strength} ${signed(v.v)}`, ...carry] };
+        const carry = b.def.reward.quick && b.def.reward.carry ? [txt('carry.1', W.pressure, signed(b.def.reward.carry.pressure))] : [];
+        return { title: txt('gainOf.2'), lines: [`${D.fronts[b.def.front].name} ${W.strength} ${signed(v.v)}`, ...carry] };
     }
 
     // A won battle's objective (or the post held) bursts in red and gold.
@@ -4570,7 +4576,7 @@
     // An air wing in words: whether it can fly now, and what the sky is.
     function wingState(b, w) {
         const why = B.wingBlock(b, w);
-        return why === 'spent' ? '기체가 다했다' : why === 'grounded' ? `${b.def.groundedName || '안개'}로 뜨지 못한다` : why === 'flown' ? (w.kind === 'fighter' ? '이번 턴의 하늘을 맡고 있다' : '이번 턴에 출격했다') : why === 'no-target' ? '칠 적이 없다' : why ? '뜰 수 없다' : '뜰 수 있다';
+        return why === 'spent' ? txt('wingState.1') : why === 'grounded' ? txt('wingState.2', b.def.groundedName || txt('wingState.3')) : why === 'flown' ? (w.kind === 'fighter' ? txt('wingState.4') : txt('wingState.5')) : why === 'no-target' ? txt('wingState.6') : why ? txt('wingState.7') : txt('wingState.8');
     }
     // An attack wing that would fly now under the enemy's fighters (battle.js
     // wingPreview's `bare`: weaker, and more planes lost).
@@ -4592,7 +4598,7 @@
             // (2026-12-03, the owner: the same button twice was not seen).
             if (w.kind === 'fighter' && !B.wingBlock(b, w) && !w.ace) {
                 wingArmed = null;
-                if (act('b:cover', w.id)) afterBattleAct(`${w.name}: 이번 턴의 하늘을 맡았다`);
+                if (act('b:cover', w.id)) afterBattleAct(txt('press.1', w.name));
                 return;
             }
             wingArmed = wingArmed === w.id ? null : w.id;
@@ -4605,39 +4611,39 @@
         // A phone shows the enemy's planes on a second short row (the owner
         // kept them in view, 2026-12-03).
         const armed = wings.some(w => w.id === wingArmed);
-        return el('div', { class: 'cw-sky' + (b.cover ? ' is-covered' : '') + (wings.length && B.grounded(b) ? ' is-fog' : '') + (armed ? ' has-armed' : ''), 'data-pane': 'field', role: 'group', 'aria-label': '하늘' },
-            el('strong', { class: 'cw-sky-label' }, '하늘'),
+        return el('div', { class: 'cw-sky' + (b.cover ? ' is-covered' : '') + (wings.length && B.grounded(b) ? ' is-fog' : '') + (armed ? ' has-armed' : ''), 'data-pane': 'field', role: 'group', 'aria-label': txt('skyBar.1') },
+            el('strong', { class: 'cw-sky-label' }, txt('skyBar.2')),
             ...wings.map(w => el('button', {
                 type: 'button', class: 'cw-sky-wing' + (B.wingBlock(b, w) ? ' is-done' : w.ace ? ' is-ace' : '') + (w.flown ? ' is-up' : '') + (B.wingBlock(b, w) === 'grounded' ? ' is-fogged' : ''), 'data-key': `wing-${w.id}`, 'aria-pressed': String(w.id === wingArmed),
-                'aria-label': `${w.name}${w.ace ? `, ${w.ace.who[0]}: ${w.ace.text}` : ''}, 기체 ${w.hp}/${w.maxHp}, ${wingState(b, w)}${w.ace && w.kind === 'fighter' && !B.wingBlock(b, w) ? ', 누르면 카드의 「출격」으로 뜬다' : ''}`, onclick: () => press(w),
-            }, el('span', { 'aria-hidden': 'true' }, '✈'), w.ace ? [w.tag || (w.kind === 'fighter' ? '전투기' : '습격기'), el('span', { class: 'cw-sky-ace' }, ` ◆${w.ace.who[0].split(' ').pop()}`)] : w.tag,
+                'aria-label': txt('skyBar.3', w.name, w.ace ? `, ${w.ace.who[0]}: ${w.ace.text}` : '', w.hp, w.maxHp, wingState(b, w), w.ace && w.kind === 'fighter' && !B.wingBlock(b, w) ? txt('skyBar.4') : ''), onclick: () => press(w),
+            }, el('span', { 'aria-hidden': 'true' }, '✈'), w.ace ? [w.tag || (w.kind === 'fighter' ? txt('skyBar.5') : txt('skyBar.6')), el('span', { class: 'cw-sky-ace' }, ` ◆${w.ace.who[0].split(' ').pop()}`)] : w.tag,
             el('span', { class: 'cw-sky-pips', 'aria-hidden': 'true' }, ...Array.from({ length: w.maxHp }, (_, i) => el('i', { class: i < w.hp ? 'is-on' : null }))),
             el('b', { class: 'cw-sky-n', 'aria-hidden': 'true' }, (w.ace ? '◆' : '') + w.hp),
-            w.flown ? el('small', {}, w.kind === 'fighter' ? '엄호 중' : '출격함') : null,
+            w.flown ? el('small', {}, w.kind === 'fighter' ? txt('skyBar.7') : txt('skyBar.8')) : null,
             // What pressing it now would waste (the owner's lost Kuban games,
             // 2026-12-04: both fighters up in one turn, an attack wing before
             // its cover): a second cover in a covered turn, a flight under
             // the enemy's fighters. A phone keeps these two tags.
-            !B.wingBlock(b, w) && w.kind === 'fighter' && b.cover ? el('small', { class: 'cw-sky-warn' }, '엄호됨') : null,
-            wingBare(b, w) ? el('small', { class: 'cw-sky-warn is-bare' }, '엄호 없음') : null,
+            !B.wingBlock(b, w) && w.kind === 'fighter' && b.cover ? el('small', { class: 'cw-sky-warn' }, txt('skyBar.9')) : null,
+            wingBare(b, w) ? el('small', { class: 'cw-sky-warn is-bare' }, txt('skyBar.10')) : null,
             B.wingBlock(b, w) === 'grounded' ? el('span', { class: 'cw-sky-off', 'aria-hidden': 'true' }, '⊘') : null)),
-            wings.length && B.grounded(b) ? el('span', { class: 'cw-sky-fog', title: `${b.def.groundedName || '안개'}: 이번 턴에는 아무도 뜨지 못한다` }, el('span', { 'aria-hidden': 'true' }, '☁☁☁'), b.def.groundedName || '안개') : null,
+            wings.length && B.grounded(b) ? el('span', { class: 'cw-sky-fog', title: txt('skyBar.11', b.def.groundedName || txt('skyBar.12')) }, el('span', { 'aria-hidden': 'true' }, '☁☁☁'), b.def.groundedName || txt('skyBar.13')) : null,
             // The enemy's planes on the right, drawn as the player's are: its
             // fighters (checked while the player's cover the turn) and its
             // bombers with the turns they come on.
-            foes.length ? el('span', { class: 'cw-sky-foes', role: 'group', 'aria-label': `${foeName()} 비행기` },
+            foes.length ? el('span', { class: 'cw-sky-foes', role: 'group', 'aria-label': txt('skyBar.14', foeName()) },
                 ...foes.map(w => {
                     const raid = w.kind === 'strike' ? B.raidsOf(b.def)[w.raid] : null;
                     const held = w.kind === 'fighter' && b.cover && w.hp >= 0;
                     return el('span', {
                         class: 'cw-sky-foe' + (w.hp <= 0 ? ' is-done' : '') + (held ? ' is-held' : ''), title: [w.name, w.sub, raid && raid.ace ? `${raid.ace.who[0]}: ${raid.ace.text}` : null].filter(Boolean).join(' · '),
                         onclick: raid && raid.ace ? () => notice(`◆ ${raid.ace.name} (${raid.ace.who[0]}): ${raid.ace.text}`) : null,
-                        'aria-label': `${w.name}, 기체 ${w.hp}/${w.maxHp}` + (raid ? `, 공습 ${B.raidTurns(raid).join('·')}턴 끝` : ''),
+                        'aria-label': txt('skyBar.15', w.name, w.hp, w.maxHp) + (raid ? txt('skyBar.16', B.raidTurns(raid).join('·')) : ''),
                     }, el('span', { 'aria-hidden': 'true' }, '✈'), w.tag,
                     el('span', { class: 'cw-sky-pips', 'aria-hidden': 'true' }, ...Array.from({ length: w.maxHp }, (_, i) => el('i', { class: i < w.hp ? 'is-on' : null }))),
                     el('b', { class: 'cw-sky-n', 'aria-hidden': 'true' }, String(Math.max(0, w.hp))),
-                    held ? el('small', {}, '막힘') : null,
-                    raid ? el('span', { class: 'cw-sky-raids' }, ...B.raidTurns(raid).map(t => el('i', { class: t < b.turn ? 'is-past' : t === b.turn ? (b.cover ? 'is-off' : 'is-now') : null }, t === b.turn ? (b.cover ? `${t}턴 쫓아냄` : `${t}턴 끝`) : `${t}턴`))) : null);
+                    held ? el('small', {}, txt('skyBar.17')) : null,
+                    raid ? el('span', { class: 'cw-sky-raids' }, ...B.raidTurns(raid).map(t => el('i', { class: t < b.turn ? 'is-past' : t === b.turn ? (b.cover ? 'is-off' : 'is-now') : null }, t === b.turn ? (b.cover ? txt('skyBar.18', t) : txt('skyBar.19', t)) : txt('skyBar.20', t)))) : null);
                 })) : null);
     }
     // The picked wing's card: what it is, what flying costs, and its order.
@@ -4646,26 +4652,26 @@
         const strike = w.kind === 'strike';
         const escort = (b.wings || []).find(x => x.kind === 'fighter' && !B.wingBlock(b, x));
         return el('div', { class: 'cw-wing-info' },
-            el('h3', {}, w.name, ' ', el('small', {}, [strike ? '습격기' : '전투기', w.sub].filter(Boolean).join(' · '))),
-            el('p', { class: 'cw-info-hp' }, el('strong', {}, `기체 ${w.hp}/${w.maxHp}`), el('span', { class: 'cw-info-bar is-red', style: `--hp:${(100 * w.hp / w.maxHp).toFixed(0)}%`, 'aria-hidden': 'true' })),
-            w.ace ? giftInfo(w.ace, b.gifts && b.gifts[w.ace.id] && w.ace.kind !== 'escort' ? '(이미 썼다)' : null, true) : null,
+            el('h3', {}, w.name, ' ', el('small', {}, [strike ? txt('wingInfo.1') : txt('wingInfo.2'), w.sub].filter(Boolean).join(' · '))),
+            el('p', { class: 'cw-info-hp' }, el('strong', {}, txt('wingInfo.3', w.hp, w.maxHp)), el('span', { class: 'cw-info-bar is-red', style: `--hp:${(100 * w.hp / w.maxHp).toFixed(0)}%`, 'aria-hidden': 'true' })),
+            w.ace ? giftInfo(w.ace, b.gifts && b.gifts[w.ace.id] && w.ace.kind !== 'escort' ? txt('wingInfo.4') : null, true) : null,
             // (A phone's card says each in a few words, so it takes two or three short rows: war.css.)
-            wingBare(b, w) ? el('p', { class: 'cw-note cw-note-cut' }, el('span', { class: 'cw-wide-only' }, `엄호 없음: ${foeName()} 전투기 아래에서 피해 −${b.def.sky}, 기체 ${b.def.sky} 더 잃음.`), el('span', { class: 'cw-narrow-only' }, `엄호 없음: 피해 −${b.def.sky} · 기체 −${b.def.sky} 더`)) : null,
-            wingBare(b, w) && escort ? el('div', { class: 'cw-coach-actions' }, el('button', { type: 'button', class: 'cw-primary', 'data-key': 'escort', onclick: () => { if (act('b:cover', escort.id)) afterBattleAct(`${escort.name}: 엄호에 나섰다`); } }, el('span', { class: 'cw-wide-only' }, '전투기를 먼저 띄운다 (엄호)'), el('span', { class: 'cw-narrow-only' }, '전투기 먼저 (엄호)'))) : null,
-            why ? el('p', { class: 'cw-note' }, josa(wingState(b, w), '', '') + '.') : strike ? el('p', { class: 'cw-note' }, el('span', { class: 'cw-wide-only' }, '판에서 칠 적을 고른다. 숫자는 이 출격의 피해다.'), el('span', { class: 'cw-narrow-only' }, '판에서 칠 적을 고른다')) : null,
-            !strike && !why && b.cover ? el('p', { class: 'cw-note cw-note-cut' }, el('span', { class: 'cw-wide-only' }, '이번 턴의 하늘은 이미 맡았다. 더 띄워도 공습을 더 막지 못하고 기체만 든다.'), el('span', { class: 'cw-narrow-only' }, '이미 엄호됨: 더 띄우면 기체만 든다')) : null,
-            !strike && !why ? el('div', { class: 'cw-coach-actions' }, el('button', { type: 'button', class: 'cw-primary', 'data-key': 'cover', onclick: () => { const id = w.id; wingArmed = null; if (act('b:cover', id)) afterBattleAct(`${w.name}: 이번 턴의 하늘을 맡았다`); } }, el('span', { class: 'cw-wide-only' }, '이번 턴의 하늘을 맡는다'), el('span', { class: 'cw-narrow-only' }, '출격 (엄호)'))) : null,
+            wingBare(b, w) ? el('p', { class: 'cw-note cw-note-cut' }, el('span', { class: 'cw-wide-only' }, txt('wingInfo.5', foeName(), b.def.sky, b.def.sky)), el('span', { class: 'cw-narrow-only' }, txt('wingInfo.6', b.def.sky, b.def.sky))) : null,
+            wingBare(b, w) && escort ? el('div', { class: 'cw-coach-actions' }, el('button', { type: 'button', class: 'cw-primary', 'data-key': 'escort', onclick: () => { if (act('b:cover', escort.id)) afterBattleAct(txt('onclick.13', escort.name)); } }, el('span', { class: 'cw-wide-only' }, txt('wingInfo.7')), el('span', { class: 'cw-narrow-only' }, txt('wingInfo.8')))) : null,
+            why ? el('p', { class: 'cw-note' }, josa(wingState(b, w), '', '') + '.') : strike ? el('p', { class: 'cw-note' }, el('span', { class: 'cw-wide-only' }, txt('wingInfo.9')), el('span', { class: 'cw-narrow-only' }, txt('wingInfo.10'))) : null,
+            !strike && !why && b.cover ? el('p', { class: 'cw-note cw-note-cut' }, el('span', { class: 'cw-wide-only' }, txt('wingInfo.11')), el('span', { class: 'cw-narrow-only' }, txt('wingInfo.12'))) : null,
+            !strike && !why ? el('div', { class: 'cw-coach-actions' }, el('button', { type: 'button', class: 'cw-primary', 'data-key': 'cover', onclick: () => { const id = w.id; wingArmed = null; if (act('b:cover', id)) afterBattleAct(txt('onclick.14', w.name)); } }, el('span', { class: 'cw-wide-only' }, txt('wingInfo.13')), el('span', { class: 'cw-narrow-only' }, txt('wingInfo.14')))) : null,
             // What the wing does and the ace's story, folded: the card keeps its numbers and its buttons.
-            el('details', { class: 'cw-info-fold' }, el('summary', {}, '설명'),
+            el('details', { class: 'cw-info-fold' }, el('summary', {}, txt('wingInfo.15')),
                 el('p', {}, strike
-                    ? `판 밖 비행장에서 떠서 판 위의 적 하나를 친다. 피해 = 공격력 ${w.atk} − 적이 선 땅의 방어 (적 부대 방어 무시). 전차 대상 피해 +1. 마지막 병력 1은 처리할 수 없다.`
-                    : '출격한 턴 끝의 적 공습을 막는다.' + (b.def.sky ? ` 그 턴에 뜨는 습격기는 적 전투기의 방해(피해 −${b.def.sky}, 기체 ${b.def.sky} 더 잃음)를 받지 않는다.` : '') + (b.def.sky && b.def.skyWing ? ' 출격할 때마다 적 전투기의 기체 1을 깎고, 다 깎으면 방해가 사라진다.' : '')),
+                    ? txt('wingInfo.16', w.atk)
+                    : txt('wingInfo.17') + (b.def.sky ? txt('wingInfo.18', b.def.sky, b.def.sky) : '') + (b.def.sky && b.def.skyWing ? txt('wingInfo.19') : '')),
                 w.ace && w.ace.history ? el('p', { class: 'cw-note' }, w.ace.history) : null));
     }
 
     // A named enemy's gift, or an ace's (battle.js 「Gifts and aces」): its
     // name, whose it is with his face, what it does, and where it comes from.
-    const GIFT_SOON = { twice: '이번 턴 두 번 행동', snipe: '먼저 쏜다', outflank: '돌아서 나타난다' };
+    const GIFT_SOON = { twice: txt('GIFT_SOON.1'), snipe: txt('GIFT_SOON.2'), outflank: txt('GIFT_SOON.3') };
     function giftInfo(g, note, brief) {
         return el('div', { class: 'cw-gift' },
             el('p', { class: 'cw-gift-head' }, el('strong', {}, `◆ ${g.name}`), ' ', g.who ? person(g.who) : null),
@@ -4692,7 +4698,7 @@
         const who = e.type === 'gift' ? u.gift.who : u.person;
         const [title, sub] = e.type === 'gift' ? [`◆ ${u.gift.name}`, `${who[0]} · ${u.name}`] : e.type !== 'surrender'
             ? [`★ ${u.feat.name}`, u.person ? `${u.person[0]} · ${u.name}` : u.name]
-            : ['투항', `${josa(u.name, '이', '가')} 총을 내려놓고 넘어왔다`];
+            : [txt('momentBanner.1'), txt('momentBanner.2', josa(u.name, '이', '가'))];
         // A named commander's feat is his: his face beside its name.
         const face = e.type !== 'surrender' && who && D.portraits[who[1]] ? el('span', { class: 'cw-moment-face' }, picture(A.portrait(who[1]))) : null;
         // A row over the board's visible part, beside the unit (placeMoment), the banner at its middle.
@@ -4762,12 +4768,12 @@
     function fortText(b, r, c, more = 0) {
         const t = B.terrain(b, r, c);
         const now = B.groundOf(b, r, c);
-        return `진지 +${t.def}→${Math.max(0, now - more)}`;
+        return txt('fortText.1', t.def, Math.max(0, now - more));
     }
 
     // A unit's kind as its card names it: the common arms, and the
     // scenario's own words (ui.kinds) over them.
-    const UNIT_KIND = Object.assign({ inf: '보병', cav: '기병', art: '포병', tank: '전차', at: '대전차포', rail: '열차' }, U.kinds);
+    const UNIT_KIND = Object.assign({ inf: txt('UNIT_KIND.1'), cav: txt('UNIT_KIND.2'), art: txt('UNIT_KIND.3'), tank: txt('UNIT_KIND.4'), at: txt('UNIT_KIND.5'), rail: txt('UNIT_KIND.6') }, U.kinds);
     function kindName(u) {
         const kind = u.rail ? 'rail' : u.kind;
         const href = (U.kindLinks || {})[kind];
@@ -4781,46 +4787,46 @@
         // shelling or a turned line took from a fortification.
         const ground = B.groundOf(b, u.r, u.c);
         const worn = t.fort ? b.wear[u.r * 100 + u.c] || 0 : 0;
-        const why = [worn ? `포격 ${worn}번` : null, t.fort && b.turned[t.fort] ? '우회됨' : null].filter(Boolean);
+        const why = [worn ? txt('why.9', worn) : null, t.fort && b.turned[t.fort] ? txt('why.10') : null].filter(Boolean);
         // The leader's +1 is in u.def (Battle.start): named apart from the base.
         const lead = u.commissar ? 1 : 0;
-        const parts = [`기본 ${u.def - lead}`, lead ? `${U.leader} +${lead}` : null, t.fort && ground !== t.def ? `${t.name} ${fortText(b, u.r, u.c)}(${why.join(', ')})` : ground ? `${t.name} ${signed(ground)}` : null].filter(Boolean);
+        const parts = [txt('parts.4', u.def - lead), lead ? `${U.leader} +${lead}` : null, t.fort && ground !== t.def ? `${t.name} ${fortText(b, u.r, u.c)}(${why.join(', ')})` : ground ? `${t.name} ${signed(ground)}` : null].filter(Boolean);
         // A Red unit ready to strike lists who it can hit and what it would do.
         // On a phone the strip over the actions already gives the name,
         // strength, plain numbers and what the unit does now: the card keeps
         // only what the strip leaves out (marked 'cw-info-dup' there).
-        const more = [parts.length > 1 ? `방어 ${B.defenseOf(b, u)} (${parts.join(', ')})` : null, u.rail ? '철길로만 이동' : null, u.range > 1 ? (B.fogged(b) ? `사거리 ${u.range}→1 (안개)` : `사거리 ${u.range}`) : null].filter(Boolean);
+        const more = [parts.length > 1 ? txt('more.1', B.defenseOf(b, u), parts.join(', ')) : null, u.rail ? txt('more.2') : null, u.range > 1 ? (B.fogged(b) ? txt('more.3', u.range) : txt('more.4', u.range)) : null].filter(Boolean);
         return el('div', {},
             // The arm's name opens its glossary entry when the scenario has
             // one (ui.kindLinks): nobody reads the rules for what a tank is.
             el('h3', {}, el('span', { class: 'cw-info-dup' }, u.name), el('small', {}, kindName(u), u.sub ? ` · ${u.sub}` : null)),
-            el('p', { class: 'cw-info-hp cw-info-dup' }, el('strong', {}, `병력 ${u.hp}/${u.maxHp}`), el('span', { class: 'cw-info-bar is-' + sideOf(b, u), style: `--hp:${(100 * u.hp / u.maxHp).toFixed(0)}%`, 'aria-hidden': 'true' })),
-            el('p', { class: 'cw-info-dup' }, `공격 ${u.atk} · 방어 ${B.defenseOf(b, u)}${parts.length > 1 ? ` (${parts.join(', ')})` : ''} · 이동 ${u.mv}${u.rail ? ' (철길로만)' : ''}${u.range > 1 ? (B.fogged(b) ? ` · 사거리 ${u.range}→1 (안개)` : ` · 사거리 ${u.range}`) : ''}`),
+            el('p', { class: 'cw-info-hp cw-info-dup' }, el('strong', {}, txt('unitInfo.1', u.hp, u.maxHp)), el('span', { class: 'cw-info-bar is-' + sideOf(b, u), style: `--hp:${(100 * u.hp / u.maxHp).toFixed(0)}%`, 'aria-hidden': 'true' })),
+            el('p', { class: 'cw-info-dup' }, txt('unitInfo.2', u.atk, B.defenseOf(b, u), parts.length > 1 ? ` (${parts.join(', ')})` : '', u.mv, u.rail ? txt('unitInfo.3') : '', u.range > 1 ? (B.fogged(b) ? txt('unitInfo.4', u.range) : txt('unitInfo.5', u.range)) : '')),
             more.length ? el('p', { class: 'cw-info-more' }, more.join(' · ')) : null,
-            u.person ? el('p', {}, '지휘: ', person(u.person)) : null,
+            u.person ? el('p', {}, txt('unitInfo.6'), person(u.person)) : null,
             // What the commander is like (scenario ui.characters), the trait his feat comes from.
             u.person && (U.characters || {})[u.person[1]] ? el('p', { class: 'cw-note cw-character' }, U.characters[u.person[1]]) : null,
             featInfo(b, u),
-            ...giftsOf(b, u).map(g => giftInfo(g, g.kind === 'snipe' && b.gifts && b.gifts[g.id] ? '(이미 썼다)' : null)),
+            ...giftsOf(b, u).map(g => giftInfo(g, g.kind === 'snipe' && b.gifts && b.gifts[g.id] ? txt('unitInfo.7') : null)),
             // The civil war's cavalry fights from its machine-gun carts; a scenario
             // names its own skirmishers otherwise (ui.skirmish).
-            u.skirmish ? el('p', { class: 'cw-note' }, `${U.skirmish || '타찬카(기관총 수레)'}: 움직이기 전에 치면, 친 뒤에도 움직일 수 있다.`) : null,
-            u.flank ? el('p', { class: 'cw-note' }, `측면 타격: 곁에 같은 편 부대가 없는 부대를 칠 때 피해 +${u.flank}.`) : null,
+            u.skirmish ? el('p', { class: 'cw-note' }, txt('unitInfo.8', U.skirmish || txt('unitInfo.9'))) : null,
+            u.flank ? el('p', { class: 'cw-note' }, txt('unitInfo.10', u.flank)) : null,
             armsNote(u),
-            u.yielded ? el('p', { class: 'cw-note' }, `투항해 ${josa(U.player, '으로', '로')} 넘어온 부대다.`) : null,
-            B.cutOff(b, u) ? el('p', { class: 'cw-note cw-note-cut' }, `포위됨: 보급 기지로 가는 길이 끊겼다. 공격 절반, 방어 −1, 턴마다 병력 −2.${B.isEnemy(b, u) ? ' 한 턴을 넘기고 병력이 절반 아래로 꺾이면 항복한다.' : ''}`) : null,
-            B.isEnemy(b, u) && !B.cutOff(b, u) && b.def.supply && b.def.supply.enemy ? el('p', { class: 'cw-note cw-note-cut' }, `보급을 끊으면 공격 절반 · 방어 ${B.defenseOf(b, u) - B.cutRule(b).bare} · 턴마다 −${B.cutRule(b).hurt} · 병력 ${Math.ceil(u.maxHp / 2)} 아래면 항복`) : null,
-            B.isPlayer(b, u) ? el('p', { class: 'cw-note cw-info-dup' }, u.acted ? (B.canMove(b, u) ? '쳤다. 아직 움직일 수 있다.' : '이번 턴의 행동을 마쳤다.') : u.moved ? '이동했다. 공격하거나 대기할 수 있다.' : '이동하거나 공격할 수 있다.') : null,
-            B.isEnemy(b, u) && u.role ? el('p', { class: 'cw-note' }, roleNote(b, u) + (B.marching(b, u) ? ' 다음 턴에 움직인다.' : '')) : null);
+            u.yielded ? el('p', { class: 'cw-note' }, txt('unitInfo.11', josa(U.player, '으로', '로'))) : null,
+            B.cutOff(b, u) ? el('p', { class: 'cw-note cw-note-cut' }, txt('unitInfo.12', B.isEnemy(b, u) ? txt('unitInfo.13') : '')) : null,
+            B.isEnemy(b, u) && !B.cutOff(b, u) && b.def.supply && b.def.supply.enemy ? el('p', { class: 'cw-note cw-note-cut' }, txt('unitInfo.14', B.defenseOf(b, u) - B.cutRule(b).bare, B.cutRule(b).hurt, Math.ceil(u.maxHp / 2))) : null,
+            B.isPlayer(b, u) ? el('p', { class: 'cw-note cw-info-dup' }, u.acted ? (B.canMove(b, u) ? txt('unitInfo.15') : txt('unitInfo.16')) : u.moved ? txt('unitInfo.17') : txt('unitInfo.18')) : null,
+            B.isEnemy(b, u) && u.role ? el('p', { class: 'cw-note' }, roleNote(b, u) + (B.marching(b, u) ? txt('unitInfo.19') : '')) : null);
     }
 
     // The arms a unit meets unequally (battle.js KINDS vs) and its
     // breakthrough, a trait of the arm and not a choice of the unit: 「전차에 피해 +3」, 「돌파(적 곁에서도 발이 묶이지 않음)」.
     function armsNote(u) {
         const vs = Object.entries(u.vs || {}).filter(([, n]) => n);
-        const parts = vs.map(([k, n]) => `${UNIT_KIND[k] || k}에 피해 ${signed(n)}`);
-        if (u.breaks) parts.push('돌파(적 곁에서도 발이 묶이지 않음)');
-        return parts.length ? el('p', { class: 'cw-note' }, `병종: ${parts.join(' · ')}.`) : null;
+        const parts = vs.map(([k, n]) => txt('parts.5', UNIT_KIND[k] || k, signed(n)));
+        if (u.breaks) parts.push(txt('armsNote.1'));
+        return parts.length ? el('p', { class: 'cw-note' }, txt('armsNote.2', parts.join(' · '))) : null;
     }
 
     // The board's weather now and its next change (battle.js weather).
@@ -4830,15 +4836,15 @@
         let next = null;
         for (let t = b.turn + 1; t <= def.turnLimit; t++) if (B.weatherOf(b, t) !== now) { next = t; break; }
         const then = next ? B.weatherOf(b, next) : null;
-        return [now ? now.name : (def.weatherCalm || '평소'), now && now.note, next ? `${next}턴부터 ${then ? then.name : def.weatherCalm || '평소'}` : null].filter(Boolean).join(' · ');
+        return [now ? now.name : (def.weatherCalm || txt('weatherText.1')), now && now.note, next ? txt('weatherText.2', next, then ? then.name : def.weatherCalm || txt('weatherText.3')) : null].filter(Boolean).join(' · ');
     }
 
     // A unit's feat: what it does, and its button (or whom it can strike),
     // or why it waits.
     const FEAT_WAIT = {
-        used: '이 전투에서 이미 썼다.', acted: '이번 턴의 행동을 마쳐 다음 턴에 쓸 수 있다.', moved: '움직이기 전에 써야 한다. 다음 턴에 쓸 수 있다.',
-        crowded: '곁에 빈 칸이 없다.', 'no-target': '닿는 적이 없다.',
-        still: '움직인 뒤에 쓴다.', fresh: '이 부대가 행동을 마친 뒤에 쓴다.', 'no-wounded': '곁에 병력을 잃은 부대가 없다.',
+        used: txt('FEAT_WAIT.1'), acted: txt('FEAT_WAIT.2'), moved: txt('FEAT_WAIT.3'),
+        crowded: txt('FEAT_WAIT.4'), 'no-target': txt('FEAT_WAIT.5'),
+        still: txt('FEAT_WAIT.6'), fresh: txt('FEAT_WAIT.7'), 'no-wounded': txt('FEAT_WAIT.8'),
     };
     // Whom an aimed feat is aimed at, said where it waits for its target.
     // An armed feat is used on the board, by the press the player would make
@@ -4851,45 +4857,45 @@
     const FIELD_FEATS = new Set(['prep', 'spoil', 'creep', 'rally', 'ambush']);
     const SIDE_FEATS = new Set(['order', 'hug', 'regroup', 'trail', 'parley']);
     const featMarches = u => Boolean(u.feat && MARCH_FEATS.has(u.feat.kind));
-    const aimWord = u => (B.featAimed(u) ? (u.feat.kind === 'drive' ? '아군을 누르면 재행동' : '적을 누르면 친다')
-        : featMarches(u) ? '넓어진 칸을 누르면 쓴다'
-        : FIELD_FEATS.has(u.feat.kind) ? '금색 범위를 누르면 쓴다'
-        : SIDE_FEATS.has(u.feat.kind) ? '이 부대나 금색 표시 부대를 누르면 쓴다' : '부대를 다시 누르면 쓴다');
+    const aimWord = u => (B.featAimed(u) ? (u.feat.kind === 'drive' ? txt('aimWord.1') : txt('aimWord.2'))
+        : featMarches(u) ? txt('aimWord.3')
+        : FIELD_FEATS.has(u.feat.kind) ? txt('aimWord.4')
+        : SIDE_FEATS.has(u.feat.kind) ? txt('aimWord.5') : txt('aimWord.6'));
     const featWait = (b, u) => {
         const why = B.featBlock(b, u);
-        if (why === 'no-target' && u.feat.kind === 'drive') return '행동을 마친 부대가 아직 없다.';
-        return why === 'early' ? `진지 위의 적을 ${josa(U.playerUnits, '이', '가')} 두 번 쳐야 쓸 수 있다 (${b.fortBlows}/${u.feat.after}).` : FEAT_WAIT[why];
+        if (why === 'no-target' && u.feat.kind === 'drive') return txt('featWait.1');
+        return why === 'early' ? txt('featWait.2', josa(U.playerUnits, '이', '가'), b.fortBlows, u.feat.after) : FEAT_WAIT[why];
     };
     // What a feat does in a line, from its kind and its numbers: beside
     // its name wherever the name shows.
     const FEAT_BRIEF = {
-        strike: f => `피해 +${f.plus} · 반격 없음`,
-        barrage: f => `피해 +${f.plus} · 반격 없음 · 곁의 적도 절반`,
-        sortie: f => `적 하나에 피해 ${f.dmg}`,
-        assault: f => `진지 방어 무시 · 피해 +${f.plus}`,
-        muster: f => `곁에 ${f.unit.name} 합류`,
+        strike: f => txt('strike.1', f.plus),
+        barrage: f => txt('barrage.1', f.plus),
+        sortie: f => txt('sortie.1', f.dmg),
+        assault: f => txt('assault.1', f.plus),
+        muster: f => txt('muster.1', f.unit.name),
         // 「돌파」 where the scenario has the word (its glossary), the plain words where it has not.
-        ride: f => `이동 +${f.mv} · ${(D.glossary || []).some(g => g.term === '돌파') ? '돌파' : '적 곁에서 멈추지 않음'}`,
-        ferry: f => `이동 +${f.mv} · 강을 건넘`,
-        order: f => `이번 턴 협공 피해 +${f.plus}`,
-        brace: f => `방어 +${f.def} · 반드시 반격`,
-        drive: f => `아군 하나 재행동 (병력 ${f.cost || 1} 희생)`,
-        again: () => '행동 뒤 재행동',
-        hug: () => '적 곁의 우리 부대는 포격·폭격 면함',
-        ambush: f => `다가온 첫 적을 먼저 침 · 피해 +${f.plus}`,
-        regroup: f => `이번 턴 모든 부대 이동 +${f.mv}`,
-        twin: f => `이번 턴 첫 ${f.blows || 2}공격 피해 +${f.plus}`,
-        rally: f => `${f.reach || 2}칸 안의 부대 병력 +${f.heal}`,
-        raid: f => `이동 +${f.mv} · ${(D.glossary || []).some(g => g.term === '돌파') ? '돌파' : '적 곁에서 멈추지 않음'} · 홀로 선 적에 +${f.flank}`,
-        charge: f => `달린 칸마다 피해 +1 (최대 +${f.plus})`,
-        close: f => `적 방어 절반 · 피해 +${f.plus}`,
-        prep: f => `사거리 안 모든 적에 피해 ${f.dmg} · 진지 방어 −1`,
-        creep: f => `이번 턴 ${f.reach || 2}칸 안의 적은 반격 못 함`,
-        spoil: f => `${f.reach}칸 안 모든 적에 피해 ${f.dmg} · 이번 적 차례 이동 못 함`,
-        direct: f => `땅 방어 무시 · 피해 +${f.plus} · 반격 없음`,
-        rout: f => `한 칸 밀어냄 · 피해 +${f.plus}`,
-        trail: () => '이번 턴 다른 부대가 늪·숲을 들판처럼',
-        parley: f => `이번 턴 꺾인 적은 곁에 ${f.ring}부대로 항복`,
+        ride: f => txt('ride.1', f.mv, (D.glossary || []).some(g => g.term === '돌파') ? txt('ride.2') : txt('ride.3')),
+        ferry: f => txt('ferry.1', f.mv),
+        order: f => txt('order.1', f.plus),
+        brace: f => txt('brace.1', f.def),
+        drive: f => txt('drive.1', f.cost || 1),
+        again: () => txt('again.1'),
+        hug: () => txt('hug.1'),
+        ambush: f => txt('ambush.1', f.plus),
+        regroup: f => txt('regroup.1', f.mv),
+        twin: f => txt('twin.1', f.blows || 2, f.plus),
+        rally: f => txt('rally.1', f.reach || 2, f.heal),
+        raid: f => txt('raid.1', f.mv, (D.glossary || []).some(g => g.term === '돌파') ? txt('raid.2') : txt('raid.3'), f.flank),
+        charge: f => txt('charge.1', f.plus),
+        close: f => txt('close.1', f.plus),
+        prep: f => txt('prep.1', f.dmg),
+        creep: f => txt('creep.1', f.reach || 2),
+        spoil: f => txt('spoil.1', f.reach, f.dmg),
+        direct: f => txt('direct.1', f.plus),
+        rout: f => txt('rout.1', f.plus),
+        trail: () => txt('trail.1'),
+        parley: f => txt('parley.1', f.ring),
     };
     const featBrief = f => (FEAT_BRIEF[f.kind] ? FEAT_BRIEF[f.kind](f) : '');
     // A feat still to use, as its button. The first press arms it and the
@@ -4909,21 +4915,21 @@
             }, `★ ${f.name}`);
         }
         const on = featArmed === u.id;
-        const letGo = () => { featArmed = null; renderBattle(); focusSelected(); announce(`${f.name} 취소`); };
+        const letGo = () => { featArmed = null; renderBattle(); focusSelected(); announce(txt('letGo.1', f.name)); };
         const pill = el('button', {
             type: 'button', class: 'cw-feat-pill is-ready' + (on ? ' is-on' : ''), 'data-key': key, 'aria-pressed': String(on),
-            'aria-label': on ? `${f.name} 취소` : `${f.name}: ${featBrief(f)}`,
+            'aria-label': on ? txt('pill.1', f.name) : `${f.name}: ${featBrief(f)}`,
             onclick: () => {
                 if (on) { letGo(); return; }
                 featArmed = u.id; S.play('aim'); renderBattle();
                 // The keyboard goes to the unit on the board (Enter there uses a feat that takes no target; Tab reaches the tiles and targets).
                 focusSelected();
-                announce(`${f.name}: ${featBrief(f)}. ${aimWord(u)}. Esc 취소`);
+                announce(txt('onclick.15', f.name, featBrief(f), aimWord(u)));
             },
         }, `★ ${f.name}`);
         if (!on) return pill;
         return [pill, el('span', { class: 'cw-feat-aim' }, aimWord(u)),
-            el('button', { type: 'button', class: 'cw-feat-cancel', 'data-key': `feat-cancel-${key}`, title: 'Esc', onclick: letGo }, '취소')];
+            el('button', { type: 'button', class: 'cw-feat-cancel', 'data-key': `feat-cancel-${key}`, title: 'Esc', onclick: letGo }, txt('featPill.1'))];
     }
 
     // The star's card on the board: the feat's name, what it does, whether
@@ -4942,7 +4948,7 @@
         if (stay) featPeek = u.id;
         const why = B.featBlock(b, u);
         const card = el('div', { class: 'cw-feat-peek' + (why ? ' is-waiting' : ''), role: 'status', onclick: hideFeatPeek },
-            el('strong', {}, `★ ${u.feat.name}`), el('span', {}, featBrief(u.feat)), el('small', {}, why ? featWait(b, u) : '지금 쓸 수 있다.'));
+            el('strong', {}, `★ ${u.feat.name}`), el('span', {}, featBrief(u.feat)), el('small', {}, why ? featWait(b, u) : txt('card.2')));
         wrap.append(card);
         // The board's place in the scrolled frame (an svg has no offsetLeft).
         const box = board.getBoundingClientRect(), frame = wrap.getBoundingClientRect();
@@ -4978,7 +4984,7 @@
             onclick: () => { featWhy = featWhy === u.id ? null : u.id; renderBattle(); if (featWhy) announce(`${f.name}: ${wait}`); },
         }, `★ ${f.name}`));
         const brief = el('span', { class: 'cw-feat-brief' }, featBrief(f));
-        const aims = !ready || on ? [] : [` ★을 누르면 판에 ${aimed ? '대상' : '결과'}이 보이고, ${aimWord(u)}. 취소하면 소진되지 않는다.`];
+        const aims = !ready || on ? [] : [txt('aims.1', aimed ? txt('aims.2') : txt('aims.3'), aimWord(u))];
         // Why it waits shows without opening the text.
         const waits = !ready && wait && !battleEnded && featWhy === u.id ? el('p', { class: 'cw-note cw-feat-wait' }, wait) : null;
         // The whole block opens and folds at a press (its use button and
@@ -4988,14 +4994,14 @@
             if (full) featSeen.open.delete(u.id); else featSeen.open.add(u.id);
             renderBattle();
         };
-        const fold = el('button', { type: 'button', class: 'cw-feat-more', 'aria-expanded': String(full) }, full ? '접기' : '설명');
+        const fold = el('button', { type: 'button', class: 'cw-feat-more', 'aria-expanded': String(full) }, full ? txt('fold.7') : txt('fold.8'));
         const cls = 'cw-feat' + (full ? '' : ' is-brief') + (b.feats[f.id] ? ' is-used' : '');
-        if (!full) return el('div', { class: cls, onclick: toggle }, el('p', { class: 'cw-feat-head' }, el('strong', {}, '결정적 한 수'), name, brief, fold), waits);
+        if (!full) return el('div', { class: cls, onclick: toggle }, el('p', { class: 'cw-feat-head' }, el('strong', {}, txt('featInfo.1')), name, brief, fold), waits);
         return el('div', { class: cls, onclick: toggle },
-            el('p', { class: 'cw-feat-head' }, el('strong', {}, '결정적 한 수'), name, brief, fold),
+            el('p', { class: 'cw-feat-head' }, el('strong', {}, txt('featInfo.2')), name, brief, fold),
             waits,
             el('p', {}, f.text, ...aims),
-            f.history ? el('details', {}, el('summary', {}, '역사에서는'), el('p', {}, f.history)) : null);
+            f.history ? el('details', {}, el('summary', {}, txt('featInfo.3')), el('p', {}, f.history)) : null);
     }
 
     function focusSelected() {
@@ -5022,48 +5028,48 @@
         const cut = b.events.filter(e => e.type === 'cut');
         for (const side of [...new Set(cut.map(e => sideOfId(e.id)))]) {
             const list = cut.filter(e => sideOfId(e.id) === side).map(e => (b.units.find(u => u.id === e.id) || {}).tag);
-            major.unshift(`${side} ${list.length}부대가 포위되었다: ${list.join('·')}`);
+            major.unshift(txt('eventLog.1', side, list.length, list.join('·')));
         }
-        if (tags('starve').length) major.push(`포위 속에서 병력을 잃었다: ${tags('starve').join('·')}`);
+        if (tags('starve').length) major.push(txt('eventLog.2', tags('starve').join('·')));
         const minor = eventLines(Object.assign({}, b, { events: b.events.filter(e => ['attack', 'move', 'wear', 'splash', 'water'].includes(e.type)) }));
         const list = lines => el('ol', { class: 'cw-battle-log' }, ...lines.map(t => el('li', {}, t)));
         if (!major.length) return [list(minor)];
-        return [list(major), minor.length ? el('details', { class: 'cw-battle-more' }, el('summary', {}, `교전 ${minor.length}건`), list(minor)) : null].filter(Boolean);
+        return [list(major), minor.length ? el('details', { class: 'cw-battle-more' }, el('summary', {}, txt('eventLog.3', minor.length)), list(minor)) : null].filter(Boolean);
     }
 
     // A line turned, in the board's words: what it costs the defenders.
-    const turnedLine = (b, id) => `${josa(b.def.lines[id].name, '을', '를')} 우회했다: 방어 +${fortOf(b.def, id)}→+1, 수비대는 물러난다.`;
+    const turnedLine = (b, id) => txt('turnedLine.1', josa(b.def.lines[id].name, '을', '를'), fortOf(b.def, id));
     function eventLines(b) {
         const name = id => (b.units.find(u => u.id === id) || {}).name;
         return b.events.map(e => {
-            if (e.type === 'attack') return `${name(e.from)} → ${name(e.to)}: 피해 ${e.dmg}${e.counter ? `, 반격 ${e.counter}` : ''}`;
-            if (e.type === 'move') return `${josa(name(e.id), '이', '가')} 움직였다.`;
-            if (e.type === 'fall') return `${josa(name(e.id), '이', '가')} 무너졌다.`;
-            if (e.type === 'water') return `${name(e.id)}: 차오르는 물에 피해 ${e.dmg}`;
+            if (e.type === 'attack') return txt('eventLines.1', name(e.from), name(e.to), e.dmg, e.counter ? txt('eventLines.2', e.counter) : '');
+            if (e.type === 'move') return txt('eventLines.3', josa(name(e.id), '이', '가'));
+            if (e.type === 'fall') return txt('eventLines.4', josa(name(e.id), '이', '가'));
+            if (e.type === 'water') return txt('eventLines.5', name(e.id), e.dmg);
             if (e.type === 'turned') return turnedLine(b, e.line);
-            if (e.type === 'wear') return `포격으로 ${B.terrain(b, e.r, e.c).name}의 방어가 깎였다.`;
-            if (e.type === 'reserve') return `${b.def.reserveName}이 ${b.def.sectors[e.sector].name} 쪽으로 향한다.`;
-            if (e.type === 'tide') return `바람이 바뀌었다. ${b.def.ford}에 물이 다시 차오른다.`;
-            if (e.type === 'feat') return `결정적 한 수: ${name(e.id)}의 「${b.units.find(u => u.id === e.id).feat.name}」.`;
-            if (e.type === 'driven') return `${josa(name(e.id), '이', '가')} 재행동한다 (병력 ${e.dmg} 희생).`;
-            if (e.type === 'rally') return `${name(e.id)}: 흩어진 병사들이 돌아왔다. 병력 +${e.heal}`;
-            if (e.type === 'gift') return `◆ ${name(e.id)}의 「${b.units.find(u => u.id === e.id).gift.name}」${e.heal ? `: 병력 +${e.heal}` : e.to ? `: ${josa(name(e.to), '을', '를')} 먼저 쏜다` : e.from ? ': 돌아서 나타났다' : ': 한 번 더 움직인다'}.`;
-            if (e.type === 'fallback') return e.pushed ? `${josa(name(e.id), '이', '가')} 한 칸 밀려났다.` : `${josa(name(e.id), '이', '가')} 싸우며 한 칸 물러났다.`;
+            if (e.type === 'wear') return txt('eventLines.6', B.terrain(b, e.r, e.c).name);
+            if (e.type === 'reserve') return txt('eventLines.7', b.def.reserveName, b.def.sectors[e.sector].name);
+            if (e.type === 'tide') return txt('eventLines.8', b.def.ford);
+            if (e.type === 'feat') return txt('eventLines.9', name(e.id), b.units.find(u => u.id === e.id).feat.name);
+            if (e.type === 'driven') return txt('eventLines.10', josa(name(e.id), '이', '가'), e.dmg);
+            if (e.type === 'rally') return txt('eventLines.11', name(e.id), e.heal);
+            if (e.type === 'gift') return txt('eventLines.12', name(e.id), b.units.find(u => u.id === e.id).gift.name, e.heal ? txt('eventLines.13', e.heal) : e.to ? txt('eventLines.14', josa(name(e.to), '을', '를')) : e.from ? txt('eventLines.15') : txt('eventLines.16'));
+            if (e.type === 'fallback') return e.pushed ? txt('eventLines.17', josa(name(e.id), '이', '가')) : txt('eventLines.18', josa(name(e.id), '이', '가'));
             if (e.type === 'ace') { const w = (b.wings || []).find(x => x.id === e.wing); return `◆ ${w.ace.who[0]}: 「${w.ace.name}」.`; }
-            if (e.type === 'ambush') return `매복: ${josa(name(e.id), '이', '가')} 다가온 ${josa(name(e.to), '을', '를')} 먼저 쳤다.`;
-            if (e.type === 'surrender') return e.gone ? `${josa(name(e.id), '이', '가')} 총을 내려놓았다. 포로가 뒤로 간다.` : `${josa(name(e.id), '이', '가')} 총을 내려놓고 ${josa(U.player, '으로', '로')} 넘어왔다.`;
-            if (e.type === 'cut') return `${josa(name(e.id), '이', '가')} 포위되었다. 보급이 끊겼다.`;
-            if (e.type === 'relieved') return `${name(e.id)}의 보급선이 다시 이어졌다.`;
-            if (e.type === 'starve') return `${name(e.id)}: 포위 속에서 병력 ${e.dmg}을 잃었다.`;
-            if (e.type === 'splash') return e.prep ? `${name(e.to)}: 포격에 피해 ${e.dmg}` : `${name(e.to)}: 곁에 떨어진 포탄에 피해 ${e.dmg}`;
-            if (e.type === 'arrive') return `${josa(name(e.id), '이', '가')} 전장에 도착했다.`;
-            if (e.type === 'cover') return `${josa(e.by, '이', '가')} 하늘을 맡았다. 이번 턴 끝의 공습을 쫓아내고 습격기를 엄호한다.`;
-            if (e.type === 'dogfight') return e.left > 0 ? `${foeName()} ${e.foe}: 기체 1을 잃었다.` : `${foeName()} ${josa(e.foe, '이', '가')} 하늘에서 사라졌다. 습격기가 엄호 없이도 온전히 친다.`;
-            if (e.type === 'air-off') return `${foeName()} ${josa(e.by || '비행기', '이', '가')} 우리 전투기에 쫓겨 돌아갔다.`;
-            if (e.type === 'air' && e.wing) return `${josa(e.by, '이', '가')} ${josa(name(e.id), '을', '를')} 덮쳤다: 피해 ${e.dmg}, 기체 ${e.loss} 잃음`;
-            if (e.type === 'air') return `${josa(e.by || (e.mine ? `${U.player} 비행기` : `${foeName()} 비행기`), '이', '가')} ${josa(name(e.id), '을', '를')} 덮쳤다: 피해 ${e.dmg}`;
-            if (e.type === 'weather') return e.name ? `날씨가 바뀌었다: ${e.name}.` : `${josa(e.was, '이', '가')} 끝났다.`;
-            if (e.type === 'raised') return `${josa(name(e.id), '이', '가')} 열차에서 내려 총을 들었다.`;
+            if (e.type === 'ambush') return txt('eventLines.19', josa(name(e.id), '이', '가'), josa(name(e.to), '을', '를'));
+            if (e.type === 'surrender') return e.gone ? txt('eventLines.20', josa(name(e.id), '이', '가')) : txt('eventLines.21', josa(name(e.id), '이', '가'), josa(U.player, '으로', '로'));
+            if (e.type === 'cut') return txt('eventLines.22', josa(name(e.id), '이', '가'));
+            if (e.type === 'relieved') return txt('eventLines.23', name(e.id));
+            if (e.type === 'starve') return txt('eventLines.24', name(e.id), e.dmg);
+            if (e.type === 'splash') return e.prep ? txt('eventLines.25', name(e.to), e.dmg) : txt('eventLines.26', name(e.to), e.dmg);
+            if (e.type === 'arrive') return txt('eventLines.27', josa(name(e.id), '이', '가'));
+            if (e.type === 'cover') return txt('eventLines.28', josa(e.by, '이', '가'));
+            if (e.type === 'dogfight') return e.left > 0 ? txt('eventLines.29', foeName(), e.foe) : txt('eventLines.30', foeName(), josa(e.foe, '이', '가'));
+            if (e.type === 'air-off') return txt('eventLines.31', foeName(), josa(e.by || txt('eventLines.32'), '이', '가'));
+            if (e.type === 'air' && e.wing) return txt('eventLines.33', josa(e.by, '이', '가'), josa(name(e.id), '을', '를'), e.dmg, e.loss);
+            if (e.type === 'air') return txt('eventLines.34', josa(e.by || (e.mine ? txt('eventLines.35', U.player) : txt('eventLines.36', foeName())), '이', '가'), josa(name(e.id), '을', '를'), e.dmg);
+            if (e.type === 'weather') return e.name ? txt('eventLines.37', e.name) : txt('eventLines.38', josa(e.was, '이', '가'));
+            if (e.type === 'raised') return txt('eventLines.39', josa(name(e.id), '이', '가'));
             return '';
         }).filter(Boolean);
     }
@@ -5075,7 +5081,7 @@
         if (!u || (u.acted && !B.canMove(b, u)) || u.hp <= 0) selected = null;
         if (battleOver()) return;
         const said = text + b.events.filter(e => e.type === 'turned').map(e => `. ${turnedLine(b, e.line)}`).join('')
-            + b.events.filter(e => e.type === 'surrender').map(e => `. ${josa(b.units.find(x => x.id === e.id).name, '이', '가')} 투항했다.`).join('');
+            + b.events.filter(e => e.type === 'surrender').map(e => txt('said.1', josa(b.units.find(x => x.id === e.id).name, '이', '가'))).join('');
         renderBattle();
         focusSelected();
         announce(said);
@@ -5105,7 +5111,7 @@
             const r = best[id];
             const small = card.querySelector('small');
             if (!r || !small || small.querySelector('.cw-pick-best')) return;
-            small.append(el('b', { class: 'cw-pick-best', 'aria-label': `내 기록: 전공 ${r.stars}/${r.of}, ${r.turns}턴` }, ` · ${'★'.repeat(r.stars)}${'☆'.repeat(Math.max(0, r.of - r.stars))} ${r.turns}턴`));
+            small.append(el('b', { class: 'cw-pick-best', 'aria-label': txt('showBest.1', r.stars, r.of, r.turns) }, txt('showBest.2', '★'.repeat(r.stars), '☆'.repeat(Math.max(0, r.of - r.stars)), r.turns)));
         });
     }
 
@@ -5122,7 +5128,7 @@
         render();
         // The verdict shows on the board: bring it into view (a phone was scrolled to the actions).
         window.requestAnimationFrame(() => { const w = document.querySelector('#cwBattle .cw-grid-scroll'); if (w && !$('cwBattle').hidden) w.scrollIntoView({ block: PHONE.matches ? 'center' : 'nearest' }); });
-        announce(`${s.battle.def.title}: ${s.battle.result === 'won' ? '이겼다' : '졌다'}. ` + (gainOf(s.battle) ? `${gainOf(s.battle).title}: ${gainOf(s.battle).lines.join(', ')}. ` : '') + eventLines(s.battle).join(' '));
+        announce(`${s.battle.def.title}: ${s.battle.result === 'won' ? txt('battleOver.1') : txt('battleOver.2')}. ` + (gainOf(s.battle) ? `${gainOf(s.battle).title}: ${gainOf(s.battle).lines.join(', ')}. ` : '') + eventLines(s.battle).join(' '));
         return true;
     }
 
@@ -5140,18 +5146,18 @@
         const final = s.phase === 'done';
         const said = el('p', {}, el('strong', {}, foughtText({ result: b.result, turns: b.turn, held: b.held })), b.result === 'won' ? null : ` · ${lostWhy(b)}`);
         if (left > 0) return el('div', { class: 'cw-battle-actions cw-battle-close' }, said);
-        const share = el('button', { type: 'button', 'data-key': 'share', onclick: () => shareBattle(b) }, '결과 공유');
+        const share = el('button', { type: 'button', 'data-key': 'share', onclick: () => shareBattle(b) }, txt('share.1'));
         // A battle played alone ends here: again, another, the whole war.
         // (A prelude won goes on to the season's battle it leads to, as in the war: the two are one fight. 「다시 하기」 there starts from the prelude.)
         const on = battleOnly && upNext && b.result === 'won';
         if (battleOnly) return el('div', { class: 'cw-battle-actions cw-battle-close' }, said,
             on ? el('button', { type: 'button', class: 'cw-primary', 'data-key': 'leave', onclick: leaveBattle }, `${upNext.def.title} →`) : null,
-            el('button', { type: 'button', class: b.result === 'won' ? '' : 'cw-primary', 'data-key': 'again', onclick: () => { const again = G.rehearse(battleOnly); battleReport.begin(again); startGame(again, true); announce(`${b.def.title}: 처음부터 다시`); } }, '다시 하기'),
-            el('a', { class: 'cw-close-link', href: `/games/${D.id}/#cwBattlePick` }, '다른 전투'),
-            el('a', { class: b.result === 'won' && !on ? 'cw-close-link cw-primary' : 'cw-close-link', href: `/games/${D.id}/` }, '전쟁 전체 하기'),
+            el('button', { type: 'button', class: b.result === 'won' ? '' : 'cw-primary', 'data-key': 'again', onclick: () => { const again = G.rehearse(battleOnly); battleReport.begin(again); startGame(again, true); announce(txt('onclick.16', b.def.title)); } }, txt('battleClose.1')),
+            el('a', { class: 'cw-close-link', href: `/games/${D.id}/#cwBattlePick` }, txt('battleClose.2')),
+            el('a', { class: b.result === 'won' && !on ? 'cw-close-link cw-primary' : 'cw-close-link', href: `/games/${D.id}/` }, txt('battleClose.3')),
             share);
         return el('div', { class: 'cw-battle-actions cw-battle-close' }, said,
-            el('button', { type: 'button', class: 'cw-primary', 'data-key': 'leave', onclick: leaveBattle }, upNext ? `${upNext.def.title} →` : final ? '결과 보기 →' : '전선의 움직임 →'),
+            el('button', { type: 'button', class: 'cw-primary', 'data-key': 'leave', onclick: leaveBattle }, upNext ? `${upNext.def.title} →` : final ? txt('battleClose.4') : txt('battleClose.5')),
             share);
     }
 
@@ -5162,16 +5168,16 @@
         const id = b.def.id;
         const path = D.promo && D.promo.battles[id] ? `/games/${D.id}/battle/${id}/` : `/games/${D.id}/`;
         const url = location.origin + path;
-        const text = `「${D.title}」 ${b.def.title}: ${b.result === 'won' ? `${b.turn}턴 만에 이겼다` : '졌다'}. 당신이라면?`;
+        const text = txt('text.11', D.title, b.def.title, b.result === 'won' ? txt('text.12', b.turn) : txt('text.13'));
         if (navigator.share) {
             try { await navigator.share({ title: b.def.title, text, url }); } catch (_) { /* closed */ }
             return;
         }
         try {
             await navigator.clipboard.writeText(`${text} ${url}`);
-            notice('결과와 링크를 복사했습니다');
+            notice(txt('shareBattle.1'));
         } catch (_) {
-            window.prompt('이 글을 복사해 나눠 주세요', `${text} ${url}`);
+            window.prompt(txt('shareBattle.2'), `${text} ${url}`);
         }
     }
 
@@ -5179,11 +5185,11 @@
     function lostWhy(b) {
         const def = b.def;
         const taken = B.postsOf(def).filter(x => { const u = B.unitAt(b, ...x.at); return u && B.isEnemy(b, u); });
-        if (taken.length >= (def.breach || 1)) return `${josa(foeName(), '이', '가')} ${taken.map(x => x.name).join('·')}에 들어섰다`;
-        if (!b.units.some(u => u.hp > 0 && B.isPlayer(b, u))) return `${josa(U.playerUnits, '이', '가')} 모두 무너졌다`;
+        if (taken.length >= (def.breach || 1)) return txt('lostWhy.1', josa(foeName(), '이', '가'), taken.map(x => x.name).join('·'));
+        if (!b.units.some(u => u.hp > 0 && B.isPlayer(b, u))) return txt('lostWhy.2', josa(U.playerUnits, '이', '가'));
         const names = def.goals.map(g => g.name);
-        if (def.goalsAll) return `${def.turnLimit}턴 안에 ${names.slice(0, -1).map(n => josa(n, '과', '와') + ' ').join('')}${names[names.length - 1]}에 함께 서지 못했다`;
-        return `${def.turnLimit}턴 안에 ${names.slice(0, -1).map(n => josa(n, '이나', '나') + ' ').join('')}${names[names.length - 1]}에 서지 못했다`;
+        if (def.goalsAll) return txt('lostWhy.3', def.turnLimit, names.slice(0, -1).map(n => josa(n, '과', '와') + ' ').join(''), names[names.length - 1]);
+        return txt('lostWhy.4', def.turnLimit, names.slice(0, -1).map(n => josa(n, '이나', '나') + ' ').join(''), names[names.length - 1]);
     }
 
     function leaveBattle() {
@@ -5206,7 +5212,7 @@
             return;
         }
         unveil();
-        announce(`${G.turnData(s).date} 전선의 움직임`);
+        announce(txt('leaveBattle.1', G.turnData(s).date));
     }
 
     // A unit that has moved with no one in reach and no feat to use halts
@@ -5237,10 +5243,10 @@
         endArmed = false;
         renderBattle();
         focusSelected();
-        announce(`${u ? u.name + '의 ' : ''}${ORDER_WORDS[back.order[0]] || '명령'} 취소`);
+        announce(txt('takeBackOrder.1', u ? u.name + txt('takeBackOrder.2') : '', ORDER_WORDS[back.order[0]] || txt('takeBackOrder.3')));
         return true;
     }
-    const ORDER_WORDS = { 'b:move': '이동', 'b:attack': '공격', 'b:wait': '대기', 'b:feat': '결정적 한 수', 'b:undo': '이동 취소', 'b:cover': '엄호', 'b:sortie': '출격' };
+    const ORDER_WORDS = { 'b:move': txt('ORDER_WORDS.1'), 'b:attack': txt('ORDER_WORDS.2'), 'b:wait': txt('ORDER_WORDS.3'), 'b:feat': txt('ORDER_WORDS.4'), 'b:undo': txt('ORDER_WORDS.5'), 'b:cover': txt('ORDER_WORDS.6'), 'b:sortie': txt('ORDER_WORDS.7') };
     // The order a take-back would undo (a halt the screen gave on its own goes with its move).
     function lastOrder() {
         const log = s.log;
@@ -5285,7 +5291,7 @@
         if ((ready || open) && !endArmed) {
             endArmed = true;
             renderBattle();
-            notice(open ? `${josa(open.name, '이', '가')} 비었다. ${josa(foeName(), '이', '가')} 들어오면 진다. 한 번 더 누르면 턴을 끝낸다.` : '행동하지 않은 부대가 남았다. 한 번 더 누르면 턴을 끝낸다.');
+            notice(open ? txt('endTurn.1', josa(open.name, '이', '가'), josa(foeName(), '이', '가')) : txt('endTurn.2'));
             return;
         }
         endArmed = false;
@@ -5302,7 +5308,7 @@
         if (s.battle === fought) startReplay(fought, snap);
         if (!replay) soundAll(fought);
         renderBattle();
-        announce(`${s.battle.turn}턴. ` + eventLines(s.battle).join(' '));
+        announce(txt('endTurn.3', s.battle.turn) + eventLines(s.battle).join(' '));
     }
 
     // ── Outcome ──
@@ -5315,7 +5321,7 @@
         report.retried();
         save();
         $('cwBattle').scrollIntoView({ block: 'start' });
-        announce(`${state.battle.def.title}: 처음부터 다시`);
+        announce(txt('retryBattle.1', state.battle.def.title));
     }
 
     // The season that lost the war planned again (the save cut back to
@@ -5329,18 +5335,18 @@
         report.retried();
         save();
         render();
-        announce(`${G.turnData(state).date}: 다시 계획`);
+        announce(txt('retrySeason.1', G.turnData(state).date));
     }
 
     function renderOutcome() {
         const o = s.outcome;
         const endGlossed = new Set();
-        const items = [el('p', { class: 'games-kicker' }, (D.scoring[o.kind] && D.scoring[o.kind].kicker) || (o.kind === 'won' ? '종전' : o.stars ? '끝 전투를 넘지 못함' : '패배')), el('h2', { id: 'cwOutcomeTitle' }, o.title), el('p', {}, o.text)];
+        const items = [el('p', { class: 'games-kicker' }, (D.scoring[o.kind] && D.scoring[o.kind].kicker) || (o.kind === 'won' ? txt('items.11') : o.stars ? txt('items.12') : txt('items.13'))), el('h2', { id: 'cwOutcomeTitle' }, o.title), el('p', {}, o.text)];
         if (o.stars) {
             items.push(el('ul', { class: 'cw-stars' }, ...o.stars.map(st => el('li', { class: st.got ? 'is-got' : '' }, (st.got ? '★ ' : '☆ ') + st.label))));
-            items.push(el('p', {}, `시기마다 쥔 도시를 모두 더하면 역사보다 ${signed(o.diff)}`));
-            if (U.medal) items.push(el('p', { class: 'cw-medal-tally' }, medalIcon(), `${U.medal.name} ${s.records.filter(medalOf).length}개`, el('small', {}, ` · ${s.records.length}시기 중 · ${U.medal.rule} 받는다`)));
-            if (o.kind === 'won' || o.kind === 'stalled') items.push(el('div', { class: 'cw-history' }, el('p', { class: 'games-kicker' }, '역사에서는'), el('p', {}, ...glossed(s.battle.def.history, endGlossed))));
+            items.push(el('p', {}, txt('renderOutcome.1', signed(o.diff))));
+            if (U.medal) items.push(el('p', { class: 'cw-medal-tally' }, medalIcon(), txt('renderOutcome.2', U.medal.name, s.records.filter(medalOf).length), el('small', {}, txt('renderOutcome.3', s.records.length, U.medal.rule))));
+            if (o.kind === 'won' || o.kind === 'stalled') items.push(el('div', { class: 'cw-history' }, el('p', { class: 'games-kicker' }, txt('renderOutcome.4')), el('p', {}, ...glossed(s.battle.def.history, endGlossed))));
             if (D.epilogue.scene) items.push(el('div', { class: 'cw-scene cw-epilogue-scene' }, figure(D.epilogue.scene.picture, 'cw-scene-photo'), D.epilogue.scene.witness ? witness(D.epilogue.scene.witness, endGlossed) : null));
             items.push(el('div', { class: 'cw-history' }, el('p', { class: 'games-kicker' }, D.epilogue.title),
                 el('p', {}, ...glossed(D.epilogue.texts.find(x => G.when(s, x.when)).text, endGlossed)),
@@ -5350,11 +5356,11 @@
         // right under the verdict; a new war is begun from the game's
         // opening screen, where the ending leads back to.
         const actions = [];
-        if (G.canRetryBattle(s)) actions.push(el('button', { type: 'button', class: 'cw-primary', 'data-key': 'retry', onclick: () => retryBattle(s) }, `${s.battle.def.title} 처음부터 다시`));
+        if (G.canRetryBattle(s)) actions.push(el('button', { type: 'button', class: 'cw-primary', 'data-key': 'retry', onclick: () => retryBattle(s) }, txt('renderOutcome.5', s.battle.def.title)));
         const replan = G.canRetrySeason(s);
-        if (replan) actions.push(el('button', { type: 'button', class: G.canRetryBattle(s) ? '' : 'cw-primary', 'data-key': 'replan', onclick: () => retrySeason(s) }, `${D.turns[s.turn].date} 다시 계획하기`));
-        actions.push(el('button', { type: 'button', class: G.canRetryBattle(s) || replan ? '' : 'cw-primary', 'data-key': 'menu', onclick: () => { location.href = `/games/${D.id}/`; } }, '메인 메뉴로'));
-        if (replan) items.push(el('p', { class: 'cw-note' }, `그 시기의 계획으로 돌아가 ${U.unit}·카드·선택을 다시 짤 수 있습니다. 전선 카드가 패배를 미리 알려 줍니다.`));
+        if (replan) actions.push(el('button', { type: 'button', class: G.canRetryBattle(s) ? '' : 'cw-primary', 'data-key': 'replan', onclick: () => retrySeason(s) }, txt('renderOutcome.6', D.turns[s.turn].date)));
+        actions.push(el('button', { type: 'button', class: G.canRetryBattle(s) || replan ? '' : 'cw-primary', 'data-key': 'menu', onclick: () => { location.href = `/games/${D.id}/`; } }, txt('renderOutcome.7')));
+        if (replan) items.push(el('p', { class: 'cw-note' }, txt('renderOutcome.8', U.unit)));
         if (!o.stars) items.push(el('div', { class: 'cw-outcome-actions' }, ...actions));
         items.push(...retrospect());
         if (o.stars) items.push(...actions);
@@ -5378,14 +5384,14 @@
                     el('span', { class: 'cw-season-name' }, t.date, el('small', {}, t.title)),
                     el('span', { class: 'cw-season-bar', 'aria-hidden': 'true' },
                         el('i', { class: tone, style: d < 0 ? `right:50%;width:${width}` : `left:50%;width:${d ? width : '2px'}` })),
-                    el('span', { class: 'cw-season-value ' + tone }, medalOf(r) ? medalIcon() : null, d ? `${signed(d)} 도시` : '역사대로')),
+                    el('span', { class: 'cw-season-value ' + tone }, medalOf(r) ? medalIcon() : null, d ? txt('seasons.1', signed(d)) : txt('seasons.2'))),
                 el('div', { class: 'cw-season-fronts' }, ...Object.entries(r.fronts).map(([id, f]) =>
                     el('article', { class: 'cw-front is-result' },
                         el('header', {}, el('h4', {}, D.fronts[id].name, trendMark(f.after - f.history))),
-                        meter(id, f, f.before, r.turn, r.choice, '결과'))))));
+                        meter(id, f, f.before, r.turn, r.choice, txt('seasons.3')))))));
         }));
         const forks = el('table', { class: 'cw-forks' },
-            el('thead', {}, el('tr', {}, el('th', { scope: 'col' }, '시기'), el('th', { scope: 'col' }, '갈림길'), el('th', { scope: 'col' }, '당신의 선택'), el('th', { scope: 'col' }, '역사의 선택'))),
+            el('thead', {}, el('tr', {}, el('th', { scope: 'col' }, txt('forks.1')), el('th', { scope: 'col' }, txt('forks.2')), el('th', { scope: 'col' }, txt('forks.3')), el('th', { scope: 'col' }, txt('forks.4')))),
             el('tbody', {}, ...s.records.flatMap(r => {
                 // The season's fork, then its incident if it had one.
                 const incs = answeredIn(D.turns[r.turn], r);
@@ -5395,10 +5401,10 @@
                     const theirs = c.options.find(o => o.id === c.history);
                     const same = mine === theirs;
                     return el('tr', { class: (same ? 'is-same' : '') + (c !== D.turns[r.turn].choice ? ' is-incident' : '') },
-                        el('td', { 'data-label': '시기' }, D.turns[r.turn].date),
-                        el('th', { scope: 'row', 'data-label': c !== D.turns[r.turn].choice ? '돌발 사건' : '갈림길' }, c !== D.turns[r.turn].choice ? el('small', { class: 'cw-fork-kind' }, '돌발 사건') : null, c.title, el('span', { class: 'cw-links' }, ...c.links.map(link))),
-                        el('td', { 'data-label': '당신의 선택' }, el('strong', {}, mine.label), el('small', {}, mine.effect)),
-                        el('td', { 'data-label': '역사의 선택' }, same ? el('span', { class: 'cw-same' }, '같음') : el('strong', {}, theirs.label), same ? null : el('small', {}, theirs.effect)));
+                        el('td', { 'data-label': txt('forks.5') }, D.turns[r.turn].date),
+                        el('th', { scope: 'row', 'data-label': c !== D.turns[r.turn].choice ? txt('forks.6') : txt('forks.7') }, c !== D.turns[r.turn].choice ? el('small', { class: 'cw-fork-kind' }, txt('forks.8')) : null, c.title, el('span', { class: 'cw-links' }, ...c.links.map(link))),
+                        el('td', { 'data-label': txt('forks.9') }, el('strong', {}, mine.label), el('small', {}, mine.effect)),
+                        el('td', { 'data-label': txt('forks.10') }, same ? el('span', { class: 'cw-same' }, txt('forks.11')) : el('strong', {}, theirs.label), same ? null : el('small', {}, theirs.effect)));
                 });
             })));
         const battles = Object.values(D.battles).filter(def => s.battles[def.id]).map(def => {
@@ -5407,19 +5413,19 @@
             const merits = meritsOf(def, null, r);
             return el('li', {}, merits.length ? el('span', { class: 'cw-merit-stars', title: merits.map(m => `${m.got ? '★' : '☆'} ${m.label}`).join(' · ') }, meritStars(merits), ' ') : null,
                 el('strong', {}, def.title), ' · ', foughtText(r),
-                turned.length ? ` · 우회한 방어선: ${turned.join(', ')}` : '', battleFeats(def, r));
+                turned.length ? txt('battles.1', turned.join(', ')) : '', battleFeats(def, r));
         });
         const support = U.hud
             .map(h => supportChart(h.label, [D.economy.stats[h.stat].start].concat(s.records.map(r => r.stats[h.stat])), h.chart, h.chartNote));
         return [
-            el('h3', { class: 'cw-retro-title' }, '시기마다 역사와 비교'),
-            el('p', { class: 'cw-note' }, '시기마다 쥔 도시 수를 역사와 견줍니다. 시기를 누르면 전선별 결과가 펼쳐집니다.'),
+            el('h3', { class: 'cw-retro-title' }, txt('retrospect.1')),
+            el('p', { class: 'cw-note' }, txt('retrospect.2')),
             seasons,
-            el('h3', { class: 'cw-retro-title' }, '갈림길과 돌발 사건'),
+            el('h3', { class: 'cw-retro-title' }, txt('retrospect.3')),
             el('div', { class: 'cw-forks-wrap' }, forks),
-            battles.length ? el('h3', { class: 'cw-retro-title' }, '전투') : null,
+            battles.length ? el('h3', { class: 'cw-retro-title' }, txt('retrospect.4')) : null,
             battles.length ? el('ul', { class: 'cw-battle-results' }, ...battles) : null,
-            el('h3', { class: 'cw-retro-title' }, '지지의 흐름'),
+            el('h3', { class: 'cw-retro-title' }, txt('retrospect.5')),
             el('div', { class: 'cw-support' }, ...support),
         ].filter(Boolean);
     }
@@ -5440,13 +5446,13 @@
         node.append(svg('polyline', { points: values.map((v, i) => `${x(i)},${y(v)}`).join(' '), class: 'cw-spark-line' }));
         values.forEach((v, i) => {
             const dot = svg('circle', { cx: x(i), cy: y(v), r: 3.5, class: 'cw-spark-dot' + (mark !== null && v < mark ? ' is-low' : '') });
-            dot.append(svg('title', {}, `${i ? D.turns[s.records[i - 1].turn].date + ' 뒤' : '시작'}: ${v}`));
+            dot.append(svg('title', {}, `${i ? D.turns[s.records[i - 1].turn].date + txt('supportChart.1') : txt('supportChart.2')}: ${v}`));
             node.append(dot);
         });
         node.append(svg('text', { x: L, y: H - 4, class: 'cw-spark-axis' }, '1918'));
         node.append(svg('text', { x: W - R, y: H - 4, 'text-anchor': 'end', class: 'cw-spark-axis' }, D.turns[s.records[values.length - 2].turn].date.slice(0, 5)));
         const last = values[values.length - 1];
-        return el('figure', {}, el('figcaption', {}, label, ' ', el('strong', {}, String(last)), mark !== null ? el('small', {}, ` · ${note || `기준 ${mark}`}`) : null), node);
+        return el('figure', {}, el('figcaption', {}, label, ' ', el('strong', {}, String(last)), mark !== null ? el('small', {}, ` · ${note || txt('supportChart.3', mark)}`) : null), node);
     }
 
     // Battle keys: N picks the next unit to act, E ends the turn, Esc lets
@@ -5483,7 +5489,7 @@
     $('cwSettle').addEventListener('click', () => {
         const missing = missingSteps();
         if (missing.length) {
-            const text = `${missing.map(([label]) => label).join('과 ')}을 골라야 보낼 수 있다`;
+            const text = txt('text.14', missing.map(([label]) => label).join(txt('text.15')));
             go(missing[0][1]);
             $('cwCommand').prepend(el('p', { class: 'cw-settle-alert', role: 'alert' }, text));
             // The red line says it: the grey note by the button would say it again.
@@ -5517,7 +5523,7 @@
             return;
         }
         unveil();
-        announce(`${t.date} 전선의 움직임`);
+        announce(txt('top.7', t.date));
     });
     $('cwHistoryToggle').addEventListener('click', () => { historyMap = !historyMap; renderControlPhase(); });
 
