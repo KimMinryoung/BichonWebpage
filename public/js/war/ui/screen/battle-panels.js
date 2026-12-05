@@ -572,10 +572,11 @@
     // and the two a unit carries itself (skirmish: the civil war's cavalry fights from its
     // machine-gun carts, a scenario names its own otherwise, ui.skirmish; flank).
     function armsNote(u) {
-        // The arms it meets unequally share a line: a tank's three would crowd a phone's card.
-        const vs = Object.entries(u.vs || {}).filter(([, n]) => n).map(([k, n]) => txt('parts.5', UNIT_KIND[k] || k, signed(n)));
-        // (Two arms the screen names alike, the two games' horse, are said once.)
-        const lines = vs.length ? [[...new Set(vs)].join(' · ')] : [];
+        // The arms it meets unequally, those of one bonus named together (「보병·기병 대상 피해 +1」; the two
+        // games' horse, named alike, once), all on one line: a tank's three would crowd a phone's card.
+        const by = new Map();
+        for (const [k, n] of Object.entries(u.vs || {})) if (n) by.set(n, (by.get(n) || new Set()).add(UNIT_KIND[k] || k));
+        const lines = by.size ? [[...by].map(([n, names]) => txt('parts.5', [...names].join('·'), signed(n))).join(' · ')] : [];
         if (u.breaks) lines.push(txt('armsNote.1'));
         if (u.counter === false) lines.push(txt('armsNote.3'));
         if (u.wears) lines.push(txt('armsNote.4'));
