@@ -1962,6 +1962,11 @@
                 water: 'water-v1.mp3',
                 // Rifles thrown down; the fighters meeting over the Kuban (2026-12-05).
                 surrender: 'surrender-v1.mp3',
+                // The ring shut on the enemy, the alarm for our own cut off, an empty tin for hunger, a shout behind the enemy's line (2026-12-05).
+                cut: 'cut-v1.mp3',
+                'cut.mine': 'cut.mine-v1.mp3',
+                starve: 'starve-v1.mp3',
+                turned: 'turned-v1.mp3',
                 dogfight: 'dogfight-v1.mp3',
             },
         },

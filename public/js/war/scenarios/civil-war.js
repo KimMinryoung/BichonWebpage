@@ -2025,6 +2025,11 @@
                 won: 'great-patriotic-war/won-v1.mp3',
                 lost: 'great-patriotic-war/lost-v1.mp3',
                 surrender: 'great-patriotic-war/surrender-v1.mp3',
+                // The ring shut on the enemy, the alarm for our own cut off, an empty tin for hunger, a shout behind the enemy's line (2026-12-05).
+                cut: 'great-patriotic-war/cut-v1.mp3',
+                'cut.mine': 'great-patriotic-war/cut.mine-v1.mp3',
+                starve: 'great-patriotic-war/starve-v1.mp3',
+                turned: 'great-patriotic-war/turned-v1.mp3',
                 settle: 'great-patriotic-war/settle-v1.mp3',
                 // The planning table and the season's close (2026-12-05): a counter set down, a seal, an order slip slid over or picked up,
                 // a signature, a telegraph's answer, guns far off as the fronts move, a flourish for the medal, a page, a drum roll, the war's end.

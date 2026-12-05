@@ -27,6 +27,13 @@ assert.deepEqual(S.cuesOf(b, [
     ['move.inf', 'move'], ['feat.barrage', 'feat'], ['attack.tank', 'attack'], ['fall.inf', 'fall'], ['air.mine', 'air'], ['turned'], ['move.rail', 'move.art', 'move'],
 ]);
 
+// Units cut off sound once a side (the player's own: cut.mine), and so does hunger, however many in one order.
+const sided = { sides: { player: 'red', enemy: 'white' }, units: [{ id: 'r1', side: 'red' }, { id: 'w1', side: 'white' }, { id: 'w2', side: 'white' }] };
+assert.deepEqual(S.cuesOf(sided, [
+    { type: 'cut', id: 'w1' }, { type: 'cut', id: 'w2' }, { type: 'cut', id: 'r1' }, { type: 'relieved', id: 'r1' },
+    { type: 'starve', id: 'w1', dmg: 2 }, { type: 'starve', id: 'w2', dmg: 2 },
+]), [['cut'], ['cut.mine', 'cut'], ['starve']]);
+
 // A variant the scenario lacks falls back to the bare name; a cue it does
 // not name is silence.
 const cues = { attack: 'a.mp3', 'attack.tank': 't.mp3' };

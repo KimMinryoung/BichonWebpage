@@ -38,7 +38,7 @@
 
 ## 5. 화면·연출
 
-- [ ] **아직 소리 없는 전투 사건(2026-12-05):** 굶주림·보급 끊김으로 병력을 잃음(`starve`), 측면이 뚫림(`turned`), 포격이 곁 부대에 튐(`splash`). 같은 날 넣은 전략 화면 신호 12개와 전투 보강(`feat.prep`·`surrender`·`dogfight`, 녹음으로 바꾼 `battle`·`feat.charge`·`feat.direct`·`feat.parley`)은 소유자가 듣기 페이지에서 모두 듣고 정했다. 후보는 `scripts/content/gpw-sounds/out/strategy-index.html`, 바꿀 때는 `final.py`의 `PICK`을 고치고 `final.py <신호>`.
+- [ ] **전투 사건 효과음 넷 소유자 확인 대기(2026-12-05):** 포위 성공(`cut`: 적 부대의 보급이 끊김), 우리 보급선 끊김(`cut.mine`), 굶주림(`starve`), 적 방어선 우회(`turned`)에 에이전트가 고른 녹음이 들어가 있다. 한 명령에 여러 부대가 걸려도 한 번만 울린다. 포격이 곁 부대에 튐(`splash`)은 포격 소리와 겹쳐 소리 없이 둔다. 같은 날 앞서 넣은 전략 화면 신호 12개와 전투 보강(`feat.prep`·`surrender`·`dogfight`, 녹음으로 바꾼 `battle`·`feat.charge`·`feat.direct`·`feat.parley`)은 소유자가 모두 듣고 정했다. 후보는 `scripts/content/gpw-sounds/out/strategy-index.html`, 바꿀 때는 `final.py`의 `PICK`을 고치고 `final.py <신호>`.
 - [ ] **이동 효과음 손볼 때:** 소유자가 킵한 소리(`scripts/content/gpw-sounds/keep/`, Freesound 508410)를 첫 후보로.
 - [ ] **영어 화면:** 두 게임 모두 한국어뿐(엔진 화면 문구 포함). 소유자 결정(2026-12-03): 번역은 자원이 들어 게임이 안정된 뒤에.
 

@@ -43,6 +43,7 @@
         arrive: 'reinforcements arrive',
         turned: 'a line is outflanked',
         starve: 'hunger or a cut supply line wears a unit',
+        cut: 'a unit is cut off from supply: an enemy pocketed (.mine for one of the player\'s own)',
         water: 'a unit is caught on the water (thaw)',
         weather: 'the weather turns',
         turn: 'the enemy\'s turn begins',
@@ -70,6 +71,8 @@
         const out = [];
         const say = (name, ...variants) => out.push([...variants.filter(Boolean).map(v => `${name}.${v}`), name]);
         // A unit's variants: rail first for one on the rails (an armoured train), then its kind.
+        const said = new Set();
+        const once = (k, fn) => { if (!said.has(k)) { said.add(k); fn(); } };
         const as = (name, id) => { const u = unit(id); say(name, u && u.rail ? 'rail' : null, u && u.kind); };
         for (const e of events) {
             if (e.type === 'move') as('move', e.id);
@@ -79,7 +82,10 @@
                 const u = unit(e.id);
                 say('feat', u && u.feat && u.feat.kind);
             } else if (e.type === 'air') say('air', e.mine ? 'mine' : null);
-            else if (['splash', 'surrender', 'cover', 'dogfight', 'arrive', 'turned', 'starve', 'water', 'weather'].includes(e.type)) say(e.type);
+            // Many units cut off, starving or lines turned in one order sound once (each side's cut once).
+            else if (e.type === 'cut') { const u = unit(e.id), mine = Boolean(u && b.sides && u.side === b.sides.player); once(mine ? 'cut.mine' : 'cut', () => say('cut', mine ? 'mine' : null)); }
+            else if (e.type === 'starve' || e.type === 'turned') once(e.type, () => say(e.type));
+            else if (['splash', 'surrender', 'cover', 'dogfight', 'arrive', 'water', 'weather'].includes(e.type)) say(e.type);
         }
         return out;
     }
