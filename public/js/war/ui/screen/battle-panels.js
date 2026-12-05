@@ -567,7 +567,6 @@
             armsNote(u),
             u.yielded ? el('p', { class: 'cw-note' }, txt('unitInfo.11', josa(U.player, '으로', '로'))) : null,
             B.cutOff(b, u) ? el('p', { class: 'cw-note cw-note-cut' }, txt('unitInfo.12', B.isEnemy(b, u) ? txt('unitInfo.13') : '')) : null,
-            B.isEnemy(b, u) && !B.cutOff(b, u) && b.def.supply && b.def.supply.enemy ? el('p', { class: 'cw-note cw-note-cut' }, txt('unitInfo.14', B.defenseOf(b, u) - B.cutRule(b).bare, B.cutRule(b).hurt, Math.ceil(u.maxHp / 2))) : null,
             B.isPlayer(b, u) ? el('p', { class: 'cw-note cw-info-dup' }, u.acted ? (B.canMove(b, u) ? txt('unitInfo.15') : txt('unitInfo.16')) : u.moved ? txt('unitInfo.17') : txt('unitInfo.18')) : null,
             B.isEnemy(b, u) && u.role ? el('p', { class: 'cw-note' }, roleNote(b, u) + (B.marching(b, u) ? txt('unitInfo.19') : '')) : null);
     }
