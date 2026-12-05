@@ -4115,7 +4115,7 @@
             def.weather ? row('날씨', weatherText(b)) : null,
             (b.fog || []).length && b.turn <= Math.max(...b.fog) ? row('안개', B.fogged(b) ? `포 사거리 1 · ${Math.max(...b.fog)}턴까지` : `${b.fog.filter(t => t > b.turn).join('·')}턴에 다시 낀다`) : null,
             def.windTurns ? row('여울', B.fordOpen(b) ? `${def.ford} 열림 · ${def.windTurns - b.turn + 1}턴 남음` : `${def.ford} 물에 잠김`) : null,
-            ...Object.values(def.lines).map((l, i) => row('우회', b.turned[Object.keys(def.lines)[i]] ? `${l.name} 우회 성공 · 방어 +${fortOf(def, Object.keys(def.lines)[i])}→+1 · 수비대 물러남` : `${l.name} 뒤 점선 칸에 한 부대만 서면 방어 +${fortOf(def, Object.keys(def.lines)[i])}→+1 · 끝까지`)),
+            ...Object.values(def.lines).map((l, i) => row('우회', b.turned[Object.keys(def.lines)[i]] ? `${l.name} 우회 성공 · 방어 +${fortOf(def, Object.keys(def.lines)[i])}→+1 · 수비대 물러남` : `${l.name} 뒤 점선 칸에 부대가 서면 방어 +${fortOf(def, Object.keys(def.lines)[i])}→+1 · 끝까지`)),
             !Object.keys(def.sectors).length ? null : row('예비대', b.reserve ? `${foeName()} 예비대가 ${def.sectors[b.reserve].name} 쪽에 묶임` : `${foeName()} 예비대는 아직 그대로`),
         ].filter(Boolean);
         // How to play a turn, in the order it is done.
@@ -4495,7 +4495,7 @@
         if (B.postsOf(def).some(x => x.at[0] === r && x.at[1] === c)) marks.push(`지킬 곳: ${josa(foeName(), '이', '가')} 들어서면 패배`);
         if (def.supply) for (const [side, name] of [['player', U.player], ['enemy', foeName()]]) if ((def.supply[side] || []).some(x => x[0] === r && x[1] === c)) marks.push(`${name}의 보급 기지`);
         if (t.supply) marks.push('보급이 건너는 길');
-        for (const [id, l] of Object.entries(def.lines)) if (!b.turned[id] && B.behind(b, id, r, c)) marks.push(`${l.name}의 뒤: 한 부대만 서면 그 방어가 끝까지 +${fortOf(def, id)}→+1로 줄고, 꺾인 수비대는 물러난다`);
+        for (const [id, l] of Object.entries(def.lines)) if (!b.turned[id] && B.behind(b, id, r, c)) marks.push(`${l.name}의 뒤: 부대가 서면 그 방어가 끝까지 +${fortOf(def, id)}→+1로 줄고, 꺾인 수비대는 물러난다`);
         return el('div', { class: cls },
             el('p', {}, el('span', { class: 'cw-terrain-key cw-swatch', 'aria-hidden': 'true' }, el('i', { class: 'k-' + (t.ford && !B.fordOpen(b) ? 'river' : t.cls) })),
                 el('strong', {}, place && place[0] !== t.name ? `${place[0]} · ${t.name}` : t.name), el('span', {}, facts.join(' · ')),
