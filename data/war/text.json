@@ -632,6 +632,8 @@
  "more.2": "철길로만 이동",
  "more.3": "사거리 {0:range}→1 (안개)",
  "more.4": "사거리 {0:range}",
+ "more.5": "공격 {0:atk} · 방어 {1:defenseOf} ({2:join})",
+ "more.6": "공격 {0:atk} · 방어 {1:defenseOf}",
  "unitInfo.1": "병력 {0:hp}/{1:maxHp}",
  "unitInfo.2": "공격 {0:atk} · 방어 {1:defenseOf}{2:if} · 이동 {3:mv}{4:if}{5:if}",
  "unitInfo.3": " (철길로만)",

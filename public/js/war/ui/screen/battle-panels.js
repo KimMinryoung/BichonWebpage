@@ -548,7 +548,7 @@
         // On a phone the strip over the actions already gives the name,
         // strength, plain numbers and what the unit does now: the card keeps
         // only what the strip leaves out (marked 'cw-info-dup' there).
-        const more = [parts.length > 1 ? txt('more.1', B.defenseOf(b, u), parts.join(', ')) : null, u.rail ? txt('more.2') : null, u.range > 1 ? (B.fogged(b) ? txt('more.3', u.range) : txt('more.4', u.range)) : null].filter(Boolean);
+        const more = [parts.length > 1 ? txt('more.5', u.atk, B.defenseOf(b, u), parts.join(', ')) : txt('more.6', u.atk, B.defenseOf(b, u)), u.rail ? txt('more.2') : null, u.range > 1 ? (B.fogged(b) ? txt('more.3', u.range) : txt('more.4', u.range)) : null].filter(Boolean);
         return el('div', {},
             // The arm's name opens its glossary entry when the scenario has
             // one (ui.kindLinks): nobody reads the rules for what a tank is.
