@@ -590,7 +590,7 @@
  "skyBar.19": "{0:t}턴 끝",
  "skyBar.20": "{0:t}턴",
  "foeWingInfo.2": "공습: {0:turns}턴 끝",
- "foeWingInfo.3": "노리는 부대: {0:tags}",
+ "foeWingInfo.3": "공습 대상: {0:tags} (모두)",
  "foeWingInfo.7": "아군 전투기가 엄호를 띄우면 그 턴의 공습이 막힌다.",
  "foeWingInfo.9": "아군 공격기의 피해 −{0:sky}, 기체를 {0:sky} 더 잃게 한다. 아군 전투기와 교전 없을 때는 기체 소모가 없다.",
  "foeWingInfo.10": "아군 전투기가 엄호를 띄운 턴엔 기체를 1 소모하고 아군 공격기 방해 불가.",
