@@ -1,34 +1,6 @@
 {
  "civil-war": [],
- "great-patriotic-war": [
-  "bagrationBattle.wings.w16s.tag",
-  "berlinBattle.wings.w16b.tag",
-  "berlinBattle.wings.w2b.tag",
-  "budapest.wings.dw17.tag",
-  "kharkov.wings.hwf.tag",
-  "kievBattle.wings.w2s.tag",
-  "korsun.wings.cw5.tag",
-  "kuban.air.tag",
-  "kuban.skyWing.tag",
-  "kuban.wings.w16g.tag",
-  "kuban.wings.w230.tag",
-  "kuban.wings.w46.tag",
-  "kuban.wings.wrech.tag",
-  "kurskBattle.air.0.tag",
-  "kurskBattle.skyWing.tag",
-  "kurskBattle.wings.w2f.tag",
-  "kurskBattle.wings.w2s.tag",
-  "kurskBattle.wings.w4s.tag",
-  "stalingradBattle.air.tag",
-  "stalingradBattle.wings.w8f.tag",
-  "uranusBattle.skyWing.tag",
-  "uranusBattle.wings.w17f.tag",
-  "uranusBattle.wings.w17s.tag"
- ],
+ "great-patriotic-war": [],
  "pages": [],
- "screen": [
-  "foeWingInfo.5",
-  "skyBar.5",
-  "skyBar.6"
- ]
+ "screen": []
 }
