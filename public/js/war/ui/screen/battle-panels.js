@@ -194,8 +194,9 @@
                 foeUnit ? null : featPill(b, u, 'feat-bar'),
                 !foeUnit && featLeft(b, u) && !ui.battleEnded ? el('span', { class: 'cw-feat-brief' }, featBrief(u.feat)) : null,
                 state ? el('span', { class: 'cw-act-state' }, state) : null,
-                // The counter carries its attack and defence too; the strip says them in words (2026-12-05, the owner).
-                el('span', {}, txt('pickedStrip.4', u.hp, u.maxHp, u.atk, B.defenseOf(b, u), u.mv, u.range > 1 ? txt('pickedStrip.2', B.rangeNow ? B.rangeNow(b, u) : u.range) : ''))),
+                // The counter carries its attack and defence; the strip adds what it cannot. (Said here too they took
+                // a second row for a hundred units of a phone 360 wide: the card behind 「정보」 has them, 2026-12-05.)
+                el('span', {}, txt('pickedStrip.1', u.hp, u.maxHp, u.mv, u.range > 1 ? txt('pickedStrip.2', B.rangeNow ? B.rangeNow(b, u) : u.range) : ''))),
             // The unit's card (its leader, feat text, notes) folded over the board until asked for.
             el('button', { type: 'button', class: 'cw-toggle cw-info-toggle', 'aria-pressed': String(ui.unitInfoOpen), onclick: () => { ui.unitInfoOpen = !ui.unitInfoOpen; renderBattle(); } }, txt('pickedStrip.3')));
     }
@@ -548,7 +549,7 @@
         // On a phone the strip over the actions already gives the name,
         // strength, plain numbers and what the unit does now: the card keeps
         // only what the strip leaves out (marked 'cw-info-dup' there).
-        const more = [parts.length > 1 ? txt('more.5', u.atk, B.defenseOf(b, u), parts.join(', ')) : txt('more.6', u.atk, B.defenseOf(b, u)), u.rail ? txt('more.2') : null, u.range > 1 ? (B.fogged(b) ? txt('more.3', u.range) : txt('more.4', u.range)) : null].filter(Boolean);
+        const more = [parts.length > 1 ? txt('more.5', u.atk, B.defenseOf(b, u), parts.join(', '), u.mv) : txt('more.6', u.atk, B.defenseOf(b, u), u.mv), u.rail ? txt('more.2') : null, u.range > 1 ? (B.fogged(b) ? txt('more.3', u.range) : txt('more.4', u.range)) : null].filter(Boolean);
         return el('div', {},
             // The arm's name opens its glossary entry when the scenario has
             // one (ui.kindLinks): nobody reads the rules for what a tank is.
