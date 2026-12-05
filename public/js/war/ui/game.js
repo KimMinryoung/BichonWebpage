@@ -156,7 +156,7 @@
         const side = who && (D.portraits[who[1]] || {}).side;
         if (!who) return null;
         // No card on the site (the page's data-no-card, services/war-people.js): the name without a link.
-        if (NO_CARD.has(who[1])) return el('span', { class: 'cw-person is-plain' + (side ? ' is-' + side : '') }, picture(A.portrait(who[1])), who[0]);
+        if (NO_CARD.has(who[1])) return el('span', { class: 'cw-person is-cardless' + (side ? ' is-' + side : '') }, picture(A.portrait(who[1])), who[0]);
         return el('a', Object.assign({ href: '/commulingo/people/' + who[1], class: 'cw-person' + (side ? ' is-' + side : '') }, NEW_TAB), picture(A.portrait(who[1])), who[0]);
     }
 

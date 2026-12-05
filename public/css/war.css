@@ -504,8 +504,8 @@
 .cw-person { display: inline-flex; align-items: center; gap: 5px; vertical-align: middle; padding: 1px 7px 1px 2px; border: 1px solid #1d1d1b; background: var(--cw-chip, #a21e2a); color: var(--cw-chip-ink, #fff); font-weight: 700; text-decoration: none; }
 .cw-person:hover { color: var(--cw-chip-ink, #fff); text-decoration: underline; }
 /* A name with no card on the site: the chip without a link (services/war-people.js). */
-.cw-person.is-plain { cursor: default; }
-.cw-person.is-plain:hover { text-decoration: none; }
+.cw-person.is-cardless { cursor: default; }
+.cw-person.is-cardless:hover { text-decoration: none; }
 .cw-person .cw-face { width: 1.6em; height: 1.6em; flex: none; }
 .cw-person.is-white { --cw-chip: #e8e4da; --cw-chip-ink: #1d1d1b; }
 .cw-person.is-national { --cw-chip: #8d8d86; --cw-chip-ink: #1d1d1b; }
