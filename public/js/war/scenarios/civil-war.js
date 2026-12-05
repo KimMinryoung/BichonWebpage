@@ -2008,7 +2008,8 @@
                 // unit sent in again and a rally, a volley for the barrage, a charge call.
                 'feat.again': 'great-patriotic-war/feat.assault-v1.mp3',
                 'feat.rally': 'civil-war/feat.muster-v1.mp3',
-                'feat.barrage': 'great-patriotic-war/feat.barrage-v1.mp3',
+                // (guns in a volley: it had 「조국 전선」's rocket salvo until 2026-12-05)
+                'feat.barrage': 'great-patriotic-war/feat.prep-v1.mp3',
                 'feat.raid': 'great-patriotic-war/feat.ride-v1.mp3',
                 'feat.charge': 'great-patriotic-war/feat.ride-v1.mp3',
                 'feat.close': 'great-patriotic-war/feat.assault-v1.mp3',
@@ -2023,6 +2024,7 @@
                 air: 'great-patriotic-war/cover-v1.mp3',
                 won: 'great-patriotic-war/won-v1.mp3',
                 lost: 'great-patriotic-war/lost-v1.mp3',
+                surrender: 'great-patriotic-war/surrender-v1.mp3',
                 settle: 'great-patriotic-war/settle-v1.mp3',
                 // The planning table and the season's close (2026-12-05): a counter set down, a seal, an order slip slid over or picked up,
                 // a signature, a telegraph's answer, guns far off as the fronts move, a flourish for the medal, a page, a drum roll, the war's end.

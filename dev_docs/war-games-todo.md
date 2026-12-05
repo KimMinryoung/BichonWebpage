@@ -39,6 +39,7 @@
 ## 5. 화면·연출
 
 - [ ] **전략 화면 효과음 소유자 확인 대기(2026-12-05):** 신호 12개(`alloc`·`commissar`·`play`·`unplay`·`choose`·`respond`·`fronts`·`medal`·`next`·`battle`·`end.won`·`end.lost`)에 에이전트가 고른 소리가 들어가 있다. 후보는 `scripts/content/gpw-sounds/out/strategy-index.html`, 바꿀 때는 `final.py`의 `PICK`을 고치고 `final.py <신호>`.
+- [ ] **전투 효과음 보강 소유자 확인 대기(2026-12-05):** 새 신호 셋(`feat.prep` 야포 일제 사격: 포병의 한 수가 카추샤 소리 대신 씀, `surrender`, `dogfight`)은 에이전트가 고른 녹음. 12월 4일 합성 넷(`feat.charge`·`trail`·`parley`·`direct`)은 그대로 두고 녹음 후보를 같은 듣기 페이지에 붙였다. 아직 소리 없는 사건: 굶주림(`starve`), 측면이 뚫림(`turned`), 포격이 곁에 튐(`splash`).
 - [ ] **이동 효과음 손볼 때:** 소유자가 킵한 소리(`scripts/content/gpw-sounds/keep/`, Freesound 508410)를 첫 후보로.
 - [ ] **영어 화면:** 두 게임 모두 한국어뿐(엔진 화면 문구 포함). 소유자 결정(2026-12-03): 번역은 자원이 들어 게임이 안정된 뒤에.
 

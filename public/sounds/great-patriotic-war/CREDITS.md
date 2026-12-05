@@ -50,3 +50,13 @@
 | `battle-v1.mp3` (전투가 열림) | [drum roll](https://freesound.org/people/owowowwo/sounds/197763/) | owowowwo | CC0 |
 | `end.won-v1.mp3` (전쟁 승리) | 합성(`synth_strategy.py`): 팡파르와 먼 예포 | — | 저작권 없음 |
 | `end.lost-v1.mp3` (전투 없이 전쟁이 끝남) | [funeral bell-cloche funèbre.wav](https://freesound.org/people/aoristos/sounds/329324/) | aoristos | CC0 |
+
+## 전투 보강 (2026-12-05)
+
+소유자가 듣기 전에 넣어 둔 것. `feat.prep`은 포병의 한 수(준비 포격·이중 탄막·선제 포격, 「붉은 전선」의 포 일제 사격)가 쓴다: 그 전에는 카추샤 소리(`feat.barrage`)를 빌려 썼다. 12월 4일 합성 넷의 녹음 후보는 작업 폴더에 있다(`picks_battle2.json`, 겹친 것은 `mix_battle2.py`).
+
+| 파일 | 원본 | 올린 사람 | 라이선스 |
+| --- | --- | --- | --- |
+| `feat.prep-v1.mp3` (야포 일제 사격) | [Artillery Gunfire](https://freesound.org/people/qubodup/sounds/239137/) | qubodup | CC0 |
+| `surrender-v1.mp3` (항복) | [Rifle dropped on floor 3x](https://freesound.org/people/serøutōnin--deprivəd/sounds/675009/) | serøutōnin--deprivəd | CC0 |
+| `dogfight-v1.mp3` (공중전) | [G02-14-Biplanes in Dogfight.wav](https://freesound.org/people/craigsmith/sounds/437738/) | craigsmith | CC0 |

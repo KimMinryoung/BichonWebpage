@@ -1922,10 +1922,10 @@
                 'feat.raid': 'feat.ride-v1.mp3',
                 'feat.rally': '../civil-war/feat.muster-v1.mp3',
                 'feat.close': 'feat.assault-v1.mp3',
-                // (The guns' kinds fire the barrage's volley; a trail and a charge the engine; a summons the whistle; a unit that acts again the cry.)
-                'feat.prep': 'feat.barrage-v1.mp3',
-                'feat.creep': 'feat.barrage-v1.mp3',
-                'feat.spoil': 'feat.barrage-v1.mp3',
+                // (The guns' kinds fire a battery's volley of their own, not the rockets' salvo, 2026-12-05; a trail and a charge the engine; a summons the whistle; a unit that acts again the cry.)
+                'feat.prep': 'feat.prep-v1.mp3',
+                'feat.creep': 'feat.prep-v1.mp3',
+                'feat.spoil': 'feat.prep-v1.mp3',
                 'feat.direct': 'feat.direct-v1.mp3',
                 'feat.trail': 'feat.trail-v1.mp3',
                 'feat.charge': 'feat.charge-v1.mp3',
@@ -1960,6 +1960,9 @@
                 'end.lost': 'end.lost-v1.mp3',
                 weather: 'weather-v1.mp3',
                 water: 'water-v1.mp3',
+                // Rifles thrown down; the fighters meeting over the Kuban (2026-12-05).
+                surrender: 'surrender-v1.mp3',
+                dogfight: 'dogfight-v1.mp3',
             },
         },
         medal: {
