@@ -53,7 +53,7 @@ const hq = (kind, more = {}) => unit('hq', 'red', [3, 0], { feat: Object.assign(
         hq('hug'), unit('near', 'red', [0, 1]), unit('apart', 'red', [2, 3]),
         unit('x', 'grey', [0, 0], { atk: 1 }), unit('gun', 'grey', [0, 3], { kind: 'art', range: 2, role: 'hold' }),
     ];
-    const air = { turns: [1, 2], units: ['near', 'apart'], dmg: 2 };
+    const air = { turns: [1, 2], units: ['near', 'apart'], atk: 2 };
     const b = board(units, { air });
     const gun = B.byId(b, 'gun'), near = B.byId(b, 'near'), apart = B.byId(b, 'apart');
     assert.ok(B.targets(b, gun).includes(near));

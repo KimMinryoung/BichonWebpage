@@ -3,7 +3,7 @@
  "scenarios": {
   "civil-war": {
    "scenario": "civil-war",
-   "rules": 16,
+   "rules": 17,
    "edition": 13,
    "results": {
     "simbirsk:0.1:": {
@@ -46,15 +46,15 @@
      "cards": [
       "train"
      ],
-     "wins": 37,
+     "wins": 48,
      "runs": 200,
-     "turns": 7.3
+     "turns": 7.4
     },
     "ufa:3.1:": {
      "battle": "ufa",
      "margin": 3.1,
      "cards": [],
-     "wins": 43,
+     "wins": 45,
      "runs": 200,
      "turns": 7.2
     },
@@ -136,7 +136,7 @@
   },
   "great-patriotic-war": {
    "scenario": "great-patriotic-war",
-   "rules": 16,
+   "rules": 17,
    "edition": 17,
    "results": {
     "yelnya:0.5:reserve": {
@@ -181,7 +181,7 @@
      "cards": [
       "reserve"
      ],
-     "wins": 87,
+     "wins": 95,
      "runs": 200,
      "turns": 7
     },
@@ -266,7 +266,7 @@
      "battle": "kuban",
      "margin": 1.9,
      "cards": [],
-     "wins": 105,
+     "wins": 113,
      "runs": 200,
      "turns": 5.4
     },
@@ -276,7 +276,7 @@
      "cards": [
       "reserve"
      ],
-     "wins": 36,
+     "wins": 50,
      "runs": 200,
      "turns": 4.7
     },
@@ -284,9 +284,9 @@
      "battle": "kharkov",
      "margin": 0.5,
      "cards": [],
-     "wins": 19,
+     "wins": 20,
      "runs": 200,
-     "turns": 4.8
+     "turns": 4.9
     },
     "vyazma:0:guards,reserve": {
      "battle": "vyazma",

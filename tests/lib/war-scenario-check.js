@@ -342,7 +342,7 @@ function checkScenario(D) {
         for (const raid of Battle.raidsOf(def)) {
             for (const uid of raid.units) need(ids.has(uid), `${at}: air raid on ${uid}`);
             need(Battle.raidTurns(raid).every(t => Number.isInteger(t) && t >= 1 && t <= def.turnLimit), `${at}: air raid turns`);
-            need(Number.isInteger(raid.dmg) && raid.dmg > 0, `${at}: air raid dmg`);
+            need(Number.isInteger(raid.atk) && raid.atk > 0 && raid.dmg === undefined, `${at}: air raid atk (the attack of its planes: battle.js strikeWeight)`);
             need(raid.against === undefined || raid.against === 'enemy', `${at}: air raid against ${raid.against}`);
         }
         // Weather: spans in order that do not overlap, each turning known

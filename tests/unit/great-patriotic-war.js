@@ -273,8 +273,8 @@ for (const [id, def] of Object.entries(D.battles)) {
     if (!k.result) { B.act(k, 'end'); assert.equal(raided(), 0, 'after the nine, no raid'); }
     // The Kuban won (the rehearsal's road): the dive bombers come once, lighter, and the wing from the Kuban is four planes; lost, twice at full weight.
     const raidsOf = flags => B.raidsOf(D.battles.kursk).filter(r => B.raidOn(B.start(D.battles.kursk, flags, null), r));
-    assert.deepEqual(raidsOf({ kubanWon: true }).map(r => [B.raidTurns(r), r.dmg]), [[[1], 1]]);
-    assert.deepEqual(raidsOf({}).map(r => [B.raidTurns(r), r.dmg]), [[[1, 2], 2]]);
+    assert.deepEqual(raidsOf({ kubanWon: true }).map(r => [B.raidTurns(r), r.atk]), [[[1], 3]]);
+    assert.deepEqual(raidsOf({}).map(r => [B.raidTurns(r), r.atk]), [[[1, 2], 4]]);
     assert.equal(k.wings.find(w => w.id === 'w4s').hp, 4);
     assert.equal(k.foeWings.find(w => w.kind === 'strike').maxHp, 1);
 }

@@ -302,6 +302,9 @@
         const why = B.wingBlock(b, w);
         return why === 'spent' ? txt('wingState.1') : why === 'grounded' ? txt('wingState.2', b.def.groundedName || txt('wingState.3')) : why === 'flown' ? (w.kind === 'fighter' ? txt('wingState.4') : txt('wingState.5')) : why === 'no-target' ? txt('wingState.6') : why ? txt('wingState.7') : txt('wingState.8');
     }
+    // A wing's kind by name, the player's or the enemy's: the planes that strike the ground
+    // (공격기) and the fighters (전투기). No wing has a label of its own (the owner, 2026-12-05).
+    const wingKind = w => (w.kind === 'strike' ? txt('wingInfo.1') : txt('wingInfo.2'));
     // An attack wing that would fly now under the enemy's fighters (battle.js
     // wingPreview's `bare`: weaker, and more planes lost).
     const wingBare = (b, w) => w.kind === 'strike' && !B.wingBlock(b, w) && B.skyOf(b) > 0 && !b.cover && !(w.ace && w.ace.kind === 'night');
@@ -335,7 +338,7 @@
             ...wings.map(w => el('button', {
                 type: 'button', class: 'cw-sky-wing' + (B.wingBlock(b, w) ? ' is-done' : w.ace ? ' is-ace' : '') + (w.flown ? ' is-up' : '') + (B.wingBlock(b, w) === 'grounded' ? ' is-fogged' : ''), 'data-key': `wing-${w.id}`, 'aria-pressed': String(w.id === ui.wingArmed),
                 'aria-label': txt('skyBar.3', w.name, w.ace ? `, ${w.ace.who[0]}: ${w.ace.text}` : '', w.hp, w.maxHp, wingState(b, w), w.kind === 'fighter' && !B.wingBlock(b, w) ? txt('skyBar.4') : ''), onclick: () => press(w),
-            }, el('span', { 'aria-hidden': 'true' }, '✈'), w.ace ? [w.tag || (w.kind === 'fighter' ? txt('skyBar.5') : txt('skyBar.6')), el('span', { class: 'cw-sky-ace' }, ` ◆${w.ace.who[0].split(' ').pop()}`)] : w.tag,
+            }, el('span', { 'aria-hidden': 'true' }, '✈'), w.ace ? [wingKind(w), el('span', { class: 'cw-sky-ace' }, ` ◆${w.ace.who[0].split(' ').pop()}`)] : kindName(w),
             el('span', { class: 'cw-sky-pips', 'aria-hidden': 'true' }, ...Array.from({ length: w.maxHp }, (_, i) => el('i', { class: i < w.hp ? 'is-on' : null }))),
             el('b', { class: 'cw-sky-n', 'aria-hidden': 'true' }, (w.ace ? '◆' : '') + w.hp),
             w.flown ? el('small', {}, w.kind === 'fighter' ? txt('skyBar.7') : txt('skyBar.8')) : null,
@@ -359,7 +362,7 @@
                         role: 'button', tabindex: '0', 'aria-pressed': String(ui.foeWingSeen === w.id), onclick: () => seeFoe(w),
                         onkeydown: e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); seeFoe(w); } },
                         'aria-label': txt('skyBar.15', w.name, w.hp, w.maxHp) + (raid ? txt('skyBar.16', B.raidTurns(raid).join('·')) : ''),
-                    }, el('span', { 'aria-hidden': 'true' }, '✈'), w.tag,
+                    }, el('span', { 'aria-hidden': 'true' }, '✈'), wingKind(w),
                     el('span', { class: 'cw-sky-pips', 'aria-hidden': 'true' }, ...Array.from({ length: w.maxHp }, (_, i) => el('i', { class: i < w.hp ? 'is-on' : null }))),
                     el('b', { class: 'cw-sky-n', 'aria-hidden': 'true' }, String(Math.max(0, w.hp))),
                     held ? el('small', {}, txt('skyBar.17')) : null,
@@ -371,7 +374,7 @@
     // the player's wing has its order (wingInfo), the enemy's what it does (foeWingInfo).
     const wingLines = (label, lines) => el('div', { class: 'cw-wing-base' }, el('strong', {}, label), el('ul', {}, ...lines.filter(Boolean).map(t => el('li', {}, t))));
     const wingHead = (w, base, ace, aceNote) => [
-        el('h3', {}, w.name || txt('skyBar.14', foeName()), ' ', el('small', {}, [w.kind === 'strike' ? txt('wingInfo.1') : txt('wingInfo.2'), w.sub].filter(Boolean).join(' · '))),
+        el('h3', {}, w.name || txt('skyBar.14', foeName()), ' ', el('small', {}, [wingKind(w), w.sub].filter(Boolean).join(' · '))),
         el('p', { class: 'cw-info-hp' }, el('strong', {}, txt('wingInfo.3', Math.max(0, w.hp), w.maxHp)), el('span', { class: 'cw-info-bar is-red', style: `--hp:${(100 * Math.max(0, w.hp) / w.maxHp).toFixed(0)}%`, 'aria-hidden': 'true' })),
         // What its kind does, with or without an ace (기본), then what the ace adds (스킬): the
         // two were told apart nowhere (the owner, 2026-12-05).
@@ -394,7 +397,7 @@
         const lines = raid ? [
             txt('foeWingInfo.2', run),
             txt('foeWingInfo.3', raid.units.map(id => B.byId(b, id)).filter(Boolean).map(u => B.tagOf(u)).join(' · ')),
-            txt('foeWingInfo.5', B.raidDmg(b, raid)),
+            txt('wingInfo.16', Math.max(0, raid.atk - (b.raidCut && b.turn <= b.raidCut.until ? b.raidCut.by : 0) - (b.raidDown || 0))),
         ] : [txt('foeWingInfo.9', b.def.sky)];
         return el('div', { class: 'cw-wing-info cw-foe-wing-info' }, ...wingHead(w, lines, raid && raid.ace, null),
             fighters ? wingLines(txt('wingInfo.22'), [raid ? txt('foeWingInfo.7') : txt('foeWingInfo.10')]) : null);
@@ -405,7 +408,7 @@
         const strike = w.kind === 'strike';
         const escort = (b.wings || []).find(x => x.kind === 'fighter' && !B.wingBlock(b, x));
         return el('div', { class: 'cw-wing-info' },
-            ...wingHead(w, strike ? [txt('wingInfo.16', w.atk)] : [b.def.sky && b.def.skyWing ? txt('wingInfo.18') : txt('wingInfo.17')], w.ace, b.gifts && w.ace && b.gifts[w.ace.id] && w.ace.kind !== 'escort' ? txt('wingInfo.4') : null),
+            ...wingHead(w, strike ? [txt('wingInfo.23'), txt('wingInfo.16', w.atk)] : [b.def.sky && b.def.skyWing ? txt('wingInfo.18') : txt('wingInfo.17')], w.ace, b.gifts && w.ace && b.gifts[w.ace.id] && w.ace.kind !== 'escort' ? txt('wingInfo.4') : null),
             // (A phone's card says each in a few words, so it takes two or three short rows: war.css.)
             wingBare(b, w) ? el('p', { class: 'cw-note cw-note-cut' }, el('span', { class: 'cw-wide-only' }, txt('wingInfo.5', foeName(), b.def.sky, b.def.sky)), el('span', { class: 'cw-narrow-only' }, txt('wingInfo.6', b.def.sky, b.def.sky))) : null,
             wingBare(b, w) && escort ? el('div', { class: 'cw-coach-actions' }, el('button', { type: 'button', class: 'cw-primary', 'data-key': 'escort', onclick: () => { if (act('b:cover', escort.id)) ui.afterBattleAct(txt('onclick.14', escort.name)); } }, txt('wingInfo.14'))) : null,

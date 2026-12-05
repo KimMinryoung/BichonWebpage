@@ -29,6 +29,11 @@ for (const snap of manifest.snapshots) {
         const file = path.join(ROOT, 'views', page.view + '.ejs');
         const html = ejs.compile(fs.readFileSync(file, 'utf8'), { filename: file });
         assert.equal(typeof html, 'function');
+        // The site's partials are found from where each of its views stands (compiling does not look).
+        const viewDir = path.dirname(file);
+        for (const dir of [viewDir, path.join(viewDir, 'war')]) for (const name of fs.existsSync(dir) ? fs.readdirSync(dir).filter(f => f.endsWith('.ejs')) : []) {
+            for (const [, rel] of fs.readFileSync(path.join(dir, name), 'utf8').matchAll(/include\('((?:\.\.\/)+partials\/[\w-]+)'/g)) assert.ok(fs.existsSync(path.join(dir, rel + '.ejs')), `${snap.tag}: ${name} finds ${rel}`);
+        }
         const scripts = fs.readFileSync(path.join(path.dirname(file), 'war/scripts.ejs'), 'utf8');
         assert.ok(scripts.includes('/js/war-gate.js'), `${snap.tag}: its page has the gate`);
         for (const [, src] of scripts.matchAll(/src="(\/js\/war-frozen\/[^"?<]+\.js)/g)) assert.ok(fs.existsSync(path.join(ROOT, 'public', src)), `${snap.tag}: ${src}`);

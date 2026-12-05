@@ -1055,7 +1055,7 @@
         legend: [['steppe', tx('stalingradBattle.legend.0.1')], ['ruins', tx('stalingradBattle.legend.1.1')], ['works', tx('stalingradBattle.legend.2.1')], ['heights', tx('stalingradBattle.legend.3.1')], ['kremlin', tx('stalingradBattle.legend.4.1')], ['docks', tx('stalingradBattle.legend.5.1')], ['river', tx('stalingradBattle.legend.6.1')], ['crossing', tx('stalingradBattle.legend.7.1')]],
         reward: { lostBy: -6 },
         supply: { player: [[4, 8], [1, 8]], enemy: [[4, 0], [1, 0], [7, 0]] },
-        air: { turns: [1, 2, 3, 4, 5, 6], units: ['s95', 's284', 's10', 's13'], dmg: 2, name: tx('stalingradBattle.air.name'), tag: tx('stalingradBattle.air.tag'), sub: 'Ju 87', ace: RICHTHOFEN },
+        air: { turns: [1, 2, 3, 4, 5, 6], units: ['s95', 's284', 's10', 's13'], atk: 4, name: tx('stalingradBattle.air.name'), sub: 'Ju 87', ace: RICHTHOFEN },
         map: [
             '..rrWWd~.',
             '..rrWWNF.',
@@ -1147,7 +1147,7 @@
         },
         history: tx('stalingradBattle.history'),
         wings: [
-            { id: 'w8f', tag: tx('stalingradBattle.wings.w8f.tag'), name: tx('stalingradBattle.wings.w8f.name'), sub: tx('stalingradBattle.wings.w8f.sub'), kind: 'fighter', hp: 1, ace: { id: 'litvyak', name: tx('stalingradBattle.wings.w8f.ace.name'), kind: 'hunter', cut: 1, turns: 2, who: [tx('stalingradBattle.wings.w8f.ace.who.0'), 'lydia-litvyak'],
+            { id: 'w8f', name: tx('stalingradBattle.wings.w8f.name'), sub: tx('stalingradBattle.wings.w8f.sub'), kind: 'fighter', hp: 1, ace: { id: 'litvyak', name: tx('stalingradBattle.wings.w8f.ace.name'), kind: 'hunter', cut: 1, turns: 2, who: [tx('stalingradBattle.wings.w8f.ace.who.0'), 'lydia-litvyak'],
             text: tx('stalingradBattle.wings.w8f.ace.text'),
             history: tx('stalingradBattle.wings.w8f.ace.history') } },
         ],
@@ -1202,7 +1202,7 @@
             V: { name: tx('uranusBattle.terrain.V.name'), cost: 1, def: 1, cls: 'town' },
             S: { name: tx('uranusBattle.terrain.S.name'), cost: 1, def: 1, cls: 'city' },
         },
-        sky: 1, grounded: [1], skyWing: { name: tx('uranusBattle.skyWing.name'), tag: tx('uranusBattle.skyWing.tag'), sub: tx('uranusBattle.skyWing.sub'), hp: 2 },
+        sky: 1, grounded: [1], skyWing: { name: tx('uranusBattle.skyWing.name'), sub: tx('uranusBattle.skyWing.sub'), hp: 2 },
         lesson: {
             air: {
                 sky: tx('uranusBattle.lesson.air.sky'),
@@ -1212,8 +1212,8 @@
             },
         },
         wings: [
-            { id: 'w17s', tag: tx('uranusBattle.wings.w17s.tag'), name: tx('uranusBattle.wings.w17s.name'), sub: tx('uranusBattle.wings.w17s.sub'), kind: 'strike', hp: 4, atk: 4 },
-            { id: 'w17f', tag: tx('uranusBattle.wings.w17f.tag'), name: tx('uranusBattle.wings.w17f.name'), sub: tx('uranusBattle.wings.w17f.sub'), kind: 'fighter', hp: 3 },
+            { id: 'w17s', name: tx('uranusBattle.wings.w17s.name'), sub: tx('uranusBattle.wings.w17s.sub'), kind: 'strike', hp: 4, atk: 4 },
+            { id: 'w17f', name: tx('uranusBattle.wings.w17f.name'), sub: tx('uranusBattle.wings.w17f.sub'), kind: 'fighter', hp: 3 },
         ],
         units: [
             { id: 'u21a', tag: tx('uranusBattle.units.u21a.tag'), side: 'red', name: tx('uranusBattle.units.u21a.name'), sub: tx('uranusBattle.units.u21a.sub'), kind: 'inf', at: [1, 1], hp: 10, atk: 5, def: 3, mv: 3, lead: true },
@@ -1299,18 +1299,18 @@
             // The Kuban won (flag kubanWon): the dive bombers, worn down there, come once and lighter;
             // a second attack wing as large as the Kuban's own (w4s); and Kozhedub, who shot down his first there,
             // with the attack wing he covered (w2s).
-            { turns: [1, 2], units: ['kat1', 'kat2', 'k52'], dmg: 2, name: tx('kurskBattle.air.0.name'), tag: tx('kurskBattle.air.0.tag'), sub: 'Ju 87', noFlag: 'kubanWon' },
-            { turns: [1], units: ['kat1', 'kat2', 'k52'], dmg: 1, name: tx('kurskBattle.air.0.name'), tag: tx('kurskBattle.air.0.tag'), sub: 'Ju 87', flag: 'kubanWon' },
+            { turns: [1, 2], units: ['kat1', 'kat2', 'k52'], atk: 4, name: tx('kurskBattle.air.0.name'), sub: 'Ju 87', noFlag: 'kubanWon' },
+            { turns: [1], units: ['kat1', 'kat2', 'k52'], atk: 3, name: tx('kurskBattle.air.0.name'), sub: 'Ju 87', flag: 'kubanWon' },
         ],
-        sky: 1, skyWing: { name: tx('kurskBattle.skyWing.name'), tag: tx('kurskBattle.skyWing.tag'), sub: 'Bf 109', hp: 3 },
+        sky: 1, skyWing: { name: tx('kurskBattle.skyWing.name'), sub: 'Bf 109', hp: 3 },
         wings: [
-            { id: 'w2s', tag: tx('kurskBattle.wings.w2s.tag'), name: tx('kurskBattle.wings.w2s.name'), sub: tx('kurskBattle.wings.w2s.sub'), kind: 'strike', hp: 3, atk: 4, ace: { id: 'kozhedub-first', name: tx('kurskBattle.wings.w2s.ace.name'), kind: 'escort', plus: 1, who: [tx('kurskBattle.wings.w2s.ace.who.0'), 'ivan-kozhedub'],
+            { id: 'w2s', name: tx('kurskBattle.wings.w2s.name'), sub: tx('kurskBattle.wings.w2s.sub'), kind: 'strike', hp: 3, atk: 4, ace: { id: 'kozhedub-first', name: tx('kurskBattle.wings.w2s.ace.name'), kind: 'escort', plus: 1, who: [tx('kurskBattle.wings.w2s.ace.who.0'), 'ivan-kozhedub'],
             text: tx('kurskBattle.wings.w2s.ace.text'),
             history: tx('kurskBattle.wings.w2s.ace.history') } },
-            { id: 'w2f', tag: tx('kurskBattle.wings.w2f.tag'), name: tx('kurskBattle.wings.w2f.name'), sub: tx('kurskBattle.wings.w2f.sub'), kind: 'fighter', hp: 3, ace: { id: 'gorovets', name: tx('kurskBattle.wings.w2f.ace.name'), kind: 'nine', who: [tx('kurskBattle.wings.w2f.ace.who.0'), 'alexander-gorovets'],
+            { id: 'w2f', name: tx('kurskBattle.wings.w2f.name'), sub: tx('kurskBattle.wings.w2f.sub'), kind: 'fighter', hp: 3, ace: { id: 'gorovets', name: tx('kurskBattle.wings.w2f.ace.name'), kind: 'nine', who: [tx('kurskBattle.wings.w2f.ace.who.0'), 'alexander-gorovets'],
             text: tx('kurskBattle.wings.w2f.ace.text'),
             history: tx('kurskBattle.wings.w2f.ace.history') } },
-            { id: 'w4s', tag: tx('kurskBattle.wings.w4s.tag'), name: tx('kurskBattle.wings.w4s.name'), sub: tx('kurskBattle.wings.w4s.sub'), kind: 'strike', hp: 4, atk: 4, flag: 'kubanWon' },
+            { id: 'w4s', name: tx('kurskBattle.wings.w4s.name'), sub: tx('kurskBattle.wings.w4s.sub'), kind: 'strike', hp: 4, atk: 4, flag: 'kubanWon' },
         ],
         map: [
             '..O.....P..',
@@ -1416,7 +1416,7 @@
         // on turn 3, so the northern group has the bridge's eastern end to
         // shut before then.
         wings: [
-            { id: 'w16s', tag: tx('bagrationBattle.wings.w16s.tag'), name: tx('bagrationBattle.wings.w16s.name'), sub: tx('bagrationBattle.wings.w16s.sub'), kind: 'strike', hp: 4, atk: 4 },
+            { id: 'w16s', name: tx('bagrationBattle.wings.w16s.name'), sub: tx('bagrationBattle.wings.w16s.sub'), kind: 'strike', hp: 4, atk: 4 },
         ],
         map: [
             '....~......',
@@ -1528,10 +1528,10 @@
         legend: [['steppe', tx('berlinBattle.legend.0.1')], ['forest', tx('berlinBattle.legend.1.1')], ['heights', tx('berlinBattle.legend.2.1')], ['city', tx('berlinBattle.legend.3.1')], ['kremlin', tx('berlinBattle.legend.4.1')], ['canal', tx('berlinBattle.legend.5.1')], ['marsh', tx('berlinBattle.legend.6.1')]],
         supply: { player: [[2, 11], [4, 11], [8, 11]], enemy: [[2, 0], [4, 0]] },
         wings: [
-            { id: 'w16b', tag: tx('berlinBattle.wings.w16b.tag'), name: tx('berlinBattle.wings.w16b.name'), sub: tx('berlinBattle.wings.w16b.sub'), kind: 'strike', hp: 5, atk: 4, ace: { id: 'kozhedub', name: tx('berlinBattle.wings.w16b.ace.name'), kind: 'again', who: [tx('berlinBattle.wings.w16b.ace.who.0'), 'ivan-kozhedub'],
+            { id: 'w16b', name: tx('berlinBattle.wings.w16b.name'), sub: tx('berlinBattle.wings.w16b.sub'), kind: 'strike', hp: 5, atk: 4, ace: { id: 'kozhedub', name: tx('berlinBattle.wings.w16b.ace.name'), kind: 'again', who: [tx('berlinBattle.wings.w16b.ace.who.0'), 'ivan-kozhedub'],
                 text: tx('berlinBattle.wings.w16b.ace.text'),
                 history: tx('berlinBattle.wings.w16b.ace.history') } },
-            { id: 'w2b', tag: tx('berlinBattle.wings.w2b.tag'), name: tx('berlinBattle.wings.w2b.name'), sub: tx('berlinBattle.wings.w2b.sub'), kind: 'strike', hp: 3, atk: 4, ace: { id: 'pokryshkin', name: tx('berlinBattle.wings.w2b.ace.name'), kind: 'low', who: [tx('berlinBattle.wings.w2b.ace.who.0'), 'alexander-pokryshkin'],
+            { id: 'w2b', name: tx('berlinBattle.wings.w2b.name'), sub: tx('berlinBattle.wings.w2b.sub'), kind: 'strike', hp: 3, atk: 4, ace: { id: 'pokryshkin', name: tx('berlinBattle.wings.w2b.ace.name'), kind: 'low', who: [tx('berlinBattle.wings.w2b.ace.who.0'), 'alexander-pokryshkin'],
                 text: tx('berlinBattle.wings.w2b.ace.text'),
                 history: tx('berlinBattle.wings.w2b.ace.history') } },
         ],
@@ -1685,7 +1685,7 @@
             K: { name: tx('kievBattle.terrain.K.name'), cost: 1, def: 2, cls: 'city' },
         },
         wings: [
-            { id: 'w2s', tag: tx('kievBattle.wings.w2s.tag'), name: tx('kievBattle.wings.w2s.name'), sub: tx('kievBattle.wings.w2s.sub'), kind: 'strike', hp: 3, atk: 4, card: 'airarmy' },
+            { id: 'w2s', name: tx('kievBattle.wings.w2s.name'), sub: tx('kievBattle.wings.w2s.sub'), kind: 'strike', hp: 3, atk: 4, card: 'airarmy' },
         ],
         units: [
             { id: 'k240', tag: '240', side: 'red', name: tx('kievBattle.units.k240.name'), sub: tx('kievBattle.units.k240.sub'), kind: 'inf', at: [0, 6], hp: 10, atk: 5, def: 3, mv: 3, look: 'helmet' },
@@ -2339,19 +2339,19 @@
         },
         goals: [{ at: [1, 1], name: tx('kuban.goals.0.name') }], towns: [[tx('kuban.towns.0.0'), 1, 1]], places: [], areas: [],
         turnLimit: 6, lines: {}, sectors: {}, supply: { player: [[2, 8], [3, 8], [4, 8]], enemy: [[1, 0], [2, 0], [3, 0]] },
-        sky: 2, skyWing: { name: tx('kuban.skyWing.name'), tag: tx('kuban.skyWing.tag'), sub: 'Bf 109', hp: 4 },
-        air: { turns: [1, 2, 3, 4, 5, 6], units: ['q55', 'q383', 'q61', 'qtk'], dmg: 3, name: tx('kuban.air.name'), tag: tx('kuban.air.tag'), sub: tx('kuban.air.sub') },
+        sky: 2, skyWing: { name: tx('kuban.skyWing.name'), sub: 'Bf 109', hp: 4 },
+        air: { turns: [1, 2, 3, 4, 5, 6], units: ['q55', 'q383', 'q61', 'qtk'], atk: 3, name: tx('kuban.air.name'), sub: tx('kuban.air.sub') },
         wings: [
-            { id: 'w16g', tag: tx('kuban.wings.w16g.tag'), name: tx('kuban.wings.w16g.name'), sub: tx('kuban.wings.w16g.sub'), kind: 'fighter', hp: 3, ace: { id: 'kuban-stairs', name: tx('kuban.wings.w16g.ace.name'), kind: 'stairs', who: [tx('kuban.wings.w16g.ace.who.0'), 'alexander-pokryshkin'],
+            { id: 'w16g', name: tx('kuban.wings.w16g.name'), sub: tx('kuban.wings.w16g.sub'), kind: 'fighter', hp: 3, ace: { id: 'kuban-stairs', name: tx('kuban.wings.w16g.ace.name'), kind: 'stairs', who: [tx('kuban.wings.w16g.ace.who.0'), 'alexander-pokryshkin'],
                 text: tx('kuban.wings.w16g.ace.text'),
                 history: tx('kuban.wings.w16g.ace.history') } },
-            { id: 'w230', tag: tx('kuban.wings.w230.tag'), name: tx('kuban.wings.w230.name'), sub: 'Il-2', kind: 'strike', hp: 4, atk: 4 },
-            { id: 'w46', tag: tx('kuban.wings.w46.tag'), name: tx('kuban.wings.w46.name'), sub: tx('kuban.wings.w46.sub'), kind: 'strike', hp: 5, atk: 3, ace: { id: 'night-witches', name: tx('kuban.wings.w46.ace.name'), kind: 'night', who: [tx('kuban.wings.w46.ace.who.0'), 'yevdokiya-bershanskaya'],
+            { id: 'w230', name: tx('kuban.wings.w230.name'), sub: 'Il-2', kind: 'strike', hp: 4, atk: 4 },
+            { id: 'w46', name: tx('kuban.wings.w46.name'), sub: tx('kuban.wings.w46.sub'), kind: 'strike', hp: 5, atk: 3, ace: { id: 'night-witches', name: tx('kuban.wings.w46.ace.name'), kind: 'night', who: [tx('kuban.wings.w46.ace.who.0'), 'yevdokiya-bershanskaya'],
                 text: tx('kuban.wings.w46.ace.text'),
                 history: tx('kuban.wings.w46.ace.history') } },
             // Rechkalov's flight of the same regiment flies beside
             // Pokryshkin's (the regiment's planes are split between the two).
-            { id: 'wrech', tag: tx('kuban.wings.wrech.tag'), name: tx('kuban.wings.wrech.name'), sub: tx('kuban.wings.wrech.sub'), kind: 'fighter', hp: 2, ace: { id: 'nineteen', name: tx('kuban.wings.wrech.ace.name'), kind: 'tally', cut: 1, who: [tx('kuban.wings.wrech.ace.who.0'), 'grigory-rechkalov'],
+            { id: 'wrech', name: tx('kuban.wings.wrech.name'), sub: tx('kuban.wings.wrech.sub'), kind: 'fighter', hp: 2, ace: { id: 'nineteen', name: tx('kuban.wings.wrech.ace.name'), kind: 'tally', cut: 1, who: [tx('kuban.wings.wrech.ace.who.0'), 'grigory-rechkalov'],
                 text: tx('kuban.wings.wrech.ace.text'),
                 history: tx('kuban.wings.wrech.ace.history') } },
         ],
@@ -2457,9 +2457,9 @@
             L: { name: tx('kharkov.terrain.L.name'), cost: 1, def: 1, cls: 'town' },
             V: { name: tx('kharkov.terrain.V.name'), cost: 1, def: 1, cls: 'town' },
         },
-        air: { turns: [3, 4, 5, 6], units: ['h9a', 'h9b', 'h5c', 'h57', 'h23t', 'h21t'], dmg: 2, name: tx('kharkov.air.name') },
+        air: { turns: [3, 4, 5, 6], units: ['h9a', 'h9b', 'h5c', 'h57', 'h23t', 'h21t'], atk: 2, name: tx('kharkov.air.name') },
         wings: [
-            { id: 'hwf', tag: tx('kharkov.wings.hwf.tag'), name: tx('kharkov.wings.hwf.name'), sub: tx('kharkov.wings.hwf.sub'), kind: 'fighter', hp: 3, card: 'airarmy' },
+            { id: 'hwf', name: tx('kharkov.wings.hwf.name'), sub: tx('kharkov.wings.hwf.sub'), kind: 'fighter', hp: 3, card: 'airarmy' },
         ],
         units: [
             { id: 'h13g', tag: tx('kharkov.units.h13g.tag'), side: 'red', name: tx('kharkov.units.h13g.name'), sub: tx('kharkov.units.h13g.sub'), kind: 'inf', at: [1, 6], hp: 10, atk: 5, def: 3, mv: 3, lead: true, look: 'helmet' },
@@ -2689,7 +2689,7 @@
             Z: { name: tx('korsun.terrain.Z.name'), cost: 1, def: 1, cls: 'town' },
         },
         wings: [
-            { id: 'cw5', tag: tx('korsun.wings.cw5.tag'), name: tx('korsun.wings.cw5.name'), sub: tx('korsun.wings.cw5.sub'), kind: 'strike', hp: 3, atk: 4, card: 'airarmy' },
+            { id: 'cw5', name: tx('korsun.wings.cw5.name'), sub: tx('korsun.wings.cw5.sub'), kind: 'strike', hp: 3, atk: 4, card: 'airarmy' },
         ],
         units: [
             { id: 'c27a', tag: '337', side: 'red', name: tx('korsun.units.c27a.name'), sub: tx('korsun.units.c27a.sub'), kind: 'inf', at: [2, 4], hp: 10, atk: 6, def: 3, mv: 3, look: 'ushanka' },
@@ -2806,7 +2806,7 @@
             x: { name: tx('budapest.terrain.x.name'), cost: 99, def: 0, water: true, cls: 'blown' },
         },
         wings: [
-            { id: 'dw17', tag: tx('budapest.wings.dw17.tag'), name: tx('budapest.wings.dw17.name'), sub: tx('budapest.wings.dw17.sub'), kind: 'strike', hp: 3, atk: 4, card: 'airarmy' },
+            { id: 'dw17', name: tx('budapest.wings.dw17.name'), sub: tx('budapest.wings.dw17.sub'), kind: 'strike', hp: 3, atk: 4, card: 'airarmy' },
         ],
         units: [
             { id: 'd18g', tag: tx('budapest.units.d18g.tag'), side: 'red', name: tx('budapest.units.d18g.name'), sub: tx('budapest.units.d18g.sub'), kind: 'inf', at: [2, 9], hp: 10, atk: 6, def: 3, mv: 3, lead: true, look: 'ushanka' },

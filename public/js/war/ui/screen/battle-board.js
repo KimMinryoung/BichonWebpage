@@ -51,7 +51,7 @@
         const moves = unit && !armed && B.canMove(b, unit) ? B.reachable(b, unit) : [];
         const unitEls = new Map();
         const giftsNow = new Set(ui.battleEnded ? [] : B.giftsDue(b).map(x => x.unit.id));
-        const bombed = new Map(ui.battleEnded ? [] : B.raidDue(b).flatMap(x => x.units.map(u => [u.id, Math.min(u.hp - 1, B.raidDmg(b, x.raid))])));
+        const bombed = new Map(ui.battleEnded ? [] : B.raidDue(b).flatMap(x => x.units.map(u => [u.id, Math.min(u.hp - 1, B.raidDmg(b, x.raid, u))])));
         const targets = wingFlies ? B.wingTargets(b, wing) : armed ? B.featTargets(b, unit) : unit && !unit.acted ? B.targets(b, unit) : [];
         // A blow foretold on a phone (the first press on a target) is
         // forgotten once its target is no longer one.

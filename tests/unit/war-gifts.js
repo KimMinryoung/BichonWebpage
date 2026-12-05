@@ -92,7 +92,7 @@ for (const kind of ['stand', 'fanatic']) {
 // A raid's pick: beside its listed target the weakest other unit. The fighters' hunter and nine; the strike wings' escort and again.
 {
     const units = [unit('a', 'red', [0, 0]), unit('w', 'red', [1, 0], { hp: 5 }), unit('s', 'red', [2, 0]), unit('x', 'grey', [3, 7], { hp: 30, role: 'hold' })];
-    const air = { turns: [1, 2, 3, 4], units: ['a'], dmg: 2, ace: { id: 'r', kind: 'pick', who: ['x', 'x'] } };
+    const air = { turns: [1, 2, 3, 4], units: ['a'], atk: 2, ace: { id: 'r', kind: 'pick', who: ['x', 'x'] } };
     const wing = ace => [{ id: 'f', name: 'f', kind: 'fighter', hp: 3, ace }];
     const b = board(units, { air });
     assert.deepEqual(B.raidDue(b)[0].units.map(u => u.id), ['a', 'w']);
@@ -194,13 +194,13 @@ for (const kind of ['stand', 'fanatic']) {
 // tally: each cover of the wing makes the enemy's raids a point lighter for the rest of the battle.
 {
     const units = [unit('a', 'red', [0, 0], { hp: 9 }), unit('x', 'grey', [3, 7], { hp: 30, role: 'hold' })];
-    const b = board(units, { air: { turns: [1, 2, 3], units: ['a'], dmg: 3 }, wings: [{ id: 'f', name: 'f', kind: 'fighter', hp: 1, ace: { id: 't', kind: 'tally', cut: 1 } }] });
+    const b = board(units, { air: { turns: [1, 2, 3], units: ['a'], atk: 3 }, wings: [{ id: 'f', name: 'f', kind: 'fighter', hp: 1, ace: { id: 't', kind: 'tally', cut: 1 } }] });
     const raid = B.raidsOf(b.def)[0];
-    assert.equal(B.raidDmg(b, raid), 3);
+    assert.equal(B.raidDmg(b, raid, B.byId(b, 'a')), 3);
     assert.ok(B.act(b, 'cover', 'f'));
     B.act(b, 'end');
     assert.equal(B.byId(b, 'a').hp, 9, 'the covered turn: no raid');
-    assert.equal(B.raidDmg(b, raid), 2);
+    assert.equal(B.raidDmg(b, raid, B.byId(b, 'a')), 2);
     B.act(b, 'end');
     assert.equal(B.byId(b, 'a').hp, 7, 'the next raid is a point lighter');
 }

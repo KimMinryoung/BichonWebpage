@@ -169,7 +169,7 @@
         for (const id of Object.keys(def.lines || {})) turned[id] = false;
         // The player's air wings (def.wings): off the board, flown once a turn.
         const wings = (def.wings || []).filter(w => joins(Object.assign({ side: sides.player }, w), flags, muster, def))
-            .map(w => Object.assign(w.ace ? { ace: w.ace } : {}, { id: w.id, tag: w.tag || w.name, name: w.name, sub: w.sub || '', kind: w.kind, hp: w.hp, maxHp: w.hp, atk: w.atk || 0, person: w.person || null, flown: false, escorted: false }));
+            .map(w => Object.assign(w.ace ? { ace: w.ace } : {}, { id: w.id, name: w.name, sub: w.sub || '', kind: w.kind, hp: w.hp, maxHp: w.hp, atk: w.atk || 0, person: w.person || null, flown: false, escorted: false }));
         // The enemy's planes, shown beside the player's: a wing for each of
         // its raids (def.air; a plane for each turn it comes) and one for
         // its fighters (def.sky with def.skyWing: { name, tag, sub, hp }).
@@ -179,8 +179,8 @@
         // raid.noFlag): one that does not come is kept by its index.
         const raidsOff = raidsOf(def).map((raid, i) => ((raid.flag && !(flags && flags[raid.flag])) || (raid.noFlag && flags && flags[raid.noFlag]) ? i : -1)).filter(i => i >= 0);
         const foeWings = raidsOf(def).map((raid, i) => ({ raid, i })).filter(x => x.raid.against !== 'enemy' && !raidsOff.includes(x.i))
-            .map(({ raid, i }) => ({ id: 'raid' + i, kind: 'strike', name: raid.name || '', tag: raid.tag || raid.name || '', sub: raid.sub || '', raid: i, hp: raidTurns(raid).length, maxHp: raidTurns(raid).length }));
-        if (def.sky && def.skyWing) foeWings.push({ id: 'sky', kind: 'fighter', name: def.skyWing.name, tag: def.skyWing.tag || def.skyWing.name, sub: def.skyWing.sub || '', hp: def.skyWing.hp, maxHp: def.skyWing.hp });
+            .map(({ raid, i }) => ({ id: 'raid' + i, kind: 'strike', name: raid.name || '', sub: raid.sub || '', raid: i, hp: raidTurns(raid).length, maxHp: raidTurns(raid).length }));
+        if (def.sky && def.skyWing) foeWings.push({ id: 'sky', kind: 'fighter', name: def.skyWing.name, sub: def.skyWing.sub || '', hp: def.skyWing.hp, maxHp: def.skyWing.hp });
         return {
             def, sides, turn: 1, units, pending, wings, foeWings, raidsOff, cover: false,
             // Fog (def.fog: { turns }): on its turns a gun strikes only what stands beside it and nothing flies.
@@ -517,7 +517,14 @@
         const weakest = alive(b).filter(u => isPlayer(b, u) && u.hp > 1 && !hugging(b, u) && !due.includes(u)).sort((x, y) => x.hp - y.hp)[0];
         return weakest ? due.concat(weakest) : due;
     }
-    const raidDmg = (b, raid) => Math.max(0, raid.dmg - (raid.against !== 'enemy' && b.raidCut && b.turn <= b.raidCut.until ? b.raidCut.by : 0) - (raid.against !== 'enemy' ? b.raidDown || 0 : 0));
+    // What planes do to a unit on the ground, the player's wing or the enemy's raid alike
+    // (the owner, 2026-12-05: one kind, one rule): their attack less the ground the unit
+    // stands on (not its own defence), one more against tanks. low: an ace who comes in
+    // low counts the ground one less.
+    const strikeWeight = (b, atk, t, low) => atk - Math.max(0, groundOf(b, t.r, t.c) - (low ? 1 : 0)) + (t.kind === 'tank' ? 1 : 0);
+    // An enemy raid's damage to this unit: the strike's weight, less what the player's aces
+    // have cut from the raids (a hunter for some turns, a tally for the rest of the battle).
+    const raidDmg = (b, raid, u) => Math.max(0, strikeWeight(b, raid.atk, u) - (raid.against !== 'enemy' && b.raidCut && b.turn <= b.raidCut.until ? b.raidCut.by : 0) - (raid.against !== 'enemy' ? b.raidDown || 0 : 0));
     // What an attacker's gift adds to its blow on a unit (raider, pounce).
     function giftPlus(a, d) {
         if (giftOf(a, 'raider') && a.gift.vs.includes(d.kind)) return a.gift.plus;
@@ -1119,7 +1126,7 @@
     }
     // The enemy's raids due at the end of this turn, with the player's units they come for.
     const raidDue = b => raidsOf(b.def).filter(r => r.against !== 'enemy' && raidOn(b, r) && raidTurns(r).includes(b.turn))
-        .map(raid => ({ raid, units: b.raidOff || !raidDmg(b, raid) ? [] : raidUnits(b, raid).filter(u => u.hp > 1) }));
+        .map(raid => ({ raid, units: b.raidOff ? [] : raidUnits(b, raid).filter(u => u.hp > 1 && raidDmg(b, raid, u) > 0) }));
     const wingOf = (b, id) => (b.wings || []).find(w => w.id === id) || null;
     const grounded = b => (b.def.grounded || []).includes(b.turn) || fogged(b);
     function wingBlock(b, w) {
@@ -1136,9 +1143,7 @@
     function wingPreview(b, w, t) {
         const sky = skyOf(b);
         const bare = sky > 0 && !b.cover && !(w.ace && w.ace.kind === 'night');
-        // (An ace who brings the wing in low: the target's ground counts one less.)
-        const ground = Math.max(0, groundOf(b, t.r, t.c) - (w.ace && w.ace.kind === 'low' ? 1 : 0));
-        const weight = w.atk - ground + (t.kind === 'tank' ? 1 : 0) - (bare ? sky : 0) + (w.ace && w.ace.kind === 'escort' ? w.ace.plus : 0);
+        const weight = strikeWeight(b, w.atk, t, w.ace && w.ace.kind === 'low') - (bare ? sky : 0) + (w.ace && w.ace.kind === 'escort' ? w.ace.plus : 0);
         return { dmg: Math.min(t.hp - 1, Math.max(1, weight)), counter: 0, wears: false, surrender: false, loss: Math.min(w.hp, 1 + (bare ? sky : 0)), bare };
     }
     function sortie(b, id, targetId) {
@@ -1532,7 +1537,7 @@
             // The player's fighters over the field: the enemy's raid is driven off.
             if (!mine && (b.cover || b.raidOff)) { b.events.push(Object.assign({ type: 'air-off' }, raid.name ? { by: raid.name } : {})); continue; }
             for (const u of raidUnits(b, raid)) {
-                const dmg = Math.min(u.hp - 1, raidDmg(b, raid));
+                const dmg = Math.min(u.hp - 1, raidDmg(b, raid, u));
                 if (dmg <= 0) continue;
                 u.hp -= dmg;
                 b.events.push(Object.assign({ type: 'air', id: u.id, dmg }, mine ? { mine: true } : {}, raid.name ? { by: raid.name } : {}));

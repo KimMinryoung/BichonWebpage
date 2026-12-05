@@ -79,7 +79,7 @@ const siege = {
     // The river freezes for the first two turns (battle.js weather), and
     // planes come over on both sides (air as a list).
     weather: [{ from: 1, to: 2, name: '결빙', note: '강을 걸어서 건넌다', tiles: { '~': '=' } }],
-    air: [{ turn: 1, units: ['s1'], dmg: 2 }, { turns: [2, 3], units: ['h1'], dmg: 1, against: 'enemy', name: '청군 비행기' }],
+    air: [{ turn: 1, units: ['s1'], atk: 2 }, { turns: [2, 3], units: ['h1'], atk: 1, against: 'enemy', name: '청군 비행기' }],
     voices: [{ when: 'start', unit: ['s1'], who: ['장군', 'blue-general'], text: '언덕을 친다.' }, { when: 'weather', unit: ['s1'], face: 'blue-soldier', text: '얼음이 버틴다.' }],
     goals: [{ at: [1, 2], name: '언덕 마을' }],
     towns: [], places: [], lines: {}, sectors: {},

@@ -104,6 +104,8 @@ function freeze() {
     const rewrite = file => {
         const text = fs.readFileSync(file, 'utf8')
             .replaceAll("include('../partials/", "include('../../../partials/")
+            // (war/page.ejs, the games' one template, stands a folder deeper.)
+            .replaceAll("include('../../partials/", "include('../../../../partials/")
             .replaceAll('"/js/war/', `"/js/war-frozen/${tag}/`)
             .replaceAll('"/css/war.css', `"/css/war-frozen/${tag}/war.css`)
             .replaceAll('"/css/games.css', `"/css/war-frozen/${tag}/games.css`)

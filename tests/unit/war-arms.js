@@ -88,7 +88,7 @@ const unit = (id, side, kind, at, extra = {}) => Object.assign({ id, side, name:
 // never finish.
 {
     const b = board([unit('rifle', 'red', 'inf', [0, 0]), unit('foot', 'grey', 'inf', [3, 5], { hp: 2 })], {
-        air: [{ turns: [1, 2], units: ['rifle'], dmg: 3 }, { turn: 1, units: ['foot', 'rifle'], dmg: 5, against: 'enemy', name: '아군 비행기' }],
+        air: [{ turns: [1, 2], units: ['rifle'], atk: 3 }, { turn: 1, units: ['foot', 'rifle'], atk: 5, against: 'enemy', name: '아군 비행기' }],
     });
     assert.ok(B.act(b, 'end'));
     assert.equal(B.byId(b, 'rifle').hp, 7, 'the enemy raid on turn 1; our planes spare our own');

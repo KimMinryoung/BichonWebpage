@@ -1541,7 +1541,7 @@
             '....~...f...',
         ],
         // The planes over the bridgehead on 8 June (the end of the second White turn).
-        air: { turn: 2, units: ['u25', 'u73'], dmg: 3 },
+        air: { turn: 2, units: ['u25', 'u73'], atk: 3 },
         voices: [
             { when: 'feat:chapayev-leads', unit: 'u25', who: [tx('ufa.voices.feat_chapayev-leads.who.0'), 'vasily-chapayev'], text: tx('ufa.voices.feat_chapayev-leads.text') },
             { when: 'start', unit: 'u25', who: [tx('ufa.voices.start.who.0'), 'vasily-chapayev'], text: tx('ufa.voices.start.text') },
