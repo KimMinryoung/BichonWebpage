@@ -347,7 +347,6 @@
             // its cover): a second cover in a covered turn, a flight under
             // the enemy's fighters. A phone keeps these two tags.
             !B.wingBlock(b, w) && w.kind === 'fighter' && b.cover ? el('small', { class: 'cw-sky-warn' }, txt('skyBar.9')) : null,
-            wingBare(b, w) ? el('small', { class: 'cw-sky-warn is-bare' }, txt('skyBar.10')) : null,
             B.wingBlock(b, w) === 'grounded' ? el('span', { class: 'cw-sky-off', 'aria-hidden': 'true' }, '⊘') : null)),
             wings.length && B.grounded(b) ? el('span', { class: 'cw-sky-fog', title: txt('skyBar.11', b.def.groundedName || txt('skyBar.12')) }, el('span', { 'aria-hidden': 'true' }, '☁☁☁'), b.def.groundedName || txt('skyBar.13')) : null,
             // The enemy's planes on the right, drawn as the player's are: its

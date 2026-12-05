@@ -1737,7 +1737,6 @@ a.cw-person:hover { color: var(--cw-chip-ink, #fff); text-decoration: none; tran
 .games-shell .cw-sky-wing.is-done { border-style: dashed; color: var(--text-secondary); }
 .games-shell .cw-sky-wing.is-done { cursor: default; }
 .cw-sky-wing small { font-weight: 400; color: var(--text-secondary); }
-.cw-sky-wing small.cw-sky-warn.is-bare { color: inherit; font-weight: 800; text-decoration: underline; }
 .cw-sky-pips { display: inline-flex; gap: 2px; }
 .cw-sky-pips i { width: 6px; height: 10px; border: 1px solid currentColor; }
 .cw-sky-pips i.is-on { background: currentColor; }
