@@ -46,7 +46,7 @@
 - **서로 물린 글.** `text.json`의 `g.1`은 `foeMarker.anchor`(「. 카드로」)를 품고 있어야 하고, `ORDER_WORDS.4`는 `undo.strip`(「결정적 」)으로 시작해야 한다. 「조국 전선」의 `bagrationBattle.orders.2.0`(「한 곳에서만 치면」)은 스크립트가 그 줄을 찾아 답을 바꿔 끼우는 표지다(같은 키로 비교하므로 글을 바꿔도 따라간다).
 - **내보내기.** `services/war-text.js`가 파일의 수정 시각이 바뀌면 다시 읽는다. 페이지는 `/games/war-text.js?v=<해시>`(화면의 말)와 `/games/war-text/<id>.js?v=<해시>`(시나리오의 글, 시나리오 스크립트보다 먼저)로 부른다(`views/public/war/scripts.ejs`; 해시가 맞으면 영구 캐시). 서버가 쓰는 시나리오(페이지 제목·소개·전투 목록·공산링고의 게임 카드)도 글이 바뀌면 다시 짓는다(`services/war-map.js`의 `SCENARIOS`, `war-promos.js`의 색인). 게임 페이지는 캐시하지 않으므로 다음 방문부터 새 글이다.
 - **서버에서 시나리오를 읽을 때.** `require('public/js/war/scenarios/<id>.js')`가 그 자리에서 글 파일을 읽어 짓는다(테스트·밸런스 도구 그대로). 얼린 판은 제 폴더의 `<id>.text.json`을 먼저 읽는다.
-- **옛 판.** `scripts/war-freeze.js`가 그 리비전의 글을 같이 얼린다: `public/js/war-frozen/<tag>/text.js`, `scenarios/<id>.text.json`(서버)·`<id>.text.js`(페이지), 그리고 페이지가 그것을 부르게 고친다. 얼린 판의 글은 그 뒤 바뀌지 않는다. 2026-12-05 전에 얼린 판은 글이 스크립트 안에 있다.
+- **옛 판.** `scripts/war-freeze.js`가 그 리비전의 글을 같이 얼린다: `public/js/war-frozen/<tag>/text.js`, `scenarios/<id>.text.json`(서버)·`text/<id>.js`(페이지), 얼린 시나리오 스크립트의 글 모듈 경로(한 단계 더 깊다), 그리고 페이지가 그것을 부르게 고친다. 얼린 판의 글은 그 뒤 바뀌지 않는다. 2026-12-05 전에 얼린 판은 글이 스크립트 안에 있다.
 - **검사.** `tests/unit/war-text.js`: 스크립트가 부르는 키가 모두 있고 글이 스크립트가 주지 않는 값을 요구하지 않는지, 세 스크립트에 한국어 문자열이 남지 않았는지(`game.js`의 조사와 `g.term === '돌파'`만 예외), 쓰이지 않는 키가 없는지. 옮길 때는 시나리오 객체가 옮기기 전과 값 하나까지 같은지(문자열 5,120·7,302개), 두 게임의 화면 108개가 글자 하나까지 같은지 견주었다.
 - **범위 밖.** 페이지 틀(`views/public/*.ejs`: 첫 화면, 도움말 틀)의 글은 아직 코드에 있어 배포가 필요하다.
 
