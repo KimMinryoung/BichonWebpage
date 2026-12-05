@@ -1,10 +1,6 @@
 {
  "civil-war": [],
- "great-patriotic-war": [
-  "ui.skirmish"
- ],
+ "great-patriotic-war": [],
  "pages": [],
- "screen": [
-  "armsNote.2"
- ]
+ "screen": []
 }
