@@ -627,6 +627,10 @@
 /* A wing's card: what its kind does (기본), set apart from what its ace adds (◆ 스킬). */
 .cw-wing-base { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 2px 8px; margin: 6px 0; font-size: .86rem; }
 .cw-wing-base > strong { font-weight: 800; }
+.cw-wing-foot { align-items: center; }
+.cw-wing-foot > .cw-note { margin: 0; }
+.cw-wing-foot > .cw-info-fold { margin: 0 0 0 auto; }
+.cw-wing-foot > .cw-info-fold[open] { flex-basis: 100%; margin-left: 0; }
 .cw-wing-base ul { margin: 0; padding: 0; list-style: none; display: grid; gap: 2px; }
 .cw-battle-layout { display: grid; grid-template-columns: minmax(0, 1.6fr) minmax(260px, 1fr); gap: 18px; align-items: start; }
 .cw-grid-wrap { min-width: 0; }

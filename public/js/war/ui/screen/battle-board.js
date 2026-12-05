@@ -263,7 +263,9 @@
             // The unit picked, or one a blow can reach: brackets on the tile's corners.
             if (u.id === ui.selected || u.id === ui.inspected || isTarget) g.append(svg('path', { d: corners(x, y), class: 'cw-unit-pick' }));
             // An armed feat's gold frame: on each unit it would strike, and on the unit itself when pressing it uses the feat.
-            if ((isTarget && armed) || (ghost && u.id === unit.id && !ui.featMarches(unit))) g.append(svg('rect', { x: x + 2.5, y: y + 2.5, width: CELL - 5, height: CELL - 5, class: 'cw-feat-frame', stroke: 'url(#cwGoldSweep)', 'aria-hidden': 'true' }));
+            const goldFrame = () => g.append(svg('rect', { x: x + 2.5, y: y + 2.5, width: CELL - 5, height: CELL - 5, class: 'cw-feat-frame', stroke: 'url(#cwGoldSweep)', 'aria-hidden': 'true' }));
+            const own = ghost && u.id === unit.id && !ui.featMarches(unit);
+            if ((isTarget && armed) || own) goldFrame();
             // A feat still to use: a gold star on the corner, bright when it can be used now.
             // Cut off from supply: a tag hung under the counter's foot, its strength cells left in sight.
             if (B.cutOff(b, u)) {
@@ -328,6 +330,8 @@
                     : ghost.kind === 'again' ? txt('text.10') : null;
                 if (text) { touched = true; g.append(badge(x + CELL + 2, y - 17, text, 'is-feat')); }
             }
+            // (Every unit a press uses the feat at wears the frame, not the feat's own unit alone: the owner, 2026-12-05.)
+            if (touched && !own && !ui.featMarches(unit)) goldFrame();
             // A unit lying in wait, and one the enemy's guns and planes spare this turn.
             if (!ghost && !ui.battleEnded && B.isPlayer(b, u) && (u.ambush || B.hugging(b, u))) g.append(badge(x + CELL + 2, y - 17, u.ambush ? txt('drawBattle.14') : txt('drawBattle.15'), 'is-feat'));
             // What the unit cannot do now, as marks on its corner: move (pinned), strike back (under the curtain of fire).

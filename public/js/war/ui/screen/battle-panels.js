@@ -388,14 +388,11 @@
     function foeWingInfo(b, w) {
         const raid = w.kind === 'strike' ? B.raidsOf(b.def)[w.raid] : null;
         const fighters = (b.wings || []).some(x => x.kind === 'fighter');
-        const turns = raid ? B.raidTurns(raid) : [];
-        const run = turns.length > 2 && turns.every((t, i) => !i || t === turns[i - 1] + 1) ? `${turns[0]}–${turns[turns.length - 1]}` : turns.join('·');
         // The card reads as the player's wing's does (wingInfo: name, planes, the ace, a line
         // each for what it does), without an order (the owner, 2026-12-05).
         // What it does (기본), its ace, and apart from both what the player's fighters do
         // about it (막는 법): told in one list, the fighters read as the enemy's own (the owner).
         const lines = raid ? [
-            txt('foeWingInfo.2', run),
             txt('foeWingInfo.3', raid.units.map(id => B.byId(b, id)).filter(Boolean).map(u => B.tagOf(u)).join(' · ')),
             txt('wingInfo.16', Math.max(0, raid.atk - (b.raidCut && b.turn <= b.raidCut.until ? b.raidCut.by : 0) - (b.raidDown || 0))),
         ] : [txt('foeWingInfo.9', b.def.sky)];
@@ -412,11 +409,14 @@
             // (A phone's card says each in a few words, so it takes two or three short rows: war.css.)
             wingBare(b, w) ? el('p', { class: 'cw-note cw-note-cut' }, el('span', { class: 'cw-wide-only' }, txt('wingInfo.5', foeName(), b.def.sky, b.def.sky)), el('span', { class: 'cw-narrow-only' }, txt('wingInfo.6', b.def.sky, b.def.sky))) : null,
             wingBare(b, w) && escort ? el('div', { class: 'cw-coach-actions' }, el('button', { type: 'button', class: 'cw-primary', 'data-key': 'escort', onclick: () => { if (act('b:cover', escort.id)) ui.afterBattleAct(txt('onclick.14', escort.name)); } }, txt('wingInfo.14'))) : null,
-            why ? el('p', { class: 'cw-note' }, josa(wingState(b, w), '', '') + '.') : strike ? el('p', { class: 'cw-note' }, el('span', { class: 'cw-wide-only' }, txt('wingInfo.9')), el('span', { class: 'cw-narrow-only' }, txt('wingInfo.10'))) : null,
             !strike && !why && b.cover ? el('p', { class: 'cw-note cw-note-cut' }, el('span', { class: 'cw-wide-only' }, txt('wingInfo.11')), el('span', { class: 'cw-narrow-only' }, txt('wingInfo.12'))) : null,
-            !strike && !why ? el('div', { class: 'cw-coach-actions' }, el('button', { type: 'button', class: 'cw-primary', 'data-key': 'cover', onclick: () => { const id = w.id; ui.wingArmed = null; if (act('b:cover', id)) ui.afterBattleAct(txt('onclick.14', w.name)); } }, txt('wingInfo.14'))) : null,
-            // The ace's story, folded: the card keeps its numbers and its buttons.
-            w.ace && w.ace.history ? el('details', { class: 'cw-info-fold' }, el('summary', {}, txt('wingInfo.15')), el('p', { class: 'cw-note' }, w.ace.history)) : null);
+            // The card's last row: the order (or why there is none, or how an attack wing is aimed) and,
+            // beside it, the ace's story folded: neither takes a row of its own (the owner, 2026-12-05).
+            el('div', { class: 'cw-coach-actions cw-wing-foot' },
+                why ? el('p', { class: 'cw-note' }, josa(wingState(b, w), '', '') + '.')
+                    : strike ? el('p', { class: 'cw-note' }, el('span', { class: 'cw-wide-only' }, txt('wingInfo.9')), el('span', { class: 'cw-narrow-only' }, txt('wingInfo.10')))
+                    : el('button', { type: 'button', class: 'cw-primary', 'data-key': 'cover', onclick: () => { const id = w.id; ui.wingArmed = null; if (act('b:cover', id)) ui.afterBattleAct(txt('onclick.14', w.name)); } }, txt('wingInfo.14')),
+                w.ace && w.ace.history ? el('details', { class: 'cw-info-fold' }, el('summary', {}, txt('wingInfo.15')), el('p', { class: 'cw-note' }, w.ace.history)) : null));
     }
 
     // A named enemy's gift, or an ace's (battle.js 「Gifts and aces」): its
