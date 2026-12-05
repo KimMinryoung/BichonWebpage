@@ -1750,8 +1750,6 @@
 .cw-sky-raids i.is-now { border-color: var(--cw-red); background: var(--cw-red); color: #fff; font-weight: 700; }
 .cw-sky-raids i.is-off { border-color: var(--text-primary); font-weight: 700; }
 .cw-raid-mark { pointer-events: none; }
-.cw-raid-mark.is-off { opacity: .45; }
-.cw-raid-off { fill: none; stroke: var(--cw-red); stroke-width: 3; stroke-linecap: round; pointer-events: none; }
 /* The fighters covering the turn: the strip brightens, their button stands filled, the enemy's fighters are barred, and a pair of planes patrols over the board. */
 /* The picked wing's card under the sky strip (game.js cw-wing-under). */
 .cw-wing-under { margin-bottom: 6px; }

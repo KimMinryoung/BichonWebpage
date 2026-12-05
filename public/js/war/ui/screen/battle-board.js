@@ -271,15 +271,14 @@
                 tag.append(svg('rect', { x: x - 4, y: y - 7, width: CELL + 8, height: 13 }), svg('text', { x: x + CELL / 2, y: y + 3, 'text-anchor': 'middle' }, txt('drawBattle.12', u.range)));
                 g.append(tag);
             }
-            // The enemy's raid at this turn's end comes for this unit (not while the fighters cover the turn).
-            if (bombed.has(u.id)) {
+            // The enemy's raid at this turn's end comes for this unit. While the fighters cover the
+            // turn the mark is not drawn (the owner, 2026-12-05: a struck-out plane was in the way).
+            if (bombed.has(u.id) && !b.cover) {
                 // A small plane kept to the gap above the counter, clear of the one above.
                 const px = x + 4, py = y - 5.5, pw = 14;
                 const plane = planeGlyph(px, py, pw);
                 plane.classList.add('is-white', 'cw-raid-mark');
-                // Covered by the fighters: the raid's mark struck out.
-                if (b.cover) { plane.classList.add('is-off'); g.append(plane, svg('path', { d: `M${px} ${py}l${pw} ${pw * .8}M${px + pw} ${py}l${-pw} ${pw * .8}`, class: 'cw-raid-off' })); }
-                else g.append(plane, svg('text', { x: px + pw + 2.5, y: y + 3, class: 'cw-raid-text' }, `−${bombed.get(u.id)}`));
+                g.append(plane, svg('text', { x: px + pw + 2.5, y: y + 3, class: 'cw-raid-text' }, `−${bombed.get(u.id)}`));
             }
             if (ui.featLeft(b, u)) {
                 g.append(svg('path', { d: star(x + CELL - 4, y + 4, 6, 2.5), class: 'cw-feat-star' + (B.featBlock(b, u) ? ' is-waiting' : '') }));
