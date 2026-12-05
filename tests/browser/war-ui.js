@@ -119,6 +119,8 @@ async function main() {
                 await page.waitForFunction(() => document.querySelectorAll('#cwPlay:not([hidden]) svg *').length > 20);
                 const scene = page.locator('[data-key="battle-scene-next"]');
                 if (await scene.count()) await scene.click();
+                // Every wing in the sky says its kind, with an ace or without (a wing without one once said nothing: 2026-12-05).
+                for (const text of await page.locator('.cw-sky-wing, .cw-sky-foe').allTextContents()) assert.match(text, /[가-힣]{2}/, `${id}: a wing's button names its kind (${text})`);
                 await endTurn(page, '.cw-battle-close button[data-key="again"]');
                 assert.ok((await page.locator('#cwBattle').textContent()).includes(G.DATA.battles[alone].title), `${id}: the battle played alone ends on its own board`);
             });
