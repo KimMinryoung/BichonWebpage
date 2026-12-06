@@ -169,10 +169,11 @@ for (const t of D.turns) for (const th of Object.values(t.threats)) for (const f
     G.act(quiet, 'next');
     assert.equal(G.canPlay(quiet, 'cheka'), false);
     const s = until(G.start(), 'kazan');
-    s.unrest = 4;
+    // (An odd number tied down: the half is rounded up.)
+    s.unrest = 5;
     const pool = s.plan.divisions;
     assert.ok(G.act(s, 'play', 'cheka'));
-    assert.equal(s.plan.divisions, pool + Math.ceil(s.unrest / 2));
+    assert.equal(s.plan.divisions, pool + 3);
     assert.ok(G.act(s, 'unplay', 'cheka'));
     assert.equal(s.plan.divisions, pool);
 }

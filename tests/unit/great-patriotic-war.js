@@ -264,6 +264,10 @@ for (const [id, def] of Object.entries(D.battles)) {
     assert.ok(!B.act(b, 'sortie', strike.id, foe.id), 'once a turn');
     B.act(b, 'end');
     assert.ok(!b.cover && !strike.flown);
+    // A wing with no strength left flies no more.
+    strike.hp = 0;
+    assert.equal(B.wingBlock(b, strike), 'spent');
+    assert.ok(!B.act(b, 'sortie', strike.id, foe.id));
     // A raid is driven off on a covered turn.
     const k = G.rehearse('kursk').battle;
     const raided = () => k.events.filter(e => e.type === 'air' && !e.mine).length;

@@ -3,7 +3,7 @@
 // recorded by bots on the running version of the game (RULES and the
 // scenario's edition, kept with each war), replayed order by order with a
 // hash of everything the rules decide (and the screen reads) after each
-// one. A refactoring of the engine, the battle or the scenario must leave
+// one, words left out (tests/lib/war-golden.js). A refactoring of the engine, the battle or the scenario must leave
 // every hash as it was. A change meant to alter what a save replays to
 // raises RULES or the edition: keep the version before it
 // (node scripts/war-freeze.js) and record anew (--write).
@@ -11,75 +11,16 @@
 //   node tests/unit/war-golden.js           replay and compare
 //   node tests/unit/war-golden.js --write   record the running version anew (every bot),
 //                                           replacing the recording
+//   node tests/unit/war-golden.js --view=<war>:<order>   what is hashed there, to diff
 // @group game
-const assert = require('node:assert/strict');
-const crypto = require('node:crypto');
-const fs = require('node:fs');
 const path = require('node:path');
 const D = require('../../public/js/war/scenarios/civil-war.js');
 const G = require('../../public/js/war/engine.js').create(D);
-
-const FIXTURE = path.join(__dirname, '..', 'fixtures', 'civil-war-golden.json');
-
-// ── The stable view: what the rules decide, in a fixed shape ──
-
-const r3 = v => (typeof v === 'number' ? Math.round(v * 1000) / 1000 : v);
-function sortKeys(v) {
-    if (Array.isArray(v)) return v.map(sortKeys);
-    if (v && typeof v === 'object') return Object.fromEntries(Object.keys(v).sort().map(k => [k, sortKeys(v[k])]));
-    return r3(v);
-}
-
-function battleView(b) {
-    if (!b) return null;
-    return {
-        id: b.def.id, turn: b.turn, result: b.result, turned: b.turned, wear: b.wear, reserve: b.reserve,
-        feats: b.feats, fortBlows: b.fortBlows, captured: b.captured, events: b.events,
-        units: b.units.map(u => ({
-            id: u.id, side: u.side, r: u.r, c: u.c, hp: u.hp, maxHp: u.maxHp, atk: u.atk, def: u.def, mv: u.mv,
-            moved: u.moved, acted: u.acted, yielded: Boolean(u.yielded), struck: Boolean(u.struck), feat: u.feat ? u.feat.id : null,
-        })),
-    };
-}
-
-function view(s) {
-    const out = {
-        turn: s.turn, phase: s.phase, lines: s.lines, stats: s.stats, food: s.food, flags: s.flags,
-        momentum: s.momentum, pursuit: s.pursuit, captured: s.captured, deserted: s.deserted, unrest: s.unrest,
-        fallen: s.fallen, used: s.used, lastAlloc: s.lastAlloc,
-        records: s.records, battles: s.battles, outcome: s.outcome, battle: battleView(s.battle),
-    };
-    if (s.phase === 'plan') {
-        const p = s.plan;
-        out.plan = { divisions: p.divisions, command: p.command, commissars: p.commissars, sources: p.sources, alloc: p.alloc, commissar: p.commissar, cards: p.cards, choice: p.choice, responses: p.responses };
-        const fc = G.forecast(s);
-        out.forecast = fc;
-        out.bands = Object.fromEntries(Object.entries(fc.fronts).map(([id, f]) => [id, G.outcomeBands(id, s.lines[id], s.turn, f.pressure, s.plan.choice, G.capBattle(s, id), f.fx, f.cushion)]));
-        const m = G.musterOf(s, fc);
-        // Names and tags are words (data/war/), not rules: left out.
-        out.muster = m ? { muster: m.muster, units: m.units.map(({ id, kind, need, card, joins, at }) => ({ id, kind, need, card, joins, at })), strength: m.strength } : null;
-        out.offered = Object.keys(D.cards).filter(id => G.cardOffered(s, id));
-        out.canSettle = G.canSettle(s);
-        out.threats = G.threatsOf(s);
-    }
-    return sortKeys(out);
-}
-
-const hash = v => crypto.createHash('sha1').update(JSON.stringify(v)).digest('hex').slice(0, 16);
+const Golden = require('../lib/war-golden');
+const { rng } = Golden;
+const able = (s, rand) => Golden.able(G, s, rand);
 
 // ── Recording: bots that play many different wars ──
-
-// A seeded generator (mulberry32), so a recording is repeatable.
-function rng(seed) {
-    let a = seed >>> 0;
-    return () => {
-        a = (a + 0x6d2b79f5) >>> 0;
-        let t = a;
-        t = Math.imul(t ^ (t >>> 15), t | 1);
-        t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
-        return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
-    };
-}
 
 // A plan in the manner of the tests' competent bot, with a choice picker.
 function planBot(s, pick, { requisition = false, spread = false } = {}) {
@@ -162,7 +103,7 @@ function randomBattle(s, rand, maxOrders = 400) {
     }
 }
 
-// The tests' route-following battle bot (scripts/test-civil-war.js
+// The tests' route-following battle bot (tests/unit/civil-war.js
 // drive): each group walks its waypoints, every unit hits the best target
 // it can reach; with feats a blow a feat strikes harder goes as the feat.
 const ROUTES = {
@@ -268,16 +209,6 @@ function playWar({ seed, bot }) {
     return { rules: s.rules, edition: s.edition, log: s.log };
 }
 
-// A battle as the measuring bot's ordinary player fights it (scripts/
-// war-balance.js; needed for a recording only).
-function able(s, rand) {
-    const Balance = require('../../scripts/war-balance.js');
-    Balance.reseed(Math.floor(rand() * 1e6) + 1);
-    const b = s.battle;
-    for (const order of Balance.ordinaryBattle(b).orders || []) if (s.battle !== b || b.result || !G.act(s, 'b:' + order[0], ...order.slice(1))) break;
-    for (let guard = 0; s.phase === 'battle' && s.battle === b && !b.result && guard < 40; guard++) G.act(s, 'b:end');
-}
-
 // A war that goes the distance: each season planned the rehearsal's way
 // (G.rehearsalPlan) after the fork and the incidents are answered by pick,
 // a season's battle now and then taken as history won it (assume), the
@@ -321,44 +252,7 @@ function record() {
     // To the last season: every board, the final one won once and lost often.
     for (let i = 1; i <= 6; i++) add(`far history #${i}`, playFar({ seed: 300 + i, pick: 'history', assume: 0.5 }));
     for (const i of [1, 2, 3, 5]) add(`far coin #${i}`, playFar({ seed: 300 + i, pick: 'coin', assume: 0.6 }));
-    return wars.map(w => Object.assign(w, { steps: replay(w).steps }));
+    return wars;
 }
 
-// Replays a war order by order: the hash after each, and the end state's.
-function replay(w) {
-    const s = G.start();
-    const steps = [];
-    for (const entry of w.log) {
-        const ok = G.act(s, ...entry);
-        steps.push(ok ? hash(view(s)) : 'refused');
-    }
-    // A save of it replays to the same state.
-    const back = G.restore(G.serialize(s));
-    steps.push(back ? hash(view(back)) : 'unrestorable');
-    return { steps };
-}
-
-if (process.argv.includes('--write')) {
-    const wars = record();
-    fs.mkdirSync(path.dirname(FIXTURE), { recursive: true });
-    fs.writeFileSync(FIXTURE, JSON.stringify({ wars }) + '\n');
-    const orders = wars.reduce((a, w) => a + w.log.length, 0);
-    const battles = wars.reduce((a, w) => a + w.log.filter(e => e[0].startsWith('b:')).length, 0);
-    console.log(`recorded ${wars.length} wars of rules ${G.RULES} edition ${G.EDITION}, ${orders} orders (${battles} battle orders)`);
-} else {
-    const { wars } = JSON.parse(fs.readFileSync(FIXTURE, 'utf8'));
-    assert.ok(wars.length, 'no recording: run with --write');
-    // A recording of another version replays on that version alone.
-    const other = wars.find(w => w.rules !== G.RULES || w.edition !== G.EDITION);
-    if (other) {
-        assert.fail(`${other.name} was recorded on rules ${other.rules} edition ${other.edition}, the game is rules ${G.RULES} edition ${G.EDITION}: `
-            + 'keep the version it was recorded on (node scripts/war-freeze.js) and record anew (node tests/unit/war-golden.js --write)');
-    }
-    for (const w of wars) {
-        const { steps } = replay(w);
-        for (let i = 0; i < w.steps.length; i++) {
-            if (steps[i] !== w.steps[i]) assert.fail(`${w.name}: order ${i} ${JSON.stringify(w.log[i] || 'restore')} differs (${steps[i]} ≠ ${w.steps[i]})`);
-        }
-    }
-    console.log(`test-war-golden: ${wars.length} wars replay as recorded`);
-}
+Golden.run({ G, D, record, self: __filename, fixture: path.join(__dirname, '..', 'fixtures', 'civil-war-golden.json') });

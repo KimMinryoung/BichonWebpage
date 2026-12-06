@@ -1,5 +1,6 @@
 // Browser smoke test of the war games on the real routes and templates,
-// without DB/Redis: each game opens, starts and keeps its save; a battle's
+// without DB/Redis: each game opens, starts and keeps its save; a season is
+// planned and sent and a turn of its battle played by pressing the screen; a battle's
 // own page draws its board; a war's ending leads back to the opening
 // screen; and the version gate sends a save to the version that plays it
 // (services/war-frozen.js). Not a test of the rules (tests/unit/war-*).
@@ -52,6 +53,71 @@ async function main() {
                 assert.ok(await page.evaluate(k => localStorage.getItem(k) !== null, key), `${id}: the war is kept`);
                 await page.reload();
                 await page.waitForSelector('#cwContinue:not([hidden])');
+            });
+            // A season played by hand, as a phone does it: the incidents and the fork answered,
+            // divisions sent front by front, the season sent (a second press when divisions
+            // are left over), then on its battle's board a unit marched, the march taken back
+            // and made again, and the turn ended. Every press must reach the rules: the log grows.
+            await visit(async page => {
+                await page.goto(origin + path);
+                await page.locator('#cwStart').click();
+                await page.waitForSelector('#cwPlay:not([hidden])');
+                const state = () => page.evaluate(() => {
+                    const U = window.WarScreen, s = U.s, b = s.battle;
+                    return { phase: s.phase, log: s.log.length, last: s.log[s.log.length - 1], plan: s.plan && { choice: s.plan.choice, alloc: s.plan.alloc }, bturn: b ? b.turn : null, result: b ? b.result : null };
+                });
+                const press = async key => { await page.locator(`[data-key="${key}"]:visible`).first().click(); };
+                const ordered = async (what, name) => {
+                    await page.waitForFunction(([n, w]) => { const l = window.WarScreen.s.log; return l.length === n && (!w || l[n - 1][0] === w); }, [what.log, what.name], { timeout: 4000 })
+                        .catch(async () => assert.fail(`${id}: ${name} did not reach the rules (order ${what.log}: the log ends ${JSON.stringify(await page.evaluate(() => window.WarScreen.s.log.slice(-2)))})`));
+                };
+                const season = await page.evaluate(() => {
+                    const U = window.WarScreen, t = U.G.turnData(U.s);
+                    return { choice: t.choice.history, incidents: U.G.incidentsOf(U.s).map(i => i.history), fronts: U.G.activeFronts(U.s) };
+                });
+                let n = 0;
+                for (const answer of season.incidents) { await press('respond-' + answer); await ordered({ log: ++n, name: 'respond' }, 'the incident\'s answer'); }
+                await press('choice-' + season.choice);
+                await ordered({ log: ++n, name: 'choose' }, 'the fork\'s answer');
+                await page.locator('button:visible', { hasText: /^작전/ }).first().click();
+                for (const front of season.fronts) {
+                    await press('pick-' + front);
+                    await press('more-' + front);
+                    await ordered({ log: ++n, name: 'alloc' }, `a division to ${front}`);
+                }
+                const planned = await state();
+                assert.equal(planned.plan.choice, season.choice);
+                assert.deepEqual(Object.values(planned.plan.alloc), season.fronts.map(() => 1), `${id}: one division a front`);
+                for (let i = 0; i < 2 && (await state()).phase === 'plan'; i++) { await page.locator('#cwSettle').click(); await page.waitForTimeout(300); }
+                const sent = await state();
+                assert.deepEqual(sent.last, ['settle'], `${id}: the season is sent`);
+                n = sent.log;
+                if (sent.phase !== 'battle') return;
+                // (A battle may open on a scene.)
+                for (let i = 0; i < 6 && await page.locator('[data-key="battle-scene-next"]:visible').count(); i++) { await press('battle-scene-next'); await page.waitForTimeout(150); }
+                await page.waitForFunction(() => document.querySelectorAll('#cwBattle svg .cw-unit').length > 1);
+                // (A unit left with nothing more to do waits of itself: a march may log two orders.)
+                const logged = async (grew, name) => {
+                    await page.waitForFunction(([was, up]) => { const l = window.WarScreen.s.log; return up ? l.length > was && l[was][0] === 'b:move' : l.length < was; }, [n, grew], { timeout: 4000 })
+                        .catch(async () => assert.fail(`${id}: ${name} did not reach the rules (the log of ${n} orders ends ${JSON.stringify(await page.evaluate(() => window.WarScreen.s.log.slice(-2)))})`));
+                    n = (await state()).log;
+                };
+                const march = async () => {
+                    if (!(await page.locator('#cwBattle .cw-unit.is-selected').count())) await press('edge-next');
+                    await page.waitForSelector('#cwBattle .cw-unit.is-selected');
+                    // (The tutorial's bubbles lie over the board: the press goes to the tile itself.)
+                    await page.locator('#cwBattle rect.cw-hit:not(.is-feat)').first().dispatchEvent('click');
+                    await logged(true, 'a march');
+                };
+                await march();
+                await press('undo');
+                await logged(false, 'the order taken back');
+                await march();
+                for (let i = 0; i < 4 && (await state()).bturn === 1 && !(await state()).result; i++) { await press('end'); await page.waitForTimeout(300); }
+                const turned = await state();
+                assert.ok(turned.bturn === 2 || turned.result, `${id}: the turn ends`);
+                // The war so far is kept as played.
+                assert.equal(await page.evaluate(k => JSON.parse(localStorage.getItem(k)).log.length, key), turned.log, `${id}: the save holds every order`);
             });
             // A battle's own page draws its board and keeps nothing.
             await visit(async page => {
@@ -150,7 +216,7 @@ async function main() {
                 assert.equal(await page.evaluate(k => localStorage.getItem(k), key), null);
             });
         }
-        console.log('war-ui: both games open, start, end at the opening screen, and the gate sends saves to their version');
+        console.log('war-ui: both games open, start, play a season and a battle turn by hand, end at the opening screen, and the gate sends saves to their version');
     } finally {
         if (browser) await browser.close();
         server.close();
