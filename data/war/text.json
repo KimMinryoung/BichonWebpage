@@ -260,6 +260,7 @@
  "sendWarning.5": "{0:unit} +{1:more} 추가 시 전투에 {2:name} 합류",
  "sendWarning.6": "보내면 나아지는 전선: {0:fronts}",
  "sendWarning.7": ". 한 번 더 누르면 남긴 채 보낸다.",
+ "sendWarning.8": "{0:front}에 {1:unit} +{2:more} 추가 시 전투에 {3:name} 합류",
  "reviewFronts.1": "결과",
  "effect.1": "그대로({0:quick}턴 안에 이겨야 +{1:quickBy})",
  "effect.2": "그대로",
