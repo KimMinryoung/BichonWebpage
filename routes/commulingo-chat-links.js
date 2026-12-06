@@ -4,13 +4,14 @@
 // Read-only and session-free, so it sits before the CSRF gate like measurement.
 const express = require('express');
 const rateLimit = require('express-rate-limit');
+const { clientKey } = require('../middleware/rate-limit');
 const { getLinkIndexes, createLinker } = require('../data/commulingo/linkify');
 const { localizeHtmlLinks } = require('../utils/seo');
 const router = express.Router();
 const MAX_ITEMS = 40;
 const MAX_ITEM_CHARS = 40000;
 
-router.post('/', rateLimit({ windowMs: 60000, limit: 60, standardHeaders: true, legacyHeaders: false }), async (req, res) => {
+router.post('/', rateLimit({ windowMs: 60000, limit: 60, standardHeaders: true, legacyHeaders: false, keyGenerator: clientKey }), async (req, res) => {
     res.set('Cache-Control', 'private, no-store');
     if (!req.is('application/json') || req.headers['x-commulingo-chat-links'] !== '1') return res.status(403).end();
     const items = req.body && req.body.items;

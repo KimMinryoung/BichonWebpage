@@ -1,5 +1,6 @@
 const express = require('express');
 const rateLimit = require('express-rate-limit');
+const { clientKey } = require('../middleware/rate-limit');
 const db = require('../config/database');
 const { excludedSource, sameOrigin, clientIp } = require('../services/measurement-exclusion');
 const { visitorHashFor } = require('../middleware/visitor-hash');
@@ -12,7 +13,7 @@ router.use((req, res, next) => {
     res.set('Cache-Control', 'private, no-store');
     next();
 });
-const limit = () => rateLimit({ windowMs: 60000, limit: 60, standardHeaders: true, legacyHeaders: false });
+const limit = () => rateLimit({ windowMs: 60000, limit: 60, standardHeaders: true, legacyHeaders: false, keyGenerator: clientKey });
 // Who played, as the access log knows them (its vh=): the keyed hash of the
 // address, never the address. With the browser's own id (play.device) the
 // operator's signed-out games can be told from visitors'.

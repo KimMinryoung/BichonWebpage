@@ -1,5 +1,16 @@
 const rateLimit = require('express-rate-limit');
+const { ipKeyGenerator } = rateLimit;
 const { intFromEnv: intEnv } = require('../config/env');
+const { clientIp } = require('../services/measurement-exclusion');
+
+// Who a limiter counts. req.ip is nginx's peer, a Cloudflare edge shared by
+// every visitor routed through it: counted by that, one visitor's requests
+// used up the allowance of all the others on the same edge. The visitor's own
+// address is Cloudflare's CF-Connecting-IP (the host firewall admits 443 from
+// Cloudflare only, so the header cannot be forged from outside); a request
+// without it (the tailnet admin host, local checks) counts by req.ip. An IPv6
+// address counts as its /56.
+const clientKey = req => ipKeyGenerator(clientIp(req) || 'unknown');
 
 function buildLimiter({ windowMs, max, message, skipSuccessfulRequests = false }) {
     return rateLimit({
@@ -8,6 +19,7 @@ function buildLimiter({ windowMs, max, message, skipSuccessfulRequests = false }
         standardHeaders: true,
         legacyHeaders: false,
         skipSuccessfulRequests,
+        keyGenerator: clientKey,
         message: { error: message },
     });
 }
@@ -31,8 +43,7 @@ const chatProxyLimiter = buildLimiter({
 });
 
 // Wrong passwords for one account, whoever sends them: the address limiters
-// above count per Cloudflare edge, so a guesser moving between edges would get
-// a fresh allowance each time. Counted by the username as typed (the lookup is
+// above give a guesser a fresh allowance with every new address. Counted by the username as typed (the lookup is
 // exact); a successful sign-in is not counted. A request without a username
 // is refused by the handler and has no account to protect.
 const loginUsername = req => (req.body && typeof req.body.username === 'string' ? req.body.username.trim() : '');
@@ -54,6 +65,7 @@ const adminApiLimiter = buildLimiter({
 });
 
 module.exports = {
+    clientKey,
     webauthnLimiter,
     signupLimiter,
     chatProxyLimiter,

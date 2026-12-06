@@ -6,13 +6,14 @@
 // (services/web-vitals.js, migration 375).
 const express = require('express');
 const rateLimit = require('express-rate-limit');
+const { clientKey } = require('../middleware/rate-limit');
 const db = require('../config/database');
 const { excluded, sameOrigin } = require('../services/measurement-exclusion');
 const { menuForPath } = require('../services/menu-views');
 const { bucketFor, normalizeError } = require('../services/web-vitals');
 
 const router = express.Router();
-const limit = () => rateLimit({ windowMs: 60000, limit: 60, standardHeaders: true, legacyHeaders: false });
+const limit = () => rateLimit({ windowMs: 60000, limit: 60, standardHeaders: true, legacyHeaders: false, keyGenerator: clientKey });
 const TODAY = `(now() AT TIME ZONE 'Asia/Seoul')::date`;
 
 function gate(req, res) {

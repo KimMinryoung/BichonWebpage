@@ -4,6 +4,7 @@
 // out without minting sessions for anonymous visitors.
 const express = require('express');
 const rateLimit = require('express-rate-limit');
+const { clientKey } = require('../middleware/rate-limit');
 const db = require('../config/database');
 const { excluded, sameOrigin } = require('../services/measurement-exclusion');
 const { menuForPath } = require('../services/menu-views');
@@ -17,7 +18,7 @@ const router = express.Router();
 const SEEN = 'menu_view_seen';
 const SEEN_MAX_AGE = 400 * 24 * 60 * 60 * 1000;
 
-router.post('/', rateLimit({ windowMs: 60000, limit: 120, standardHeaders: true, legacyHeaders: false }), async (req, res) => {
+router.post('/', rateLimit({ windowMs: 60000, limit: 120, standardHeaders: true, legacyHeaders: false, keyGenerator: clientKey }), async (req, res) => {
     res.set('Cache-Control', 'private, no-store');
     if (excluded(req)) return res.status(204).end();
     if (!sameOrigin(req)) return res.status(403).end();

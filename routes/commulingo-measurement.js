@@ -1,5 +1,6 @@
 const express = require('express');
 const rateLimit = require('express-rate-limit');
+const { clientKey } = require('../middleware/rate-limit');
 const db = require('../config/database');
 const { excluded, sameOrigin } = require('../services/measurement-exclusion');
 const { normalize } = require('../services/commulingo-measurement');
@@ -12,7 +13,7 @@ router.use((req, res, next) => {
     if (excluded(req)) return res.status(204).end();
     next();
 });
-router.post('/', rateLimit({ windowMs: 60000, limit: 120, standardHeaders: true, legacyHeaders: false }), async (req, res) => {
+router.post('/', rateLimit({ windowMs: 60000, limit: 120, standardHeaders: true, legacyHeaders: false, keyGenerator: clientKey }), async (req, res) => {
     // This route is mounted before the session-token CSRF gate. Anonymous
     // cached learning pages have no token. JSON + custom header + exact Origin
     // prevent cross-origin browser writes without minting visitor sessions.
