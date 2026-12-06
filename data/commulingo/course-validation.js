@@ -356,7 +356,9 @@ function sourceProblems(course, shared = sourceLookups()) {
             if (!doc) docs.set(id, null);
             else {
                 const raw = getCommuLingoDocContent(doc).html;
-                docs.set(id, { text: text.normalizeSiteDoc(raw), ids: text.anchorsOf(raw) });
+                // The document's own words are Korean when its entry says so or its stored original is Korean.
+                const koreanOriginal = doc.originalLang === 'ko' || Boolean(doc.original && doc.original.lang === 'ko');
+                docs.set(id, { text: text.normalizeSiteDoc(raw), ids: text.anchorsOf(raw), koreanOriginal });
             }
         }
         return docs.get(id);
@@ -425,6 +427,12 @@ function sourceProblems(course, shared = sourceLookups()) {
                     }
                 }
                 const quote = source.quote && source.quote.ko;
+                // The Korean of a translated document is the site's prose, not speech;
+                // a document written in Korean is quoted as it stands (2026-12-06).
+                const shown = quote || (cloze ? checks().clozePlain(cloze) : '');
+                if (shown && !page.koreanOriginal && checks().HONORIFIC.test(shown)) {
+                    problems.push(`${where}: Korean passage uses an honorific ending (allowed only from a document whose original is Korean: entry.originalLang "ko")`);
+                }
                 // A `reference` source points at the passage without quoting it.
                 if (!quote && (source.kind === 'reference' || cloze) && !required) continue;
                 if (!quote) { problems.push(`${where}: no Korean quote`); continue; }

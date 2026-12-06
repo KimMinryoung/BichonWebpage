@@ -12,7 +12,7 @@
 const { docKind } = require('./doc-kinds');
 
 // Fields canonicalEntry writes.
-const CANONICAL_FIELDS = ['id', 'docLang', 'title', 'description', 'summary', 'kind', 'linkExpressions',
+const CANONICAL_FIELDS = ['id', 'docLang', 'originalLang', 'title', 'description', 'summary', 'kind', 'linkExpressions',
     'aliases', 'noAutoLink', 'date', 'updatedAt', 'tocExclude', 'authors', 'people', 'terms', 'events', 'addedAt', 'personLinks', 'bibliography'];
 // Fields the README documents that canonicalEntry leaves as they are
 // (mergeDocMeta keeps them across a PATCH): excerpts lent to entry pages,
@@ -32,6 +32,7 @@ const ERROR_CODES = {
     'date-invalid': 'entry.date가 없거나 YYYY[-MM[-DD]] 형식이 아닙니다(목록·관련 문헌의 순서가 여기서 나옵니다)',
     'summary-missing': 'entry.summary.ko가 없습니다(목록 카드는 이 칸만 보여 줍니다)',
     'doclang-invalid': 'entry.docLang이 ko/en이 아닙니다',
+    'originallang-invalid': 'entry.originalLang이 언어 코드(ko, ru, zh …)가 아닙니다',
     'kind-unknown': 'entry.kind가 없거나 README의 열한 가지 종류가 아닙니다(doc-kinds.js)',
     'excerpts-invalid': 'entry.excerpts의 형태가 틀렸습니다({people|terms|events: {id: 제목id | "*" | "toc" | {heading, lead} | [...]}})',
     'anchors-invalid': 'entry.anchors의 형태가 틀렸습니다({제목id: {ko: [...], en: [...]}})',
@@ -58,6 +59,7 @@ function inspectDocEntry(entry) {
     if (!DATE.test(typeof entry.date === 'string' ? entry.date.trim() : '')) add('date-invalid', entry.date === undefined ? '없음' : JSON.stringify(entry.date));
     if (!(isObject(entry.summary) && typeof entry.summary.ko === 'string' && entry.summary.ko.trim())) add('summary-missing');
     if (entry.docLang !== undefined && !['ko', 'en'].includes(entry.docLang)) add('doclang-invalid', JSON.stringify(entry.docLang));
+    if (entry.originalLang !== undefined && !/^[a-z]{2,3}$/.test(String(entry.originalLang))) add('originallang-invalid', JSON.stringify(entry.originalLang));
     if (!docKind(entry.kind)) add('kind-unknown', entry.kind === undefined ? '없음' : JSON.stringify(entry.kind));
     if (entry.excerpts !== undefined) {
         const bad = [];

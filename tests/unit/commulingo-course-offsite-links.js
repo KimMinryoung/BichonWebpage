@@ -47,3 +47,25 @@ const withReading = reading => { seed.chapters[0].readings = [reading]; return s
 validateCourseShape(`course/${seed.id}`, withReading({ title: { ko: 'a', en: 'a' }, year: 1916, url: external, offsite: '별첨' }));
 assert.throws(() => validateCourseShape(`course/${seed.id}`, withReading({ title: { ko: 'a', en: 'a' }, year: 1916, doc: 'lenin-imperialism-1916', offsite: 'x' })), /offsite needs a url/);
 console.log('course off-site links to hosted works are refused OK');
+
+// A passage quoted from a site document may end in 「~습니다」 only when the
+// document was written in Korean (entry.originalLang "ko" or a Korean stored
+// original); the Korean of a translation is the site's prose (2026-12-06).
+{
+    const body = '<article><h1>글</h1><h2 id="s">절</h2><p>인민대중은 력사의 창조자입니다.</p></article>';
+    const docs = {
+        'ko-doc': { id: 'ko-doc', originalLang: 'ko' },
+        'ko-original': { id: 'ko-original', original: { lang: 'ko' } },
+        'translated': { id: 'translated', original: { lang: 'ru' } },
+    };
+    require.cache[docsStore].exports.getCommuLingoDoc = id => docs[id] || null;
+    require.cache[docsStore].exports.getCommuLingoDocContent = () => ({ html: body });
+    const quoted = id => sourceProblems(course([], { href: `/commulingo/docs/${id}#s`, label: { ko: '글', en: 'x' }, quote: { ko: '인민대중은 력사의 창조자입니다.', en: 'x' } }));
+    assert.deepEqual(quoted('ko-doc'), []);
+    assert.deepEqual(quoted('ko-original'), []);
+    assert.match(quoted('translated').join('\n'), /honorific ending/);
+    const cloze = id => sourceProblems({ id: 'c', format: 'workshop', chapters: [{ id: 'c-ch01', lessons: [{ id: 'c-ch01-basic', questions: [{
+        id: 'q1', type: 'cloze', text: { ko: '인민대중은 력사의 [[창조자]]입니다.', en: 'x [[y]]' }, source: { href: `/commulingo/docs/${id}#s`, label: { ko: '글', en: 'x' } } }] }] }] });
+    assert.deepEqual(cloze('ko-doc'), []);
+    assert.match(cloze('translated').join('\n'), /honorific ending/);
+}

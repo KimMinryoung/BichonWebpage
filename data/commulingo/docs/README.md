@@ -471,6 +471,7 @@ export한 작업 디렉터리에서 만들고 `put`으로 넣는다.
      연도만 적힌 항목이 월일까지 적힌 항목보다 앞선다
    - `file` — fragment 파일명 (docs/ 안, 하위 경로 불가)
    - `docLang` — 본문 언어 (`ko`/`en`), `<html lang>`에 쓰임
+   - `originalLang` — 선택. 문헌이 처음 쓰인 언어(ISO 639, `ko`·`ru`·`zh`…). 본문이 번역이 아니라 한국어 원문 그대로인 문헌(조선·한국의 저작, 선언문)에 `"ko"`를 적는다(2026-12-06 비숑 결정). 강좌 문항이 문헌 대목을 인용할 때 「~습니다」로 끝나는 한국어 인용은 번역문의 말투로 보아 거부하는데, `originalLang`이 `ko`이거나 저장된 공개 원문이 한국어인 문헌의 대목은 원문 그대로 인용할 수 있다(`course-validation.js` `sourceProblems`).
    - `title` / `description` / `kind` — `{ko, en}` 객체. `kind`는 목록의
      분류 칩이자 카드 라벨이라 **아래 열한 가지 중 하나를 그대로** 쓴다
      (표는 `data/commulingo/doc-kinds.js`; 다른 라벨은 저장 시 `kind-unknown` 오류다). 문서의 성격으로 가르지,

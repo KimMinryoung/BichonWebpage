@@ -66,6 +66,7 @@ const META_PROMPT_KO = /(핵심은 무엇인가|분석하는 것은 무엇인가
 // arc (개념의 출발점은 …, 심화의 핵심은 …, 사례 적용에서는 …) tells the
 // learner nothing about the concept; it is the harness labelling its own work.
 const FORMULAIC_OPENER_KO = /^(개념|기제|구분|상황|종합|긴장|매개|비판|체계|심화|기본|핵심|사례|인식)(의 (출발점|핵심|요점|초점)|에서)(은|는)?\s|^(다음 장과의 연결은|이 (문항|장)의 (연결점|핵심)은|연결점은|이 문항은)/;
+const SITE_DOC_HREF = /^\/commulingo\/docs\//;
 const SOURCE_HREF = /^(\/commulingo\/docs\/[^#\s]+(#[^\s]+)?|https:\/\/www\.marxists\.org\/[^\s]+)$/;
 
 function str(value) { return String(value == null ? '' : value); }
@@ -503,7 +504,9 @@ function checkSource(out, value, qLabel, quoteOptional) {
   // A cloze shows its passage as the exercise itself (question.text), so its
   // source may name the place without repeating the passage as a quote.
   if (!(quoteOptional && typeof value.quote === 'undefined')) allLocalizedText(out, value.quote, sLabel + '.quote');
-  if (value.quote && HONORIFIC.test(str(value.quote.ko))) out.add('source-shape', qLabel, sLabel + '.quote.ko uses an honorific ending');
+  // A passage of a site document is judged in course-validation.js, which knows
+  // whether the document's original is Korean (its own words may be speech).
+  if (value.quote && !SITE_DOC_HREF.test(str(value.href)) && HONORIFIC.test(str(value.quote.ko))) out.add('source-shape', qLabel, sLabel + '.quote.ko uses an honorific ending');
   // showFirst: the passage is shown above the question instead of after the answer.
   if (typeof value.showFirst !== 'undefined' && value.showFirst !== true) out.add('source-shape', qLabel, sLabel + '.showFirst must be true or absent');
 }
@@ -642,7 +645,7 @@ function checkCloze(out, question, qLabel) {
       out.add('shape', qLabel, qLabel + '.anyOrder ko/en groups differ in size');
     }
   }
-  if (question.text.ko && HONORIFIC.test(clozePlain(question.text.ko)) && question.source && question.source.kind !== 'reference') {
+  if (question.text.ko && HONORIFIC.test(clozePlain(question.text.ko)) && question.source && question.source.kind !== 'reference' && !SITE_DOC_HREF.test(str(question.source.href))) {
     out.add('source-shape', qLabel, qLabel + '.text.ko uses an honorific ending');
   }
 }
