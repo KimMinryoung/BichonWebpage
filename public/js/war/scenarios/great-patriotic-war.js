@@ -230,7 +230,9 @@
     // ── The twelve seasons ──
     const turns = [
         {
-            id: 'barbarossa', date: tx('turns.barbarossa.date'), end: [1941, 9], title: tx('turns.barbarossa.title'),
+            // phase: the map's history layer the season ends on (map.phases), 2026-12-06:
+            // without it the layer never showed and the whole map read as the enemy's.
+            id: 'barbarossa', date: tx('turns.barbarossa.date'), end: [1941, 9], phase: 1, title: tx('turns.barbarossa.title'),
             scene: {
                 picture: 'barbarossa', poster: 'poster-militia',
                 lead: tx('turns.barbarossa.scene.lead'),
@@ -288,7 +290,7 @@
             links: [[tx('turns.barbarossa.links.0.0'), E('great-patriotic-war')], [tx('turns.barbarossa.links.1.0'), T('operation-barbarossa')], [tx('turns.barbarossa.links.2.0'), T('blitzkrieg')], [tx('turns.barbarossa.links.3.0'), E('siege-of-leningrad')]],
         },
         {
-            id: 'typhoon', date: tx('turns.typhoon.date'), end: [1942, 1], title: tx('turns.typhoon.title'),
+            id: 'typhoon', date: tx('turns.typhoon.date'), end: [1942, 1], phase: 2, title: tx('turns.typhoon.title'),
             scene: {
                 picture: 'moscow-defence', poster: 'poster-napoleon',
                 lead: tx('turns.typhoon.scene.lead'),
@@ -331,7 +333,7 @@
             links: [[tx('turns.typhoon.links.0.0'), E('great-patriotic-war')], [tx('turns.typhoon.links.1.0'), T('road-of-life')], [tx('turns.typhoon.links.2.0'), T('sorge-incident')], [tx('turns.typhoon.links.3.0'), P('zhukov')]],
         },
         {
-            id: 'general', date: tx('turns.general.date'), end: [1942, 4], title: tx('turns.general.title'),
+            id: 'general', date: tx('turns.general.date'), end: [1942, 4], phase: 2, title: tx('turns.general.title'),
             scene: {
                 picture: 'general-offensive', poster: 'poster-motherland',
                 lead: tx('turns.general.scene.lead'),
@@ -374,7 +376,7 @@
             battle: 'vyazma',
         },
         {
-            id: 'blau', date: tx('turns.blau.date'), end: [1942, 7], title: tx('turns.blau.title'),
+            id: 'blau', date: tx('turns.blau.date'), end: [1942, 7], phase: 3, title: tx('turns.blau.title'),
             scene: {
                 picture: 'blau',
                 lead: tx('turns.blau.scene.lead'),
@@ -417,7 +419,7 @@
             battle: 'kharkov',
         },
         {
-            id: 'stalingrad', date: tx('turns.stalingrad.date'), end: [1942, 11], title: tx('turns.stalingrad.title'),
+            id: 'stalingrad', date: tx('turns.stalingrad.date'), end: [1942, 11], phase: 3, title: tx('turns.stalingrad.title'),
             scene: {
                 picture: 'order227',
                 lead: tx('turns.stalingrad.scene.lead'),
@@ -475,7 +477,7 @@
             links: [[tx('turns.stalingrad.links.0.0'), E('stalingrad')], [tx('turns.stalingrad.links.1.0'), T('hugging-the-enemy')], [tx('turns.stalingrad.links.2.0'), P('chuikov')], [tx('turns.stalingrad.links.3.0'), P('alexander-rodimtsev')]],
         },
         {
-            id: 'uranus', date: tx('turns.uranus.date'), end: [1943, 3], title: tx('turns.uranus.title'),
+            id: 'uranus', date: tx('turns.uranus.date'), end: [1943, 3], phase: 4, title: tx('turns.uranus.title'),
             scene: {
                 picture: 'uranus',
                 lead: tx('turns.uranus.scene.lead'),
@@ -532,7 +534,7 @@
             links: [[tx('turns.uranus.links.0.0'), E('stalingrad')], [tx('turns.uranus.links.1.0'), T('operation-uranus')], [tx('turns.uranus.links.2.0'), T('operation-ring')], [tx('turns.uranus.links.3.0'), P('friedrich-paulus')]],
         },
         {
-            id: 'kursk', date: tx('turns.kursk.date'), end: [1943, 8], title: tx('turns.kursk.title'),
+            id: 'kursk', date: tx('turns.kursk.date'), end: [1943, 8], phase: 4, title: tx('turns.kursk.title'),
             scene: {
                 picture: 'kursk',
                 lead: tx('turns.kursk.scene.lead'),
@@ -575,7 +577,7 @@
             prelude: 'kuban',
         },
         {
-            id: 'dnieper', date: tx('turns.dnieper.date'), end: [1943, 12], title: tx('turns.dnieper.title'),
+            id: 'dnieper', date: tx('turns.dnieper.date'), end: [1943, 12], phase: 5, title: tx('turns.dnieper.title'),
             scene: {
                 picture: 'dnieper',
                 lead: tx('turns.dnieper.scene.lead'),
@@ -617,7 +619,7 @@
             links: [[tx('turns.dnieper.links.0.0'), T('tehran-conference')], [tx('turns.dnieper.links.1.0'), E('second-front-normandy')], [tx('turns.dnieper.links.2.0'), T('rail-war')]],
         },
         {
-            id: 'korsun', date: tx('turns.korsun.date'), end: [1944, 5], title: tx('turns.korsun.title'),
+            id: 'korsun', date: tx('turns.korsun.date'), end: [1944, 5], phase: 6, title: tx('turns.korsun.title'),
             scene: {
                 picture: 'leningrad',
                 lead: tx('turns.korsun.scene.lead'),
@@ -676,7 +678,7 @@
             battle: 'korsun',
         },
         {
-            id: 'bagration', date: tx('turns.bagration.date'), end: [1944, 8], title: tx('turns.bagration.title'),
+            id: 'bagration', date: tx('turns.bagration.date'), end: [1944, 8], phase: 7, title: tx('turns.bagration.title'),
             scene: {
                 picture: 'bagration',
                 lead: tx('turns.bagration.scene.lead'),
@@ -733,7 +735,7 @@
             links: [[tx('turns.bagration.links.0.0'), T('operation-bagration')], [tx('turns.bagration.links.1.0'), E('warsaw-uprising')], [tx('turns.bagration.links.2.0'), E('romania-1944-1948')], [tx('turns.bagration.links.3.0'), T('curzon-line')]],
         },
         {
-            id: 'vistula', date: tx('turns.vistula.date'), end: [1945, 1], title: tx('turns.vistula.title'),
+            id: 'vistula', date: tx('turns.vistula.date'), end: [1945, 1], phase: 8, title: tx('turns.vistula.title'),
             scene: {
                 picture: 'vistula-oder',
                 lead: tx('turns.vistula.scene.lead'),
@@ -775,7 +777,7 @@
             battle: 'budapest',
         },
         {
-            id: 'berlin', date: tx('turns.berlin.date'), end: [1945, 5], title: tx('turns.berlin.title'),
+            id: 'berlin', date: tx('turns.berlin.date'), end: [1945, 5], phase: 9, title: tx('turns.berlin.title'),
             scene: {
                 picture: 'berlin',
                 lead: tx('turns.berlin.scene.lead'),
