@@ -51,7 +51,7 @@ node tests/unit/war-golden-gpw.js --write
 node tests/unit/war-golden.js --view="coin #3:120"   # 그 전쟁의 그 명령 뒤 상태(실패 메시지가 일러 줌): 두 리비전에서 찍어 diff
 ```
 
-`browser/war-ui`(약 30초)는 두 전쟁 게임을 실제 라우트·템플릿으로 연다: 새 전쟁 시작과 저장, 첫 시기를 손으로 두기(돌발 사건·갈림길 답, 전선마다 사단 보내기, 시기 보내기, 전투판에서 이동·되돌리기·턴 종료: 누를 때마다 명령이 기록되는지), 전투 하나의 페이지, 결말에서 첫 화면으로, 판 관문(얼린 옛 판이 있는 동안 그 페이지까지). 게임 화면을 고쳤으면 `scripts/test --browser browser/war-ui`로 돌린다(배포는 브라우저 테스트를 돌리지 않는다). 전투판의 난이도는 테스트가 아니라 `node scripts/war-baseline.js`(기준표와 견줌, 약 1분)로 본다.
+`browser/war-ui`(약 30초)는 두 전쟁 게임을 실제 라우트·템플릿으로 연다: 새 전쟁 시작과 저장, 첫 시기를 손으로 두기(돌발 사건·갈림길 답, 전선마다 사단 보내기, 시기 보내기, 전투판에서 이동·되돌리기·턴 종료: 누를 때마다 명령이 기록되는지), 전투 하나의 페이지, 결말에서 첫 화면으로, 판 관문(얼린 옛 판이 있는 동안 그 페이지까지). 게임 화면을 고쳤으면 `scripts/test --browser browser/war-ui`로 돌린다(배포는 브라우저 테스트를 돌리지 않는다). 전투판의 난이도는 테스트가 아니라 `node scripts/war-baseline.js`(기준표와 견줌, 약 1분)로 본다. `war-balance` 테스트는 그 측정 도구가 지금 규칙에서 도는지, 기준표가 지금 판의 것인지만 본다.
 
 lint는 파일 내용 기준 ESLint 캐시(`--cache-strategy content`)를 써서 바뀐 파일만 다시 검사한다(약 16초 → 4초). 캐시는 Docker 실행이면 `~/.cache/leninbot-frontend-test/`(컨테이너의 `/cache`, `TEST_CACHE_DIR`), 호스트 실행이면 `node_modules/.cache/`에 있다.
 

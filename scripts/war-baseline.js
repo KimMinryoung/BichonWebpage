@@ -8,6 +8,7 @@
 //   node scripts/war-baseline.js            measure and compare (about a minute; `nice` on the production host)
 //   node scripts/war-baseline.js --write    measure and keep as the new baseline (after a change that was meant)
 //   node scripts/war-baseline.js --runs=300 battles per muster (default 200; the baseline's when comparing)
+//   node scripts/war-baseline.js --jobs=2   worker threads (default: the cores less one; fewer on the production host)
 //
 // A rate is marked when it left the baseline by more than the lot can
 // explain (three standard errors of the difference, and at least 8 points).
@@ -26,11 +27,12 @@ const WRITE = args.includes('--write');
 const kept = fs.existsSync(FILE) ? JSON.parse(fs.readFileSync(FILE, 'utf8')) : null;
 const runsArg = (args.find(a => a.startsWith('--runs=')) || '').slice(7);
 const RUNS = Number(runsArg) || (!WRITE && kept ? kept.runs : 200);
+const JOBS = args.filter(a => a.startsWith('--jobs='));
 
 const now = { runs: RUNS, scenarios: {} };
 for (const id of SCENARIOS) {
     const out = path.join(os.tmpdir(), `war-baseline-${process.pid}-${id}.json`);
-    execFileSync(process.execPath, [path.join(__dirname, 'war-balance.js'), '--quick', `--runs=${RUNS}`, `--scenario=${id}`, `--json=${out}`], { stdio: ['ignore', 'ignore', 'inherit'] });
+    execFileSync(process.execPath, [path.join(__dirname, 'war-balance.js'), '--quick', `--runs=${RUNS}`, `--scenario=${id}`, `--json=${out}`, ...JOBS], { stdio: ['ignore', 'ignore', 'inherit'] });
     now.scenarios[id] = JSON.parse(fs.readFileSync(out, 'utf8'));
     fs.rmSync(out);
 }
