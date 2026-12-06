@@ -4,7 +4,7 @@
   "civil-war": {
    "scenario": "civil-war",
    "rules": 18,
-   "edition": 14,
+   "edition": 15,
    "results": {
     "simbirsk:-1:": {
      "battle": "simbirsk",
@@ -196,18 +196,18 @@
      "cards": [
       "train"
      ],
-     "wins": 48,
+     "wins": 75,
      "runs": 200,
-     "turns": 7.4
+     "turns": 7.2
     },
     "ufa:3.1:": {
      "battle": "ufa",
      "margin": 3.1,
      "history": true,
      "cards": [],
-     "wins": 45,
+     "wins": 50,
      "runs": 200,
-     "turns": 7.2
+     "turns": 7.4
     },
     "ufa:6:train": {
      "battle": "ufa",
@@ -216,18 +216,18 @@
      "cards": [
       "train"
      ],
-     "wins": 78,
+     "wins": 68,
      "runs": 200,
-     "turns": 7.2
+     "turns": 7.3
     },
     "ufa:6:": {
      "battle": "ufa",
      "margin": 6,
      "history": false,
      "cards": [],
-     "wins": 72,
+     "wins": 64,
      "runs": 200,
-     "turns": 7.2
+     "turns": 7.6
     },
     "orel:-0.7:train": {
      "battle": "orel",

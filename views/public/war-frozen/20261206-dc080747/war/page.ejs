@@ -1,0 +1,141 @@
+<!DOCTYPE html>
+<html lang="<%= lang %>">
+<head>
+  <%# The page of a war game (views/public/<scenario>.ejs include this): the war's, or one battle's own
+      (/games/<scenario>/battle/<id>/), which names the battle. Its words are data/war/pages.json, a game's
+      under "<scenario>:…" (W below; dev_docs/war-engine.md 「화면 문구」). W.has: a text only one game has;
+      W.each: the texts key, key#2, key#3… as many as there are. What differs in shape between the games
+      is war/help-state-<scenario>.ejs. %>
+  <% const W = (key, ...values) => wt(war.id + ':' + key, ...values);
+     W.has = key => wt(war.id + ':' + key) !== war.id + ':' + key;
+     W.each = (key, ...values) => { const out = []; for (let n = 1; W.has(n > 1 ? key + '#' + n : key); n++) out.push(W(n > 1 ? key + '#' + n : key, ...values)); return out; }; %>
+  <% const onBattle = war.battle ? warPage : null; %>
+  <% const sc = war.scenario; %>
+  <%- include('../../../../partials/head', onBattle
+      ? { pageTitle: onBattle.title + ' · ' + sc.title, pageDescription: onBattle.pitch + W('page.say') + onBattle.turns + W('page.say#2'), pagePath: onBattle.url, hasEnglishVersion: false, pageImage: pageImage }
+      : { pageTitle: sc.title, pageDescription: W('page.say#3'), pagePath: '/games/' + war.id + '/', hasEnglishVersion: false, pageImage: pageImage }) %>
+  <link rel="stylesheet" href="/css/war-frozen/20261206-dc080747/games.css?v=<%= assetVersion %>">
+  <link rel="stylesheet" href="/css/war-frozen/20261206-dc080747/war.css?v=<%= assetVersion %>">
+</head>
+<body>
+  <%- include('../../../../partials/nav') %>
+  <main class="ui-page-shell games-shell cw-shell<%= onBattle ? ' is-battle-only' : '' %>">
+    <%- include('../../../../partials/games-crumb', { current: onBattle ? onBattle.title : sc.title }) %>
+    <% if (onBattle) { %>
+    <header class="cw-heading"><div><p class="games-kicker"><%= sc.title %> <%- W('page.p') %></p><h1><%= onBattle.title %></h1></div></header>
+    <% } else { %>
+    <header class="cw-heading"><div><p class="games-kicker"><%- W('page.p#2') %></p><h1><%= sc.title %></h1></div></header>
+    <% } %>
+    <noscript><p><%- W('page.p#3') %></p></noscript>
+
+    <%# Until the game's scripts have read this browser's save, neither the
+        intro nor the board is shown: the intro with 「새 게임 시작」 read as a
+        lost game to one who came back to a save (game.js takes this away). %>
+    <div id="cwLoading" class="cw-loading"><%- include('../../../../partials/loading-bars', { count: 6, head: true, label: W('cwLoading.say') }) %></div>
+    <section id="cwSetup" class="cw-intro" hidden>
+      <div class="cw-intro-copy">
+        <% if (W.has('cwSetup.h2')) { %><h2><%- W('cwSetup.h2') %></h2><% } %>
+        <div class="cw-setup-actions"><button id="cwContinue" type="button" class="cw-primary" hidden><%- W('cwContinue.button') %></button><button id="cwStart" type="button" class="cw-primary"><%- W('cwStart.button') %></button></div>
+        <p class="games-note" id="cwSaveNote"><%- W('cwSaveNote.p') %><% if (!onBattle && war.battles.length) { %> <%- W('cwSaveNote.p#2') %><% } %></p>
+        <ol class="cw-steps">
+          <li><strong><%- W('cwSetup.strong') %></strong><span><%- W('cwSetup.span') %></span></li>
+          <li><strong><%- W('cwSetup.strong#2') %></strong><span><%- W('cwSetup.span#2') %></span></li>
+          <li><strong><%- W('cwSetup.strong#3') %></strong><span><%- W('cwSetup.span#3') %></span></li>
+          <li><strong><%- W('cwSetup.strong#4') %></strong><span><%- W('cwSetup.span#4') %></span></li>
+        </ol>
+        <p class="games-note"><%- W('cwSetup.p') %></p>
+      </div>
+      <% const cover = sc.pictures[sc.promo.picture]; %>
+      <% if (cover) { %>
+      <figure class="cw-intro-art">
+        <img src="<%= sc.pictureDir + sc.promo.picture %>-v1.webp"<% if (cover.sm) { %> srcset="<%= sc.pictureDir + sc.promo.picture %>-v1-sm.webp <%= Math.round(cover.w / 2) %>w, <%= sc.pictureDir + sc.promo.picture %>-v1.webp <%= cover.w %>w" sizes="(max-width: 720px) 100vw, 40vw"<% } %> width="<%= cover.w %>" height="<%= cover.h %>" alt="<% if (W.has('cover.alt')) { %><%- W('cover.alt') %><% } else { %><%= cover.caption %><% } %>">
+        <figcaption><strong><%= (/\d{4}–\d{4}/.exec(sc.title) || [''])[0] %></strong><span><%- W('cwSetup.span#5') %></span><small><% if (W.has('cover.small')) { %><%- W('cover.small') %><% } else { %><a href="<%= cover.credit[1] %>" target="_blank" rel="noopener"><%= cover.caption %></a><% } %></small></figcaption>
+      </figure>
+      <% } %>
+    </section>
+
+    <% if (!onBattle && war.battles.length) { %>
+    <section class="cw-battle-pick" id="cwBattlePick" aria-labelledby="cwBattlePickTitle">
+      <h2 id="cwBattlePickTitle"><%- W('cwBattlePickTitle.h2') %></h2>
+      <p class="games-note"><%- W('cwBattlePick.p') %></p>
+      <ul class="cw-battle-pick-list">
+        <% war.battles.forEach(function (b) { %>
+        <li><a class="ui-card cw-battle-pick-card" href="<%= b.url %>">
+          <% if (b.picture) { %><img src="<%= b.picture.src %>" alt="" width="<%= b.picture.w %>" height="<%= b.picture.h %>" loading="lazy" decoding="async"><% } %>
+          <span class="cw-battle-pick-text"><small><%= b.date %> <%- W('cwBattlePick.small', b.turns) %></small><strong><%= b.title %></strong><span><%= b.pitch %></span></span>
+        </a></li>
+        <% }) %>
+      </ul>
+    </section>
+    <% } %>
+
+    <%- include('play', { war }) %>
+
+    <%# The help popup (game.js builds its menu and adds the glossary): one topic at a time. Each battle's own rules come with the battle (its 「임무」). %>
+    <button type="button" class="cw-help-row" data-help-open><%- W('page.button') %></button>
+    <dialog id="cwHelp" class="cw-help" aria-labelledby="cwHelpTitle">
+      <section class="cw-rule" data-help="season">
+        <h3><%- W('help-season.h3') %></h3>
+        <ol class="cw-rule-flow">
+          <li><strong><%- W('help-season.strong') %></strong><span><%- W('help-season.span') %></span></li>
+          <li><strong><%- W('help-season.strong#2') %></strong><span><%- W('help-season.span#2') %></span></li>
+          <li><strong><%- W('help-season.strong#3') %></strong><span><%- W('help-season.span#3') %></span></li>
+          <li><strong><%- W('help-season.strong#4') %></strong><span><%- W('help-season.span#4') %></span></li>
+          <li><strong><%- W('help-season.strong#5') %></strong><span><%- W('help-season.span#5') %></span></li>
+        </ol>
+        <p class="cw-rule-note"><%- W('help-season.p') %></p>
+      </section>
+
+      <section class="cw-rule" data-help="front">
+        <h3><%- W('help-front.h3') %></h3>
+        <p class="cw-rule-formula"><%- W('help-front.p') %> <span><%- W('help-front.span', sc.quality.base) %></span> × <span><%- W('help-front.span#2') %></span> + <span><%- W('help-front.span#3') %></span> + <span><%- W('help-front.span#4') %></span></p>
+        <div class="cw-rule-scale" role="img" aria-label="<%- W('help-front.div.aria-label') %>">
+          <span class="is-worse"><%- W('help-front.span#5') %></span>
+          <span class="is-same"><%- W('help-front.span#6') %></span>
+          <span class="is-better"><%- W('help-front.span#7') %></span>
+        </div>
+        <ul class="cw-rule-list">
+          <li><%- W('help-front.li', sc.quality.base) %></li>
+          <li><%- W('help-front.li#2') %></li>
+          <li><%- W('help-front.li#3') %></li>
+          <li><%- W('help-front.li#4') %></li>
+          <li><%- W('help-front.li#5') %></li>
+        </ul>
+      </section>
+
+      <%- include('help-state-' + war.id, { sc, W }) %>
+
+      <section class="cw-rule" data-help="food">
+        <h3><%- W('help-food.h3') %></h3>
+        <ul class="cw-rule-list">
+          <li><%- W('help-food.li') %></li>
+          <li><%- W('help-food.li#2') %></li>
+          <li><%- W('help-food.li#3') %></li>
+        </ul>
+      </section>
+
+      <section class="cw-rule" data-help="score">
+        <h3><%- W('help-score.h3') %></h3>
+        <ul class="cw-rule-stars">
+          <% if (W.has('help-score.li')) { W.each('help-score.li').forEach(text => { %><li><%- text %></li><% }); } else { sc.scoring.stars.forEach(st => { %><li>★ <%= st.label %></li><% }); } %>
+        </ul>
+        <% if (sc.ui.medal) { %><p class="cw-rule-note"><%- W('help-score.p', sc.ui.medal.name, sc.ui.medal.rule) %></p><% } %>
+      </section>
+
+      <section class="cw-rule" data-help="battle">
+        <h3><%- W('help-battle.h3') %></h3>
+        <p class="cw-rule-note"><%- W('help-battle.p') %></p>
+        <ol class="cw-rule-battles"><% Object.values(sc.battles).slice().sort((x, y) => warDay(x.date) - warDay(y.date)).forEach(b => { %><li><strong><%= b.title %></strong><span><%= b.date %></span></li><% }) %></ol>
+        <ul class="cw-rule-list">
+          <% W.each('help-battle.li', sc.ui.merits ? sc.ui.merits.whole : '').forEach(text => { %><li><%- text %></li><% }) %>
+        </ul>
+      </section>
+    </dialog>
+    <%- include('portrait-credits', { sc }) %>
+    <section class="cw-reading"><h2><%- W('page.h2') %></h2><div class="ui-link-group"><%- W('page.div') %></div></section>
+  </main>
+  <%- include('../../../../partials/footer') %>
+  <script src="/js/crumb-title.js?v=<%= assetVersion %>" defer></script>
+  <%- include('scripts', { id: war.id, ui: true }) %>
+</body>
+</html>

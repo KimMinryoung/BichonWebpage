@@ -1601,8 +1601,8 @@
             { id: 'u25', tag: tx('ufa.units.u25.tag'), look: 'cossack', side: 'red', name: tx('ufa.units.u25.name'), sub: tx('ufa.units.u25.sub'), kind: 'cav', at: [3, 0], hp: 8, atk: 5, def: 2, lead: true, person: [tx('ufa.units.u25.person.0'), 'vasily-chapayev'],
                 feat: { id: 'chapayev-leads', name: tx('ufa.units.u25.feat.name'), kind: 'drive', cost: 1, keeps: true, text: tx('ufa.units.u25.feat.text'), history: tx('ufa.units.u25.feat.history') } },
             { id: 'u25g', tag: tx('ufa.units.u25g.tag'), side: 'red', name: tx('ufa.units.u25g.name'), kind: 'art', at: [3, 2], hp: 7, atk: 5, def: 1 },
-            { id: 'u31', tag: '31', side: 'red', name: tx('ufa.units.u31.name'), sub: tx('ufa.units.u31.sub'), kind: 'inf', at: [2, 1], hp: 10, atk: 4, def: 3, need: 6 },
-            { id: 'u24', tag: '24', side: 'red', name: tx('ufa.units.u24.name'), sub: tx('ufa.units.u24.sub'), kind: 'inf', at: [7, 2], hp: 10, atk: 4, def: 3, need: 3 },
+            { id: 'u31', tag: '31', side: 'red', name: tx('ufa.units.u31.name'), sub: tx('ufa.units.u31.sub'), kind: 'inf', at: [2, 1], hp: 10, atk: 4, def: 3, need: 3 },
+            { id: 'u24', tag: '24', side: 'red', name: tx('ufa.units.u24.name'), sub: tx('ufa.units.u24.sub'), kind: 'art', at: [7, 3], hp: 10, atk: 5, def: 3, need: 6 },
             { id: 'utr', tag: tx('ufa.units.utr.tag'), side: 'red', name: tx('ufa.units.utr.name'), sub: tx('ufa.units.utr.sub'), kind: 'art', rail: true, at: [6, 1], hp: 6, atk: 4, def: 2, railMv: 6, card: 'train' },
             { id: 'wpost', tag: tx('ufa.units.wpost.tag'), side: 'white', name: tx('ufa.units.wpost.name'), sub: tx('ufa.units.wpost.sub'), kind: 'inf', at: [1, 6], hp: 4, atk: 3, def: 2, role: 'field', reach: 2 },
             { id: 'wf1', tag: tx('ufa.units.wf1.tag'), side: 'white', name: tx('ufa.units.wf1.name'), sub: tx('ufa.units.wf1.sub'), kind: 'inf', at: [5, 5], hp: 9, atk: 4, def: 3, role: 'field', reach: 2 },
@@ -2561,7 +2561,7 @@
 
     const battles = { simbirsk, kazan, tsaritsyn, ufa, orel, warsaw, perekop, yegorlyk };
     const data = {
-        id: 'civil-war', title: tx('data.title'), saveVersion: 1, edition: 14, factions, troops, fronts, frontOrder, startLines, cards, turns, battles, epilogue,
+        id: 'civil-war', title: tx('data.title'), saveVersion: 1, edition: 15, factions, troops, fronts, frontOrder, startLines, cards, turns, battles, epilogue,
         map, ui, portraits, pictures, pictureDir: '/images/civil-war/', roles, glossary,
         commanders, leads, texts, economy, command, leaders, quality, mobilize, unrest, outcome, spoils, frontMoves, verdict, modifiers, extraThreats, scoring, rehearsal, promo,
     };

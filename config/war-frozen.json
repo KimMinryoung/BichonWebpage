@@ -145,6 +145,22 @@
           "edition": 19
         }
       }
+    },
+    {
+      "tag": "20261206-dc080747",
+      "rev": "dc080747",
+      "frozen": "2026-12-06T13:38:13.656Z",
+      "until": "2026-12-13T13:38:13.656Z",
+      "scenarios": {
+        "civil-war": {
+          "rules": 18,
+          "edition": 14
+        },
+        "great-patriotic-war": {
+          "rules": 18,
+          "edition": 20
+        }
+      }
     }
   ]
 }
