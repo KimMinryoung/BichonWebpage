@@ -223,7 +223,7 @@ for (const [id, def] of Object.entries(D.battles)) {
     const now = B.start(def, { twoBlows: true }, null);
     assert.deepEqual(now.def.supply.enemy, [[3, 0], [0, 0]]);
     const east = b => b.units.filter(u => u.side === 'axis' && u.c === 7);
-    assert.ok(east(now).length === 5 && east(now).every(u => u.role === 'push' && u.wake === 3 && u.aim[0] === 3 && u.aim[1] === 3));
+    assert.ok(east(now).length === 4 && east(now).every(u => u.role === 'push' && u.wake === 3 && u.aim[0] === 3 && u.aim[1] === 3));
     // One corps on the western road does not pocket the whole army.
     const tank = now.units.find(u => u.id === 'b1g');
     assert.equal(B.wouldCut(now, tank, 3, 0).length, 0);

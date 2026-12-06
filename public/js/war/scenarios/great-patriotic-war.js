@@ -1495,12 +1495,21 @@
             { id: 'b28s', tag: tx('bagrationBattle.units.b28s.tag'), side: 'red', name: tx('bagrationBattle.units.b28s.name'), sub: tx('bagrationBattle.units.b28s.sub'), kind: 'inf', at: [7, 3], hp: 10, atk: 5, def: 3, flag: 'choice:one', look: 'helmet' },
             { id: 'b1gs', tag: tx('bagrationBattle.units.b1gs.tag'), side: 'red', name: tx('bagrationBattle.units.b1gs.name'), sub: tx('bagrationBattle.units.b1gs.sub'), kind: 'tank', at: [7, 1], hp: 10, atk: 6, def: 3, arrive: 2, flag: 'choice:one' },
             { id: 'bkm', tag: tx('bagrationBattle.units.bkm.tag'), side: 'red', name: tx('bagrationBattle.units.bkm.name'), sub: tx('bagrationBattle.units.bkm.sub'), kind: 'dragoon', at: [7, 0], hp: 9, atk: 5, def: 2, flag: 'twoBlows', need: 3 },
-            { id: 'b2t', tag: tx('bagrationBattle.units.b2t.tag'), side: 'red', name: tx('bagrationBattle.units.b2t.name'), sub: tx('bagrationBattle.units.b2t.sub'), kind: 'tank', at: [0, 10], hp: 9, atk: 6, def: 3, card: 'tankarmy' },
+            // Krivoshein's 1st Mechanised Corps was half of Pliev's group, in the south (not with the northern group, where the
+            // 9th Tank Corps was the only armour). An armoured corps more in the south took the ordinary player from 53% to 98%:
+            // it comes on turn 3 behind the 28th Army, and the Germans stand as they stood (the 36th Division south-west of the
+            // city with its XXXXI Panzer Corps, the army's reserve 707th Security Division on the western road).
+            { id: 'b2t', tag: tx('bagrationBattle.units.b2t.tag'), side: 'red', name: tx('bagrationBattle.units.b2t.name'), sub: tx('bagrationBattle.units.b2t.sub'), kind: 'tank', at: [7, 3], hp: 9, atk: 6, def: 3, card: 'tankarmy', flag: 'twoBlows', arrive: 3 },
+            // One main blow: the armour is all at Rogachev, as the board had it before.
+            { id: 'b2tn', tag: tx('bagrationBattle.units.b2t.tag'), side: 'red', name: tx('bagrationBattle.units.b2t.name'), sub: tx('bagrationBattle.units.b2tn.sub'), kind: 'tank', at: [0, 10], hp: 9, atk: 6, def: 3, card: 'tankarmy', noFlag: 'twoBlows' },
             { id: 'bres', tag: tx('bagrationBattle.units.bres.tag'), side: 'red', name: tx('bagrationBattle.units.bres.name'), sub: tx('bagrationBattle.units.bres.sub'), kind: 'inf', at: [4, 10], hp: 10, atk: 5, def: 3, card: 'reserve', look: 'helmet' },
             { id: 'b134', tag: '134', side: 'axis', name: tx('bagrationBattle.units.b134.name'), sub: tx('bagrationBattle.units.b134.sub'), kind: 'inf', at: [1, 7], hp: 10, atk: 6, def: 3, role: 'push', reach: 1, aim: [3, 3], wake: 3 },
             { id: 'b296', tag: '296', side: 'axis', name: tx('bagrationBattle.units.b296.name'), sub: tx('bagrationBattle.units.b296.sub'), kind: 'inf', at: [2, 7], hp: 10, atk: 6, def: 3, role: 'push', reach: 1, aim: [3, 3], wake: 3 },
             { id: 'b6', tag: '6', side: 'axis', name: tx('bagrationBattle.units.b6.name'), sub: tx('bagrationBattle.units.b6.sub'), kind: 'inf', at: [3, 7], hp: 10, atk: 6, def: 3, role: 'push', reach: 1, aim: [3, 3], wake: 3 },
-            { id: 'b36', tag: '36', side: 'axis', name: tx('bagrationBattle.units.b36.name'), sub: tx('bagrationBattle.units.b36.sub'), kind: 'inf', at: [4, 7], hp: 10, atk: 6, def: 3, role: 'push', reach: 1, aim: [3, 3], wake: 3 },
+            { id: 'b36', tag: '36', side: 'axis', name: tx('bagrationBattle.units.b36.name'), sub: tx('bagrationBattle.units.b36.sub'), kind: 'inf', at: [5, 0], hp: 10, atk: 6, def: 3, role: 'field', reach: 1, flag: 'twoBlows' },
+            // With one main blow at Rogachev nothing threatens the south: the 36th stands east of the river with the rest
+            // and the army's reserve is not on the western road (with them where two blows put them, the strong player lost every game).
+            { id: 'b36e', tag: '36', side: 'axis', name: tx('bagrationBattle.units.b36.name'), sub: tx('bagrationBattle.units.b36e.sub'), kind: 'inf', at: [4, 7], hp: 10, atk: 6, def: 3, role: 'push', reach: 1, aim: [3, 3], wake: 3, noFlag: 'twoBlows' },
             { id: 'b20p', tag: tx('bagrationBattle.units.b20p.tag'), side: 'axis', name: tx('bagrationBattle.units.b20p.name'), sub: tx('bagrationBattle.units.b20p.sub'), kind: 'tank', at: [3, 5], hp: 12, atk: 7, def: 3, role: 'field', reach: 9, wake: 2 },
             { id: 'bgar', tag: tx('bagrationBattle.units.bgar.tag'), side: 'axis', name: tx('bagrationBattle.units.bgar.name'), sub: tx('bagrationBattle.units.bgar.sub'), kind: 'garrison', at: [3, 3], hp: 13, atk: 6, def: 4, role: 'field', reach: 0, person: [tx('bagrationBattle.units.bgar.person.0'), 'adolf-hamann'], gift: { id: 'fester-platz', name: tx('bagrationBattle.units.bgar.gift.name'), kind: 'fortress', cut: 1, who: [tx('bagrationBattle.units.bgar.gift.who.0'), 'adolf-hamann'],
             text: tx('bagrationBattle.units.bgar.gift.text'),
@@ -1508,6 +1517,7 @@
             { id: 'b35', tag: '35', side: 'axis', name: tx('bagrationBattle.units.b35.name'), sub: tx('bagrationBattle.units.b35.sub'), kind: 'inf', at: [4, 3], hp: 9, atk: 6, def: 3, role: 'field', reach: 1 },
             { id: 'b12p', tag: tx('bagrationBattle.units.b12p.tag'), side: 'axis', name: tx('bagrationBattle.units.b12p.name'), sub: tx('bagrationBattle.units.b12p.sub'), kind: 'tank', at: [1, 0], hp: 11, atk: 7, def: 3, role: 'field', reach: 9, arrive: 4 },
             { id: 'b45', tag: '45', side: 'axis', name: tx('bagrationBattle.units.b45.name'), sub: tx('bagrationBattle.units.b45.sub'), kind: 'inf', at: [0, 7], hp: 10, atk: 6, def: 3, role: 'push', reach: 1, aim: [3, 3], wake: 3 },
+            { id: 'b707', tag: '707', side: 'axis', name: tx('bagrationBattle.units.b707.name'), sub: tx('bagrationBattle.units.b707.sub'), kind: 'inf', at: [3, 0], hp: 8, atk: 4, def: 2, role: 'field', reach: 1, flag: 'twoBlows' },
             { id: 'b129', tag: '129', side: 'axis', name: tx('bagrationBattle.units.b129.name'), sub: tx('bagrationBattle.units.b129.sub'), kind: 'inf', at: [4, 1], hp: 9, atk: 6, def: 3, role: 'field', reach: 3 },
         ],
         summary: tx('bagrationBattle.summary'),
@@ -2981,7 +2991,7 @@
 
     const battles = { yelnya, moscow: moscowBattle, stalingrad: stalingradBattle, uranus: uranusBattle, kursk: kurskBattle, bagration: bagrationBattle, kiev: kievBattle, berlin: berlinBattle, kuban, kharkov, vyazma, korsun, budapest };
     const data = {
-        id: 'great-patriotic-war', title: tx('data.title'), saveVersion: 1, edition: 19, factions, troops, fronts, frontOrder, startLines, cards, turns, battles, epilogue,
+        id: 'great-patriotic-war', title: tx('data.title'), saveVersion: 1, edition: 20, factions, troops, fronts, frontOrder, startLines, cards, turns, battles, epilogue,
         map, ui, portraits, pictures, pictureDir: '/images/great-patriotic-war/', roles, glossary,
         commanders, leads, texts, economy, command, leaders, quality, mobilize, unrest, outcome, spoils, frontMoves, verdict, modifiers, extraThreats, scoring, rehearsal, promo,
     };

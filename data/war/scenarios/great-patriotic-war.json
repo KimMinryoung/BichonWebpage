@@ -1584,7 +1584,7 @@
  "bagrationBattle.units.bkm.sub": "남쪽 집단",
  "bagrationBattle.units.b2t.tag": "전차군",
  "bagrationBattle.units.b2t.name": "제1기계화군단",
- "bagrationBattle.units.b2t.sub": "전차군 카드",
+ "bagrationBattle.units.b2t.sub": "크리보셰인, 플리예프 집단 · 전차군 카드",
  "bagrationBattle.units.bres.tag": "예비",
  "bagrationBattle.units.bres.name": "전선군 예비 소총군단",
  "bagrationBattle.units.bres.sub": "스타프카 예비군",
@@ -1595,7 +1595,7 @@
  "bagrationBattle.units.b6.name": "제6보병사단",
  "bagrationBattle.units.b6.sub": "제35군단",
  "bagrationBattle.units.b36.name": "제36보병사단",
- "bagrationBattle.units.b36.sub": "제41기갑군단",
+ "bagrationBattle.units.b36.sub": "제41기갑군단, 도시 남서쪽",
  "bagrationBattle.units.b20p.tag": "20기갑",
  "bagrationBattle.units.b20p.name": "제20기갑사단",
  "bagrationBattle.units.b20p.sub": "집단군의 하나뿐인 기갑",
@@ -3247,5 +3247,9 @@
  "berlinBattle.units.e47.tag": "47군",
  "berlinBattle.units.e47.name": "제47군",
  "berlinBattle.units.e47.sub": "페르호로비치, 북쪽 날개",
- "vyazma.places.5.0": "자하로보"
+ "vyazma.places.5.0": "자하로보",
+ "bagrationBattle.units.b707.name": "제707보안사단",
+ "bagrationBattle.units.b707.sub": "제9군 예비, 서쪽 길",
+ "bagrationBattle.units.b36e.sub": "제41기갑군단, 강 동쪽으로 돌림",
+ "bagrationBattle.units.b2tn.sub": "크리보셰인, 로가초프로 모음 · 전차군 카드"
 }

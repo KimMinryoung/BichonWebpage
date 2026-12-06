@@ -1,0 +1,15 @@
+<%# The help's 「지지와 결속」 of this game: its own gauges and thresholds (war/page.ejs; locals sc, W). %>
+      <section class="cw-rule" data-help="state">
+        <h3><%- W('help-state.h3') %></h3>
+        <div class="cw-rule-gauges">
+          <div class="cw-rule-gauge"><p><%- W('help-state.p') %></p>
+            <div class="cw-rule-bar is-cohesion"><% sc.command.tiers.slice().reverse().forEach(([v, n]) => { %><span><%- W('help-state.span', n) %><small><%= v %>–</small></span><% }) %></div>
+            <small><%- W('help-state.small') %></small></div>
+          <div class="cw-rule-gauge"><p><%- W('help-state.p#2') %></p>
+            <div class="cw-rule-bar is-manpower"><span class="is-bad"><%- W('help-state.span#2') %><small>0–</small></span><span class="is-warn"><%- W('help-state.span#3') %><small>25–</small></span><span>★<small>40–</small></span><span><%- W('help-state.span#4') %><small>60–</small></span></div>
+            <small><%- W('help-state.small#2') %></small></div>
+          <div class="cw-rule-gauge"><p><%- W('help-state.p#3') %></p>
+            <div class="cw-rule-bar is-industry"><span class="is-bad"><%- W('help-state.span#5') %><small>0–</small></span><span><%- W('help-state.span#6') %><small>50–</small></span></div>
+            <small><%- W('help-state.small#3') %></small></div>
+        </div>
+      </section>
