@@ -2720,3 +2720,6 @@ a.cw-person:hover { color: var(--cw-chip-ink, #fff); text-decoration: none; tran
     .games-shell .cw-shell .games-crumb .cw-exit, .cw-shell .games-crumb.has-status .cw-exit { padding: 1px 6px; }
     .cw-shell .games-crumb.has-status :is(.cw-help-open, .cw-sound, .cw-exit) { margin-left: 0; }
 }
+/* The legend's own summary is hidden: the map heading's 「범례」 opens it (2026-12-06). */
+.cw-map-key > summary { display: none; }
+.cw-map-key:not([open]) { display: none; }

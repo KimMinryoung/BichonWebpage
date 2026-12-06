@@ -433,7 +433,6 @@
     const soundButton = el('button', { type: 'button', class: 'cw-sound', hidden: true, 'data-key': 'sound-bar', onclick: () => {
         S.toggle();
         paintSound();
-        if (ui.s && ui.s.phase === 'battle' && !$('cwBattle').hidden) ui.renderBattle();
     } });
     function paintSound() {
         const on = S.isOn();
@@ -619,6 +618,9 @@
         if (box) box.scrollIntoView({ block: 'center', behavior: stillMotion() ? 'auto' : 'smooth' });
     } }, txt('coachToggle.1'));
     $('cwHistoryToggle').before(coachToggle);
+    // The legend opens from the map's heading (2026-12-06, the owner), its summary hidden.
+    $('cwMapKeyToggle').addEventListener('click', () => { $('cwMapKey').open = !$('cwMapKey').open; });
+    $('cwMapKey').addEventListener('toggle', () => $('cwMapKeyToggle').setAttribute('aria-expanded', String($('cwMapKey').open)));
 
     function coachSteps() {
         const battle = G.battleOf(ui.s);

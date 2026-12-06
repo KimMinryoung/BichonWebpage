@@ -16,7 +16,7 @@
         <section id="cwChoice" class="cw-choice" data-pane="state" aria-labelledby="cwChoiceTitle"></section>
         <div class="cw-board" data-pane="ops">
           <section class="cw-map-panel" aria-label="<%- wt('play.cwCampaign.section.aria-label') %>">
-            <div class="cw-map-heading"><span><%- wt('play.cwCampaign.span') %></span><span id="cwMapCaption"></span><button type="button" id="cwHistoryToggle" class="cw-history-toggle" aria-pressed="false"><%- wt('play.cwHistoryToggle.button') %></button></div>
+            <div class="cw-map-heading"><span><%- wt('play.cwCampaign.span') %></span><span id="cwMapCaption"></span><button type="button" id="cwMapKeyToggle" class="cw-history-toggle" aria-controls="cwMapKey" aria-expanded="true"><%- wt('play.cwMapKey.summary') %></button><button type="button" id="cwHistoryToggle" class="cw-history-toggle" aria-pressed="false"><%- wt('play.cwHistoryToggle.button') %></button></div>
             <div class="cw-map-frame" id="cwMap" data-drag-scroll data-points="<%= JSON.stringify(war.map.points) %>" data-phases="<%= JSON.stringify(war.map.phases) %>"><%- war.map.svg %></div>
             <details class="cw-map-key" id="cwMapKey" open><summary><%- wt('play.cwMapKey.summary') %></summary><div id="cwMapLegend" class="cw-map-legend"></div></details>
           </section>

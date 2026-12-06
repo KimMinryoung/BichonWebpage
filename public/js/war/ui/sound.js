@@ -134,7 +134,13 @@
                 out = ctx.createGain();
                 out.gain.value = master;
                 out.connect(ctx.destination);
-                for (const name of Object.keys(cues)) for (const f of files(name)) load(f.src);
+                // The planning table's own sounds first, the battle's after them:
+                // all at once, a press's sound queued behind fifty files and came
+                // too late to play (2026-12-06, the dev preview over HTTP/1.1).
+                const first = name => /^(alloc|commissar|play|unplay|choose|respond|next|settle)(\.|$)/.test(name);
+                const names = Object.keys(cues);
+                Promise.allSettled(names.filter(first).flatMap(name => files(name).map(f => load(f.src))))
+                    .then(() => { for (const name of names.filter(n => !first(n))) for (const f of files(name)) load(f.src); });
             }
             if (ctx.state === 'suspended') ctx.resume().catch(() => {});
         }

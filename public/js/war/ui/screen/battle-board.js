@@ -5,7 +5,7 @@
 (function (ui) {
     'use strict';
 
-    const { txt, B, U, S, KEY, el, svg, josa, CELL, star, planeGlyph, $, PHONE, fallAt, canBack, LUNGE_MS, stillMotion, AIR, markTab, act, sideOf,
+    const { txt, B, U, KEY, el, svg, josa, CELL, star, planeGlyph, $, PHONE, fallAt, canBack, LUNGE_MS, stillMotion, AIR, markTab, act, sideOf,
         keepVoiceInView, renderBattleVoice, meritsOf, meritList, foeName, fortOf, flankSpot, rearOutline, unitCounter, statusMarks, badge,
         eventArrows, postOpen, postMark, areaMarks, pocketMarks, lessonBox, supplyMarks, corners, wreck, replayOn } = ui;
     Object.assign(ui, { renderBattle, cellPx, frameCells, frameReds, edgeMarks });
@@ -531,7 +531,6 @@
                             el('button', { type: 'button', 'data-key': 'menace', class: 'cw-toggle', 'aria-pressed': String(menaceAll), 'aria-label': txt('drawBattle.34', foeName()), onclick: () => { menaceAll = !menaceAll; renderBattle(); } }, el('span', { class: 'cw-wide-only' }, `${foeName()} `), txt('drawBattle.35')),
                             // The battle's lines so far, said again from the first (the map's 「대사 다시」).
                             (def.voices || []).length ? el('button', { type: 'button', 'data-key': 'voices-again', class: 'cw-toggle', 'aria-label': txt('drawBattle.36'), onclick: () => { ui.bVoice.i = 0; ui.bVoice.until = null; renderBattleVoice(); } }, txt('drawBattle.37'), el('span', { class: 'cw-wide-only' }, txt('drawBattle.38'))) : null,
-                            S.has ? el('button', { type: 'button', 'data-key': 'sound', class: 'cw-toggle', 'aria-pressed': String(S.isOn()), onclick: () => { S.toggle(); ui.paintSound(); renderBattle(); } }, txt('drawBattle.39')) : null,
                             def.supply ? el('button', { type: 'button', 'data-key': 'supply', class: 'cw-toggle', 'aria-pressed': String(ui.supplyShown), onclick: () => { ui.supplyShown = !ui.supplyShown; renderBattle(); } }, txt('drawBattle.40')) : null),
                         el('div', { class: 'cw-act-orders' },
                         canBack() ? el('button', { type: 'button', 'data-key': 'undo', title: txt('drawBattle.41'), onclick: ui.takeBackOrder }, txt('drawBattle.42', (ui.ORDER_WORDS[ui.lastOrder()[0]] || txt('drawBattle.43')).replace(txt('undo.strip'), ''))) : null,
