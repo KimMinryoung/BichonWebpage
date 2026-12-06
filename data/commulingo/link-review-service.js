@@ -7,6 +7,7 @@ const { listCommuLingoDocs, getCommuLingoDocContent, refreshCommuLingoDocs } = r
 const { loadCommuLingoPeople } = require('./people-store');
 const { getLinkIndexes, topicStrings } = require('./linkify');
 const { renderLinkedContent } = require('./render-links');
+const { pageLinkOptions } = require('./page-person-links');
 const { loadLinkReviews, refreshLinkReviews } = require('./link-reviews-store');
 const { catalogue, personNameRows, validateDecision, builders, expressionSource } = require('./link-review-catalog');
 const { writeRevision } = require('./admin-tx');
@@ -128,14 +129,14 @@ async function previewLinks(input) {
     }
     for (const kind of ['term', 'event']) for (const record of state.records[kind]) {
         const options = { surface: kind, exclude: { [kind]: record.id,
-            ...(kind === 'term' && record.sameSubjectEvent ? { event: record.sameSubjectEvent.id } : {}) }, blockStrings: record.noAutoLink };
+            ...(kind === 'term' && record.sameSubjectEvent ? { event: record.sameSubjectEvent.id } : {}) }, ...pageLinkOptions(record, row.lang) };
         const url = '/commulingo/' + (kind === 'term' ? 'terms/' : 'events/') + record.id;
         for (const field of ['definition', 'summary', 'question', 'outcome', 'body']) add(kind + ':' + record.id + '/' + field, recordText(kind, record, field, row.lang), options, url);
         for (const [i, item] of (record.timeline || []).entries()) add(kind + ':' + record.id + '/timeline/' + i, item.body?.[row.lang], options, url);
     }
     const people = state.people;
-    for (const person of people.people || []) for (const field of ['epithet', 'moment', 'bio']) add('person:' + person.id + '/' + field, person[field]?.[row.lang], { surface: 'person', exclude: { person: person.id } }, '/commulingo/people/' + person.id);
-    for (const [id, sections] of Object.entries(people.sections || {})) for (const section of sections) add('person:' + id + '/' + section.slug, section.body?.[row.lang], { surface: 'person', exclude: { person: id } }, '/commulingo/people/' + id);
+    for (const person of people.people || []) for (const field of ['epithet', 'moment', 'bio']) add('person:' + person.id + '/' + field, person[field]?.[row.lang], { surface: 'person', exclude: { person: person.id }, ...pageLinkOptions(person, row.lang) }, '/commulingo/people/' + person.id);
+    for (const [id, sections] of Object.entries(people.sections || {})) for (const section of sections) add('person:' + id + '/' + section.slug, section.body?.[row.lang], { surface: 'person', exclude: { person: id }, ...pageLinkOptions((people.people || []).find(person => person.id === id), row.lang) }, '/commulingo/people/' + id);
     for (const doc of state.records.doc) {
         if ((doc.docLang || 'ko') !== row.lang) continue;
         add('doc:' + doc.id, getCommuLingoDocContent(doc)?.html, { surface: 'doc', doc, html: true, exclude: { doc: doc.id }, blockStrings: doc.noAutoLink }, '/commulingo/docs/' + doc.id);
@@ -213,13 +214,13 @@ async function previewReviews(inputs, { samples = true, state: given } = {}) {
             if (matches.length) passages.push({ where, text, options, url, matches });
         }
         for (const kind of ['term', 'event']) for (const record of state.records[kind]) {
-            const options = { surface: kind, exclude: { [kind]: record.id, ...(kind === 'term' && record.sameSubjectEvent ? { event: record.sameSubjectEvent.id } : {}) }, blockStrings: record.noAutoLink };
+            const options = { surface: kind, exclude: { [kind]: record.id, ...(kind === 'term' && record.sameSubjectEvent ? { event: record.sameSubjectEvent.id } : {}) }, ...pageLinkOptions(record, lang) };
             const url = '/commulingo/' + (kind === 'term' ? 'terms/' : 'events/') + record.id;
             for (const field of ['definition', 'summary', 'question', 'outcome', 'body']) add(kind + ':' + record.id + '/' + field, recordText(kind, record, field, lang), options, url);
             for (const [i, item] of (record.timeline || []).entries()) add(kind + ':' + record.id + '/timeline/' + i, item.body?.[lang], options, url);
         }
-        for (const person of state.people.people || []) for (const field of ['epithet', 'moment', 'bio']) add('person:' + person.id + '/' + field, person[field]?.[lang], { surface: 'person', exclude: { person: person.id } }, '/commulingo/people/' + person.id);
-        for (const [id, sections] of Object.entries(state.people.sections || {})) for (const section of sections) add('person:' + id + '/' + section.slug, section.body?.[lang], { surface: 'person', exclude: { person: id } }, '/commulingo/people/' + id);
+        for (const person of state.people.people || []) for (const field of ['epithet', 'moment', 'bio']) add('person:' + person.id + '/' + field, person[field]?.[lang], { surface: 'person', exclude: { person: person.id }, ...pageLinkOptions(person, lang) }, '/commulingo/people/' + person.id);
+        for (const [id, sections] of Object.entries(state.people.sections || {})) for (const section of sections) add('person:' + id + '/' + section.slug, section.body?.[lang], { surface: 'person', exclude: { person: id }, ...pageLinkOptions((state.people.people || []).find(person => person.id === id), lang) }, '/commulingo/people/' + id);
         for (const doc of state.records.doc) if ((doc.docLang || 'ko') === lang) add('doc:' + doc.id, getCommuLingoDocContent(doc)?.html, { surface: 'doc', doc, html: true, exclude: { doc: doc.id }, blockStrings: doc.noAutoLink }, '/commulingo/docs/' + doc.id);
         for (const report of state.reports) add('report:' + report.slug, report.markdown, { surface: 'report' }, '/reports/' + report.slug);
         const base = await getLinkIndexes(lang);

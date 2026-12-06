@@ -1,4 +1,4 @@
-const { pagePeopleFor, pageTermsFor } = require('./page-person-links');
+const { pageLinkOptions } = require('./page-person-links');
 const { searchableAliases } = require('./link-expressions');
 const { renderMarkdown } = require('../../utils/markdown');
 const { loadCommuLingoTerms } = require('./terms-store');
@@ -298,9 +298,7 @@ async function buildTermPanel(termId, lang) {
         const link = createLinker(indexes, {
             surface: 'term',
             exclude: { term: term.id, event: term.sameSubjectEvent ? term.sameSubjectEvent.id : '' },
-            blockStrings: raw.noAutoLink,
-            pagePeople: pagePeopleFor(raw.personLinks, lang),
-            pageTerms: pageTermsFor(raw.termLinks, lang),
+            ...pageLinkOptions(raw, lang),
             personPage: createPersonPageResolver({
                 period: pagePeriod(raw.startYear, raw.endYear ?? (raw.startYear === null ? null : 9999)),
                 related: (raw.people || []).map(person => person.id),

@@ -232,6 +232,8 @@ async function termReferences(client, id) {
         ['office term_ids', 'SELECT id FROM commulingo_offices WHERE $1 = ANY(term_ids)', [id]],
         ['position collection term_ids', 'SELECT id FROM commulingo_person_collections WHERE $1 = ANY(term_ids)', [id]],
         ['document entry', "SELECT id FROM commulingo_docs WHERE entry->'terms' ? $1", [id]],
+        ['document termLinks', "SELECT id FROM commulingo_docs WHERE (entry->'termLinks')::text LIKE '%\"'||$1||'\"%'", [id]],
+        ['course termLinks', "SELECT key AS id FROM commulingo_data_documents WHERE key LIKE 'course/%' AND (content->'termLinks')::text LIKE '%\"'||$1||'\"%'", [id]],
         ['link in a term', 'SELECT id FROM commulingo_terms WHERE id<>$2 AND (body_ko LIKE $1 OR body_en LIKE $1 OR blurb_ko LIKE $1 OR blurb_en LIKE $1 OR definition_ko LIKE $1 OR definition_en LIKE $1)', [href, id]],
         ['link in an event', 'SELECT id FROM commulingo_history_events WHERE body_ko LIKE $1 OR body_en LIKE $1 OR timeline::text LIKE $1', [href]],
         ['link in a document', 'SELECT id FROM commulingo_docs WHERE body LIKE $1', [href]],

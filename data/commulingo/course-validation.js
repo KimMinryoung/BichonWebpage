@@ -14,6 +14,7 @@
 //                         lesson id + question id).
 const fs = require('fs');
 const path = require('path');
+const { assertPageLinks } = require('./page-person-links');
 
 const SCRIPTS = path.join(__dirname, '..', '..', 'scripts');
 const BASELINE_PATH = path.join(SCRIPTS, 'commulingo-quality-baseline.json');
@@ -47,6 +48,18 @@ function validateCourseShape(key, course) {
     // under the course description; sourceProblems checks that it exists.
     if (course.genealogy !== undefined && !(typeof course.genealogy === 'string' && ID.test(course.genealogy))) {
         throw badRequest(`${key}: genealogy must be a chart id`);
+    }
+    // The course's own link exceptions, as on every other page type
+    // (page-person-links.js): strings not to link, and exact texts linked to
+    // one person or glossary entry here though the corpus leaves them plain.
+    if (course.noAutoLink !== undefined && !(Array.isArray(course.noAutoLink) && course.noAutoLink.every(item => typeof item === 'string' && item))) {
+        throw badRequest(`${key}: noAutoLink must be a list of strings`);
+    }
+    for (const [field, idField] of [['personLinks', 'personId'], ['termLinks', 'termId']]) {
+        if (course[field] === undefined) continue;
+        try { assertPageLinks(course[field], field, idField); } catch (err) { throw badRequest(`${key}: ${err.message}`); }
+        const blocked = (course.noAutoLink || []).find(text => course[field].some(link => link.text === text));
+        if (blocked) throw badRequest(`${key}: ${field} "${blocked}" is in the course's noAutoLink`);
     }
     if (!Array.isArray(course.chapters)) throw badRequest(`${key}: chapters must be an array`);
     if (SPECIAL_FORMATS.has(format)) {

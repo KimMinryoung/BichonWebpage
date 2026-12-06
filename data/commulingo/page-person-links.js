@@ -34,4 +34,40 @@ function pageTermsFor(termLinks, lang) {
     return (termLinks || []).filter(link => link.lang === lang);
 }
 
-module.exports = { personLinksOf, pagePeopleFor, termLinksOf, pageTermsFor };
+// Every reading unit takes its own link exceptions the same way: the linker
+// options for a record that carries noAutoLink, personLinks and termLinks
+// (event, term, person, course). A reference document's personLinks is its
+// own cast policy (doc-person-links.js), so a document gives only the other
+// two; its termLinks rows carry no lang (a document has one language).
+function pageLinkOptions(record, lang) {
+    const own = record || {};
+    return {
+        blockStrings: Array.isArray(own.noAutoLink) ? own.noAutoLink : [],
+        pagePeople: Array.isArray(own.personLinks) ? pagePeopleFor(own.personLinks, lang) : [],
+        pageTerms: (Array.isArray(own.termLinks) ? own.termLinks : []).filter(link => link && (!link.lang || link.lang === lang)),
+    };
+}
+
+// Shape check for a list stored outside the registry tables (a course's
+// personLinks/termLinks, a document's termLinks). idField is termId or
+// personId; withLang false for a document.
+function assertPageLinks(list, field, idField, { withLang = true } = {}) {
+    const fail = message => { const err = new Error(`${field}: ${message}`); err.status = 400; throw err; };
+    if (!Array.isArray(list)) fail('array required');
+    const keys = new Set([...(withLang ? ['lang'] : []), 'text', idField, 'reason']);
+    const seen = new Set();
+    list.forEach((link, i) => {
+        if (!link || typeof link !== 'object' || Array.isArray(link)) fail(`[${i}] must be an object`);
+        const extra = Object.keys(link).filter(key => !keys.has(key));
+        if (extra.length) fail(`[${i}] has unknown fields ${extra.join(', ')}`);
+        if (withLang && !['ko', 'en'].includes(link.lang)) fail(`[${i}].lang must be ko or en`);
+        if (typeof link.text !== 'string' || link.text.trim().length < 2 || link.text !== link.text.trim()) fail(`[${i}].text must be a trimmed string of two or more characters`);
+        if (typeof link[idField] !== 'string' || !/^[a-z0-9-]+$/.test(link[idField])) fail(`[${i}].${idField} must be an id`);
+        if (typeof link.reason !== 'string' || !link.reason.trim()) fail(`[${i}].reason is required`);
+        const key = `${withLang ? link.lang : ''}:${link.text}`;
+        if (seen.has(key)) fail(`[${i}]: "${link.text}" is listed twice`);
+        seen.add(key);
+    });
+}
+
+module.exports = { personLinksOf, pagePeopleFor, termLinksOf, pageTermsFor, pageLinkOptions, assertPageLinks };

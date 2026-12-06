@@ -308,7 +308,7 @@ function renderDocPersonLinks(html, raw, indexes, { audit = false, sourceHtml = 
             return reason.startsWith('linked') || reason === 'already-linked';
         };
         return createLinker({ ...indexes, person: personIndex }, { surface: 'doc', exclude: { doc: raw.id }, seen: state.seen,
-            blockStrings: noAutoLinkStrings(raw.noAutoLink), personGuard: guard, personAfterContext: text => {
+            blockStrings: noAutoLinkStrings(raw.noAutoLink), pageTerms: Array.isArray(raw.termLinks) ? raw.termLinks : [], personGuard: guard, personAfterContext: text => {
                 for (const evidence of nameContext.analyze(text, nameData).evidence) {
                     if (evidence.ids.length !== 1 || placeQualifier(text, evidence.end)) continue;
                     if (allowed.has(evidence.ids[0])) introduced.add(evidence.ids[0]);

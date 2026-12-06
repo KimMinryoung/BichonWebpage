@@ -1,4 +1,4 @@
-const { pagePeopleFor, pageTermsFor } = require('./page-person-links');
+const { pageLinkOptions } = require('./page-person-links');
 const { loadCommuLingoHistoryEvents } = require('./history-events-store');
 const { loadCommuLingoTerms } = require('./terms-store');
 const { relatedDocsFor, docExcerptsFor, presentSitePathSource, isSitePathSource } = require('./docs-refs');
@@ -278,9 +278,7 @@ async function buildEventPanel(eventId, lang) {
         const linkerOptions = {
             surface: 'event',
             exclude: { event: eventId, term: paired ? paired.id : '' },
-            blockStrings: events[index].noAutoLink,
-            pageTerms: pageTermsFor(events[index].termLinks, lang),
-            pagePeople: pagePeopleFor(events[index].personLinks, lang),
+            ...pageLinkOptions(events[index], lang),
             personPage: createPersonPageResolver({
                 period: pagePeriod(events[index].startYear, events[index].endYear),
                 related: events[index].people.map(person => person.id),

@@ -293,6 +293,20 @@ const { termLinksOf, pageTermsFor } = require('../../data/commulingo/page-person
 assert.deepStrictEqual(pageTermsFor(termLinksOf([{ lang: 'ko', text: ' 분트 ', termId: 'general-jewish-labour-bund', reason: 'x' },
     { lang: 'en', text: 'the Bund', termId: 'general-jewish-labour-bund' }, { lang: 'ko', text: '분', termId: 'x' }, { lang: 'ko', text: '분트', termId: 'Bad Id' }]), 'ko'),
 [{ lang: 'ko', text: '분트', termId: 'general-jewish-labour-bund' }]);
+// One reader for every page type: a course or event row (lang on each link)
+// and a document entry (no lang) give the linker the same options.
+const { pageLinkOptions, assertPageLinks } = require('../../data/commulingo/page-person-links');
+const course = { noAutoLink: ['임시정부'], termLinks: [{ lang: 'ko', text: '백군', termId: 'white-movement', reason: 'x' }, { lang: 'en', text: 'Whites', termId: 'white-movement', reason: 'x' }],
+    personLinks: [{ lang: 'en', text: 'Isaev', personId: 'a', reason: 'x' }] };
+assert.deepStrictEqual(pageLinkOptions(course, 'ko'), { blockStrings: ['임시정부'], pagePeople: [], pageTerms: [course.termLinks[0]] });
+assert.deepStrictEqual(pageLinkOptions({ termLinks: [{ text: '백군', termId: 'white-movement', reason: 'x' }] }, 'ko').pageTerms.length, 1);
+assert.deepStrictEqual(pageLinkOptions(undefined, 'ko'), { blockStrings: [], pagePeople: [], pageTerms: [] });
+assert.match(createLinker(ko, { surface: 'learning', ...pageLinkOptions(course, 'ko') }).plain('백군이 왔다'), /terms\/white-movement"[^>]*>백군<\/a>/);
+assert.match(createLinker(ko, { surface: 'doc', pageTerms: [{ text: '백군', termId: 'white-movement' }] }).plain('백군이 왔다'), /terms\/white-movement"[^>]*>백군<\/a>/);
+assert.doesNotThrow(() => assertPageLinks(course.termLinks, 'termLinks', 'termId'));
+assert.throws(() => assertPageLinks([{ text: '백군', termId: 'white-movement' }], 'termLinks', 'termId', { withLang: false }), /reason/);
+assert.throws(() => assertPageLinks([{ lang: 'ko', text: '백군', termId: 'white-movement', reason: 'x' }], 'termLinks', 'termId', { withLang: false }), /unknown fields lang/);
+assert.throws(() => assertPageLinks([course.termLinks[0], course.termLinks[0]], 'termLinks', 'termId'), /twice/);
 
 // An unknown surface is a mistake, not a silent default.
 assert.throws(() => createLinker(ko, { surface: 'whatever' }), /unknown surface/);

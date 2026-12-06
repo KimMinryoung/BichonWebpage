@@ -185,5 +185,6 @@
 
 - 사건은 `term_links`(마이그레이션 366, `event_term_links_set`), 용어·인물 쪽은 `term_links`(마이그레이션 392, `term_term_links_set`·`person_term_links_set`)에 `[{lang, text, termId, reason}]`로 적는다. 렌더러는 `pageTerms`로 받아 용어 패스 바로 뒤에 돈다(`linkify.js` `pageTermPass`). 같은 쪽의 `no_auto_link`가 이기고, 용어 쪽은 자기 자신으로 잇지 못한다.
 - 읽기는 `registry_get` `event_link_exceptions`·`page_link_exceptions`. 용어를 지울 때 이 목록에 남아 있으면 거부된다(`termReferences`).
-- 참고 문헌과 강좌에는 쪽별 용어 링크가 없다. 필요해지면 문헌 entry에 같은 꼴의 칸을 더한다.
+- 참고 문헌은 entry `termLinks [{text, termId, reason}]`(언어가 하나라 `lang` 없음, `docs-import.js`가 검사), 강좌는 강좌 문서 맨 위의 `noAutoLink`·`personLinks`·`termLinks`(사건과 같은 꼴, `course-validation.js`가 검사)다.
+- 쪽 종류 다섯(사건·용어·인물·문헌·강좌)이 예외를 같은 함수로 읽는다: `page-person-links.js` `pageLinkOptions(record, lang)` → `{blockStrings, pagePeople, pageTerms}`. 링크 감사(`link-review-service.js`)도 같은 함수를 쓴다. 문헌의 인물 지정만 닫힌 출연진 규칙(`personLinks.names`, `doc-person-links.js`)을 그대로 쓴다.
 

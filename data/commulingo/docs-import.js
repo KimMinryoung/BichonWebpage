@@ -149,6 +149,14 @@ function canonicalEntry(entry, { defaults = true } = {}) {
         require('./doc-person-links').validatePersonLinks(entry.personLinks);
         out.personLinks = entry.personLinks;
     }
+    // Words this document links to one glossary entry though the corpus
+    // leaves them unlinked: [{text, termId, reason}] (page-person-links.js).
+    if (entry.termLinks !== undefined) {
+        require('./page-person-links').assertPageLinks(entry.termLinks, 'termLinks', 'termId', { withLang: false });
+        const blocked = new Set(require('./doc-entry').noAutoLinkStrings(out.noAutoLink));
+        for (const link of entry.termLinks) if (blocked.has(link.text)) throw Object.assign(new Error(`termLinks: "${link.text}" is in this document's noAutoLink`), { status: 400 });
+        if (entry.termLinks.length) out.termLinks = entry.termLinks;
+    }
     for (const field of ['date', 'updatedAt']) {
         if (entry[field] !== undefined) out[field] = entry[field];
     }
@@ -223,6 +231,7 @@ function mergeDocMeta(current, patch = {}, options = {}) {
         aliases: patch.aliases !== undefined ? patch.aliases : current.aliases,
         noAutoLink: patch.noAutoLink !== undefined ? patch.noAutoLink : current.noAutoLink,
         personLinks: patch.personLinks !== undefined ? patch.personLinks : current.personLinks,
+        termLinks: patch.termLinks !== undefined ? patch.termLinks : current.termLinks,
         date: patch.date !== undefined ? patch.date : current.date,
         updatedAt: patch.updatedAt !== undefined ? patch.updatedAt : current.updatedAt,
         docLang: patch.docLang !== undefined ? patch.docLang : current.docLang,

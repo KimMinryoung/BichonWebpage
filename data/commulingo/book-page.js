@@ -4,6 +4,7 @@ const { getLinkIndexes, createLinker, clientPersonLinkPayload, standardizedFor }
 const { roleIconSvg } = require('./role-icons');
 const { renderEventMapSvg, storyMapPlaces, placesNamed } = require('./event-map-svg');
 const { stripStoryMarkers } = require('./story-markers');
+const { pageLinkOptions } = require('./page-person-links');
 
 // Book and lesson page data: the memoized per-book payload (decision-history
 // links, linked chapter prose, dictionary chips) and the lesson linkifier.
@@ -57,7 +58,7 @@ async function bookPageData(collection, langRaw) {
     // Chapter summaries and learning focuses are the prose the book's own
     // page shows before a lesson is ever opened, so they carry the same
     // dictionary links the concept briefs do.
-    const linkers = await commuLingoLinkers(collection.noAutoLink);
+    const linkers = await commuLingoLinkers(collection);
     const linked = {
         ...collection,
         chapters: (collection.chapters || []).map(chapter => ({
@@ -104,12 +105,14 @@ function linkFactionGuide(guide, linker, lang) {
     return out;
 }
 
-async function commuLingoLinkers(noAutoLink = []) {
+// `own` is the course, or a lesson payload carrying the course's noAutoLink,
+// personLinks and termLinks (shards.js).
+async function commuLingoLinkers(own = {}) {
     const byLang = {};
     for (const lang of ['ko', 'en']) {
         const indexes = await getLinkIndexes(lang);
         byLang[lang] = () => {
-            const link = createLinker(indexes, { surface: 'learning', blockStrings: noAutoLink });
+            const link = createLinker(indexes, { surface: 'learning', ...pageLinkOptions(own, lang) });
             const linkText = value => (typeof value === 'string' && value ? link.plain(value) : '');
             // Already-rendered HTML (scene-card prose with its side markers drawn).
             linkText.html = value => (value ? link.html(value) : '');
@@ -152,7 +155,7 @@ async function chapterDictionaryEntries(collection, lang) {
     for (const chapter of collection.chapters || []) {
         const found = { people: new Map(), terms: new Map(), events: new Map(), docs: new Map() };
         for (const passage of chapterPassages(chapter, lang)) {
-            const linked = passageEntries(indexes, collection, passage);
+            const linked = passageEntries(indexes, collection, passage, lang);
             Object.keys(found).forEach(kind => {
                 linked[kind].forEach(entry => {
                     const label = LABELS[kind](entry);
@@ -202,8 +205,8 @@ function chapterPassages(chapter, lang) {
 
 // A fresh linker per passage, the same restraint the reader sees: an entry
 // linked once in a passage.
-function passageEntries(indexes, collection, passage) {
-    const link = createLinker(indexes, { surface: 'learning', blockStrings: collection.noAutoLink || [] });
+function passageEntries(indexes, collection, passage, lang) {
+    const link = createLinker(indexes, { surface: 'learning', ...pageLinkOptions(collection, lang) });
     link.plain(passage);
     return link.found;
 }
@@ -351,7 +354,7 @@ async function lessonStoryMap(lessonId, lang) {
 }
 
 async function linkifyLessonPayload(lesson) {
-    const linkers = await commuLingoLinkers(lesson.noAutoLink);
+    const linkers = await commuLingoLinkers(lesson);
     // The chapter summary and focus shown above the brief, linked the same way
     // the book page links them so the two screens do not disagree.
     lesson.summaryHtml = linkLocalized(linkers, lesson.summary);
