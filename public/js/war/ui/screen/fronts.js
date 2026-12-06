@@ -7,7 +7,7 @@
 
     const { txt, D, G, A, U, W, el, svg, picture, signed, josa, NEW_TAB, starIcon, MAP_MARKS, markOf, FED, $, person, factionChip, glossed, notice,
         act, trendMark, render, foeAs, showFront, bindSpotlight } = ui;
-    Object.assign(ui, { renderFronts, holderOf, meter, commandNote, effectText, commandTotal });
+    Object.assign(ui, { renderFronts, holderOf, meter, commandNote, effectText, commandTotal, musterNeed });
 
     let pickedTurn = null;          // the season it was picked in
 
@@ -197,7 +197,9 @@
     // takes here (2026-11-02): a button when they are free, else how many
     // short. Tried on the plan itself and put back, as nextStep does; the
     // board's hardest part is often a unit one division away.
-    function musterStep(id, m) {
+    // { wait, more }: the unit and the divisions it takes here, or null
+    // (also the send's warning of divisions kept back: ui.sendWarning).
+    function musterNeed(id, m) {
         const wait = m.units.filter(u => !u.joins && !u.card && u.need !== undefined).sort((a, b) => a.need - b.need)[0];
         if (!wait) return null;
         const n = ui.s.plan.alloc[id];
@@ -208,7 +210,13 @@
             ui.s.plan.alloc[id] = n;
             if (mm.units.find(u => u.id === wait.id).joins) more = k;
         }
-        if (more === null) return null;
+        return more === null ? null : { wait, more };
+    }
+    function musterStep(id, m) {
+        const need = musterNeed(id, m);
+        if (!need) return null;
+        const { wait, more } = need;
+        const n = ui.s.plan.alloc[id];
         if (more <= G.free(ui.s)) return el('button', { type: 'button', class: 'cw-step is-muster', 'data-key': `muster-${id}`, onclick: () => { act('alloc', id, n + more); render(); } }, txt('musterStep.1', U.unit, more, wait.name));
         return el('p', { class: 'cw-muster-short' }, txt('musterStep.2', josa(wait.name, '이', '가'), U.unit, more));
     }

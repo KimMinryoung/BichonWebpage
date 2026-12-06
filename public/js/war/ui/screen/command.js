@@ -61,8 +61,15 @@
         const free = G.free(ui.s);
         if (!free) return null;
         const gains = G.activeFronts(ui.s).map(id => ({ id, more: G.stepOf(ui.s, id).more })).filter(x => x.more && x.more <= free);
-        if (!gains.length) return null;
-        return { why: 'idle', front: gains[0].id, text: txt('sendWarning.3', U.unit, free, gains.map(x => `${D.fronts[x.id].short} +${x.more}`).join(' · ')) };
+        // A battle unit those divisions would bring (the front card's 「+k → 합류」).
+        const m = G.musterOf(ui.s);
+        const join = m && m.def.front in ui.s.plan.alloc ? ui.musterNeed(m.def.front, m) : null;
+        const joins = join && join.more <= free ? txt('sendWarning.5', U.unit, join.more, join.wait.name) : null;
+        if (!gains.length && !joins) return null;
+        const parts = [txt('sendWarning.4', U.unit, free)];
+        if (gains.length) parts.push(txt('sendWarning.6', gains.map(x => `${D.fronts[x.id].short} +${x.more}`).join(' · ')));
+        if (joins) parts.push(joins);
+        return { why: 'idle', front: joins ? m.def.front : gains[0].id, text: parts.join(' · ') + txt('sendWarning.7') };
     }
     ui.sendWarning = sendWarning;
 
