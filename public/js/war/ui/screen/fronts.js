@@ -163,14 +163,25 @@
             rules.unshift(el('div', { class: 'cw-foe-rule is-lead is-unled' }, person(c.who), el('strong', { class: 'cw-foe-rule-name' }, el('s', {}, c.trait.name)),
                 el('span', { class: 'cw-foe-rule-text' }, txt('foeFold.1', by ? by.who[0].split(' ').pop() : U.leader))));
         }
-        const fold = el('details', { class: 'cw-foe-fold', open },
-            el('summary', {}, el('strong', {}, txt('fold.2')), ...(rules.length ? [] : foes), by && !rules.length ? el('b', { class: by > 0 ? 'is-bites' : 'is-works' }, txt('fold.3', W.pressure, signed(by))) : null),
+        // With rules, they are the fold's own line (2026-12-06, the owner: 「적 정보」
+        // alone took a row): a press on them opens it; once open, the
+        // commander's name opens his card.
+        const fold = el('details', { class: 'cw-foe-fold' + (rules.length ? ' has-rules' : ''), open },
+            rules.length ? el('summary', {}, el('div', { class: 'cw-foe-rules' }, ...rules))
+                : el('summary', {}, el('strong', {}, txt('fold.2')), ...foes, by ? el('b', { class: by > 0 ? 'is-bites' : 'is-works' }, txt('fold.3', W.pressure, signed(by))) : null),
             foeList(threat.foes, rules.length ? [] : f.traits, id),
             el('p', { class: 'cw-threat' }, ...glossed(threat.text, new Set()), ' ', person(threat.who)),
             f.pressureParts.length ? el('p', { class: 'cw-parts' }, txt('fold.4', W.pressure, f.pressure, threat.pressure, f.pressureParts.join(' + '))) : null,
             strengthSum(f));
         fold.addEventListener('toggle', () => { foeOpen = fold.open; });
-        return rules.length ? el('div', { class: 'cw-foe-box' }, el('div', { class: 'cw-foe-rules' }, ...rules), fold) : fold;
+        if (rules.length) {
+            fold.firstChild.addEventListener('click', e => {
+                if (fold.open) return;
+                e.preventDefault();
+                fold.open = true;
+            }, true);
+        }
+        return fold;
     }
 
     // The strength as a sum, like the pressure: the divisions at their

@@ -2723,3 +2723,10 @@ a.cw-person:hover { color: var(--cw-chip-ink, #fff); text-decoration: none; tran
 /* The legend's own summary is hidden: the map heading's 「범례」 opens it (2026-12-06). */
 .cw-map-key > summary { display: none; }
 .cw-map-key:not([open]) { display: none; }
+/* The commanders' rules are the enemy fold's line (2026-12-06). */
+.cw-foe-fold.has-rules > summary { display: flex; align-items: center; gap: 0; min-height: 0; font-size: inherit; color: inherit; }
+.cw-foe-fold.has-rules > summary .cw-foe-rules { flex: 1; min-width: 0; }
+.cw-foe-fold.has-rules > summary .cw-foe-rules { border-top: 0; padding-top: 0; }
+.cw-foe-fold.has-rules { border-top: 1px solid var(--border); padding-top: 6px; }
+.cw-foe-fold.has-rules > summary::before { content: ''; flex: 0 0 auto; align-self: flex-start; width: 0; height: 0; margin: 15px 6px 0 0; border-left: 7px solid var(--text-secondary); border-top: 5px solid transparent; border-bottom: 5px solid transparent; }
+.cw-foe-fold.has-rules[open] > summary::before { rotate: 90deg; }
