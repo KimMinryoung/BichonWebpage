@@ -38,6 +38,13 @@ assert.match(plate.svg,/class="emap-arrow is-red"/);
 assert.match(plate.svg,/<text class="eplate-label is-move"[^>]*>First</);
 assert(plate.height<=plate.width*0.8+1,'a plate is never taller than four fifths of its width');
 assert.equal(renderPlateSvg(locations,'en',null,{title:label,arrows:[]},'none'),null);
+// A third side: its own colour for arrows, and marks for positions held.
+const held=renderPlateSvg(locations,'en',null,{title:label,arrows:[{variant:'purple',points:[[44,4],[45,8]]}],
+ marks:[{point:[44.5,6],label:{ko:'봉기군',en:'Insurgents'},variant:'purple'}]},'check-marks');
+assert.match(held.svg,/class="emap-arrow is-purple"/);
+assert.match(held.svg,/<rect class="eplate-mark is-purple"/);
+assert.match(held.svg,/>Insurgents</);
+assert.match(renderPlateSvg(locations,'en',null,{title:label,marks:[{point:[44.5,6],label:{ko:'갑',en:'Held'}}]},'only-marks').svg,/eplate-mark is-neutral/);
 // Place labels: a far-away label keeps its spot beside its marker; near
 // ones move round their markers without covering each other or a marker.
 const labelBoxes = svg => [...svg.matchAll(/<text class="emap-label[^"]*" x="([\d.]+)" y="([\d.]+)" text-anchor="(\w+)"[^>]*>([^<]+)/g)]

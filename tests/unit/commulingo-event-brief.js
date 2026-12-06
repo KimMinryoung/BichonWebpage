@@ -42,7 +42,15 @@ assert.match(problems(d => { d.orderOfBattle[0].side = 'c'; }), /side must be on
 assert.match(problems(d => { d.sections[1].kind = 'aside'; }), /kind must be one of memoir/);
 assert.match(problems(d => { d.sections[0].at = '1943-07-05'; }), /at must be \[year, month\?, day\?\]/);
 assert.match(problems(d => { d.sources = []; }), /sources must list/);
-assert.match(problems(d => { d.plates[0].arrows[0].variant = 'blue'; }), /variant must be one of red, axis/);
+assert.match(problems(d => { d.plates[0].arrows[0].variant = 'pink'; }), /variant must be one of red, axis, blue, purple, amber, green/);
+assert.equal(problems(d => { d.plates[0].arrows[0].variant = 'purple'; }), '');
+// A plate may mark positions held, with or without arrows.
+const mark = { point: [52.23, 21.01], label: t('국내군', 'Home Army'), variant: 'purple' };
+assert.equal(problems(d => { d.plates[0].marks = [mark]; }), '');
+assert.equal(problems(d => { d.plates[0].marks = [mark]; delete d.plates[0].arrows; }), '');
+assert.match(problems(d => { d.plates[0].marks = [{ ...mark, point: [52.23] }]; }), /marks\[0\]: point must be \[lat, lng\]/);
+assert.match(problems(d => { d.plates[0].marks = [{ ...mark, label: { ko: '국내군' } }]; }), /marks\[0\]: label needs ko and en/);
+assert.match(problems(d => { delete d.plates[0].arrows; }), /arrows or marks missing/);
 assert.match(problems(d => { d.plates[0].arrows[0].points = [[52.7, 36]]; }), /points must be two or more/);
 assert.match(problems(d => { d.plates[0].frame.north = 40; }), /frame needs south < north/);
 assert.match(problems(d => { d.plates.push({ ...d.plates[0] }); }), /duplicate id plan/);

@@ -551,7 +551,7 @@ function numberedGeos(locations, timeline) {
     return isCityScale(locations, timeline) ? [] : timelineGeos(timeline);
 }
 
-const ARROW_VARIANTS = { red: 'red', axis: 'axis' };
+const ARROW_VARIANTS = { red: 'red', axis: 'axis', blue: 'blue', purple: 'purple', amber: 'amber', green: 'green' };
 // On the event map an arrow is a little larger than its legend sample.
 const MAP_ARROW_SCALE = 1.3;
 
@@ -1098,7 +1098,8 @@ const PLATE_MAX_ASPECT = 0.8;
 const PLATE_ARROW_SCALE = 1.5;
 function renderPlateSvg(locations, lang, control, plate, key, mentions) {
     const arrows = (plate.arrows || []).filter(arrow => validGeo({ kind: 'arrow', points: arrow.points }));
-    const points = arrows.flatMap(arrow => arrow.points);
+    const marks = (plate.marks || []).filter(mark => mark && Array.isArray(mark.point) && Number.isFinite(mark.point[0]) && Number.isFinite(mark.point[1]));
+    const points = [...arrows.flatMap(arrow => arrow.points), ...marks.map(mark => mark.point)];
     let box = plate.frame;
     if (!box) {
         if (!points.length) return null;
@@ -1182,7 +1183,17 @@ function renderPlateSvg(locations, lang, control, plate, key, mentions) {
         parts.push(`<circle class="emap-marker${place.main ? ' is-main' : ''}" cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="${place.main ? 5 : 3.5}"/>`);
         boxes.push({ x0: x - 5, x1: x + 5, y0: y - 5, y1: y + 5 });
     }
+    // Marks: positions a side held, a square in its colour, named before
+    // the moves so a held district is never the label left out.
+    const markPlaces = marks.map(mark => ({ loc: { label: mark.label }, xy: project(mark.point[1], mark.point[0]), main: true, variant: ARROW_VARIANTS[mark.variant] || 'neutral' }))
+        .filter(place => inside(place.xy[0], place.xy[1]));
+    for (const place of markPlaces) {
+        const [x, y] = place.xy;
+        parts.push(`<rect class="eplate-mark is-${place.variant}" x="${(x - 5).toFixed(1)}" y="${(y - 5).toFixed(1)}" width="10" height="10"/>`);
+        boxes.push({ x0: x - 6, x1: x + 6, y0: y - 6, y1: y + 6 });
+    }
     places.filter(place => place.main).forEach(namePlace);
+    markPlaces.forEach(namePlace);
     for (const tag of tags) {
         const dx = tag.tail[0] - tag.next[0];
         const dy = tag.tail[1] - tag.next[1];

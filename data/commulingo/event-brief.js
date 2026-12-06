@@ -15,8 +15,9 @@
 //     sections?: [{ at?: [y, m?, d?], kind?: 'memoir' }, ...],
 //     plates?: [{ id, at: [y, m?, d?], title: {ko, en}, caption?: {ko, en},
 //       frame?: { south, north, west, east },
-//       arrows: [{ variant: 'red' | 'axis', points: [[lat, lng], ...],
-//         label?: {ko, en}, planned?: true }] }],
+//       arrows: [{ variant, points: [[lat, lng], ...],
+//         label?: {ko, en}, planned?: true }],
+//       marks?: [{ point: [lat, lng], label: {ko, en}, variant? }] }],
 //     sources: [url, ...] }
 // A figure is { kind, min, max?, approx?, scope?: {ko, en} }: numbers stay
 // numbers and formatFigure writes them out, so no label is parsed back.
@@ -30,6 +31,11 @@
 // yet made). A standalone [[map:<id>]] paragraph of the event body places it;
 // event-map-svg.js renderPlateSvg draws it from the event's control phases,
 // so no image file is stored.
+// variant is the colour of a side: 'red' (the Red Army and its allies),
+// 'axis' (dark: Germany and its allies), or 'blue', 'purple', 'amber',
+// 'green' for any further side (a rising, a third army), matching the map's
+// side tones. A mark is a position held, not a move (insurgent districts, a
+// besieged garrison): a square in the variant's colour with its name.
 //
 // `fronts` lays the forces out by where they fought: one row per front, each
 // side's formations with that `front` side by side, so a reader sees who
@@ -54,7 +60,9 @@ const FIGURE_KINDS = {
 const STRENGTH_KINDS = ['personnel', 'tanks', 'guns', 'aircraft'];
 const LOSS_KINDS = ['casualties', 'irrecoverable', 'prisoners', 'tanks', 'guns', 'aircraft'];
 const SECTION_KINDS = ['memoir'];
-const PLATE_VARIANTS = ['red', 'axis'];
+const isPoint = p => Array.isArray(p) && p.length === 2 && Number.isFinite(p[0]) && Number.isFinite(p[1])
+    && Math.abs(p[0]) <= 85 && Math.abs(p[1]) <= 180;
+const PLATE_VARIANTS = ['red', 'axis', 'blue', 'purple', 'amber', 'green'];
 
 function loadEventBrief(eventId) {
     if (typeof eventId !== 'string' || !ID.test(eventId)) return null;
@@ -165,13 +173,20 @@ function eventBriefProblems(doc, key) {
                         && f.south < f.north && f.west < f.east && f.south >= -85 && f.north <= 85;
                     if (!ok) problems.push(`${at}: frame needs south < north and west < east in degrees`);
                 }
-                if (!Array.isArray(plate.arrows) || !plate.arrows.length) { problems.push(`${at}: arrows missing`); return; }
-                plate.arrows.forEach((arrow, j) => {
+                const marks = plate.marks === undefined ? [] : plate.marks;
+                if (!Array.isArray(marks)) problems.push(`${at}: marks must be a list`);
+                else marks.forEach((mark, j) => {
+                    const mat = `${at} marks[${j}]`;
+                    if (!mark || !isPoint(mark.point)) problems.push(`${mat}: point must be [lat, lng]`);
+                    if (!mark || !hasText(mark.label)) problems.push(`${mat}: label needs ko and en`);
+                    if (mark && mark.variant !== undefined && !PLATE_VARIANTS.includes(mark.variant)) problems.push(`${mat}: variant must be one of ${PLATE_VARIANTS.join(', ')}`);
+                });
+                if ((!Array.isArray(plate.arrows) || !plate.arrows.length) && !(Array.isArray(marks) && marks.length)) { problems.push(`${at}: arrows or marks missing`); return; }
+                (plate.arrows || []).forEach((arrow, j) => {
                     const aat = `${at} arrows[${j}]`;
                     if (!arrow || !PLATE_VARIANTS.includes(arrow.variant)) problems.push(`${aat}: variant must be one of ${PLATE_VARIANTS.join(', ')}`);
                     const points = arrow && arrow.points;
-                    if (!Array.isArray(points) || points.length < 2 || !points.every(p => Array.isArray(p) && p.length === 2
-                        && Number.isFinite(p[0]) && Number.isFinite(p[1]) && Math.abs(p[0]) <= 85 && Math.abs(p[1]) <= 180)) {
+                    if (!Array.isArray(points) || points.length < 2 || !points.every(isPoint)) {
                         problems.push(`${aat}: points must be two or more [lat, lng]`);
                     }
                     if (arrow && arrow.label !== undefined && !hasText(arrow.label)) problems.push(`${aat}: label needs ko and en`);
