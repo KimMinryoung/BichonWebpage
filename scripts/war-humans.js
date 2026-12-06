@@ -44,8 +44,11 @@ if (args[0] === '--child') {
     const G = require(path.join(tree, 'public/js/war/engine.js')).create(D);
     const Balance = require(path.join(tree, 'scripts/war-balance.js'));
     const rate = b => {
+        // (One seed for the board's battles, the lots running on from battle to battle as in the baseline's measure:
+        // a seed of its own for each battle would make the first lots of every battle nearly the same.)
         let wins = 0;
-        for (let i = 0; i < Number(runs); i++) { Balance.reseed(1000 + i); if (Balance.ordinaryBattle(b).result === 'won') wins++; }
+        Balance.reseed(7);
+        for (let i = 0; i < Number(runs); i++) if (Balance.ordinaryBattle(b).result === 'won') wins++;
         return wins / Number(runs);
     };
     const out = [];
