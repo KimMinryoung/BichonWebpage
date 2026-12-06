@@ -49,7 +49,7 @@
                 type: 'button', class: 'cw-front-tab' + (doomed ? ' is-doom' : '') + (id === fought ? ' is-battle' : ''), 'data-key': `pick-${id}`, 'aria-pressed': String(id === ui.picked), 'aria-controls': 'cwFront-' + id, tabindex: id === ui.picked ? '0' : '-1',
                 onclick: () => { ui.picked = id; render(); showFront(id); },
                 'aria-label': `${D.fronts[id].name} ${ui.s.plan.alloc[id]}${U.unit}` + (d ? txt('renderFronts.2', Math.abs(d), d < 0 ? txt('renderFronts.3') : txt('renderFronts.4')) : '') + (doomed ? txt('renderFronts.5') : '') + (id === fought ? txt('renderFronts.7') : ''),
-            }, id === fought ? swords() : null, (fid => fid ? picture(A.shield(fid, D.factions[fid])) : null)(((threats[id] || {}).foes || [])[0]), el('strong', {}, D.fronts[id].short), el('span', {}, `${ui.s.plan.alloc[id]}${U.unit}`), trendMark(d));
+            }, id === fought ? swords() : null, (fid => fid ? picture(A.shield(fid, D.factions[fid])) : null)(((threats[id] || {}).foes || [])[0]), el('strong', {}, D.fronts[id].short), el('span', {}, `${U.unit}${ui.s.plan.alloc[id]}`), trendMark(d));
         })));
         for (const id of active) {
             if (id !== ui.picked) continue;
@@ -71,7 +71,7 @@
                 el('header', {}, el('h4', {}, D.fronts[id].name, trendMark(after - hist)), hint),
                 id === fought ? musterRow(id) : null,
                 ui.doomNote(id, look),
-                el('div', { class: 'cw-front-controls' }, stepper, ...stepButtons(id, step), ...frontCards(id), commissarToggle(id)),
+                el('div', { class: 'cw-front-controls' }, stepperWith(stepper, stepButtons(id, step)), ...frontCards(id), commissarToggle(id)),
                 seatPanel(id),
                 railRow(f),
                 meter(id, f, line, ui.s.turn, ui.s.plan.choice, txt('card.1'), shortNote(step)),
@@ -119,6 +119,14 @@
             onclick: () => { act('alloc', id, n - step.spare); render(); },
         }, `−${step.spare} =`));
         return out;
+    }
+
+    // The steps sit thin over the stepper (2026-12-06, the owner: beside it
+    // they read as two more puzzles): 「−k =」 over its −, 「+k ▲」 over its +.
+    function stepperWith(stepper, steps) {
+        const more = steps.find(b => b.classList.contains('is-more')) || el('span');
+        const spare = steps.find(b => b.classList.contains('is-spare')) || el('span');
+        return el('div', { class: 'cw-stepper-wrap' }, el('div', { class: 'cw-stepper-steps' }, spare, more), stepper);
     }
 
     function shortNote(step) {

@@ -2690,3 +2690,11 @@ a.cw-person:hover { color: var(--cw-chip-ink, #fff); text-decoration: none; tran
 .cw-muster li.is-wing { align-items: center; }
 .cw-muster li.is-wing .cw-mk-plane { width: 1.35em; height: 1em; flex: none; }
 .cw-muster li.is-in.is-wing .cw-mk-plane * { fill: currentColor; stroke: currentColor; }
+/* 「−k =」 and 「+k ▲」 thin over the stepper's − and + (2026-12-06). */
+.cw-stepper-wrap { display: inline-grid; grid-template-rows: auto auto; row-gap: 3px; }
+.cw-stepper-steps { display: flex; justify-content: space-between; min-height: 22px; }
+.games-shell .cw-front .cw-stepper-steps .cw-step { min-height: 22px; padding: 0 6px; font-size: .74rem; line-height: 1; border: 2px solid var(--text-primary); background: var(--bg-surface); color: var(--text-primary); font-weight: 700; box-shadow: 2px 2px 0 var(--text-primary); transition: translate .06s, box-shadow .06s; }
+.games-shell .cw-front .cw-stepper-steps .cw-step:hover { translate: -1px -1px; box-shadow: 3px 3px 0 var(--text-primary); }
+.games-shell .cw-front .cw-stepper-steps .cw-step:active { translate: 1px 1px; box-shadow: 1px 1px 0 var(--text-primary); }
+.games-shell .cw-front .cw-stepper-steps .cw-step.is-more { border-color: var(--cw-red); color: var(--cw-red); box-shadow: 2px 2px 0 var(--cw-red); }
+.cw-front-controls:has(.cw-stepper-wrap) { align-items: flex-end; }
