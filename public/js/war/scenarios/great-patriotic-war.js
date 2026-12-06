@@ -2108,6 +2108,10 @@
                 alloc: 'alloc-v1.mp3',
                 commissar: 'commissar-v1.mp3',
                 play: 'play-v1.mp3',
+                // Cards that send arms sound as those arms (2026-12-06): the air army
+                // its engines overhead, the tank army its tracks; the rest the paper.
+                'play.airarmy': 'air-v1.mp3',
+                'play.tankarmy': 'move.tank-v1.mp3',
                 unplay: 'unplay-v1.mp3',
                 choose: 'choose-v1.mp3',
                 respond: 'respond-v1.mp3',
