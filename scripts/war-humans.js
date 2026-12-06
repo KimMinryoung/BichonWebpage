@@ -86,7 +86,12 @@ if (args[0] === '--child') {
         }
         close();
         const lost = s.phase === 'done' && s.outcome && !s.outcome.stars;
-        out.push(Object.assign({ kind: 'end', attempt: r.attempt, seasons: s.records.length, of: D.turns.length, lost, how: lost ? (G.canRetryBattle && G.canRetryBattle(s) ? 'battle' : 'plan') : null, season: G.turnData(s).id }, who));
+        // The front that fell, as the lost season's plan left it: the divisions sent there and the margin its
+        // battle's result left (a war that ends after a lost battle may have been lost by the plan: nothing sent).
+        const last = s.records[s.records.length - 1];
+        const fell = lost && last ? Object.entries(last.fronts).filter(([id, f]) => D.fronts[id].defeat && f.after <= D.fronts[id].defeat.at).map(([id, f]) => ({ id, divisions: f.divisions, margin: Math.round(f.margin * 10) / 10, before: f.before })) : [];
+        const afterBattle = lost && Object.values(s.battles).some(b => b.result === 'lost' && !b.assumed) && G.canRetryBattle && G.canRetryBattle(s);
+        out.push(Object.assign({ kind: 'end', attempt: r.attempt, seasons: s.records.length, of: D.turns.length, lost, how: lost ? (afterBattle ? 'battle' : 'plan') : null, fell, season: G.turnData(s).id }, who));
     }
     process.stdout.write(JSON.stringify(out));
     process.exit(0);
@@ -174,8 +179,8 @@ for (const who of ['방문객', '소유자']) {
     const list = [...wars.values()].filter(e => whoOf(e) === who);
     if (!list.length) continue;
     const lost = list.filter(e => e.lost);
-    console.log(`  ${who}: ${list.length}판 · 패배 ${lost.length} (계획으로 ${lost.filter(e => e.how === 'plan').length}, 전투에 져서 ${lost.filter(e => e.how === 'battle').length}) · 보낸 시기 ${list.map(e => `${e.seasons}/${e.of}`).join(', ')}`);
+    console.log(`  ${who}: ${list.length}판 · 패배 ${lost.length} (결산에서 ${lost.filter(e => e.how === 'plan').length}, 전투를 진 뒤 ${lost.filter(e => e.how === 'battle').length}) · 보낸 시기 ${list.map(e => `${e.seasons}/${e.of}`).join(', ')}`);
     const tries = ends.filter(e => whoOf(e) === who && e.lost);
-    if (tries.length) console.log(`    진 시도 ${tries.length}번: ${Object.entries(tries.reduce((a, e) => { a[e.season] = (a[e.season] || 0) + 1; return a; }, {})).map(([k, v]) => `${k} ${v}`).join(', ')}`);
+    for (const e of tries) console.log(`    ${e.run}#${e.attempt} ${e.season}에서 패배(${e.how === 'battle' ? '전투를 진 뒤' : '결산에서'}): ${e.fell.map(f => `무너진 전선 ${f.id}에 보낸 사단 ${f.divisions}, 여유 ${f.margin}, 선 ${f.before}→0`).join(' / ') || '-'}`);
 }
 if (left.length) console.log(`\n재생할 판이 남아 있지 않아 뺀 기록: ${left.join(', ')}`);
