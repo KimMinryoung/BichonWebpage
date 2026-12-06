@@ -218,16 +218,6 @@ async function findOrCreateBootstrapUser(username) {
     return rows[0];
 }
 
-async function createRegularUser(username) {
-    const { rows } = await db.query(
-        `INSERT INTO users (username, is_admin)
-         VALUES ($1, FALSE)
-         RETURNING id, username, is_admin`,
-        [username]
-    );
-    return rows[0];
-}
-
 async function findUserByUsername(username) {
     const { rows } = await db.query(
         'SELECT id, username, is_admin FROM users WHERE username = $1',
@@ -280,7 +270,6 @@ module.exports = {
     confirmAuthentication,
     countUsers,
     findOrCreateBootstrapUser,
-    createRegularUser,
     findUserByUsername,
     bindFingerprint,
     fingerprintsForUser,

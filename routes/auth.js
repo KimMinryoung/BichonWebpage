@@ -10,7 +10,6 @@ const {
     confirmRegistration,
     buildAuthenticationOptions,
     confirmAuthentication,
-    createRegularUser,
     findUserByUsername,
     bindFingerprint,
     listPasskeys,
@@ -146,61 +145,6 @@ router.post('/password/set', requireUser, async (req, res) => {
     } catch (err) {
         console.error('auth password/set:', err);
         res.status(500).json({ error: 'password update failed' });
-    }
-});
-
-// POST /auth/webauthn/register/options
-router.post('/webauthn/register/options', async (req, res) => {
-    try {
-        const username = normalizeUsername(req.body && req.body.username);
-        if (!username) {
-            return res.status(400).json({ error: 'invalid username' });
-        }
-        const existing = await findUserByUsername(username);
-        if (existing) {
-            return res.status(409).json({ error: 'username taken' });
-        }
-        const user = await createRegularUser(username);
-        const options = await buildRegistrationOptions({ user, session: req.session, req });
-        res.json(options);
-    } catch (err) {
-        console.error('auth register/options:', err);
-        res.status(500).json({ error: 'failed to build registration options' });
-    }
-});
-
-// POST /auth/webauthn/register/verify
-router.post('/webauthn/register/verify', async (req, res) => {
-    try {
-        if (!req.session.webauthn || req.session.webauthn.mode !== 'register') {
-            return res.status(400).json({ error: 'no pending registration' });
-        }
-        const deviceName = typeof req.body.deviceName === 'string'
-            ? req.body.deviceName.slice(0, 80).trim() || null : null;
-        const fingerprint = typeof req.body.fingerprint === 'string' ? req.body.fingerprint.trim() : null;
-
-        const { userId } = await confirmRegistration({
-            response: req.body.response,
-            session: req.session,
-            deviceName,
-            req,
-        });
-
-        if (fingerprint) await bindFingerprint(userId, fingerprint);
-
-        const user = await findUserByUsername(req.body.username);
-        // regenerate session for login
-        req.session.regenerate((err) => {
-            if (err) {
-                console.error('session regenerate:', err);
-                return res.status(500).json({ error: 'session error' });
-            }
-            req.session.user = { id: user.id, username: user.username };
-            res.json({ verified: true, redirect: '/' });
-        });
-    } catch (err) {
-        console.error('auth register/verify:', err);
-        res.status(400).json({ error: err.message || 'registration failed' });
     }
 });
 

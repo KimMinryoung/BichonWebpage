@@ -24,7 +24,10 @@ function languageSwitchPath(pathname = '/', lang = 'ko') {
 
 function canonicalPath(pathname = '/') {
     if (!pathname || pathname === '/') return '/';
-    const [base, query] = String(pathname).split('?');
+    const [rawBase, query] = String(pathname).split('?');
+    // A path opening with // would be read by a browser as another site's
+    // address when sent back in a Location header.
+    const base = rawBase.replace(/^\/{2,}/, '/');
     const normalized = base.length > 1 ? base.replace(/\/+$/, '') : '/';
     return query ? `${normalized}?${query}` : normalized;
 }

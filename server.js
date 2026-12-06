@@ -79,7 +79,6 @@ app.use('/commulingo/chat-links', express.json({ limit: '512kb' }));
 app.use(express.json());
 app.use(securityHeaders);
 
-app.use('/auth/webauthn/register/options', signupLimiter);
 app.use('/auth/webauthn', webauthnLimiter);
 app.use('/auth/password/signup', signupLimiter);
 app.use('/auth/password/login', webauthnLimiter);
