@@ -6,17 +6,57 @@
    "rules": 18,
    "edition": 14,
    "results": {
+    "simbirsk:-1:": {
+     "battle": "simbirsk",
+     "margin": -1,
+     "history": false,
+     "cards": [],
+     "wins": 0,
+     "runs": 200,
+     "turns": null
+    },
     "simbirsk:0.1:": {
      "battle": "simbirsk",
      "margin": 0.1,
+     "history": true,
      "cards": [],
      "wins": 7,
      "runs": 200,
      "turns": 6.7
     },
+    "simbirsk:3:": {
+     "battle": "simbirsk",
+     "margin": 3,
+     "history": false,
+     "cards": [],
+     "wins": 10,
+     "runs": 200,
+     "turns": 6.8
+    },
+    "kazan:-1:train": {
+     "battle": "kazan",
+     "margin": -1,
+     "history": false,
+     "cards": [
+      "train"
+     ],
+     "wins": 13,
+     "runs": 200,
+     "turns": 7.2
+    },
+    "kazan:-1:": {
+     "battle": "kazan",
+     "margin": -1,
+     "history": false,
+     "cards": [],
+     "wins": 5,
+     "runs": 200,
+     "turns": 7.8
+    },
     "kazan:2.2:train": {
      "battle": "kazan",
      "margin": 2.2,
+     "history": true,
      "cards": [
       "train"
      ],
@@ -27,22 +67,132 @@
     "kazan:2.2:": {
      "battle": "kazan",
      "margin": 2.2,
+     "history": true,
      "cards": [],
      "wins": 16,
      "runs": 200,
      "turns": 6.8
     },
+    "kazan:3:train": {
+     "battle": "kazan",
+     "margin": 3,
+     "history": false,
+     "cards": [
+      "train"
+     ],
+     "wins": 162,
+     "runs": 200,
+     "turns": 4.5
+    },
+    "kazan:3:": {
+     "battle": "kazan",
+     "margin": 3,
+     "history": false,
+     "cards": [],
+     "wins": 93,
+     "runs": 200,
+     "turns": 4.3
+    },
+    "kazan:6:train": {
+     "battle": "kazan",
+     "margin": 6,
+     "history": false,
+     "cards": [
+      "train"
+     ],
+     "wins": 192,
+     "runs": 200,
+     "turns": 4.5
+    },
+    "kazan:6:": {
+     "battle": "kazan",
+     "margin": 6,
+     "history": false,
+     "cards": [],
+     "wins": 83,
+     "runs": 200,
+     "turns": 4.4
+    },
+    "tsaritsyn:-1:": {
+     "battle": "tsaritsyn",
+     "margin": -1,
+     "history": false,
+     "cards": [],
+     "wins": 20,
+     "runs": 200,
+     "turns": 6
+    },
     "tsaritsyn:1.3:": {
      "battle": "tsaritsyn",
      "margin": 1.3,
+     "history": true,
      "cards": [],
      "wins": 71,
      "runs": 200,
      "turns": 5.3
     },
+    "tsaritsyn:3:": {
+     "battle": "tsaritsyn",
+     "margin": 3,
+     "history": false,
+     "cards": [],
+     "wins": 86,
+     "runs": 200,
+     "turns": 5.2
+    },
+    "tsaritsyn:6:": {
+     "battle": "tsaritsyn",
+     "margin": 6,
+     "history": false,
+     "cards": [],
+     "wins": 139,
+     "runs": 200,
+     "turns": 5.4
+    },
+    "ufa:-1:train": {
+     "battle": "ufa",
+     "margin": -1,
+     "history": false,
+     "cards": [
+      "train"
+     ],
+     "wins": 2,
+     "runs": 200,
+     "turns": 7
+    },
+    "ufa:-1:": {
+     "battle": "ufa",
+     "margin": -1,
+     "history": false,
+     "cards": [],
+     "wins": 0,
+     "runs": 200,
+     "turns": null
+    },
+    "ufa:0:train": {
+     "battle": "ufa",
+     "margin": 0,
+     "history": false,
+     "cards": [
+      "train"
+     ],
+     "wins": 48,
+     "runs": 200,
+     "turns": 7.3
+    },
+    "ufa:0:": {
+     "battle": "ufa",
+     "margin": 0,
+     "history": false,
+     "cards": [],
+     "wins": 35,
+     "runs": 200,
+     "turns": 7.4
+    },
     "ufa:3.1:train": {
      "battle": "ufa",
      "margin": 3.1,
+     "history": true,
      "cards": [
       "train"
      ],
@@ -53,14 +203,36 @@
     "ufa:3.1:": {
      "battle": "ufa",
      "margin": 3.1,
+     "history": true,
      "cards": [],
      "wins": 45,
+     "runs": 200,
+     "turns": 7.2
+    },
+    "ufa:6:train": {
+     "battle": "ufa",
+     "margin": 6,
+     "history": false,
+     "cards": [
+      "train"
+     ],
+     "wins": 78,
+     "runs": 200,
+     "turns": 7.2
+    },
+    "ufa:6:": {
+     "battle": "ufa",
+     "margin": 6,
+     "history": false,
+     "cards": [],
+     "wins": 72,
      "runs": 200,
      "turns": 7.2
     },
     "orel:-0.7:train": {
      "battle": "orel",
      "margin": -0.7,
+     "history": true,
      "cards": [
       "train"
      ],
@@ -71,14 +243,56 @@
     "orel:-0.7:": {
      "battle": "orel",
      "margin": -0.7,
+     "history": true,
      "cards": [],
      "wins": 7,
      "runs": 200,
      "turns": 5.7
     },
+    "orel:3:train": {
+     "battle": "orel",
+     "margin": 3,
+     "history": false,
+     "cards": [
+      "train"
+     ],
+     "wins": 104,
+     "runs": 200,
+     "turns": 5.2
+    },
+    "orel:3:": {
+     "battle": "orel",
+     "margin": 3,
+     "history": false,
+     "cards": [],
+     "wins": 29,
+     "runs": 200,
+     "turns": 5.2
+    },
+    "orel:6:train": {
+     "battle": "orel",
+     "margin": 6,
+     "history": false,
+     "cards": [
+      "train"
+     ],
+     "wins": 152,
+     "runs": 200,
+     "turns": 5.2
+    },
+    "orel:6:": {
+     "battle": "orel",
+     "margin": 6,
+     "history": false,
+     "cards": [],
+     "wins": 75,
+     "runs": 200,
+     "turns": 5.3
+    },
     "warsaw:-1.4:train,konarmia": {
      "battle": "warsaw",
      "margin": -1.4,
+     "history": true,
      "cards": [
       "train",
       "konarmia"
@@ -90,14 +304,142 @@
     "warsaw:-1.4:": {
      "battle": "warsaw",
      "margin": -1.4,
+     "history": true,
      "cards": [],
      "wins": 0,
      "runs": 200,
      "turns": null
     },
+    "warsaw:0:train,konarmia": {
+     "battle": "warsaw",
+     "margin": 0,
+     "history": false,
+     "cards": [
+      "train",
+      "konarmia"
+     ],
+     "wins": 2,
+     "runs": 200,
+     "turns": 6
+    },
+    "warsaw:0:": {
+     "battle": "warsaw",
+     "margin": 0,
+     "history": false,
+     "cards": [],
+     "wins": 0,
+     "runs": 200,
+     "turns": null
+    },
+    "warsaw:3:train,konarmia": {
+     "battle": "warsaw",
+     "margin": 3,
+     "history": false,
+     "cards": [
+      "train",
+      "konarmia"
+     ],
+     "wins": 17,
+     "runs": 200,
+     "turns": 5.9
+    },
+    "warsaw:3:": {
+     "battle": "warsaw",
+     "margin": 3,
+     "history": false,
+     "cards": [],
+     "wins": 0,
+     "runs": 200,
+     "turns": null
+    },
+    "warsaw:6:train,konarmia": {
+     "battle": "warsaw",
+     "margin": 6,
+     "history": false,
+     "cards": [
+      "train",
+      "konarmia"
+     ],
+     "wins": 8,
+     "runs": 200,
+     "turns": 5.8
+    },
+    "warsaw:6:": {
+     "battle": "warsaw",
+     "margin": 6,
+     "history": false,
+     "cards": [],
+     "wins": 0,
+     "runs": 200,
+     "turns": null
+    },
+    "perekop:-1:mironov,train": {
+     "battle": "perekop",
+     "margin": -1,
+     "history": false,
+     "cards": [
+      "mironov",
+      "train"
+     ],
+     "wins": 10,
+     "runs": 200,
+     "turns": 8.4
+    },
+    "perekop:-1:": {
+     "battle": "perekop",
+     "margin": -1,
+     "history": false,
+     "cards": [],
+     "wins": 12,
+     "runs": 200,
+     "turns": 8.2
+    },
+    "perekop:0:mironov,train": {
+     "battle": "perekop",
+     "margin": 0,
+     "history": false,
+     "cards": [
+      "mironov",
+      "train"
+     ],
+     "wins": 21,
+     "runs": 200,
+     "turns": 8.3
+    },
+    "perekop:0:": {
+     "battle": "perekop",
+     "margin": 0,
+     "history": false,
+     "cards": [],
+     "wins": 15,
+     "runs": 200,
+     "turns": 8.9
+    },
+    "perekop:3:mironov,train": {
+     "battle": "perekop",
+     "margin": 3,
+     "history": false,
+     "cards": [
+      "mironov",
+      "train"
+     ],
+     "wins": 51,
+     "runs": 200,
+     "turns": 9.1
+    },
+    "perekop:3:": {
+     "battle": "perekop",
+     "margin": 3,
+     "history": false,
+     "cards": [],
+     "wins": 20,
+     "runs": 200,
+     "turns": 8.3
+    },
     "perekop:13.7:mironov,train": {
      "battle": "perekop",
      "margin": 13.7,
+     "history": true,
      "cards": [
       "mironov",
       "train"
@@ -109,6 +451,7 @@
     "perekop:13.7:": {
      "battle": "perekop",
      "margin": 13.7,
+     "history": true,
      "cards": [],
      "wins": 36,
      "runs": 200,
@@ -117,6 +460,7 @@
     "yegorlyk:-0.3:cavalry": {
      "battle": "yegorlyk",
      "margin": -0.3,
+     "history": true,
      "cards": [
       "cavalry"
      ],
@@ -127,10 +471,31 @@
     "yegorlyk:-0.3:": {
      "battle": "yegorlyk",
      "margin": -0.3,
+     "history": true,
      "cards": [],
      "wins": 105,
      "runs": 200,
      "turns": 6.3
+    },
+    "yegorlyk:3:cavalry": {
+     "battle": "yegorlyk",
+     "margin": 3,
+     "history": false,
+     "cards": [
+      "cavalry"
+     ],
+     "wins": 184,
+     "runs": 200,
+     "turns": 6.5
+    },
+    "yegorlyk:3:": {
+     "battle": "yegorlyk",
+     "margin": 3,
+     "history": false,
+     "cards": [],
+     "wins": 131,
+     "runs": 200,
+     "turns": 7
     }
    }
   },
@@ -142,6 +507,7 @@
     "yelnya:0.5:reserve": {
      "battle": "yelnya",
      "margin": 0.5,
+     "history": true,
      "cards": [
       "reserve"
      ],
@@ -152,14 +518,56 @@
     "yelnya:0.5:": {
      "battle": "yelnya",
      "margin": 0.5,
+     "history": true,
      "cards": [],
      "wins": 190,
      "runs": 200,
      "turns": 2.6
     },
+    "yelnya:3:reserve": {
+     "battle": "yelnya",
+     "margin": 3,
+     "history": false,
+     "cards": [
+      "reserve"
+     ],
+     "wins": 200,
+     "runs": 200,
+     "turns": 2.1
+    },
+    "yelnya:3:": {
+     "battle": "yelnya",
+     "margin": 3,
+     "history": false,
+     "cards": [],
+     "wins": 200,
+     "runs": 200,
+     "turns": 2.1
+    },
+    "moscow:-1:reserve": {
+     "battle": "moscow",
+     "margin": -1,
+     "history": false,
+     "cards": [
+      "reserve"
+     ],
+     "wins": 35,
+     "runs": 200,
+     "turns": 8
+    },
+    "moscow:-1:": {
+     "battle": "moscow",
+     "margin": -1,
+     "history": false,
+     "cards": [],
+     "wins": 21,
+     "runs": 200,
+     "turns": 8
+    },
     "moscow:1.8:reserve": {
      "battle": "moscow",
      "margin": 1.8,
+     "history": true,
      "cards": [
       "reserve"
      ],
@@ -170,14 +578,36 @@
     "moscow:1.8:": {
      "battle": "moscow",
      "margin": 1.8,
+     "history": true,
      "cards": [],
      "wins": 33,
      "runs": 200,
      "turns": 7.9
     },
+    "moscow:3:reserve": {
+     "battle": "moscow",
+     "margin": 3,
+     "history": false,
+     "cards": [
+      "reserve"
+     ],
+     "wins": 95,
+     "runs": 200,
+     "turns": 7.9
+    },
+    "moscow:3:": {
+     "battle": "moscow",
+     "margin": 3,
+     "history": false,
+     "cards": [],
+     "wins": 58,
+     "runs": 200,
+     "turns": 8
+    },
     "stalingrad:1.7:reserve": {
      "battle": "stalingrad",
      "margin": 1.7,
+     "history": true,
      "cards": [
       "reserve"
      ],
@@ -185,9 +615,30 @@
      "runs": 200,
      "turns": 7
     },
+    "uranus:1:reserve": {
+     "battle": "uranus",
+     "margin": 1,
+     "history": false,
+     "cards": [
+      "reserve"
+     ],
+     "wins": 79,
+     "runs": 200,
+     "turns": 5.2
+    },
+    "uranus:1:": {
+     "battle": "uranus",
+     "margin": 1,
+     "history": false,
+     "cards": [],
+     "wins": 37,
+     "runs": 200,
+     "turns": 5.1
+    },
     "uranus:2:reserve": {
      "battle": "uranus",
      "margin": 2,
+     "history": true,
      "cards": [
       "reserve"
      ],
@@ -198,14 +649,28 @@
     "uranus:2:": {
      "battle": "uranus",
      "margin": 2,
+     "history": true,
      "cards": [],
      "wins": 109,
      "runs": 200,
      "turns": 5.2
     },
+    "kursk:-1:reserve,tankarmy": {
+     "battle": "kursk",
+     "margin": -1,
+     "history": false,
+     "cards": [
+      "reserve",
+      "tankarmy"
+     ],
+     "wins": 109,
+     "runs": 200,
+     "turns": 6.2
+    },
     "kursk:1.9:reserve,tankarmy": {
      "battle": "kursk",
      "margin": 1.9,
+     "history": true,
      "cards": [
       "reserve",
       "tankarmy"
@@ -214,28 +679,85 @@
      "runs": 200,
      "turns": 6.2
     },
-    "bagration:1.6:tankarmy,reserve": {
+    "kursk:2:reserve,tankarmy": {
+     "battle": "kursk",
+     "margin": 2,
+     "history": false,
+     "cards": [
+      "reserve",
+      "tankarmy"
+     ],
+     "wins": 162,
+     "runs": 200,
+     "turns": 5.9
+    },
+    "bagration:-3:tankarmy,reserve": {
      "battle": "bagration",
-     "margin": 1.6,
+     "margin": -3,
+     "history": false,
      "cards": [
       "tankarmy",
       "reserve"
      ],
-     "wins": 145,
+     "wins": 46,
+     "runs": 200,
+     "turns": 6.5
+    },
+    "bagration:-3:": {
+     "battle": "bagration",
+     "margin": -3,
+     "history": false,
+     "cards": [],
+     "wins": 0,
+     "runs": 200,
+     "turns": null
+    },
+    "bagration:1.6:tankarmy,reserve": {
+     "battle": "bagration",
+     "margin": 1.6,
+     "history": true,
+     "cards": [
+      "tankarmy",
+      "reserve"
+     ],
+     "wins": 144,
      "runs": 200,
      "turns": 6.1
     },
     "bagration:1.6:": {
      "battle": "bagration",
      "margin": 1.6,
+     "history": true,
      "cards": [],
-     "wins": 30,
+     "wins": 27,
      "runs": 200,
      "turns": 6.4
+    },
+    "bagration:3:tankarmy,reserve": {
+     "battle": "bagration",
+     "margin": 3,
+     "history": false,
+     "cards": [
+      "tankarmy",
+      "reserve"
+     ],
+     "wins": 187,
+     "runs": 200,
+     "turns": 5.7
+    },
+    "bagration:3:": {
+     "battle": "bagration",
+     "margin": 3,
+     "history": false,
+     "cards": [],
+     "wins": 74,
+     "runs": 200,
+     "turns": 5.9
     },
     "kiev:1.1:tankarmy": {
      "battle": "kiev",
      "margin": 1.1,
+     "history": true,
      "cards": [
       "tankarmy"
      ],
@@ -246,6 +768,7 @@
     "berlin:0.1:tankarmy,reserve": {
      "battle": "berlin",
      "margin": 0.1,
+     "history": true,
      "cards": [
       "tankarmy",
       "reserve"
@@ -257,14 +780,79 @@
     "berlin:0.1:": {
      "battle": "berlin",
      "margin": 0.1,
+     "history": true,
      "cards": [],
      "wins": 88,
      "runs": 200,
      "turns": 8.5
     },
+    "berlin:1:tankarmy,reserve": {
+     "battle": "berlin",
+     "margin": 1,
+     "history": false,
+     "cards": [
+      "tankarmy",
+      "reserve"
+     ],
+     "wins": 178,
+     "runs": 200,
+     "turns": 7.7
+    },
+    "berlin:1:": {
+     "battle": "berlin",
+     "margin": 1,
+     "history": false,
+     "cards": [],
+     "wins": 161,
+     "runs": 200,
+     "turns": 8.1
+    },
+    "berlin:2:tankarmy,reserve": {
+     "battle": "berlin",
+     "margin": 2,
+     "history": false,
+     "cards": [
+      "tankarmy",
+      "reserve"
+     ],
+     "wins": 194,
+     "runs": 200,
+     "turns": 7.2
+    },
+    "berlin:2:": {
+     "battle": "berlin",
+     "margin": 2,
+     "history": false,
+     "cards": [],
+     "wins": 184,
+     "runs": 200,
+     "turns": 7.9
+    },
+    "berlin:4:tankarmy,reserve": {
+     "battle": "berlin",
+     "margin": 4,
+     "history": false,
+     "cards": [
+      "tankarmy",
+      "reserve"
+     ],
+     "wins": 190,
+     "runs": 200,
+     "turns": 7.2
+    },
+    "berlin:4:": {
+     "battle": "berlin",
+     "margin": 4,
+     "history": false,
+     "cards": [],
+     "wins": 182,
+     "runs": 200,
+     "turns": 7.7
+    },
     "kuban:1.9:": {
      "battle": "kuban",
      "margin": 1.9,
+     "history": true,
      "cards": [],
      "wins": 113,
      "runs": 200,
@@ -273,6 +861,7 @@
     "kharkov:0.5:reserve": {
      "battle": "kharkov",
      "margin": 0.5,
+     "history": true,
      "cards": [
       "reserve"
      ],
@@ -283,14 +872,36 @@
     "kharkov:0.5:": {
      "battle": "kharkov",
      "margin": 0.5,
+     "history": true,
      "cards": [],
      "wins": 20,
      "runs": 200,
      "turns": 4.9
     },
+    "kharkov:2:reserve": {
+     "battle": "kharkov",
+     "margin": 2,
+     "history": false,
+     "cards": [
+      "reserve"
+     ],
+     "wins": 62,
+     "runs": 200,
+     "turns": 4.8
+    },
+    "kharkov:2:": {
+     "battle": "kharkov",
+     "margin": 2,
+     "history": false,
+     "cards": [],
+     "wins": 30,
+     "runs": 200,
+     "turns": 4.7
+    },
     "vyazma:0:guards,reserve": {
      "battle": "vyazma",
      "margin": 0,
+     "history": true,
      "cards": [
       "guards",
       "reserve"
@@ -302,6 +913,7 @@
     "vyazma:0:": {
      "battle": "vyazma",
      "margin": 0,
+     "history": true,
      "cards": [],
      "wins": 17,
      "runs": 200,
@@ -310,6 +922,7 @@
     "korsun:0:tankarmy": {
      "battle": "korsun",
      "margin": 0,
+     "history": true,
      "cards": [
       "tankarmy"
      ],
@@ -320,12 +933,24 @@
     "budapest:0.2:tankarmy": {
      "battle": "budapest",
      "margin": 0.2,
+     "history": true,
      "cards": [
       "tankarmy"
      ],
      "wins": 106,
      "runs": 200,
      "turns": 6.4
+    },
+    "budapest:1:tankarmy": {
+     "battle": "budapest",
+     "margin": 1,
+     "history": false,
+     "cards": [
+      "tankarmy"
+     ],
+     "wins": 98,
+     "runs": 200,
+     "turns": 6.2
     }
    }
   }

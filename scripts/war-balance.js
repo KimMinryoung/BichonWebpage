@@ -6,6 +6,7 @@
 //   node scripts/war-balance.js                      every battle, the default musters
 //   node scripts/war-balance.js orel warsaw          some battles
 //   node scripts/war-balance.js --margins=-1,0,3,6   more musters' margins than history's road's
+//   node scripts/war-balance.js --tiers              every muster the margin can bring: one below each unit's `need`, and each
 //   node scripts/war-balance.js --runs=40 --width=24 the ordinary player's runs, the strong one's beam
 //   node scripts/war-balance.js --jobs=4             worker threads (default: the cores less one)
 //   node scripts/war-balance.js --quick --runs=40    the ordinary player alone, in seconds
@@ -31,7 +32,9 @@
 // asks for (the train, the cavalry army…), and the same musters without the
 // cards. The margin matters to the board only through the units it brings,
 // so by default history's road's margin alone, and margins asked for that
-// bring the same units are played once. Flags are history's road's (engine
+// bring the same units are played once. --tiers plays every board the
+// margin can bring (the player who sent fewer divisions than history, and
+// the one who sent more): a margin below every `need`, and each `need`. Flags are history's road's (engine
 // rehearse). The running version of the game is measured (an older one on
 // its kept copy, scripts/war-freeze.js). Measuring only: nothing here is a
 // test or changes data.
@@ -73,6 +76,7 @@ const ids = args.filter(a => !a.startsWith('--'));
 const TRACE = args.includes('--trace');
 // --json=path: the ordinary player's record of every muster, as data (scripts/war-baseline.js).
 const JSON_OUT = opt('json', '');
+const TIERS = args.includes('--tiers');
 const QUICK = args.includes('--quick');      // the ordinary player alone (seconds, not minutes)
 const battles = ids.length ? ids : Object.keys(D.battles);
 
@@ -493,22 +497,24 @@ const cardsOf = def => [...new Set(def.units.filter(u => u.card).map(u => u.card
 
 // One battle at one muster: the strong player's result and the ordinary
 // player's record, as a line of the report.
-function measure({ id, margin, cards, flags, arms }) {
+function measure({ id, margin, cards, flags, arms, history }) {
     const def = D.battles[id];
     const muster = Object.assign({ margin, fed: 1, commissar: true, cards }, arms ? { arms } : {});
     const b = B.start(def, flags, muster);
     const t0 = Date.now();
     // The strong player three times over (its drafts are drawn by lot): how often it wins, and its quickest.
-    const strongs = QUICK ? [] : [11, 23, 37].map(n => { seed = n; return strongBattle(b); });
+    const strongs = QUICK ? [] : [11, 23, 37].map(n => { seed = n; costCache.clear(); return strongBattle(b); });
     seed = 7;
-    const runs = Array.from({ length: RUNS }, () => ordinaryBattle(b));
+    // (The path costs are kept per battle turn; a battle's ground can change in play — a trail laid, a river
+    // frozen — so each battle starts without another's: a muster's record does not depend on what was measured before it.)
+    const runs = Array.from({ length: RUNS }, () => { costCache.clear(); return ordinaryBattle(b); });
     const wins = runs.filter(r => r.result === 'won');
     const avg = wins.length ? (wins.reduce((a, r) => a + r.turns, 0) / wins.length).toFixed(1) : '-';
-    const label = `여유 ${String(margin).padStart(4)}${cardsOf(def).length ? (cards.length ? ` · 카드 ${cards.join(',')}` : ' · 카드 없음') : ''}`;
+    const label = `여유 ${String(margin).padStart(4)}${history && TIERS ? ' (역사)' : ''}${cardsOf(def).length ? (cards.length ? ` · 카드 ${cards.join(',')}` : ' · 카드 없음') : ''}`;
     const sw = strongs.filter(r => r.result === 'won');
     const strongText = !strongs.length ? '-' : !sw.length ? '0/3 패배' : `${sw.length}/3 · ` + (sw.every(r => r.held) ? '버팀' : `${Math.min(...sw.filter(r => !r.held).map(r => r.turns))}턴 승`);
     const line = `  ${label.padEnd(36)} 강한 봇 ${strongText.padEnd(11)} · 보통 봇 ${pct(wins.length, RUNS).padStart(4)} 승 (평균 ${avg}턴) · ${((Date.now() - t0) / 1000).toFixed(1)}s`;
-    return { line, data: { battle: id, margin, cards, wins: wins.length, runs: RUNS, turns: wins.length ? Number(avg) : null } };
+    return { line, data: { battle: id, margin, history: Boolean(history), cards, wins: wins.length, runs: RUNS, turns: wins.length ? Number(avg) : null } };
 }
 
 const pct = (n, of) => `${Math.round(100 * n / of)}%`;
@@ -528,7 +534,11 @@ if (!isMainThread) {
         const quick = def.reward && def.reward.quick;
         const head = { id, text: `\n${def.title} (${id}) · ${def.turnLimit}턴` + (quick ? ` · 빨리 이김 ${quick}턴 안` : '') + (def.outlast ? ' · 버티기' : '') + (hist && hist.margin !== null ? ` · 역사의 길 여유 ${hist.margin}` : ''), keys: [] };
         heads.push(head);
-        const margins = [...new Set(MARGINS.concat(hist && hist.margin !== null ? [hist.margin] : [0]))].sort((a, b) => a - b);
+        // History's road's margin first, so the board it brings keeps that margin's name; the others after it, each board once.
+        const needs = TIERS ? [...new Set(def.units.concat(def.wings || []).filter(u => u.need !== undefined).map(u => u.need))] : [];
+        const tiers = needs.length ? needs.concat(Math.min(...needs) - 1) : [];
+        const own = hist && hist.margin !== null ? hist.margin : 0;
+        const margins = [own].concat([...new Set(MARGINS.concat(tiers))].filter(m => m !== own).sort((a, b) => a - b));
         const boards = new Set();
         for (const margin of margins) {
             for (const cards of cardsOf(def).length ? [cardsOf(def), []] : [[]]) {
@@ -538,10 +548,14 @@ if (!isMainThread) {
                 boards.add(board);
                 const key = `${id}:${margin}:${cards.join(',')}`;
                 head.keys.push(key);
-                jobs.push({ key, id, margin, cards, flags: hist ? hist.flags : {}, arms: hist && hist.arms });
+                jobs.push({ key, id, margin, cards, flags: hist ? hist.flags : {}, arms: hist && hist.arms, history: margin === own });
             }
         }
+        // (Shown and kept by margin, history's road's among the others.)
+        const marginOf = k => Number(k.split(':')[1]);
+        head.keys.sort((a, b) => marginOf(a) - marginOf(b));
     }
+    jobs.sort((a, b) => battles.indexOf(a.id) - battles.indexOf(b.id) || a.margin - b.margin);
     console.log(`war-balance: ${D.title} · beam ${WIDTH}/${TURN_KEEP}, ordinary ×${RUNS} · ${jobs.length} jobs on ${Math.min(JOBS, jobs.length)} threads`);
     const t0 = Date.now();
     const lines = new Map();

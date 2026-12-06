@@ -145,9 +145,14 @@ const whoOf = f => (OWNER.has(f.visitor) ? '소유자' : '방문객');
 const pct = p => `${Math.round(100 * p)}%`.padStart(4);
 
 console.log(`사람이 둔 전투와 같은 판의 보통 봇 승률 (봇 ${RUNS}판씩)\n`);
-console.log(`  ${'누구'.padEnd(5)} ${'방문자'.padEnd(7)} ${'판'.padEnd(28)} ${'전투'.padEnd(11)} 부대  보통 봇  사람`);
-for (const f of distinct.sort((a, b) => (a.at < b.at ? -1 : 1))) {
-    console.log(`  ${whoOf(f).padEnd(5)} ${f.visitor.slice(0, 6).padEnd(7)} ${f.version.padEnd(28)} ${f.battle.padEnd(11)} ${String(f.units).padStart(3)}   ${pct(f.bot)}   ${f.human === 'won' ? `승 ${f.turns}턴` : f.human === 'lost' ? `패 ${f.turns}턴` : '끝내지 않음'}${f.kind === 'page' ? ' (전투 페이지)' : ''}`);
+console.log(`  ${'누구'.padEnd(5)} ${'방문자'.padEnd(7)} ${'판'.padEnd(28)} ${'전투'.padEnd(11)} 부대 시도  보통 봇  사람`);
+// (Plays in the order they were begun, a war's battles in the order they were fought.)
+const sorted = distinct.map((f, i) => ({ f, i })).sort((a, b) => (a.f.at < b.f.at ? -1 : a.f.at > b.f.at ? 1 : a.i - b.i)).map(x => x.f);
+// Which try at that battle it was for that person: a person learns a board.
+const tries = new Map();
+for (const f of sorted) { const k = `${f.visitor}:${f.battle}`; tries.set(k, (tries.get(k) || 0) + 1); f.nth = tries.get(k); }
+for (const f of sorted) {
+    console.log(`  ${whoOf(f).padEnd(5)} ${f.visitor.slice(0, 6).padEnd(7)} ${f.version.padEnd(28)} ${f.battle.padEnd(11)} ${String(f.units).padStart(3)} ${String(f.nth).padStart(3)}    ${pct(f.bot)}   ${f.human === 'won' ? `승 ${f.turns}턴` : f.human === 'lost' ? `패 ${f.turns}턴` : '끝내지 않음'}${f.kind === 'page' ? ' (전투 페이지)' : ''}`);
 }
 console.log('\n끝까지 둔 전투: 사람이 이긴 수와, 봇 승률이 사람의 승률이었다면 나왔을 수');
 for (const who of ['방문객', '소유자']) {
@@ -158,7 +163,9 @@ for (const who of ['방문객', '소유자']) {
     // How far the rates sort the person's wins from the losses: the share of (won, lost) pairs in which the won battle had the higher rate (0.5: no better than a coin).
     let pairs = 0, hit = 0;
     for (const w of done.filter(f => f.human === 'won')) for (const l of done.filter(f => f.human === 'lost')) { pairs++; hit += w.bot > l.bot ? 1 : w.bot === l.bot ? 0.5 : 0; }
-    console.log(`  ${who}: ${done.length}판 중 ${won}승 · 봇 승률대로라면 ${expected.toFixed(1)}승 · 이긴 판을 진 판보다 높게 매긴 비율 ${pairs ? (hit / pairs).toFixed(2) : '-'} (0.5면 동전)`);
+    const first = done.filter(f => f.nth === 1), later = done.filter(f => f.nth > 1);
+    const part = list => `${list.length}판 ${list.filter(f => f.human === 'won').length}승(봇이라면 ${list.reduce((a, f) => a + f.bot, 0).toFixed(1)})`;
+    console.log(`  ${who}: ${done.length}판 중 ${won}승 · 봇 승률대로라면 ${expected.toFixed(1)}승 · 첫 시도 ${part(first)}, 다시 한 시도 ${part(later)} · 이긴 판을 진 판보다 높게 매긴 비율 ${pairs ? (hit / pairs).toFixed(2) : '-'} (0.5면 동전)`);
 }
 const wars = new Map();
 for (const e of ends) { const k = e.run; if (!wars.has(k) || wars.get(k).seasons < e.seasons) wars.set(k, e); }
