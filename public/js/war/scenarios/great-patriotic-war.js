@@ -1053,6 +1053,12 @@
     // Stalingrad, September–November 1942: the 62nd Army in the ruins with
     // the Volga at its back. West (the steppe, the Germans) is left; the
     // river runs down column 7, the ferry crosses it at the landing.
+    // Stalingrad, 13 September – 18 November 1942, by its three assaults. Turn 1 (13 September) the city is held by
+    // what was left in it (the 112th on Mamayev Kurgan, the NKVD division at the station); the divisions cross as
+    // they crossed: the 13th Guards on turn 2, the 95th and 284th on turn 3 (19–22 September) at the central landing,
+    // the factories' divisions from turn 4 (the start of October), Lyudnikov on turn 5. The Germans' third assault
+    // (14 October, the 14th Panzer and the 305th) starts before the factories, where their line then ran; a wave
+    // that starts at the board's edge walks the ruins until the battle is over. On turn 7 the ice floes shut the crossings.
     const stalingradBattle = {
         id: 'stalingrad', sides: SIDES, kinds: ARMS, ground: 'steppe', front: 'south', final: false, outlast: true, prisoners: true,
         // The city as it lay along the Volga, with two landings: the central
@@ -1060,6 +1066,8 @@
         // landing was lost in late September). The army loses only when both
         // are entered (breach).
         breach: 2,
+        // November: the ice floes on the Volga stop the boats (the last turn is fought without the crossings).
+        weatherCalm: tx('stalingradBattle.weatherCalm'), weather: [{ from: 7, name: tx('stalingradBattle.weather.0.name'), note: tx('stalingradBattle.weather.0.note'), tiles: { F: '~' } }],
         scene: { picture: 'stalingrad-city' },
         title: tx('stalingradBattle.title'), date: tx('stalingradBattle.date'),
         settle: tx('stalingradBattle.settle'), board: tx('stalingradBattle.board'), enemyName: tx('stalingradBattle.enemyName'),
@@ -1068,7 +1076,7 @@
         legend: [['steppe', tx('stalingradBattle.legend.0.1')], ['ruins', tx('stalingradBattle.legend.1.1')], ['works', tx('stalingradBattle.legend.2.1')], ['heights', tx('stalingradBattle.legend.3.1')], ['kremlin', tx('stalingradBattle.legend.4.1')], ['docks', tx('stalingradBattle.legend.5.1')], ['river', tx('stalingradBattle.legend.6.1')], ['crossing', tx('stalingradBattle.legend.7.1')]],
         reward: { lostBy: -6 },
         supply: { player: [[4, 8], [1, 8]], enemy: [[4, 0], [1, 0], [7, 0]] },
-        air: { turns: [1, 2, 3, 4, 5, 6], units: ['s95', 's284', 's10', 's13'], atk: 4, name: tx('stalingradBattle.air.name'), sub: 'Ju 87', ace: RICHTHOFEN },
+        air: { turns: [1, 2, 3, 4, 5, 6], units: ['s112', 's95', 's10', 's13'], atk: 4, name: tx('stalingradBattle.air.name'), sub: 'Ju 87', ace: RICHTHOFEN },
         map: [
             '..rrWWd~.',
             '..rrWWNF.',
@@ -1082,9 +1090,9 @@
         ],
         voices: [
             { when: 'feat:off-the-boats', unit: 's13', who: [tx('stalingradBattle.voices.feat_off-the-boats.who.0'), 'alexander-rodimtsev'], text: tx('stalingradBattle.voices.feat_off-the-boats.text') },
-            { when: 'start', unit: ['shq', 's95'], who: [tx('stalingradBattle.voices.start.who.0'), 'chuikov'], text: tx('stalingradBattle.voices.start.text') },
+            { when: 'start', unit: ['shq', 's112'], who: [tx('stalingradBattle.voices.start.who.0'), 'chuikov'], text: tx('stalingradBattle.voices.start.text') },
             { when: 'start', unit: ['a71', 'a295'], by: 'ags', who: [tx('stalingradBattle.voices.start.who.0#2'), 'friedrich-paulus'], text: tx('stalingradBattle.voices.start.text#2') },
-            { when: 'air', unit: ['s95', 's284', 's10'], face: 'red-soldier-42', text: tx('stalingradBattle.voices.air.text') },
+            { when: 'air', unit: ['s112', 's10', 's13'], face: 'red-soldier-42', text: tx('stalingradBattle.voices.air.text') },
             { when: 'turn:2', unit: ['s13', 'shq'], who: [tx('stalingradBattle.voices.turn_2.who.0'), 'alexander-rodimtsev'], text: tx('stalingradBattle.voices.turn_2.text'), src: [tx('stalingradBattle.voices.turn_2.src.0'), ML('memo/russian/chuykov/06')] },
             { when: 'feat:pavlov-house', unit: 'spv', face: 'red-soldier-42', text: tx('stalingradBattle.voices.feat_pavlov-house.text') },
             { when: 'turn:6', unit: ['a71', 'a295', 'a24'], by: 'ags', text: tx('stalingradBattle.voices.turn_6.text') },
@@ -1111,12 +1119,13 @@
             F: { name: tx('stalingradBattle.terrain.F.name'), cost: 99, def: 0, water: true, supply: true, cls: 'crossing' },
         },
         units: [
-            { id: 's95', tag: '95', side: 'red', name: tx('stalingradBattle.units.s95.name'), sub: tx('stalingradBattle.units.s95.sub'), kind: 'inf', at: [2, 5], hp: 10, atk: 5, def: 3, lead: true },
-            { id: 's284', tag: '284', side: 'red', name: tx('stalingradBattle.units.s284.name'), sub: tx('stalingradBattle.units.s284.sub'), kind: 'inf', at: [2, 4], hp: 10, atk: 5, def: 3 },
-            { id: 's308', tag: '308', side: 'red', name: tx('stalingradBattle.units.s308.name'), sub: tx('stalingradBattle.units.s308.sub'), kind: 'inf', at: [1, 4], hp: 9, atk: 5, def: 3, need: 0, arrive: 3 },
+            { id: 's112', tag: '112', side: 'red', name: tx('stalingradBattle.units.s112.name'), sub: tx('stalingradBattle.units.s112.sub'), kind: 'inf', at: [2, 5], hp: 7, atk: 5, def: 3, lead: true },
+            { id: 's95', tag: '95', side: 'red', name: tx('stalingradBattle.units.s95.name'), sub: tx('stalingradBattle.units.s95.sub'), kind: 'inf', at: [3, 6], hp: 10, atk: 5, def: 3, arrive: 3 },
+            { id: 's284', tag: '284', side: 'red', name: tx('stalingradBattle.units.s284.name'), sub: tx('stalingradBattle.units.s284.sub'), kind: 'inf', at: [5, 6], hp: 10, atk: 5, def: 3, arrive: 3 },
+            { id: 's308', tag: '308', side: 'red', name: tx('stalingradBattle.units.s308.name'), sub: tx('stalingradBattle.units.s308.sub'), kind: 'inf', at: [1, 5], hp: 9, atk: 5, def: 3, need: 0, arrive: 4 },
             { id: 's10', tag: tx('stalingradBattle.units.s10.tag'), side: 'red', name: tx('stalingradBattle.units.s10.name'), sub: tx('stalingradBattle.units.s10.sub'), kind: 'inf', at: [4, 3], hp: 8, atk: 4, def: 3 },
             { id: 's92', tag: tx('stalingradBattle.units.s92.tag'), side: 'red', name: tx('stalingradBattle.units.s92.name'), sub: tx('stalingradBattle.units.s92.sub'), kind: 'inf', at: [7, 5], hp: 8, atk: 5, def: 3, look: 'sailor' },
-            { id: 'spv', tag: tx('stalingradBattle.units.spv.tag'), pic: 'mg', side: 'red', name: tx('stalingradBattle.units.spv.name'), sub: tx('stalingradBattle.units.spv.sub'), kind: 'garrison', at: [3, 5], hp: 6, atk: 4, def: 3,
+            { id: 'spv', tag: tx('stalingradBattle.units.spv.tag'), pic: 'mg', side: 'red', name: tx('stalingradBattle.units.spv.name'), sub: tx('stalingradBattle.units.spv.sub'), kind: 'garrison', at: [3, 5], hp: 6, atk: 4, def: 3, arrive: 3,
                 feat: { id: 'pavlov-house', name: tx('stalingradBattle.units.spv.feat.name'), kind: 'brace', def: 3, text: tx('stalingradBattle.units.spv.feat.text'), history: tx('stalingradBattle.units.spv.feat.history') } },
             { id: 'shq', tag: tx('stalingradBattle.units.shq.tag'), pic: 'hq', side: 'red', name: tx('stalingradBattle.units.shq.name'), sub: tx('stalingradBattle.units.shq.sub'), kind: 'hq', at: [4, 6], hp: 6, atk: 3, def: 3, person: [tx('stalingradBattle.units.shq.person.0'), 'chuikov'],
                 feat: { id: 'hugging', name: tx('stalingradBattle.units.shq.feat.name'), kind: 'hug', plus: 2, text: tx('stalingradBattle.units.shq.feat.text') + HQ_RESTS, history: tx('stalingradBattle.units.shq.feat.history') } },
@@ -1125,18 +1134,18 @@
             { id: 's13', tag: tx('stalingradBattle.units.s13.tag'), side: 'red', name: tx('stalingradBattle.units.s13.name'), sub: tx('stalingradBattle.units.s13.sub'), kind: 'inf', at: [4, 6], hp: 11, atk: 6, def: 3, arrive: 2, person: [tx('stalingradBattle.units.s13.person.0'), 'alexander-rodimtsev'], look: 'helmet',
                 feat: { id: 'off-the-boats', name: tx('stalingradBattle.units.s13.feat.name'), kind: 'again', text: tx('stalingradBattle.units.s13.feat.text'), history: tx('stalingradBattle.units.s13.feat.history') } },
             { id: 's39', tag: tx('stalingradBattle.units.s39.tag'), side: 'red', name: tx('stalingradBattle.units.s39.name'), sub: tx('stalingradBattle.units.s39.sub'), kind: 'inf', at: [2, 6], hp: 9, atk: 5, def: 3, arrive: 4, need: 3 },
-            { id: 's37', tag: tx('stalingradBattle.units.s37.tag'), side: 'red', name: tx('stalingradBattle.units.s37.name'), sub: tx('stalingradBattle.units.s37.sub'), kind: 'inf', at: [0, 6], hp: 10, atk: 5, def: 3, arrive: 3 },
-            { id: 's138', tag: '138', side: 'red', name: tx('stalingradBattle.units.s138.name'), sub: tx('stalingradBattle.units.s138.sub'), kind: 'inf', at: [1, 6], hp: 10, atk: 5, def: 3, arrive: 3, card: 'reserve' },
+            { id: 's37', tag: tx('stalingradBattle.units.s37.tag'), side: 'red', name: tx('stalingradBattle.units.s37.name'), sub: tx('stalingradBattle.units.s37.sub'), kind: 'inf', at: [0, 6], hp: 10, atk: 5, def: 3, arrive: 4 },
+            { id: 's138', tag: '138', side: 'red', name: tx('stalingradBattle.units.s138.name'), sub: tx('stalingradBattle.units.s138.sub'), kind: 'inf', at: [1, 6], hp: 10, atk: 5, def: 3, arrive: 5, card: 'reserve' },
             { id: 'a71', tag: '71', side: 'axis', name: tx('stalingradBattle.units.a71.name'), sub: tx('stalingradBattle.units.a71.sub'), kind: 'inf', at: [4, 2], hp: 12, atk: 7, def: 3, role: 'push' },
             { id: 'a295', tag: '295', side: 'axis', name: tx('stalingradBattle.units.a295.name'), sub: tx('stalingradBattle.units.a295.sub'), kind: 'inf', at: [3, 1], hp: 12, atk: 7, def: 3, role: 'push' },
             { id: 'a94', tag: '94', side: 'axis', name: tx('stalingradBattle.units.a94.name'), sub: tx('stalingradBattle.units.a94.sub'), kind: 'inf', at: [6, 2], hp: 12, atk: 7, def: 3, role: 'push' },
             { id: 'a24', tag: tx('stalingradBattle.units.a24.tag'), side: 'axis', name: tx('stalingradBattle.units.a24.name'), sub: tx('stalingradBattle.units.a24.sub'), kind: 'tank', at: [8, 1], hp: 12, atk: 8, def: 3, role: 'push' },
             { id: 'a389', tag: '389', side: 'axis', name: tx('stalingradBattle.units.a389.name'), sub: tx('stalingradBattle.units.a389.sub'), kind: 'inf', at: [1, 1], hp: 12, atk: 7, def: 3, role: 'field', reach: 9 },
-            { id: 'a14', tag: tx('stalingradBattle.units.a14.tag'), side: 'axis', name: tx('stalingradBattle.units.a14.name'), sub: tx('stalingradBattle.units.a14.sub'), kind: 'tank', at: [2, 0], hp: 12, atk: 8, def: 3, role: 'push', arrive: 2 },
+            { id: 'a14', tag: tx('stalingradBattle.units.a14.tag'), side: 'axis', name: tx('stalingradBattle.units.a14.name'), sub: tx('stalingradBattle.units.a14.sub'), kind: 'tank', at: [1, 3], hp: 12, atk: 8, def: 3, role: 'push', arrive: 5 },
+            { id: 'a305', tag: '305', side: 'axis', name: tx('stalingradBattle.units.a305.name'), sub: tx('stalingradBattle.units.a305.sub'), kind: 'inf', at: [0, 3], hp: 12, atk: 7, def: 3, role: 'push', arrive: 5 },
             { id: 'a100', tag: tx('stalingradBattle.units.a100.tag'), side: 'axis', name: tx('stalingradBattle.units.a100.name'), sub: tx('stalingradBattle.units.a100.sub'), kind: 'inf', at: [3, 1], hp: 12, atk: 7, def: 3, role: 'field', reach: 9, arrive: 3 },
             { id: 'aart', tag: tx('stalingradBattle.units.aart.tag'), side: 'axis', name: tx('stalingradBattle.units.aart.name'), kind: 'art', at: [5, 2], hp: 8, atk: 6, def: 1, role: 'field', reach: 1 },
-            { id: 'a76', tag: '76', side: 'axis', name: tx('stalingradBattle.units.a76.name'), sub: tx('stalingradBattle.units.a76.sub'), kind: 'inf', at: [6, 1], hp: 11, atk: 6, def: 3, role: 'push', arrive: 2 },
-            { id: 'a29', tag: tx('stalingradBattle.units.a29.tag'), side: 'axis', name: tx('stalingradBattle.units.a29.name'), sub: tx('stalingradBattle.units.a29.sub'), kind: 'motor', at: [7, 1], hp: 11, atk: 6, def: 3, role: 'push', arrive: 2 },
+            { id: 'a29', tag: tx('stalingradBattle.units.a29.tag'), side: 'axis', name: tx('stalingradBattle.units.a29.name'), sub: tx('stalingradBattle.units.a29.sub'), kind: 'motor', at: [7, 1], hp: 11, atk: 6, def: 3, role: 'push' },
             { id: 'a60', tag: tx('stalingradBattle.units.a60.tag'), side: 'axis', name: tx('stalingradBattle.units.a60.name'), sub: tx('stalingradBattle.units.a60.sub'), kind: 'motor', at: [0, 2], hp: 11, atk: 6, def: 3, role: 'field', reach: 9, arrive: 3 },
         ],
         summary: tx('stalingradBattle.summary'),
@@ -1156,6 +1165,7 @@
                 [tx('stalingradBattle.mission.board.0.0'), tx('stalingradBattle.mission.board.0.1')],
                 [tx('stalingradBattle.mission.board.1.0'), tx('stalingradBattle.mission.board.1.1')],
                 [tx('stalingradBattle.mission.board.2.0'), tx('stalingradBattle.mission.board.2.1')],
+                [tx('stalingradBattle.mission.board.3.0'), tx('stalingradBattle.mission.board.3.1')],
             ],
         },
         history: tx('stalingradBattle.history'),
