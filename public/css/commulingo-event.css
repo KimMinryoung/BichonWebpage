@@ -338,6 +338,25 @@
 .commu-event-brief-table li + li { margin-top: .35rem; }
 .commu-event-brief-table small { display: block; color: var(--text-muted); font-size: var(--text-meta); }
 .commu-event-brief-kind { color: var(--text-muted); }
+.commu-event-brief-edges { display: flex; gap: 6px; margin: 0 0 6px; }
+.commu-event-brief-edges[hidden] { display: none; }
+.commu-event-brief-edge { flex: 0 1 auto; display: inline-flex; align-items: center; gap: 5px; min-width: 0; max-width: 49%; padding: 1px 8px; white-space: nowrap; border: 2px solid var(--text-primary); background: var(--bg-surface); color: var(--text-primary); font: inherit; font-size: var(--text-meta); font-weight: 800; line-height: 1.5; box-shadow: 2px 2px 0 var(--text-primary); cursor: pointer; transition: transform .06s, box-shadow .06s; }
+.commu-event-brief-edge.is-right { margin-left: auto; }
+.commu-event-brief-edge span:not([aria-hidden]) { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+.commu-event-brief-edge span[aria-hidden] { flex: none; }
+.commu-event-brief-edge:active { transform: translate(2px, 2px); box-shadow: 0 0 0 var(--text-primary); }
+@media (hover: hover) { .commu-event-brief-edge:hover { transform: translate(-1px, -1px); box-shadow: 3px 3px 0 var(--accent-red); } }
+@media (max-width: 720px) {
+    .commu-event-brief-table.is-wide { width: auto; table-layout: auto; }
+    .commu-event-brief-table.is-wide thead th,
+.commu-event-brief-table.is-wide tbody td:not([colspan]) { min-width: 10.5rem; max-width: 10.5rem; }
+    .commu-event-brief-table.is-wide th,
+.commu-event-brief-table.is-wide td { word-break: keep-all; overflow-wrap: break-word; }
+    .commu-event-brief-table.is-wide thead td,
+.commu-event-brief-table.is-wide tbody th { position: sticky; left: 0; z-index: 1; background: var(--bg-surface); box-shadow: inset -1px 0 0 var(--border); }
+    .commu-event-brief-table.is-wide .commu-event-brief-result { position: sticky; left: 4.8rem; display: block; max-width: calc(100vw - 8rem); }
+}
+@media (min-width: 721px) { .commu-event-brief-edges { display: none; } }
 .commu-event-brief-note { margin: .5rem 0 0; color: var(--text-muted); font-size: var(--text-meta); line-height: var(--leading-snug); }
 .commu-event-oob { margin-top: .8rem; border: 1px solid var(--border); }
 .commu-event-oob-head { cursor: pointer; list-style: none; display: flex; align-items: center; min-height: var(--control-height); box-sizing: border-box; padding-inline: .8rem; background: var(--btn-bg); font-weight: 700; }

@@ -104,6 +104,59 @@
     }, { passive: true });
     document.addEventListener('commu-event-map-ready', follow);
 
+    // A brief of four sides or more scrolls sideways on a phone. As on the
+    // war game's board, the side past either edge is named on a button
+    // above the table; pressing it slides the table to that column.
+    var briefScroll = document.querySelector('[data-brief-scroll]');
+    var briefEdges = document.querySelector('[data-brief-edges]');
+    function briefEdgeMarks() {
+        if (!briefScroll || !briefEdges) return;
+        if (briefScroll.scrollWidth <= briefScroll.clientWidth + 2) { briefEdges.hidden = true; briefEdges.replaceChildren(); return; }
+        var view = briefScroll.getBoundingClientRect();
+        var label = briefScroll.querySelector('thead td');
+        var left = view.left + (label ? label.getBoundingClientRect().width : 0);
+        var cols = Array.prototype.slice.call(briefScroll.querySelectorAll('thead th'));
+        var hidden = function (th, dir) {
+            var r = th.getBoundingClientRect();
+            return dir < 0 ? r.left < left - 4 : r.right > view.right + 4;
+        };
+        var before = cols.filter(function (th) { return hidden(th, -1); }).pop();
+        var after = cols.filter(function (th) { return hidden(th, 1); })[0];
+        var mark = function (th, dir) {
+            if (!th) return null;
+            var name = th.textContent.trim();
+            var b = document.createElement('button');
+            b.type = 'button';
+            b.className = 'commu-event-brief-edge' + (dir > 0 ? ' is-right' : '');
+            // The arrow stays whole when a long name is cut short.
+            var text = document.createElement('span');
+            text.textContent = name;
+            var arrow = document.createElement('span');
+            arrow.setAttribute('aria-hidden', 'true');
+            arrow.textContent = dir < 0 ? '◀' : '▶';
+            b.setAttribute('aria-label', name);
+            if (dir < 0) b.append(arrow, text); else b.append(text, arrow);
+            b.addEventListener('click', function () {
+                var r = th.getBoundingClientRect();
+                var by = dir < 0 ? r.left - left : r.right - view.right;
+                briefScroll.scrollBy({ left: by, behavior: 'smooth' });
+            });
+            return b;
+        };
+        briefEdges.replaceChildren.apply(briefEdges, [mark(before, -1), mark(after, 1)].filter(Boolean));
+        briefEdges.hidden = !briefEdges.children.length;
+    }
+    if (briefScroll && briefEdges) {
+        var briefQueued = false;
+        briefScroll.addEventListener('scroll', function () {
+            if (briefQueued) return;
+            briefQueued = true;
+            requestAnimationFrame(function () { briefQueued = false; briefEdgeMarks(); });
+        }, { passive: true });
+        window.addEventListener('resize', briefEdgeMarks);
+        briefEdgeMarks();
+    }
+
     // Decision plates in the narrative: each drawing is fetched when the
     // reader comes within a screen of it. A failed load leaves the caption.
     var plates = Array.prototype.slice.call(war.querySelectorAll('[data-plate-src]'));
