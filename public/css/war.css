@@ -2673,3 +2673,8 @@ a.cw-person:hover { color: var(--cw-chip-ink, #fff); text-decoration: none; tran
     .games-shell .cw-battle-actions .cw-act-views > button,
     .games-shell .cw-battle-actions button[data-key="next-unit"] { min-height: 34px; padding: 4px 14px; font-size: .88rem; }
 }
+/* The season's battle: its front's button leads the row under a red rule, and its card says in one line that the divisions sent make the battle (2026-12-06). */
+.cw-swords { width: 1.05em; height: 1.05em; flex: none; fill: none; stroke: currentColor; stroke-width: 2.4; stroke-linecap: square; }
+.games-shell .cw-front-tab.is-battle { box-shadow: inset 0 4px 0 var(--cw-red); }
+.games-shell .cw-front-tab.is-battle:not([aria-pressed="true"]) .cw-swords { color: var(--cw-red); }
+.cw-battle-band { display: flex; align-items: center; gap: 6px; margin: 0 0 8px; padding: 4px 10px; background: var(--cw-red); color: var(--cw-paper-ink); font-size: .84rem; font-weight: 700; line-height: 1.3; white-space: nowrap; }

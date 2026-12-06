@@ -25,25 +25,31 @@
         // under it; a season opens on its heaviest pressure.
         if (pickedTurn !== ui.s.turn || !active.includes(ui.picked)) ui.picked = active.reduce((a, b) => fc.fronts[b].pressure > fc.fronts[a].pressure ? b : a, active[0]);
         pickedTurn = ui.s.turn;
+        // The front whose divisions make up the season's battle leads the row
+        // and is marked (2026-12-06, the owner: one front of several decides
+        // the battle, a rule of this game's own, so it shows on the row).
+        const battle = G.battleOf(ui.s);
+        const fought = battle && active.includes(battle.front) ? battle.front : null;
+        const row = fought ? [fought, ...active.filter(id => id !== fought)] : active;
         // ←/→ in the row step through the fronts.
         const step = e => {
             const by = { ArrowRight: 1, ArrowLeft: -1 }[e.key];
             if (!by) return;
             e.preventDefault();
-            ui.picked = active[(active.indexOf(ui.picked) + by + active.length) % active.length];
+            ui.picked = row[(row.indexOf(ui.picked) + by + row.length) % row.length];
             render();
             showFront(ui.picked);
             const tab = document.querySelector(`[data-key="pick-${ui.picked}"]`);
             if (tab) tab.focus();
         };
-        items.push(el('div', { class: 'cw-front-tabs', role: 'group', 'aria-label': txt('renderFronts.1'), onkeydown: step }, ...active.map(id => {
+        items.push(el('div', { class: 'cw-front-tabs', role: 'group', 'aria-label': txt('renderFronts.1'), onkeydown: step }, ...row.map(id => {
             const d = ui.s.lines[id] + fc.fronts[id].change - D.fronts[id].history[ui.s.turn];
             const doomed = look.doom === id;
             return el('button', {
-                type: 'button', class: 'cw-front-tab' + (doomed ? ' is-doom' : ''), 'data-key': `pick-${id}`, 'aria-pressed': String(id === ui.picked), 'aria-controls': 'cwFront-' + id, tabindex: id === ui.picked ? '0' : '-1',
+                type: 'button', class: 'cw-front-tab' + (doomed ? ' is-doom' : '') + (id === fought ? ' is-battle' : ''), 'data-key': `pick-${id}`, 'aria-pressed': String(id === ui.picked), 'aria-controls': 'cwFront-' + id, tabindex: id === ui.picked ? '0' : '-1',
                 onclick: () => { ui.picked = id; render(); showFront(id); },
-                'aria-label': `${D.fronts[id].name} ${ui.s.plan.alloc[id]}${U.unit}` + (d ? txt('renderFronts.2', Math.abs(d), d < 0 ? txt('renderFronts.3') : txt('renderFronts.4')) : '') + (doomed ? txt('renderFronts.5') : ''),
-            }, (fid => fid ? picture(A.shield(fid, D.factions[fid])) : null)(((threats[id] || {}).foes || [])[0]), el('strong', {}, D.fronts[id].short), el('span', {}, `${ui.s.plan.alloc[id]}${U.unit}`), trendMark(d));
+                'aria-label': `${D.fronts[id].name} ${ui.s.plan.alloc[id]}${U.unit}` + (d ? txt('renderFronts.2', Math.abs(d), d < 0 ? txt('renderFronts.3') : txt('renderFronts.4')) : '') + (doomed ? txt('renderFronts.5') : '') + (id === fought ? txt('renderFronts.7') : ''),
+            }, id === fought ? swords() : null, (fid => fid ? picture(A.shield(fid, D.factions[fid])) : null)(((threats[id] || {}).foes || [])[0]), el('strong', {}, D.fronts[id].short), el('span', {}, `${ui.s.plan.alloc[id]}${U.unit}`), trendMark(d));
         })));
         for (const id of active) {
             if (id !== ui.picked) continue;
@@ -63,6 +69,7 @@
             // enemy (folded on a phone, its pressure summed on the fold).
             const card = el('article', { class: 'cw-front', id: 'cwFront-' + id, tabindex: '-1' },
                 el('header', {}, el('h4', {}, D.fronts[id].name, trendMark(after - hist)), hint),
+                id === fought ? battleBand() : null,
                 ui.doomNote(id, look),
                 el('div', { class: 'cw-front-controls' }, stepper, ...stepButtons(id, step), ...frontCards(id), commissarToggle(id)),
                 seatPanel(id),
@@ -76,6 +83,21 @@
         }
         if (fc.supply.ratio < 1) items.push(el('p', { class: 'cw-warn' }, txt('renderFronts.6', josa(U.food, '이', '가'), fc.supply.need, fc.supply.have, josa(W.strength, '이', '가'), Math.round((1 - (FED + (1 - FED) * fc.supply.ratio)) * 100))));
         box.replaceChildren(...items);
+    }
+
+    // Crossed swords: the season's battle (its front's button and band).
+    function swords() {
+        const node = svg('svg', { viewBox: '0 0 24 24', class: 'cw-swords', 'aria-hidden': 'true' });
+        node.append(svg('path', { d: 'M4 4L20 20M20 4L4 20M14 20.5L20.5 14M3.5 14L10 20.5' }));
+        return node;
+    }
+
+    // Under the battle front's name, one line: its divisions are the battle's
+    // units, and how many of them join now (the muster below lists them).
+    function battleBand() {
+        const m = G.musterOf(ui.s);
+        if (!m) return null;
+        return el('p', { class: 'cw-battle-band' }, swords(), txt('battleBand.1', U.unit, m.units.filter(u => u.joins).length, m.units.length));
     }
 
     // The steps to the next result and back, right after the stepper and

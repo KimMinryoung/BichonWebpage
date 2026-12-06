@@ -60,7 +60,8 @@ function view(s) {
         const fc = G.forecast(s);
         out.forecast = Object.fromEntries(Object.entries(fc.fronts).map(([id, f]) => [id, { strength: f.strength, pressure: f.pressure, margin: f.margin, change: f.change }]));
         const m = G.musterOf(s, fc);
-        out.muster = m ? { muster: m.muster, units: m.units } : null;
+        // Names and tags are words (data/war/), not rules: left out.
+        out.muster = m ? { muster: m.muster, units: m.units.map(({ id, kind, need, card, joins, at }) => ({ id, kind, need, card, joins, at })) } : null;
         out.offered = Object.keys(D.cards).filter(id => G.cardOffered(s, id));
         out.canSettle = G.canSettle(s);
     }

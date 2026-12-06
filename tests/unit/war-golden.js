@@ -56,7 +56,8 @@ function view(s) {
         out.forecast = fc;
         out.bands = Object.fromEntries(Object.entries(fc.fronts).map(([id, f]) => [id, G.outcomeBands(id, s.lines[id], s.turn, f.pressure, s.plan.choice, G.capBattle(s, id), f.fx, f.cushion)]));
         const m = G.musterOf(s, fc);
-        out.muster = m ? { muster: m.muster, units: m.units, strength: m.strength } : null;
+        // Names and tags are words (data/war/), not rules: left out.
+        out.muster = m ? { muster: m.muster, units: m.units.map(({ id, kind, need, card, joins, at }) => ({ id, kind, need, card, joins, at })), strength: m.strength } : null;
         out.offered = Object.keys(D.cards).filter(id => G.cardOffered(s, id));
         out.canSettle = G.canSettle(s);
         out.threats = G.threatsOf(s);
