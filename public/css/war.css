@@ -2677,6 +2677,16 @@ a.cw-person:hover { color: var(--cw-chip-ink, #fff); text-decoration: none; tran
 .cw-swords { width: 1.05em; height: 1.05em; flex: none; fill: none; stroke: currentColor; stroke-width: 2.4; stroke-linecap: square; }
 .games-shell .cw-front-tab.is-battle { box-shadow: inset 0 4px 0 var(--cw-red); }
 .games-shell .cw-front-tab.is-battle:not([aria-pressed="true"]) .cw-swords { color: var(--cw-red); }
-.cw-battle-band { display: flex; align-items: center; flex-wrap: wrap; gap: 4px 8px; padding: 4px 4px 4px 10px; background: var(--cw-red); color: var(--cw-paper-ink); }
+.cw-battle-band { display: flex; align-items: center; flex-wrap: wrap; gap: 4px 8px; padding: 4px 8px 7px 10px; background: var(--cw-red); color: var(--cw-paper-ink); }
 .cw-muster .cw-battle-band p { display: flex; align-items: center; gap: 5px; margin: 0; color: inherit; font-size: .8rem !important; font-weight: 700; line-height: 1.3; white-space: nowrap; }
-.games-shell .cw-muster .cw-battle-band .cw-step.is-muster { margin: 0 0 0 auto; min-height: 28px; padding: 2px 6px; font-size: .76rem; border-style: solid; border-color: var(--cw-paper-ink); background: var(--cw-paper-ink); color: var(--cw-red); font-weight: 700; }
+.games-shell .cw-muster .cw-battle-band .cw-step.is-muster { margin: 0 0 0 auto; min-height: 28px; padding: 2px 6px; font-size: .76rem; border-style: solid; border-color: var(--cw-paper-ink); background: var(--cw-paper-ink); color: var(--cw-red); font-weight: 700; box-shadow: 3px 3px 0 var(--text-primary); transition: translate .06s, box-shadow .06s; }
+.games-shell .cw-muster .cw-battle-band .cw-step.is-muster:hover { translate: -1px -1px; box-shadow: 4px 4px 0 var(--text-primary); }
+.games-shell .cw-muster .cw-battle-band .cw-step.is-muster:active { translate: 2px 2px; box-shadow: 1px 1px 0 var(--text-primary); }
+/* The divisions stepper stands raised like the buttons beside it (2026-12-06, the owner): one box, two-pixel rule, the same offset shadow. */
+.games-shell .cw-stepper { border: 2px solid var(--text-primary); background: var(--bg-surface); box-shadow: 3px 3px 0 var(--text-primary); }
+.games-shell .cw-stepper button { border: 0; background: transparent; }
+.games-shell .cw-stepper button:active:enabled { background: color-mix(in srgb, var(--cw-red) 14%, transparent); }
+.games-shell .cw-stepper output { border-block: 0; border-inline: 1px solid var(--border); }
+.cw-muster li.is-wing { align-items: center; }
+.cw-muster li.is-wing .cw-mk-plane { width: 1.35em; height: 1em; flex: none; }
+.cw-muster li.is-in.is-wing .cw-mk-plane * { fill: currentColor; stroke: currentColor; }

@@ -63,7 +63,7 @@
             const hint = el('span', { class: 'cw-front-hint', 'aria-hidden': 'true' });
             const stepper = el('div', { class: 'cw-stepper', role: 'group', 'aria-label': `${D.fronts[id].name} ${U.unit}` },
                 el('button', { type: 'button', 'data-key': `less-${id}`, 'aria-label': txt('stepper.1', D.fronts[id].short, U.unit), disabled: n === 0, onclick: () => { act('alloc', id, n - 1); render(); } }, '−'),
-                el('output', { 'aria-live': 'polite', 'aria-label': txt('stepper.2', n, U.unit) }, `${n}${U.unit}`),
+                el('output', { 'aria-live': 'polite', 'aria-label': txt('stepper.2', n, U.unit) }, `${U.unit} ${n}`),
                 el('button', { type: 'button', 'data-key': `more-${id}`, 'aria-label': txt('stepper.3', D.fronts[id].short, U.unit), disabled: G.free(ui.s) === 0, onclick: () => { act('alloc', id, n + 1); render(); } }, '+'));
             // What the player does here first, then what it gives, then the
             // enemy (folded on a phone, its pressure summed on the fold).
@@ -94,7 +94,7 @@
     // Under the battle front's name, one line: its divisions are the battle's
     // units, how many of them join now, and the divisions that bring the next.
     function battleBand(id, m) {
-        return el('div', { class: 'cw-battle-band' }, el('p', {}, swords(), txt('battleBand.1', U.unit, m.units.filter(u => u.joins).length, m.units.length)), musterStep(id, m));
+        return el('div', { class: 'cw-battle-band' }, el('p', {}, swords(), txt('battleBand.1', U.unit, m.units.concat(m.wings || []).filter(u => u.joins).length, m.units.length + (m.wings || []).length)), musterStep(id, m));
     }
 
     // The steps to the next result and back, right after the stepper and
@@ -208,7 +208,8 @@
         // units, then the battle's name and what rides on it.
         return el('div', { class: 'cw-muster' },
             battleBand(id, m),
-            el('ul', {}, ...musterOrder(id, m).map(({ u, more }) => el('li', { class: u.joins ? 'is-in' : 'is-out' },
+            el('ul', {}, ...musterOrder(id, m).map(({ u, more }) => el('li', { class: (u.joins ? 'is-in' : 'is-out') + (u.wing ? ' is-wing' : '') },
+                u.wing ? window.WarGlyphs.planeIcon() : null,
                 el('span', {}, u.name),
                 u.joins ? null : el('small', {}, u.card ? txt('musterRow.11', josa(D.cards[u.card].short || D.cards[u.card].title, '을', '를'))
                     : more !== undefined ? `${U.unit} +${more}` : txt('musterRow.12', W.strength, u.at))))),
@@ -221,7 +222,7 @@
     function musterOrder(id, m) {
         const more = musterMore(id);
         const rank = x => (x.u.joins ? 0 : x.u.card ? 2 : 1);
-        return m.units.map((u, i) => ({ u, i, more: more[u.id] }))
+        return m.units.concat((m.wings || []).map(w => Object.assign({ wing: true }, w))).map((u, i) => ({ u, i, more: more[u.id] }))
             .sort((a, b) => rank(a) - rank(b) || (rank(a) === 1 ? (a.more ?? Infinity) - (b.more ?? Infinity) || a.u.at - b.u.at : 0) || a.i - b.i);
     }
 

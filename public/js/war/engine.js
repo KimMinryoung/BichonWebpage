@@ -1195,7 +1195,13 @@
                 joins: Battle.joins(u, flags, muster, def),
                 at: u.need === undefined ? null : round1(f.pressure + u.need),
             }));
-            return { def, muster, units, strength: f.strength };
+            // The air wings the plan brings (def.wings, off the board): shown
+            // beside the units; they join as the battle starts them (Battle.start).
+            const wings = (def.wings || []).map(w => ({
+                id: w.id, name: w.name, kind: w.kind, card: w.card || null,
+                joins: Battle.joins(Object.assign({ side: def.sides.player }, w), flags, muster, def),
+            }));
+            return { def, muster, units, wings, strength: f.strength };
         }
 
         // The season's battle, if it has one: a battle with a condition
