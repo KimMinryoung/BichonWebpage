@@ -19,7 +19,7 @@
 
 | 작업 | 문서 |
 | --- | --- |
-| 파업 게임 | [설계·규칙·구현·테스트](strike-game-handoff.md) |
+| 파업 게임 | [설계·규칙·구현·테스트](strike-game.md) |
 | 러시아 내전 게임 「붉은 전선」 | [설계·규칙·전투·밸런스 기준](civil-war-game.md), [판·규칙별 변경 기록](civil-war-game-editions.md) |
 | 대조국전쟁 게임 「조국 전선」 | [전선·시기·갈림길·전투·적의 힘 맞추기](great-patriotic-war-game.md), [판 15 이후 변경 기록](great-patriotic-war-game-editions.md) |
 | 전쟁 게임 공통 엔진·새 전쟁 시나리오 | [모듈·시나리오 스키마·조건 언어·저장 세대·골든 마스터](war-engine.md) |
@@ -34,7 +34,7 @@
 | 보강 파이프라인(frontend 주관·leninbot 일꾼) | [설계·일꾼 API·단계](commulingo-agent-pipeline.md) |
 | DB·캐시·동시성·복구 | [저장 구조와 검증](commulingo-database.md) |
 | 데이터 git 분리(작업물 R2, 문헌·강좌 DB) | [단계·상태·설계](commulingo-data-off-git.md) |
-| 인물 모델 | [인물 사전 인수인계](commulingo_people_handoff.md) |
+| 인물 모델 | [이름·기간·원어 표기·사망·편집 계약 기준](commulingo-people.md) |
 | 인물 별칭 | [별칭 표준](commulingo-alias-standard.md) |
 | 인물 국가·출신 분류 | [국가 분류 기준](commulingo-registration-nationality.md) |
 | 기능·활동과 소속 분류 | [설계·구현·전환 상태](commulingo-role-model-plan.md) |

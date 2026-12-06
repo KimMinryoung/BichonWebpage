@@ -44,7 +44,7 @@ On the production server, create and modify files and run Git as the `grass` use
 - Read only the task-relevant document from [dev_docs/README.md](dev_docs/README.md).
 - Deploy, preview, data/cache, auth: [operations reference](dev_docs/frontend-operations.md).
 - UI: [site design standard](dev_docs/design-system.md) — reuse shared tokens/components; full-width page shells align with the site menu.
-- Games: [strike](dev_docs/strike-game-handoff.md), [civil war](dev_docs/civil-war-game.md), [Great Patriotic War](dev_docs/great-patriotic-war-game.md), shared [war engine](dev_docs/war-engine.md).
+- Games: [strike](dev_docs/strike-game.md), [civil war](dev_docs/civil-war-game.md), [Great Patriotic War](dev_docs/great-patriotic-war-game.md), shared [war engine](dev_docs/war-engine.md).
 
 ## Cloud sessions and lone clones
 

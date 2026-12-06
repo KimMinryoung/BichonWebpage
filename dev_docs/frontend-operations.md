@@ -67,7 +67,7 @@ docker network connect leninbot_default leninbot-frontend  # 빠졌으면
 - 학습 강좌는 데이터 문서 `course/<id>`다(2026-11-01부터). 수정·추가·공개(`publicChapterLimit`)는 `data_document_put`(또는 `scripts/commulingo-data put`) 한 번이고 커밋·배포·캐시 퍼지가 필요 없다. 쓰기 검사와 절차는 [데이터 운영 스킬](../.claude/skills/commulingo-data-ops/SKILL.md#lessons-and-courses), 설계는 [git 분리 4단계](commulingo-data-off-git.md#4단계-학습-강좌-2026-11-01).
 - 인물·용어·사건·링크 승인과 DB 등록부는 DB가 원본이라 수정에 커밋이 필요 없다. 아래 작업물 보관만 한다.
 - DB 스크립트는 scripts/lib/bootstrap으로 저장소 루트 환경을 로드한다. 끝난 일회성 스크립트는 저장소에 두지 않는다(기록은 git 이력과 작업 폴더 README).
-- 인물 필드 설계는 [인물 인수인계](commulingo_people_handoff.md), 변경 순서와 완료 상태는 [인물 편집 체크리스트](archive/commulingo-people-editing-plan.md)를 참고한다.
+- 인물 필드 설계는 [인물 모델 문서](commulingo-people.md), 변경 순서와 완료 상태는 [인물 편집 체크리스트](archive/commulingo-people-editing-plan.md)를 참고한다.
 
 ### CommuLingo 작업물 R2 보관
 

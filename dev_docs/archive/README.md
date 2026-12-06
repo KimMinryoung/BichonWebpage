@@ -8,7 +8,6 @@
 | 「동아시아 운동사」 강좌 기반 작업 | [2026-11-15 용어·문헌·카드 보강, 못 구한 문헌](commulingo-east-asia-foundation-20261115.md) |
 | 웹서비스 코드·기능 설계 전체 개선 검토 | [2026-10-04 검토와 최종 반영 현황(보류 4건 포함)](codebase-functional-review-20261004.md) |
 | 프론트엔드 상용 수준 점검(캐시·테마·채팅·PWA·측정) | [2026-11-02 점검·우선순위·진행 상태](frontend-commercial-gap-review-20261102.md) |
-| CSS 독립 배포 구조 개선 | [2026-10-05 인수인계·설계 초안](frontend-static-assets-deployment-handoff-20261005.md) |
 | 큐 사건 4편(아이티 혁명·보불전쟁·방데 전쟁·발칸 전쟁) | [사건 4편 적용 기록·인물 46명·용어 26개·남은 일](commulingo-queue-events-20261007.md) |
 | 2차 세계대전 사건 3편(쿠르스크·미드웨이·북아프리카) | [적용 기록·인물 18명·용어 7개·구조화 기간 적용기](commulingo-wwii-battles-20261013.md) |
 | 문헌 큐(1차 사료 완역 게재) | [2026-10-07 처리 결과: 게재 32편·제외 사유·소유자 결정·후속 후보](../../scripts/content/commulingo-queue-docs-20261007/PLAN.md) |
@@ -49,21 +48,15 @@
 | 8월 혁명과 제1차 인도차이나 전쟁 | [한영 사건·인물 7명·반영 기록](commulingo-first-indochina-war-20260929.md) |
 | 제2차 인도차이나 전쟁 | [한영 사건·인물 4명·역방향 연결·반영 기록](commulingo-second-indochina-war-20260929.md) |
 | 중월전쟁 | [한영 사건·인물 4명·반영 기록](commulingo-sino-vietnamese-war-20260929.md) |
-| 프랑스 사건 후속 등록 큐 | [인물 16·용어 36·추가 번역 22건](commulingo-french-events-registration-queue-20260913.md) |
 | 중국 혁명·중화인민공화국 확장 | [중국 선반·시대 그룹, 사건 12편·인물 48명·용어 15개](commulingo-china-history-20260921.md) |
 | 중국 사건 14편 보강 | [2026-10-21 본문 1만 자 이상·인물 97명·용어 69개·남은 일(중월전쟁·톈안먼·기존 인물 보강)](commulingo-china-events-depth-20261021.md) |
 | 현실 사회주의 국가·사건 보강 | [25개 체제 자료와 3개 계보도](commulingo-socialist-states-20260908.md), [16개 사건 본문 심화](commulingo-event-depth-20260908.md) |
 | 프랑스 혁명 추가 문헌 DeepSeek 추론 ON 번역 | [22건 출판(주르당 법 2026-09-30 직접 전사·번역)·토큰 집계](../../scripts/content/commulingo-french-translations-20260913/README.md) |
 | 참고문헌 전문 번역·저본·검수 | [DeepSeek Flash 전문 번역 8편과 제외 기록](../../scripts/content/commulingo-fulltext-20260913/README.md) |
 | 프랑스 혁명 문헌집·기존 주소 이동 | [12편을 주제별 4편으로 통합](../../scripts/content/commulingo-french-reference-collections-20260913/README.md) |
-| DB 후속 개선 후보 | [미구현 검토 목록](commulingo-database-followups.md) |
 | 카탈로그 밖 정당 백로그 (처리 완료) | [중요 정당 89개 등록·47명 종결](commulingo-party-backlog-20261005.md) |
-| 사이트 최적화 | [기존 계획](site-optimization-plan.md) |
-| 입문 강좌 데이터 신규 등록 큐(2026-09-13) | [큐 42건과 처리 결과](commulingo-course-registration-queue-20260913.md) |
 | 유고슬라비아 출신 배경 재분류(2026-09-07) | [인물별 분류·근거](yugoslav-origins-20260907.md) |
-| 혁명사·사회주의 비교 강좌 초기 작업 | [2026-09-27 미등록 항목 등록](commulingo-history-courses-registration-20260927.md), [초기 1~3편 원고](commulingo-french-revolution-drafts.md) |
-| KT 회선 지연·정적 파일 CDN (폐기, 2026-11-30) | [2026-10-12 진단과 계획](static-cdn-kt-plan-20261012.md) |
-| 기존 강좌 개선(실습 형식 전환·해설·출처) | [2026-11-10 인수인계: 소유자 기준·후보 5개 처리 결과·작업 방법](commulingo-course-improvement-handoff-20261110.md) |
+| 혁명사·사회주의 비교 강좌 초기 작업 | [2026-09-27 미등록 항목 등록](commulingo-history-courses-registration-20260927.md) |
 | 「동아시아 운동사」 강좌 1·2부 | [1부 구성안·공개 뒤 기록·못 구한 문헌](commulingo-east-asia-course-plan-20261115.md), [2부 진단·구성·결과](commulingo-east-asia-course-part2-plan-20261117.md) |
 | 참고 문헌 저장·렌더링 개선(①~⑥ 끝남) | [2026-10-31~11-28 구조 검사·제목 id·outline·문단 링크 구현 기록](commulingo-docs-structure-todo.md) |
 | 인물 등록·수정·보강 개선(전부 끝남) | [2026-09-07 체크리스트와 검증·반영 기록](commulingo-people-editing-plan.md) |

@@ -1,11 +1,9 @@
-# CommuLingo People Dictionary Handoff
+# CommuLingo People Dictionary: model and standards
 
-Last updated: 2026-09-07
+The data model and the standing rules of `/commulingo/people` (periods, name parts, native-name script, fate, linking, the editorial contract). Sections are dated by when the rule was set; the code is the final authority. Until 2026-12-06 this file was `commulingo_people_handoff.md`; its handoff-only parts (file list, table list, deploy steps, commit trail, the retired review timer) were removed then.
 
-Finished editing work (record only): [implementation checklist](archive/commulingo-people-editing-plan.md).
+Editing implementation record (finished): [checklist](archive/commulingo-people-editing-plan.md).
 Storage and recovery: [operations reference](commulingo-database.md).
-
-This note is for the next person or AI agent continuing work on `/commulingo/people`.
 
 ## Structured career/office periods — added 2026-10-03
 
@@ -534,88 +532,6 @@ after 1945). `scholar` stays separate: later scholarship about the history is
 not an era of it. The retired ids 301 through `commulingo_id_redirects`.
 World-shelf cards carry the NATIVE-script name in `cyrillic` (Hồ Chí Minh, Amílcar Cabral, ...).
 
-## Key Files
-
-Data and normalization:
-
-- `data/commulingo/people-standard.js`
-  - normalization layer used by SSR and APIs
-  - validator lives here
-- `data/commulingo/people-store.js`
-  - reads normalized DB tables into the public dictionary shape
-  - loads per-person section counts (role tables dropped 2026-09-30)
-  - exports `loadCommuLingoPersonSections(personId)` for detail/API body loads
-  - used by runtime public page/API
-- `data/commulingo/people-admin-store.js`
-  - admin CRUD functions
-  - transaction-based writes
-  - writes revision snapshots to `commulingo_people_revisions`
-
-Routes and views:
-
-- `routes/commulingo.js`
-  - mounts `routes/commulingo-events.js` at `/commulingo/events`; person detail pages query and render their linked events
-  - public page and read APIs
-  - shared snapshot-backed reads
-- `routes/commulingo-admin-api.js`
-  - admin CRUD API
-- `views/public/commulingo-people.ejs`
-  - people page SSR template
-- `views/partials/commulingo-person-card.ejs`
-  - shared person card partial used by the people page and hub pages
-- `views/public/commulingo-person.ejs`
-  - includes linked historical-event cards when present
-- `views/public/commulingo-events.ejs` and `views/public/commulingo-event.ejs`
-  - event index and detail page; detail pages list related people with person links
-  - person detail page SSR template
-  - renders long-form DB sections as localized markdown HTML
-- `views/public/commulingo-office.ejs`
-  - office hub: localized office header, full office timeline, and matching person cards
-- `views/public/commulingo-role.ejs`
-  - role-category hub: localized role medal/header and matching person cards
-- `data/commulingo/role-icons.js`
-  - shared Lucide-style role SVG path map, `roleIconSvg`, and medal hub target helper
-- `public/css/commulingo.css`
-  - page layout, cards, accordions, role icon styling
-
-DB:
-
-- `scripts/migrations/007_commulingo_people.sql`
-  - normalized tables
-  - revisions table
-  - agent suggestions table scaffold
-Validation and writes:
-
-- `scripts/commulingo-people-upsert` — validated create/update and optional sections;
-  use `--dry-run` to validate and roll back.
-- `scripts/audit-person-card-fields.js`, `scripts/audit-person-native-names.js`,
-  `scripts/audit-person-patronymics.js`, `scripts/audit-person-name-order.js` — audits.
-
-## DB Schema Shape
-
-Main tables:
-
-- `commulingo_people_groups`
-- `commulingo_people`
-- `commulingo_person_patronymics`
-- `commulingo_person_aliases`
-- `commulingo_person_scenes`
-- `commulingo_person_career_entries`
-- `commulingo_person_sections`
-- `commulingo_offices`
-- `commulingo_office_rows`
-- `commulingo_history_events`
-- `commulingo_history_event_people`
-
-Governance/scaffold tables:
-
-- `commulingo_people_revisions`
-- `commulingo_agent_suggestions`
-
-`commulingo_agent_suggestions` records AI edits and pending suggestions. The
-leninbot CLI provides approval/rejection; the direct_apply setting controls
-immediate application for the generic AI write tools.
-
 ## Role Categories and Icons
 
 The people page no longer uses emoji role icons. It uses Lucide-style inline SVG paths in `views/public/commulingo-people.ejs`.
@@ -853,104 +769,6 @@ expectedRevision on the person entry, and omit it on its sections: the person
 check and lock cover that transaction. Reusing the original token on every
 section would conflict with earlier changes in the same batch.
 
-## Common Workflows
-
-Register or update through the Admin store, including optional detail sections:
-
-```bash
-scripts/commulingo-people-upsert /tmp/people-spec.json --dry-run
-scripts/commulingo-people-upsert /tmp/people-spec.json --changed-by maintainer
-```
-
-Validate code with `npm test`. Database write tests must use an isolated copy;
-see [storage and validation](commulingo-database.md).
-
-Refresh the public snapshot where the DB is reachable (inside the frontend container):
-
-```bash
-npm run commulingo:people:snapshot
-```
-
-Start preview:
-
-```bash
-scripts/dev-preview restart
-```
-
-Preview URL:
-
-```text
-http://100.122.248.77:3001/commulingo/people
-```
-
-Production deploy:
-
-```bash
-sudo -u grass /home/grass/frontend/scripts/deploy --restart
-```
-
-Do not recreate the production frontend container with ad hoc `docker run`.
-
-## Production Checks
-
-After deploy:
-
-```bash
-curl -s -o /tmp/commulingo_people.html -w '%{http_code} %{size_download}\n' http://127.0.0.1:3000/commulingo/people
-```
-
-Check API source:
-
-```bash
-curl -s http://127.0.0.1:3000/commulingo/api/people/vasilevsky
-curl -s http://127.0.0.1:3000/commulingo/api/people/luxemburg
-```
-
-Check container networks:
-
-```bash
-docker inspect leninbot-frontend --format '{{range $name,$net := .NetworkSettings.Networks}}{{println $name $net.IPAddress $net.GlobalIPv6Address}}{{end}}'
-```
-
-The frontend and local `leninbot-pg` must share:
-
-- `leninbot_default`
-
-Check logs:
-
-```bash
-docker logs --tail 80 leninbot-frontend
-```
-
-## Recent Design Decisions
-
-- Cards use square corners to match the website style.
-- The old Cyrillic monogram medallion was replaced by role icons.
-- Role icons are SVG, not emoji, to keep a single visual style.
-- The top fate legend was removed.
-- Fate chips still remain on individual cards.
-- Institution timeline and people groups are collapsed by default to reduce page bulk.
-- People cards are limited to two columns to avoid narrow cards breaking Korean names into awkward fragments.
-
-## Current Improvement Work
-
-See the [editing implementation checklist](archive/commulingo-people-editing-plan.md)
-for partial-update safety, revision recovery, shared validation, enrichment
-completion states and claim-level sources. Checkboxes distinguish proposals
-from implemented and verified work.
-
-## Useful Commit Trail
-
-Recent commits in this line of work:
-
-- `46c9d61` Move CommuLingo people data to Postgres
-- `4aac062` Add CommuLingo people admin CRUD API
-- `8bc8ab9` Map remaining CommuLingo people roles
-- `4910a25` Use SVG role icons for CommuLingo people
-- `19a0bd8` Collapse CommuLingo people groups by default
-- `155719b` Clarify clickable CommuLingo people groups
-- `38cc6ba` Tighten CommuLingo people page accordions
-
 ## Editorial provenance, review and enrichment
 
 The shared contract is `data/commulingo/person-editorial-contract.json`; Python
@@ -980,18 +798,6 @@ Graph relation counts do not set prominence; 12 sections is a ceiling, not a goa
 
 Migration 176 creates append-only evidence history and per-topic enrichment state.
 See [database operations](commulingo-database.md) for rollout and rollback.
-
-## Automatic review operations
-
-The Python timer-owned `commulingo_reviewer` researches pending proposals independently.
-It can recommend approve/reject/escalate but has no dictionary write tool. The runner verifies
-retrieved quotations and risk coverage, then calls the same shared approval service.
-Unresolved cases reach the single Telegram owner; `/commulingo_review list`, `show ID`,
-`approve ID REASON`, `reject ID REASON`, and `retry ID` provide the complete handoff path.
-The review runs every 15 minutes, one proposal per invocation, under the shared daily budget.
-Migration 177 persists leases, decisions, retries and notification delivery state.
-See leninbot `dev_docs/commulingo_editorial.md` for current scheduling, limits and recovery.
-
 
 ## 기능·활동 × 소속 전환 (2026-09-22)
 

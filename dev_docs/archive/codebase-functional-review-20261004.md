@@ -68,7 +68,7 @@ Express 4와 EJS가 HTML을 만들고, 일반 JavaScript가 화면을 보강한�
 - 인물 편집의 [submitPersonEdit](../../data/commulingo/person-editorial-service.js#L29)는 revision과 근거를 검사한다. [직책 저장소](../../data/commulingo/people-offices-store.js)는 잠금을 사용한다. 동시성 보호가 전혀 없다는 식의 제안은 현재 코드와 맞지 않는다.
 - [검색 요청 제어](../../public/js/commulingo-search-utils.js)는 취소와 늦은 응답 무시를 처리한다. 이번 검사에서도 통과했다. 검색을 클라이언트 전체 데이터 다운로드 방식으로 되돌리지 않는다.
 - 문헌의 [목차와 페이지 분할](../../data/commulingo/docs-store.js), 연구 보고서의 [서버 렌더링](../../services/research-render.js), [보고서 역색인](../../services/report-mentions.js)의 작업 양보·캐시는 기존 성능 개선이다. 새 측정 없이 같은 최적화를 다시 제안하지 않는다.
-- [이전 최적화 계획](site-optimization-plan.md)에는 폰트 분할·에셋 버전·공통화 등의 완료 기록이 있다. [DB 후속 후보](commulingo-database-followups.md)의 revision·마이그레이션 이력·직책 잠금도 완료 항목이다. 문서에 남은 과거 후보를 그대로 백로그로 복사하지 않는다.
+- 이전 최적화 계획(삭제된 문서, git 이력)에는 폰트 분할·에셋 버전·공통화 등의 완료 기록이 있다. DB 후속 후보(삭제된 문서, git 이력)의 revision·마이그레이션 이력·직책 잠금도 완료 항목이다. 문서에 남은 과거 후보를 그대로 백로그로 복사하지 않는다.
 
 ## 우선순위 요약
 
@@ -233,7 +233,7 @@ Express 4와 EJS가 HTML을 만들고, 일반 JavaScript가 화면을 보강한�
 
 **근거와 영향.** [commulingo.js](../../public/js/commulingo.js)는 저장·동기화·레슨 선택·문항 상태·결과 표시를 한 IIFE에서 처리한다. [홈 클라이언트](../../public/js/commulingo-index.js#L75)에도 별도 진도 병합이 있어 A05·A07을 한쪽만 고치기 쉽다. 서버에는 entry·검색·snapshot 등 공통화가 이미 있으므로 파일이 많거나 CommonJS라는 사실 자체는 재작성 근거가 아니다.
 
-운영 설명도 코드와 차이가 있다. [DB 후속 문서](commulingo-database-followups.md)는 전체 재조회가 10주기라고 설명하지만 현재 [FULL_REFRESH_EVERY](../../data/commulingo/snapshot-store.js#L37)는 60이다. [cache-policy.js](../../middleware/cache-policy.js#L1)의 익명 HTML 캐시 설명과 공통 `private` 정책도 읽는 사람에게 혼동을 줄 수 있다.
+운영 설명도 코드와 차이가 있다. DB 후속 문서(삭제된 문서, git 이력)는 전체 재조회가 10주기라고 설명하지만 현재 [FULL_REFRESH_EVERY](../../data/commulingo/snapshot-store.js#L37)는 60이다. [cache-policy.js](../../middleware/cache-policy.js#L1)의 익명 HTML 캐시 설명과 공통 `private` 정책도 읽는 사람에게 혼동을 줄 수 있다.
 
 **권장 작업.** A05~A07을 구현할 때 저장·계정 병합·전송 큐를 공통 모듈로 분리하고 플레이어 표시와 상태 전환은 그대로 둔다. 문서의 상수·응답·원본 저장 위치는 코드와 맞춰 정정한다. API·DB·파일의 계약 변경에 필요한 마이그레이션과 leninbot 측 사본·클라이언트 영향을 작은 표로 정리한다. 이 과정에 프레임워크 전환이나 전체 TypeScript 도입을 묶지 않는다.
 
