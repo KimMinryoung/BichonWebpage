@@ -604,6 +604,26 @@
      "runs": 200,
      "turns": 8
     },
+    "stalingrad:-1:reserve": {
+     "battle": "stalingrad",
+     "margin": -1,
+     "history": false,
+     "cards": [
+      "reserve"
+     ],
+     "wins": 77,
+     "runs": 200,
+     "turns": 7
+    },
+    "stalingrad:-1:": {
+     "battle": "stalingrad",
+     "margin": -1,
+     "history": false,
+     "cards": [],
+     "wins": 45,
+     "runs": 200,
+     "turns": 7
+    },
     "stalingrad:1.7:reserve": {
      "battle": "stalingrad",
      "margin": 1.7,
@@ -612,6 +632,35 @@
       "reserve"
      ],
      "wins": 111,
+     "runs": 200,
+     "turns": 7
+    },
+    "stalingrad:1.7:": {
+     "battle": "stalingrad",
+     "margin": 1.7,
+     "history": true,
+     "cards": [],
+     "wins": 103,
+     "runs": 200,
+     "turns": 7
+    },
+    "stalingrad:3:reserve": {
+     "battle": "stalingrad",
+     "margin": 3,
+     "history": false,
+     "cards": [
+      "reserve"
+     ],
+     "wins": 157,
+     "runs": 200,
+     "turns": 7
+    },
+    "stalingrad:3:": {
+     "battle": "stalingrad",
+     "margin": 3,
+     "history": false,
+     "cards": [],
+     "wins": 128,
      "runs": 200,
      "turns": 7
     },
@@ -655,6 +704,26 @@
      "runs": 200,
      "turns": 5.2
     },
+    "uranus:3:reserve": {
+     "battle": "uranus",
+     "margin": 3,
+     "history": false,
+     "cards": [
+      "reserve"
+     ],
+     "wins": 186,
+     "runs": 200,
+     "turns": 4.8
+    },
+    "uranus:3:": {
+     "battle": "uranus",
+     "margin": 3,
+     "history": false,
+     "cards": [],
+     "wins": 137,
+     "runs": 200,
+     "turns": 4.9
+    },
     "kursk:-1:reserve,tankarmy": {
      "battle": "kursk",
      "margin": -1,
@@ -666,6 +735,15 @@
      "wins": 109,
      "runs": 200,
      "turns": 6.2
+    },
+    "kursk:-1:": {
+     "battle": "kursk",
+     "margin": -1,
+     "history": false,
+     "cards": [],
+     "wins": 90,
+     "runs": 200,
+     "turns": 6.8
     },
     "kursk:1.9:reserve,tankarmy": {
      "battle": "kursk",
@@ -679,6 +757,15 @@
      "runs": 200,
      "turns": 6.2
     },
+    "kursk:1.9:": {
+     "battle": "kursk",
+     "margin": 1.9,
+     "history": true,
+     "cards": [],
+     "wins": 88,
+     "runs": 200,
+     "turns": 6.7
+    },
     "kursk:2:reserve,tankarmy": {
      "battle": "kursk",
      "margin": 2,
@@ -690,6 +777,15 @@
      "wins": 162,
      "runs": 200,
      "turns": 5.9
+    },
+    "kursk:2:": {
+     "battle": "kursk",
+     "margin": 2,
+     "history": false,
+     "cards": [],
+     "wins": 131,
+     "runs": 200,
+     "turns": 6.5
     },
     "bagration:-3:tankarmy,reserve": {
      "battle": "bagration",
@@ -754,16 +850,68 @@
      "runs": 200,
      "turns": 5.9
     },
-    "kiev:1.1:tankarmy": {
+    "kiev:1.1:tankarmy,airarmy": {
      "battle": "kiev",
      "margin": 1.1,
      "history": true,
      "cards": [
-      "tankarmy"
+      "tankarmy",
+      "airarmy"
      ],
-     "wins": 113,
+     "wins": 153,
      "runs": 200,
-     "turns": 6.7
+     "turns": 6.4
+    },
+    "kiev:1.1:": {
+     "battle": "kiev",
+     "margin": 1.1,
+     "history": true,
+     "cards": [],
+     "wins": 101,
+     "runs": 200,
+     "turns": 6.6
+    },
+    "kiev:2:tankarmy,airarmy": {
+     "battle": "kiev",
+     "margin": 2,
+     "history": false,
+     "cards": [
+      "tankarmy",
+      "airarmy"
+     ],
+     "wins": 155,
+     "runs": 200,
+     "turns": 6.3
+    },
+    "kiev:2:": {
+     "battle": "kiev",
+     "margin": 2,
+     "history": false,
+     "cards": [],
+     "wins": 96,
+     "runs": 200,
+     "turns": 6.6
+    },
+    "berlin:-1:tankarmy,reserve": {
+     "battle": "berlin",
+     "margin": -1,
+     "history": false,
+     "cards": [
+      "tankarmy",
+      "reserve"
+     ],
+     "wins": 160,
+     "runs": 200,
+     "turns": 8.1
+    },
+    "berlin:-1:": {
+     "battle": "berlin",
+     "margin": -1,
+     "history": false,
+     "cards": [],
+     "wins": 78,
+     "runs": 200,
+     "turns": 8.6
     },
     "berlin:0.1:tankarmy,reserve": {
      "battle": "berlin",
@@ -858,16 +1006,17 @@
      "runs": 200,
      "turns": 5.4
     },
-    "kharkov:0.5:reserve": {
+    "kharkov:0.5:reserve,airarmy": {
      "battle": "kharkov",
      "margin": 0.5,
      "history": true,
      "cards": [
-      "reserve"
+      "reserve",
+      "airarmy"
      ],
-     "wins": 50,
+     "wins": 43,
      "runs": 200,
-     "turns": 4.7
+     "turns": 4.6
     },
     "kharkov:0.5:": {
      "battle": "kharkov",
@@ -878,16 +1027,17 @@
      "runs": 200,
      "turns": 4.9
     },
-    "kharkov:2:reserve": {
+    "kharkov:2:reserve,airarmy": {
      "battle": "kharkov",
      "margin": 2,
      "history": false,
      "cards": [
-      "reserve"
+      "reserve",
+      "airarmy"
      ],
-     "wins": 62,
+     "wins": 61,
      "runs": 200,
-     "turns": 4.8
+     "turns": 4.7
     },
     "kharkov:2:": {
      "battle": "kharkov",
@@ -919,38 +1069,68 @@
      "runs": 200,
      "turns": 5.5
     },
-    "korsun:0:tankarmy": {
+    "korsun:0:tankarmy,airarmy": {
      "battle": "korsun",
      "margin": 0,
      "history": true,
      "cards": [
-      "tankarmy"
+      "tankarmy",
+      "airarmy"
      ],
-     "wins": 133,
+     "wins": 139,
      "runs": 200,
      "turns": 6.8
     },
-    "budapest:0.2:tankarmy": {
+    "korsun:0:": {
+     "battle": "korsun",
+     "margin": 0,
+     "history": true,
+     "cards": [],
+     "wins": 46,
+     "runs": 200,
+     "turns": 6.9
+    },
+    "budapest:0.2:tankarmy,airarmy": {
      "battle": "budapest",
      "margin": 0.2,
      "history": true,
      "cards": [
-      "tankarmy"
+      "tankarmy",
+      "airarmy"
      ],
      "wins": 106,
      "runs": 200,
      "turns": 6.4
     },
-    "budapest:1:tankarmy": {
+    "budapest:0.2:": {
+     "battle": "budapest",
+     "margin": 0.2,
+     "history": true,
+     "cards": [],
+     "wins": 64,
+     "runs": 200,
+     "turns": 6.3
+    },
+    "budapest:1:tankarmy,airarmy": {
      "battle": "budapest",
      "margin": 1,
      "history": false,
      "cards": [
-      "tankarmy"
+      "tankarmy",
+      "airarmy"
      ],
-     "wins": 98,
+     "wins": 135,
      "runs": 200,
-     "turns": 6.2
+     "turns": 6.1
+    },
+    "budapest:1:": {
+     "battle": "budapest",
+     "margin": 1,
+     "history": false,
+     "cards": [],
+     "wins": 88,
+     "runs": 200,
+     "turns": 6.1
     }
    }
   }
