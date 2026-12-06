@@ -69,13 +69,12 @@
             // enemy (folded on a phone, its pressure summed on the fold).
             const card = el('article', { class: 'cw-front', id: 'cwFront-' + id, tabindex: '-1' },
                 el('header', {}, el('h4', {}, D.fronts[id].name, trendMark(after - hist)), hint),
-                id === fought ? battleBand() : null,
+                id === fought ? musterRow(id) : null,
                 ui.doomNote(id, look),
                 el('div', { class: 'cw-front-controls' }, stepper, ...stepButtons(id, step), ...frontCards(id), commissarToggle(id)),
                 seatPanel(id),
                 railRow(f),
                 meter(id, f, line, ui.s.turn, ui.s.plan.choice, txt('card.1'), shortNote(step)),
-                musterRow(id),
                 foeFold(id, f, threat));
             bindSpotlight(card, id);
             bindHints(card, hint);
@@ -93,11 +92,9 @@
     }
 
     // Under the battle front's name, one line: its divisions are the battle's
-    // units, and how many of them join now (the muster below lists them).
-    function battleBand() {
-        const m = G.musterOf(ui.s);
-        if (!m) return null;
-        return el('p', { class: 'cw-battle-band' }, swords(), txt('battleBand.1', U.unit, m.units.filter(u => u.joins).length, m.units.length));
+    // units, how many of them join now, and the divisions that bring the next.
+    function battleBand(id, m) {
+        return el('div', { class: 'cw-battle-band' }, el('p', {}, swords(), txt('battleBand.1', U.unit, m.units.filter(u => u.joins).length, m.units.length)), musterStep(id, m));
     }
 
     // The steps to the next result and back, right after the stepper and
@@ -207,13 +204,15 @@
         // bar above assumes it goes as history did (its own words, stakes,
         // where history lost it or it opens a front's last cities).
         if (!m.def.final) notes.push(m.def.stakes || txt('musterRow.8', m.def.reward.quick ? txt('musterRow.9', m.def.reward.quick, W.strength, m.def.reward.quickBy) : '', signed(m.def.reward.lostBy)));
+        // Right under the front's name (2026-12-06, the owner): the band, the
+        // units, then the battle's name and what rides on it.
         return el('div', { class: 'cw-muster' },
-            el('p', {}, el('strong', {}, txt('musterRow.10', m.def.title)), notes.length ? ` · ${notes.join(' · ')}` : null),
-            musterStep(id, m),
+            battleBand(id, m),
             el('ul', {}, ...musterOrder(id, m).map(({ u, more }) => el('li', { class: u.joins ? 'is-in' : 'is-out' },
                 el('span', {}, u.name),
                 u.joins ? null : el('small', {}, u.card ? txt('musterRow.11', josa(D.cards[u.card].short || D.cards[u.card].title, '을', '를'))
-                    : more !== undefined ? `${U.unit} +${more}` : txt('musterRow.12', W.strength, u.at))))));
+                    : more !== undefined ? `${U.unit} +${more}` : txt('musterRow.12', W.strength, u.at))))),
+            el('p', {}, el('strong', {}, txt('musterRow.10', m.def.title)), notes.length ? ` · ${notes.join(' · ')}` : null));
     }
 
     // The battle's units in order (2026-12-06, the owner): those that join,
@@ -258,8 +257,9 @@
         if (!need) return null;
         const { wait, more } = need;
         const n = ui.s.plan.alloc[id];
-        if (more <= G.free(ui.s)) return el('button', { type: 'button', class: 'cw-step is-muster', 'data-key': `muster-${id}`, onclick: () => { act('alloc', id, n + more); render(); } }, txt('musterStep.1', U.unit, more, wait.name));
-        return el('p', { class: 'cw-muster-short' }, txt('musterStep.2', josa(wait.name, '이', '가'), U.unit, more));
+        // (More than are free: the unit's own 「군 +k」 in the list says it.)
+        if (more > G.free(ui.s)) return null;
+        return el('button', { type: 'button', class: 'cw-step is-muster', 'data-key': `muster-${id}`, onclick: () => { act('alloc', id, n + more); render(); } }, txt('musterStep.1', U.unit, more, wait.name));
     }
 
     // The commissar on this front. With a single commissar already sent

@@ -118,7 +118,7 @@
  "musterRow.10": "{0:title} 편성",
  "musterRow.11": "{0:을} 보내면",
  "musterRow.12": "{0:strength} {1:at}부터",
- "musterStep.1": "{0:unit} +{1:more} → {2:name} 합류",
+ "musterStep.1": "{0:unit} +{1:more} → {2:name}",
  "musterStep.2": "{0:name이} 오려면 {1:unit} {2:more}개 더",
  "why.1": "{0:unit을} 먼저 보내야 {1:leader을} 붙일 수 있다",
  "why.2": "{0:leader} {1:commissars}명을 모두 보냈다. 다른 전선에서 먼저 빼야 한다",
