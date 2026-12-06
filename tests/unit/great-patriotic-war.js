@@ -249,6 +249,8 @@ for (const [id, def] of Object.entries(D.battles)) {
     assert.equal(B.wingBlock(b, strike), 'grounded', 'fog on the first turn');
     assert.ok(!B.act(b, 'sortie', strike.id, foe.id));
     B.act(b, 'end');
+    assert.equal(B.wingBlock(b, strike), 'grounded', 'and on the second (20 November)');
+    B.act(b, 'end');
     const bare = B.wingPreview(b, strike, foe);
     assert.ok(bare.bare && bare.loss === 2, 'under the enemy\'s fighters a wing loses more');
     assert.ok(B.act(b, 'cover', fighter.id) && !B.act(b, 'cover', fighter.id));
