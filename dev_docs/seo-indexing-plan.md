@@ -36,7 +36,7 @@
 - [x] 공개 research `Article` JSON-LD에 `datePublished`, `dateModified`를 넣는다.
 - [x] JSON-LD publisher에 로고를 넣고 선택적으로 저자 URL과 대표 이미지를 받을 수 있게 한다.
 - [x] research 영구 캐시 키를 `v4`로 올려 발행일·수정일 필드가 없는 기존 캐시를 자동 폐기한다.
-- [ ] 글마다 실제 내용을 대표하는 1:1, 4:3, 16:9 이미지를 제공하고 Article JSON-LD 및 OG에 연결한다.
+- [x] 대표 이미지는 전쟁 게임에만 둔다(소유자 결정 2026-12-06: 글에는 대표할 그림이 없다). 「붉은 전선」·「조국 전선」과 각 전투 페이지가 표지 그림을 OG·트위터 카드로 낸다(`services/war-promos.js`의 `ogImage`, `scripts/war-og-images.py`). 글·보고서·사전 문서는 사이트 공통 그림 그대로.
 - [x] 홈 JSON-LD를 `WebSite` + `Organization` + 현재 `ItemList`의 `@graph`로 구성한다.
 - [x] 글·보고서·큐레이션·정적 페이지와 CommuLingo 상세 문서에 `BreadcrumbList`를 추가한다.
 - [x] 전용 head를 쓰는 CommuLingo 참고 문헌 리더에도 canonical, hreflang, robots, Open Graph, JSON-LD를 적용한다.
