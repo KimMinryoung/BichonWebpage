@@ -92,11 +92,15 @@ id(`ref-unknown`; 사전을 읽을 수 없으면 이 검사만 건너뛴다)가 
 데이터라 리비전에 남지 않고, 본문이 바뀌거나 `tocExclude`가 바뀌면 다시 만든다. 컬럼이 비었거나 다른 본문의 것이면
 리더가 예전처럼 직접 파싱한다. 규칙이 바뀌어 전부 다시 만들 때는 `scripts/commulingo-docs outline`(리비전 없이 컬럼만 쓴다).
 
+알려진 한계: `title-not-first`는 `<article>` 바로 아래 첫 요소만 보므로 `<header>`로 감싼 제목은 오류로 나온다. 구조 검사는
+`writeDocs` 트랜잭션 안에서 돌아, 여러 문서를 한 번에 `put`할 때 하나만 걸려도 전체가 저장되지 않는다. 리더의 규칙(`labelNotes`·쪽
+나누기·목차)을 바꾸면 `doc-outline.js`의 `OUTLINE_VERSION`을 올리고 서버에서 `outline`을 다시 돌린다(올리지 않으면 리더가 옛 outline을 쓴다).
+
 id 없는 h1/h2(첫 h1 제외)에는 저장 시 `sec-N`, h3에는 `sub-N`이 `data-auto-id`와 함께 써 넣어진다.
 문단 링크(2026-11-24): id 없는 `p`·`li`·`blockquote`(주석 목록 밖)에는 저장 시 `p-N`이 붙는다. 편집할 때 기존 `p-N`을 지우거나 옮겨 붙이지 않는다 — 밖에 퍼진 `?at=p-N` 링크가 그 문단을 가리킨다. `p-N` 꼴 id를 손으로 쓰지 않는다.
 처음 고정되는 문서는 리더가 그동안 서빙하던 번호를 그대로 받으므로 기존 링크가 유지되고, 그 뒤 새 제목은
 다음 빈 번호를 받아 기존 id가 밀리지 않는다. 이 번호 id는 원문/번역 전환에 쓰이지 않는다(같은 번호가 두 판에서
-같은 절이라는 보장이 없다). 진행 상황과 남은 작업: [dev_docs/commulingo-docs-structure-todo.md](../../../dev_docs/commulingo-docs-structure-todo.md).
+같은 절이라는 보장이 없다). 구현 기록(끝남): [dev_docs/archive/commulingo-docs-structure-todo.md](../../../dev_docs/archive/commulingo-docs-structure-todo.md).
 
 ## 사건 본문 안 리더 배치
 

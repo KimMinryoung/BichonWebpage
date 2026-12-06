@@ -35,19 +35,17 @@
 | DB·캐시·동시성·복구 | [저장 구조와 검증](commulingo-database.md) |
 | 데이터 git 분리(작업물 R2, 문헌·강좌 DB) | [단계·상태·설계](commulingo-data-off-git.md) |
 | 인물 모델 | [인물 사전 인수인계](commulingo_people_handoff.md) |
-| 인물 편집 | [현행 규칙·구현 체크리스트](commulingo-people-editing-plan.md) |
 | 인물 별칭 | [별칭 표준](commulingo-alias-standard.md) |
 | 인물 국가·출신 분류 | [국가 분류 기준](commulingo-registration-nationality.md) |
 | 기능·활동과 소속 분류 | [설계·구현·전환 상태](commulingo-role-model-plan.md) |
-| 정치적 입장 이름·용어 연결 | [입장 이름 규칙·term_ids](commulingo-position-terms-20261023.md) |
-| 직책 계보·정치국/서기국/조직국 명부 | [구조·적용 스크립트·출처 판단](commulingo-office-lineages-20261006.md) |
-| 사건 진영(sides) | [진영 구조·배정 기준](commulingo-event-sides-20260929.md) |
+| 정치적 입장 이름·용어 연결 | [입장 이름 규칙·term_ids](commulingo-position-terms.md) |
+| 직책 계보·정치국/서기국/조직국 명부 | [구조·적용 스크립트·출처 판단](commulingo-office-lineages.md) |
+| 사건 진영(sides) | [진영 구조·배정 기준](commulingo-event-sides.md) |
 | 용어 편집·파이프라인 | [근거·revision·검토와 private RPC](commulingo-term-editorial.md) |
 | 자동 링크 중의성 | [데이터 수정·재발 방안](commulingo-link-ambiguity.md) |
 | 세계지도·국가 허브·사건 지도 세력 범위·전쟁 사건 화면(전투 개요, 서술/지도 탭) | [지도·국가·사건 연결](commulingo-world-map.md) |
 | 참고 문헌 안 검색 | [구조·정규화 계약](commulingo-doc-search.md) |
 | 참고 문헌 서지 구조화 | [칸 정의·단계·번역 기록·저작권 상태](commulingo-doc-bibliography.md) |
-| 참고 문헌 저장·렌더링 개선 | [구조 검사·outline·문단 링크](commulingo-docs-structure-todo.md) |
 | 설치형 앱(PWA)·오프라인 | [매니페스트·서비스 워커·캐시 규칙](commulingo-pwa.md) |
 
 ## CommuLingo 학습
@@ -55,12 +53,10 @@
 | 작업 | 문서 |
 | --- | --- |
 | 학습 활동 계측·집계 | [운영 계측 참고](commulingo-learning-measurement.md) |
-| 짧은 학습·이용 측정 설계 | [학습 콘텐츠 개선 제안](commulingo-learning-design.md) |
 | 쇼츠(이야기 카드) | [카드 재료·순서](commulingo-shorts.md) |
 | 혁명사·사회주의 비교 강좌 | [학습 강좌와 출처 기준](commulingo-ideology-learning.md) |
 | 원문 끊어 읽기 형식(`guided-reading`) | [형식 근거·플레이어·검증 규칙·샤드 함정](commulingo-guided-reading.md) |
 | 실습 형식(`workshop`: 순서·분류·빈칸) | [형식·필드·검증 규칙·화면](commulingo-workshop-format.md) |
 | 마르크스주의와 성 이론 강좌 | [구성·원어 대조 기준·출처](commulingo-sex-gender-theory.md) |
-| 「그람시와 서구 마르크스주의」 강좌 | [기반 작업 결과·16편 구성안](commulingo-western-marxism-course-plan-20261129.md) |
 
 새로운 주제는 별도 문서로 추가하고 이 색인에 링크한다. 작업이 끝난 날짜형 기록 문서는 `archive/`로 옮기고 남은 일은 [TODO.md](TODO.md)에 옮겨 적는다. 완료된 작업 이력을 AGENTS.md/CLAUDE.md에 누적하지 않는다.

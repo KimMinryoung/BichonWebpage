@@ -1,6 +1,6 @@
 # 참고 문헌 서지 구조화 (2026-11-20 시작)
 
-[문헌 구조 TO-DO](commulingo-docs-structure-todo.md)의 ④(편집 정보 단일 원본)와 ⑤(서지 메타데이터 구조화)를 한 작업으로 한다. 소유자 결정(2026-11-20): 서지 정보의 원본은 manifest entry의 구조화된 칸이고, 본문 해제 상자에는 해제 문단만 남긴다.
+[문헌 구조 TO-DO](archive/commulingo-docs-structure-todo.md)의 ④(편집 정보 단일 원본)와 ⑤(서지 메타데이터 구조화)를 한 작업으로 한다. 소유자 결정(2026-11-20): 서지 정보의 원본은 manifest entry의 구조화된 칸이고, 본문 해제 상자에는 해제 문단만 남긴다.
 
 작업물: `scripts/content/doc-bibliography-20261120/`(gitignore, R2 보관). `extract.py`가 DB 내보내기(`export.json`, `outlines-multi.json`)에서 `proposed.json`과 `report.md`를 만든다. 다른 세션은 이 폴더와 이 문서로 이어받는다.
 

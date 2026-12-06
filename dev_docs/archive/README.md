@@ -65,3 +65,7 @@
 | KT 회선 지연·정적 파일 CDN (폐기, 2026-11-30) | [2026-10-12 진단과 계획](static-cdn-kt-plan-20261012.md) |
 | 기존 강좌 개선(실습 형식 전환·해설·출처) | [2026-11-10 인수인계: 소유자 기준·후보 5개 처리 결과·작업 방법](commulingo-course-improvement-handoff-20261110.md) |
 | 「동아시아 운동사」 강좌 1·2부 | [1부 구성안·공개 뒤 기록·못 구한 문헌](commulingo-east-asia-course-plan-20261115.md), [2부 진단·구성·결과](commulingo-east-asia-course-part2-plan-20261117.md) |
+| 참고 문헌 저장·렌더링 개선(①~⑥ 끝남) | [2026-10-31~11-28 구조 검사·제목 id·outline·문단 링크 구현 기록](commulingo-docs-structure-todo.md) |
+| 인물 등록·수정·보강 개선(전부 끝남) | [2026-09-07 체크리스트와 검증·반영 기록](commulingo-people-editing-plan.md) |
+| 짧은 학습 콘텐츠 설계 | [2026-09-12 제안 기록(「질문 하나 배우기」는 하지 않기로 함, 비숑 2026-12-06)](commulingo-learning-design.md) |
+| 「그람시와 서구 마르크스주의」 강좌 | [2026-11-29 기반 작업·16편 구성안·문헌 재번역·정한 번역어](commulingo-western-marxism-course-plan-20261129.md) |

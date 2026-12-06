@@ -2,7 +2,7 @@
 
 시작: 2026-10-31. 참고 문헌(`commulingo_docs`)의 본문 구조 규칙을 사람이 아니라 저장 경로가 지키게 하고,
 렌더링이 정규식 대신 파서와 저장된 파생 데이터에 기대도록 옮기는 작업이다. 형식 규칙 자체는
-[`data/commulingo/docs/README.md`](../data/commulingo/docs/README.md)에 있다.
+[`data/commulingo/docs/README.md`](../../data/commulingo/docs/README.md)에 있다.
 
 순서는 소유자 결정(2026-10-31): **① 구조 검증 → ③ 제목 id 고정 → ② 파싱 결과 저장**, 그 뒤 ④~⑥.
 
@@ -13,7 +13,7 @@
 | ① | 저장 시 구조 검증 | 완료. 저장된 문서 오류 0(2026-11-04) → 래칫을 전면 규칙으로 전환(오류가 하나라도 있으면 거부), `tests/unit/commulingo-docs-stored-structure.js`가 서고 전체를 검사 |
 | ③ | 제목 id 저장 시 고정 | 완료(2026-11-04 백필) |
 | ② | 파서 기반 처리·파생 데이터 저장 | 완료(2026-11-04, outline 컬럼, 마이그레이션 377과 백필 적용) |
-| ④ | 번역·편집 정보 단일 원본화 | 끝(2026-11-20, [서지 구조화](commulingo-doc-bibliography.md)) |
+| ④ | 번역·편집 정보 단일 원본화 | 끝(2026-11-20, [서지 구조화](../commulingo-doc-bibliography.md)) |
 | ⑤ | 서지 메타데이터 구조화·JSON-LD | 끝(2026-11-20, 지은이·번역 기록·저작권 상태 11-24). 원문 행 `rights` 열 정리도 끝(2026-11-28) |
 | ⑥ | 문단 단위 고유 링크 | 끝(2026-11-24) |
 
@@ -61,7 +61,7 @@
 1. [x] 배포: `scripts/deploy`(웹), `scripts/deploy --mcp-only`(MCP 컨테이너. `mcp/tools/content.js`의 `doc_put`이 바뀜).
 2. [x] 현황 점검: `scripts/commulingo-docs structure > scripts/content/docs-structure-20261031.tsv`.
    2026-11-04부터 manifest 항목 검사(모르는 키·`kind` 표·`date`·`summary.ko`·`excerpts`/`anchors` 형태·사전에 없는 id)도
-   같은 보고에 나온다([설계 검토](archive/commulingo-docs-design-review-20261104.md#진행-상태)).
+   같은 보고에 나온다([설계 검토](commulingo-docs-design-review-20261104.md#진행-상태)).
    문서별 기존 오류 수를 보고, 오탐(규칙이 실제 관행과 다른 경우)이 있으면 `doc-structure.js`의 규칙부터 고친다.
    예상 오탐 후보: byline 없이 시작하는 오래된 문서, 해제 상자 안에 저본 편집자의 해설 aside를 넣은 문서
    (`nested-block`), `ol` 대신 `ul`로 쓴 주석 목록.
@@ -111,7 +111,7 @@
 
 ### ④ 번역·편집 정보 단일 원본
 
-- [x] 소유자 결정(2026-11-20): 서지 정보의 원본은 entry의 `bibliography` 칸이고, 본문 해제 상자에는 해제 문단만 둔다. entry `editorialNotes`·`source`와 리더의 병합 코드는 없앴다. 세부는 [서지 구조화](commulingo-doc-bibliography.md).
+- [x] 소유자 결정(2026-11-20): 서지 정보의 원본은 entry의 `bibliography` 칸이고, 본문 해제 상자에는 해제 문단만 둔다. entry `editorialNotes`·`source`와 리더의 병합 코드는 없앴다. 세부는 [서지 구조화](../commulingo-doc-bibliography.md).
 
 ### ⑤ 서지 메타데이터 구조화
 

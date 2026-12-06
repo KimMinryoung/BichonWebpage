@@ -1,6 +1,6 @@
 # 「그람시와 서구 마르크스주의」 강좌: 기반 작업 결과와 구성안 (2026-11-29)
 
-상태: 16편을 써서 숨긴 채 저장(2026-11-29, `course/western-marxism-intro` 리비전 1, 문항 128, `publicChapterLimit` 없음). 공개는 비숑 결정 대기. 편 파일과 담당별 기록은 `scripts/content/western-marxism-course-20261129/`(`chNN.json`, `RESULT-a~d.md`). 분량 기준: 글자 수 목표 없음, 편당 카드·설명 각 2,000~2,500자면 충분(비숑 2026-11-29).
+상태: 공개됨(비숑 확인 2026-12-06). 아래는 당시 기록 — 16편을 써서 숨긴 채 저장(2026-11-29, `course/western-marxism-intro` 리비전 1, 문항 128, `publicChapterLimit` 없음). 공개는 비숑 결정 대기. 편 파일과 담당별 기록은 `scripts/content/western-marxism-course-20261129/`(`chNN.json`, `RESULT-a~d.md`). 분량 기준: 글자 수 목표 없음, 편당 카드·설명 각 2,000~2,500자면 충분(비숑 2026-11-29).
 
 작업 폴더 `scripts/content/western-marxism-foundation-20261129/`(지시 `BRIEF.md`, 담당별 `RESULT.md`).
 

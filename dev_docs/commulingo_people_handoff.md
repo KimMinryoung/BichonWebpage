@@ -2,7 +2,7 @@
 
 Last updated: 2026-09-07
 
-Current editing work: [implementation checklist](commulingo-people-editing-plan.md).
+Finished editing work (record only): [implementation checklist](archive/commulingo-people-editing-plan.md).
 Storage and recovery: [operations reference](commulingo-database.md).
 
 This note is for the next person or AI agent continuing work on `/commulingo/people`.
@@ -475,10 +475,10 @@ block per side (kinds inside) and a final 「진영 밖」 block. 29 events have
 chernobyl, nationalities-crisis and comintern-founding stay without focus or sides, where only
 people who tried to stop the event itself are opponents. Tools: `scripts/apply-event-sides.js`
 (batch assignment, refuses when a kind changed since drafting), `scripts/audit-event-sides.js`.
-Details: [event sides](commulingo-event-sides-20260929.md). Check existing
+Details: [event sides](commulingo-event-sides.md). Check existing
 section slugs and topics before adding another section to avoid duplicate coverage.
 Maintainer selection and schedules are defined in the leninbot repository; see the
-[editing plan](commulingo-people-editing-plan.md) for the inspected rules.
+[editing plan](archive/commulingo-people-editing-plan.md) for the inspected rules.
 
 Event grouping and country tags:
 
@@ -934,7 +934,7 @@ docker logs --tail 80 leninbot-frontend
 
 ## Current Improvement Work
 
-See the [editing implementation checklist](commulingo-people-editing-plan.md)
+See the [editing implementation checklist](archive/commulingo-people-editing-plan.md)
 for partial-update safety, revision recovery, shared validation, enrichment
 completion states and claim-level sources. Checkboxes distinguish proposals
 from implemented and verified work.

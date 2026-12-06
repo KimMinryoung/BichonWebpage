@@ -2,7 +2,7 @@
 
 참고 문헌(`commulingo_docs`)의 저장(스키마)·조립(쓰기 경로)·화면 렌더링·주석·단어 링크(인물·용어·사건·문헌)를
 코드 기준으로 읽고 정리한 개선 목록이다. 형식 규칙은 [`data/commulingo/docs/README.md`](../../data/commulingo/docs/README.md),
-저장 구조 전환과 제목 id 고정의 진행 상황은 [구조 검사·제목 id TO-DO](../commulingo-docs-structure-todo.md)에 있다.
+저장 구조 전환과 제목 id 고정의 진행 상황은 [구조 검사·제목 id TO-DO](commulingo-docs-structure-todo.md)에 있다.
 그 문서의 ②(파싱 결과 저장)·④(편집 정보 단일 원본)·⑤(서지 구조화)·⑥(문단 링크)은 여기서 되풀이하지 않고 번호로 가리킨다.
 
 ## 진행 상태
@@ -15,14 +15,14 @@
   S3의 용어·사건 id 변경 경로 갱신은 하지 않았다(그런 경로가 코드에 없다. 생기면 인물 id 변경처럼 문헌 entry를 같은 트랜잭션에서 고친다).
 - **운영 서버에서 할 일**: 배포 뒤 `scripts/commulingo-docs structure`로 새 오류 코드의 현황을 보고(모르는 키·`kind`
   라벨 불일치·`date`/`summary` 누락·사전에 없는 id가 몇 편인지), 오탐이면 규칙을 고치고, 아니면 문서별로 entry를 고친다.
-  이 작업은 [구조 검사 TO-DO의 서버 작업](../commulingo-docs-structure-todo.md#운영-서버에서-할-일-다음-담당자-순서대로) 2번과 함께 한다.
+  이 작업은 [구조 검사 TO-DO의 서버 작업](commulingo-docs-structure-todo.md#운영-서버에서-할-일-다음-담당자-순서대로) 2번과 함께 한다.
   2026-11-04 완료(결과는 TO-DO 문서). `writeDocs`는 들어온 항목과 저장된 항목을 둘 다 정규화해 키 순서와 무관하게 비교하므로,
   항목을 그대로 돌려보낸 `put`은 리비전을 늘리지 않는다. 정규형이 아니던 항목(`terms: []`, 곧은 따옴표)은 실제로 고쳐 저장할 때 함께 정규화된다.
 
 - 2026-11-04 후속: 구조 검사는 래칫에서 전면 규칙으로 바뀌었고(저장된 문헌 오류 0 달성), 서고 전체 검사 테스트가 `npm test`에
   들어갔다. 본문 캐시가 비었을 때의 500은 한 번 갱신 뒤 재시도·503으로 바꿨다. 운영 리더 확인(Playwright)에서 원문/번역 전환이
   앵커 도착 직후 바로 앞 절로 가는 결함을 찾아 고쳤다(R3의 스크립트 분리는 아직 아니다). 자세한 기록은
-  [구조 검사 TO-DO](../commulingo-docs-structure-todo.md#운영-서버에서-할-일-다음-담당자-순서대로) 4·6·7.
+  [구조 검사 TO-DO](commulingo-docs-structure-todo.md#운영-서버에서-할-일-다음-담당자-순서대로) 4·6·7.
 
 - 2026-11-04 R1 구현: 주석 팝오버(`public/js/commulingo-doc.js`, 호버 미리보기·탭 고정·Esc·팝오버의 「주석 목록에서 보기」),
   분할 문헌의 다른 쪽 주석은 `docs-store.pageNotes`가 쪽마다 `<template class="doc-notes-inline">`로 보냄, ↩는 팝오버 링크로
@@ -42,7 +42,7 @@
 
 - 2026-11-04 ② 구현(A6·R5 포함): 본문의 outline을 저장 시 계산해 `outline` 컬럼에 두고(마이그레이션 377, `doc-outline.js`),
   리더·발췌·주석·원문 전환이 그것을 읽는다. 세부와 남은 서버 작업(마이그레이션 적용·`outline` 백필)은
-  [구조 검사 TO-DO](../commulingo-docs-structure-todo.md) ②와 서버 작업 8번.
+  [구조 검사 TO-DO](commulingo-docs-structure-todo.md) ②와 서버 작업 8번.
 
 - 2026-11-28 남은 항목 처리(마이그레이션 387 완화 → 배포 → 388 열 삭제). **A3** `doc-link-dangling`(경고): 다른 문헌으로 가는
   손 링크를 그 문헌·원문의 id와 리디렉트로 대조(쓰기는 링크된 문헌만 읽고, `structure`는 전체). **A4** 검수가 읽는 칸
@@ -134,7 +134,7 @@
 |---|---|---|---|
 | T1 ✅ | 문헌 fixture가 없어 클라우드 세션에서 `commulingo-doc-excerpts`·분할·리디렉트 테스트가 건너뛴다(데이터 문서는 `tests/fixtures/commulingo-data-documents-seed.json`이 있다). 리더 로직을 고쳐도 서버에서야 확인된다. | `tests/fixtures/commulingo-docs-seed.json`: 합성 문헌 4편(주석 있는 단일 쪽, 분할되는 긴 글, `excerpts`·`anchors`·리디렉트가 있는 모음집, 공개 원문이 있는 번역). `docs-store`가 스냅숏도 DB도 없으면 이 시드를 읽는다(`validateSnapshot`과 같은 꼴). 실데이터 검사는 지금처럼 `@requires live-data`. | P1 |
 | T2 보류 | 문헌 전문 검색이 없다. 통합 검색은 제목·요약·별칭만, 문헌 안 검색은 한 편씩이다([검색 범위](../site-search.md)). | 소유자 결정 뒤: `commulingo_docs`에 `body_text`(태그 없는 본문, 저장 시 파서로) 칼럼과 `pg_trgm` GIN 인덱스(한국어는 기본 tsvector 설정이 약하다), `/commulingo/docs/search?q=`가 문헌별 일치 수·발췌를 내고 결과는 기존 `?p=&q=&hit=`로 간다. 영어는 공개 원문의 `body_text`. | P3 |
-| T3 | 구조 검사 래칫·id 백필은 아직 운영 서버에서 돌리지 않았다. | [구조 검사 TO-DO의 서버 작업 1~6](../commulingo-docs-structure-todo.md#운영-서버에서-할-일-다음-담당자-순서대로)을 먼저 끝낸다. 여기의 S1~S4·A1·A2는 그 래칫에 규칙을 더하는 것이라 같은 순서(현황 보고 → 오탐 확인 → 거부)로 넣는다. | P1 |
+| T3 | 구조 검사 래칫·id 백필은 아직 운영 서버에서 돌리지 않았다. | [구조 검사 TO-DO의 서버 작업 1~6](commulingo-docs-structure-todo.md#운영-서버에서-할-일-다음-담당자-순서대로)을 먼저 끝낸다. 여기의 S1~S4·A1·A2는 그 래칫에 규칙을 더하는 것이라 같은 순서(현황 보고 → 오탐 확인 → 거부)로 넣는다. | P1 |
 
 ## 권장 순서
 

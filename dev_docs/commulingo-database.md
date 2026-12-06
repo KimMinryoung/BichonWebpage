@@ -29,7 +29,7 @@ Migration 175는 역방향으로 겹치는 용어 관계만 정리한다. 두 �
 
 Admin 인물 수정·삭제, 절 저장·삭제는 기존 상태를 읽기 전에 인물 행을 `FOR UPDATE`로 잠근다. 검증·변경·이력은 같은 트랜잭션이다. 외부 `options.client` 호출자는 트랜잭션 경계와 커밋 후 캐시 갱신을 책임진다. 일반 인물 upsert 스크립트도 이 계약을 따른다.
 
-인물 Admin 부분 수정은 생략한 언어를 보존하고 상세 절 이력은 sectionBefore/sectionAfter 원문·출처를 보관한다. 상세 계약과 복원 절차는 [인물 인수인계](commulingo_people_handoff.md), 구현 순서와 미완료 범위는 [인물 편집 체크리스트](commulingo-people-editing-plan.md)를 따른다.
+인물 Admin 부분 수정은 생략한 언어를 보존하고 상세 절 이력은 sectionBefore/sectionAfter 원문·출처를 보관한다. 상세 계약과 복원 절차는 [인물 인수인계](commulingo_people_handoff.md), 구현 순서와 미완료 범위는 [인물 편집 체크리스트](archive/commulingo-people-editing-plan.md)를 따른다.
 
 `POST /commulingo/progress/answers`는 기존 정규화·최대 200개 제한을 거친 유효 항목 전체를 한 연결의 트랜잭션으로 저장한다. 하나라도 실패하면 전부 롤백한다. 더 큰 lastAt만 덮어쓰며 응답 `{saved: 유효 항목 수}`는 실제 변경 행 수와 다를 수 있다.
 
