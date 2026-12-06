@@ -12,12 +12,13 @@
 const { docKind } = require('./doc-kinds');
 
 // Fields canonicalEntry writes.
-const CANONICAL_FIELDS = ['id', 'docLang', 'originalLang', 'title', 'description', 'summary', 'kind', 'linkExpressions',
+const CANONICAL_FIELDS = ['id', 'docLang', 'title', 'description', 'summary', 'kind', 'linkExpressions',
     'aliases', 'noAutoLink', 'date', 'updatedAt', 'tocExclude', 'authors', 'people', 'terms', 'events', 'addedAt', 'personLinks', 'bibliography'];
 // Fields the README documents that canonicalEntry leaves as they are
 // (mergeDocMeta keeps them across a PATCH): excerpts lent to entry pages,
-// anchored aliases, and a collection's member list.
-const KEPT_FIELDS = ['excerpts', 'anchors', 'members'];
+// anchored aliases, a collection's member list, and the language the work
+// was written in.
+const KEPT_FIELDS = ['excerpts', 'anchors', 'members', 'originalLang'];
 // Fields moved into entry.bibliography (2026-11-20). A stored entry may still
 // carry one until its next write, which drops it; a patch naming one is refused.
 const RETIRED_FIELDS = ['source', 'editorialNotes'];
