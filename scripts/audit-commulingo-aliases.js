@@ -42,7 +42,7 @@ for (const [kind, entries] of Object.entries(sources)) {
 const collisions = [...owners].filter(([, refs]) => refs.size > 1)
     .map(([spelling, refs]) => ({ spelling, entries: [...refs] }));
 console.log(JSON.stringify({
-    note: 'Registration collisions for review, not proof of incorrect links. Includes search-only/blocked aliases; event EXTRA_TERMS and derived person names require the runtime policy tests.',
+    note: 'Registration collisions for review, not proof of incorrect links. Includes search-only/blocked aliases; derived person names require the runtime policy tests.',
     syntaxProblems: problems, collisions,
 }, null, 2));
 // Existing snapshots are evidence, not writable sources. --strict is useful

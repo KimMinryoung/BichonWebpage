@@ -21,7 +21,7 @@ const { registerAlias } = require('./alias-registry');
 // everywhere but wrong on one page: `noAutoLink` in the document's manifest entry (commulingo_docs.entry).
 
 const { buildAliasPattern } = require('./people-linkify');
-const { termBlocklist } = require('./link-blocklist');
+const { linkBlocklist } = require('./link-blocklist');
 
 // A word can name a thing that has its own main entry while a second entry
 // exists about the word itself. '예조프시나' is the euphemism the post-Stalin
@@ -57,9 +57,9 @@ function buildTermLinkIndex(terms, options = {}) {
     const expressions = Object.create(null);
     const identityAliases = Object.create(null);
     const entries = Object.create(null);
-    const blockedPhrases = termBlocklist('term-phrase', lang);
-    const neverAlias = new Set(termBlocklist('term-alias', lang));
-    const neverHeadword = new Set(termBlocklist('term-headword', lang));
+    const blockedPhrases = linkBlocklist('term-phrase', lang);
+    const neverAlias = new Set(linkBlocklist('term-alias', lang));
+    const neverHeadword = new Set(linkBlocklist('term-headword', lang));
     // Strings the office/classification pass owns (topic-linkify.js): NKVD
     // or 코민테른 goes to its office lineage, never half the time to the
     // glossary entry (owner decision 2026-10-09).

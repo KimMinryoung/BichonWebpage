@@ -19,8 +19,11 @@ const { createRegistrySnapshotStore } = require('./snapshot-store');
 // are consumed ahead of the alias inside them; `term-alias` strings are
 // dropped from the index unless they are the entry's own headword, which is
 // the only thing that works when the collision is exact (전세 戰勢 vs jeonse);
-// `term-headword` strings are dropped even as the headword.
-const KINDS = ['phrase', 'alias', 'term-phrase', 'term-alias', 'term-headword'];
+// `term-headword` strings are dropped even as the headword. The `event-*`
+// kinds act on the event pass (migration 393 moved event-linkify's lists
+// here): `event-phrase` is consumed ahead of the event name inside it,
+// `event-alias` is never indexed for any event.
+const KINDS = ['phrase', 'alias', 'term-phrase', 'term-alias', 'term-headword', 'event-phrase', 'event-alias'];
 
 function install(rows) {
     const next = {};
@@ -48,10 +51,13 @@ const store = createRegistrySnapshotStore({
     // A file written before `kind` existed would install every never-link
     // alias as a phrase, which silently re-links 리보프 and 톨스토이; one from
     // before the term kinds (migration 154) would silently re-link 전세계 and
-    // 휴전협정 during a DB outage. Treat either as absent and go to the DB.
+    // 휴전협정 during a DB outage; one from before the event kinds (migration
+    // 393) would link 대테러 작전 to the Great Purge. Treat any as absent and
+    // go to the DB.
     validateSnapshot: rows => Array.isArray(rows) && rows.length > 0
         && rows.every(row => row && row.kind)
-        && rows.some(row => String(row.kind).startsWith('term-')),
+        && rows.some(row => String(row.kind).startsWith('term-'))
+        && rows.some(row => String(row.kind).startsWith('event-')),
 });
 
 // Await before building any link index. Memory → disk snapshot → DB.
@@ -79,10 +85,11 @@ function neverLinkAliases(lang) {
     return memory.alias[lang === 'en' ? 'en' : 'ko'];
 }
 
-// The term pass's three lists. Unlike the person aliases, English strings here
-// match case-sensitively (blocking 'acceleration' must not block the
-// uskoreniye slogan's 'Acceleration'), so callers compare exactly.
-function termBlocklist(kind, lang) {
+// The term pass's three lists and the event pass's two. Unlike the person
+// aliases, English strings here match case-sensitively (blocking
+// 'acceleration' must not block the uskoreniye slogan's 'Acceleration'), so
+// callers compare exactly.
+function linkBlocklist(kind, lang) {
     const memory = store.getMemory();
     if (!memory || !memory[kind]) return [];
     return memory[kind][lang === 'en' ? 'en' : 'ko'];
@@ -101,6 +108,6 @@ module.exports = {
     blocklistRef,
     blockedPhrases,
     neverLinkAliases,
-    termBlocklist,
+    linkBlocklist,
     SNAPSHOT_PATH: store.snapshotPath,
 };

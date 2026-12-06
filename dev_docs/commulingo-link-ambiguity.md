@@ -188,3 +188,12 @@
 - 참고 문헌은 entry `termLinks [{text, termId, reason}]`(언어가 하나라 `lang` 없음, `docs-import.js`가 검사), 강좌는 강좌 문서 맨 위의 `noAutoLink`·`personLinks`·`termLinks`(사건과 같은 꼴, `course-validation.js`가 검사)다.
 - 쪽 종류 다섯(사건·용어·인물·문헌·강좌)이 예외를 같은 함수로 읽는다: `page-person-links.js` `pageLinkOptions(record, lang)` → `{blockStrings, pagePeople, pageTerms}`. 링크 감사(`link-review-service.js`)도 같은 함수를 쓴다. 문헌의 인물 지정만 닫힌 출연진 규칙(`personLinks.names`, `doc-person-links.js`)을 그대로 쓴다.
 
+
+## 사건 링크의 예외도 데이터다 (2026-12-06)
+
+`event-linkify.js`에 박혀 있던 세 목록을 DB로 옮겼다(마이그레이션 393). 인물(116·117)·용어(154) 때와 같은 이동이고, 사건만 남아 있었다.
+
+- **사건의 다른 이름**(옛 `EXTRA_TERMS`: 「러시아 내전」, 「독소전쟁」, 「10월혁명」 등 25개 사건 72개)은 사건의 `link_expressions`다. 새로 더할 때는 `link_reviews_apply`에 `added: true` 결정으로 넣는다. 이 도구는 스스로 걸리는 표기만 더하므로, 검색 전용 표기는 지금 넣을 MCP 경로가 없다(이번 15개는 마이그레이션이 넣었다).
+- **사건 이름을 품은 복합어**(옛 `BLOCKED_EVENT_KO`: 「대테러 작전」)는 차단 표의 `event-phrase`, **어느 사건에도 걸지 않는 낱말**(옛 `NEVER_LINK_EVENT_KO`: 「네프」)은 `event-alias`다. `registry_edit` `blocklist_add`로 더한다.
+- `people-linkify.js`의 `TRUSTED_NAME_FORMS`(오신스키의 「오볼렌스키」)는 지웠다. 카드 이름이 「발레리안 오볼렌스키」가 된 뒤로는 하는 일이 없었다.
+- 작업 폴더: `scripts/content/event-link-terms-20261206/`.

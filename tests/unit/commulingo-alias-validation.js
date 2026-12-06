@@ -45,7 +45,10 @@ for (const [kind, [build, fixture]] of Object.entries(fixtures)) {
 }
 const eventIndex = buildEventLinkIndex([
     { id: 'dated', title: { ko: '실제 사건(1920)' } },
-    { id: 'new-economic-policy', title: { en: 'The New Economic Policy (NEP)' } },
+    // The abbreviation in the parentheses is no generated variant: it links
+    // only as the event's own link expression.
+    { id: 'new-economic-policy', title: { en: 'The New Economic Policy (NEP)' },
+        linkExpressions: [{ text: 'NEP', lang: 'en', role: 'short', policy: 'auto' }] },
 ], { lang: 'en' });
 assert.strictEqual(eventIndex.byAlias['1920'], undefined);
 assert.strictEqual(eventIndex.byAlias.NEP.id, 'new-economic-policy');

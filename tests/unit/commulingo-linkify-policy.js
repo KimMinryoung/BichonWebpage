@@ -311,4 +311,17 @@ assert.throws(() => assertPageLinks([course.termLinks[0], course.termLinks[0]], 
 // An unknown surface is a mistake, not a silent default.
 assert.throws(() => createLinker(ko, { surface: 'whatever' }), /unknown surface/);
 
+// The event pass's exceptions are blocklist rows (migration 393), and an
+// event's alternate names are its link expressions, not a table in the code.
+{
+    const purge = [{ id: 'great-terror', period: '1936–1938', title: { ko: '대숙청', en: 'The Great Purge' },
+        linkExpressions: [{ text: '대테러', lang: 'ko', role: 'short', policy: 'auto' }, { text: '숙청기', lang: 'ko', role: 'short', policy: 'auto' }] }];
+    const fires = text => { const index = buildEventLinkIndex(purge, { lang: 'ko' }); return [...text.matchAll(new RegExp(index.pattern.source, 'g'))].map(m => m[0]).filter(m => index.byAlias[m]); };
+    installLinkBlocklist([]);
+    assert.deepStrictEqual(fires('대테러 작전과 숙청기'), ['대테러', '숙청기']);
+    installLinkBlocklist([{ kind: 'event-phrase', lang: 'ko', phrase: '대테러 작전' }, { kind: 'event-alias', lang: 'ko', phrase: '숙청기' }]);
+    assert.deepStrictEqual(fires('대테러 작전과 숙청기'), []);
+    assert.deepStrictEqual(fires('1937년의 대테러'), ['대테러']);
+}
+
 console.log('OK — CommuLingo linkify policy smoke passed.');

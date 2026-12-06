@@ -24,7 +24,7 @@ const CHECKED_EMPTY_FIELDS = {
     deathDate: row => Boolean(row.death_date) || row.death_year == null,
     career: row => row.career_rows > 0,
 };
-const BLOCK_KINDS = ['phrase', 'alias', 'term-phrase', 'term-alias', 'term-headword'];
+const BLOCK_KINDS = ['phrase', 'alias', 'term-phrase', 'term-alias', 'term-headword', 'event-phrase', 'event-alias'];
 const REDIRECT_TYPES = ['person', 'office', 'role-category', 'term'];
 
 function badRequest(message, status = 400) {
