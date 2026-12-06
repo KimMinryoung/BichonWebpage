@@ -113,7 +113,7 @@
  "musterRow.5": "기병",
  "musterRow.6": "포병",
  "musterRow.7": "전차",
- "musterRow.8": "예상은 역사처럼 이길 때 · {0:if}지면 {1:signed}",
+ "musterRow.8": "{0:if}지면 {1:signed}",
  "musterRow.9": "{0:quick}턴 안에 이기면 {1:strength} +{2:quickBy}, ",
  "musterRow.10": "{0:title} 편성",
  "musterRow.11": "{0:을} 보내면",
