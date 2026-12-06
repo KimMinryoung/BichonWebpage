@@ -245,7 +245,7 @@
             ],
             voices: [
                 { who: [tx('turns.barbarossa.voices.0.who.0'), 'molotov'], at: 'moscow', text: tx('turns.barbarossa.voices.0.text'), src: [tx('turns.barbarossa.voices.0.src.0'), 'https://ru.wikisource.org/wiki/%D0%92%D1%8B%D1%81%D1%82%D1%83%D0%BF%D0%BB%D0%B5%D0%BD%D0%B8%D0%B5_%D0%92._%D0%9C._%D0%9C%D0%BE%D0%BB%D0%BE%D1%82%D0%BE%D0%B2%D0%B0_%D0%BF%D0%BE_%D1%80%D0%B0%D0%B4%D0%B8%D0%BE_22_%D0%B8%D1%8E%D0%BD%D1%8F_1941_%D0%B3.'] },
-                { by: 'agc', who: [tx('turns.barbarossa.voices.1.who.0'), 'adolf-hitler'], at: 'west', text: tx('turns.barbarossa.voices.1.text'), src: [tx('turns.barbarossa.voices.1.src.0'), ML('memo/german/guderian/06')] },
+                { by: 'agc', who: [tx('turns.barbarossa.voices.1.who.0'), 'adolf-hitler'], at: 'west', text: tx('turns.barbarossa.voices.1.text'), src: [tx('turns.barbarossa.voices.1.src.0'), 'https://www.freitag.de/autoren/lutz-herden/1941-die-killer-kommen'] },
                 { who: [tx('turns.barbarossa.voices.2.who.0'), 'stalin'], at: 'moscow', text: tx('turns.barbarossa.voices.2.text'), src: [tx('turns.barbarossa.voices.2.src.0'), ST('07')] },
                 { by: 'ags', at: 'southwest', text: tx('turns.barbarossa.voices.3.text') },
             ],
