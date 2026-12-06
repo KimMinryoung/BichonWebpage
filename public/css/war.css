@@ -2677,7 +2677,7 @@ a.cw-person:hover { color: var(--cw-chip-ink, #fff); text-decoration: none; tran
 .cw-swords { width: 1.05em; height: 1.05em; flex: none; fill: none; stroke: currentColor; stroke-width: 2.4; stroke-linecap: square; }
 .games-shell .cw-front-tab.is-battle { box-shadow: inset 0 4px 0 var(--cw-red); }
 .games-shell .cw-front-tab.is-battle:not([aria-pressed="true"]) .cw-swords { color: var(--cw-red); }
-.cw-battle-band { display: flex; align-items: center; flex-wrap: wrap; gap: 4px 8px; min-height: 42px; box-sizing: border-box; padding: 4px 8px 7px 10px; background: var(--cw-red); color: var(--cw-paper-ink); }
+.cw-battle-band { display: flex; align-items: center; flex-wrap: wrap; gap: 4px 8px; min-height: 42px; box-sizing: border-box; padding: 5px 8px 5px 10px; background: var(--cw-red); color: var(--cw-paper-ink); }
 .cw-muster .cw-battle-band p { display: flex; align-items: center; gap: 5px; margin: 0; color: inherit; font-size: .8rem !important; font-weight: 700; line-height: 1.3; white-space: nowrap; }
 .games-shell .cw-muster .cw-battle-band .cw-step.is-muster { margin: 0 0 0 auto; min-height: 28px; padding: 2px 6px; font-size: .76rem; border-style: solid; border-color: var(--cw-paper-ink); background: var(--cw-paper-ink); color: var(--cw-red); font-weight: 700; box-shadow: 3px 3px 0 var(--text-primary); transition: translate .06s, box-shadow .06s; }
 .games-shell .cw-muster .cw-battle-band .cw-step.is-muster:hover { translate: -1px -1px; box-shadow: 4px 4px 0 var(--text-primary); }
@@ -2691,10 +2691,18 @@ a.cw-person:hover { color: var(--cw-chip-ink, #fff); text-decoration: none; tran
 .cw-muster li.is-wing .cw-mk-plane { width: 1.35em; height: 1em; flex: none; }
 .cw-muster li.is-in.is-wing .cw-mk-plane * { fill: currentColor; stroke: currentColor; }
 /* 「−k =」 and 「+k ▲」 thin over the stepper's − and + (2026-12-06). */
-.cw-stepper-wrap { display: inline-grid; grid-template-rows: auto auto; row-gap: 3px; }
-.cw-stepper-steps { display: flex; justify-content: space-between; min-height: 22px; }
-.games-shell .cw-front .cw-stepper-steps .cw-step { min-height: 22px; padding: 0 6px; font-size: .74rem; line-height: 1; border: 2px solid var(--text-primary); background: var(--bg-surface); color: var(--text-primary); font-weight: 700; box-shadow: 2px 2px 0 var(--text-primary); transition: translate .06s, box-shadow .06s; }
+.cw-stepper-wrap { display: inline-grid; grid-template-rows: auto auto; row-gap: 2px; }
+.cw-stepper-steps { display: flex; justify-content: space-between; min-height: 20px; }
+.games-shell .cw-front .cw-stepper-steps .cw-step { min-height: 20px; padding: 0 6px; font-size: .74rem; line-height: 1; border: 2px solid var(--text-primary); background: var(--bg-surface); color: var(--text-primary); font-weight: 700; box-shadow: 2px 2px 0 var(--text-primary); transition: translate .06s, box-shadow .06s; }
 .games-shell .cw-front .cw-stepper-steps .cw-step:hover { translate: -1px -1px; box-shadow: 3px 3px 0 var(--text-primary); }
 .games-shell .cw-front .cw-stepper-steps .cw-step:active { translate: 1px 1px; box-shadow: 1px 1px 0 var(--text-primary); }
 .games-shell .cw-front .cw-stepper-steps .cw-step.is-more { border-color: var(--cw-red); color: var(--cw-red); box-shadow: 2px 2px 0 var(--cw-red); }
 .cw-front-controls:has(.cw-stepper-wrap) { align-items: flex-end; }
+/* An enemy commander's rule on one line where it fits: face, name, rule's name: its text (2026-12-06, the owner). */
+.cw-foe-rule.is-lead { display: block; line-height: 1.9; }
+.cw-foe-rule.is-lead > :first-child { display: inline-flex; vertical-align: middle; margin-right: 6px; }
+.cw-foe-rule.is-lead .cw-foe-rule-name { margin-right: 6px; }
+.cw-foe-rule.is-lead .cw-foe-rule-name::after { content: ':'; }
+.cw-foe-rule.is-lead .cw-trait { display: inline; margin: 0; line-height: 1.5; }
+.cw-front > .cw-muster { margin-bottom: 0; }
+.cw-muster > p { margin: 0; }

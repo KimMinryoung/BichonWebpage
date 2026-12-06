@@ -94,7 +94,7 @@
     // Under the battle front's name, one line: its divisions are the battle's
     // units, how many of them join now, and the divisions that bring the next.
     function battleBand(id, m) {
-        return el('div', { class: 'cw-battle-band' }, el('p', {}, swords(), txt('battleBand.1', U.unit, m.units.concat(m.wings || []).filter(u => u.joins).length, m.units.length + (m.wings || []).length)), musterStep(id, m));
+        return el('div', { class: 'cw-battle-band' }, el('p', {}, swords(), txt('battleBand.1', W.strength, m.units.concat(m.wings || []).filter(u => u.joins).length, m.units.length + (m.wings || []).length)), musterStep(id, m));
     }
 
     // The steps to the next result and back, right after the stepper and
@@ -124,6 +124,7 @@
     // The steps sit thin over the stepper (2026-12-06, the owner: beside it
     // they read as two more puzzles): 「−k =」 over its −, 「+k ▲」 over its +.
     function stepperWith(stepper, steps) {
+        if (!steps.length) return stepper;
         const more = steps.find(b => b.classList.contains('is-more')) || el('span');
         const spare = steps.find(b => b.classList.contains('is-spare')) || el('span');
         return el('div', { class: 'cw-stepper-wrap' }, el('div', { class: 'cw-stepper-steps' }, spare, more), stepper);

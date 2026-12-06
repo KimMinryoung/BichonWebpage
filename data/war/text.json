@@ -91,7 +91,7 @@
  "card.1": "예상",
  "renderFronts.6": "{0:food이} 모자랍니다: 필요 {1:need}, 가진 것 {2:have}. 모든 전선의 {3:strength이} {4:round}% 줄어듭니다.",
  "renderFronts.7": ", 이 시기 전투",
- "battleBand.1": "보낸 {0:unit}만큼 전투에 합류 {1:joined}/{2:all}",
+ "battleBand.1": "{0:strength}만큼 전투에 합류 {1:joined}/{2:all}",
  "stepButtons.1": "{0:unit} {1:more}개 더 보내 다음 결과로",
  "stepButtons.2": "{0:unit} +{1:more}: 더 나은 결과",
  "stepButtons.3": "{0:unit} +{1:more}: 더 나은 결과",
