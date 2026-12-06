@@ -8,6 +8,10 @@
 (function () {
     'use strict';
     const gate = JSON.parse(document.currentScript.dataset.gate);
+    // The dev preview's ?at= (a season opened for a look, nothing saved) stays
+    // on the running version, whatever save the device holds (2026-12-06:
+    // an older save sent the owner's link to a kept page, without ?at=).
+    if (document.currentScript.dataset.dev && new URLSearchParams(location.search).get('at')) return;
     const plays = (v, save) => (save.rules === v.rules && save.edition === v.edition)
         || (v.older && (save.rules < v.rules || (save.rules === v.rules && save.edition <= v.edition)));
     function stored() {

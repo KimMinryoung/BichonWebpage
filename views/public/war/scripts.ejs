@@ -4,7 +4,7 @@
     warText (res.locals, routes/redirects.js) names the scenario's and the
     screen's words by their hash (services/war-text.js). %>
 <% if (locals.warGate) { %>
-  <script src="/js/war-gate.js?v=<%= assetVersion %>" data-gate="<%= JSON.stringify(warGate) %>"></script>
+  <script src="/js/war-gate.js?v=<%= assetVersion %>" data-gate="<%= JSON.stringify(warGate) %>"<% if (locals.devPreview) { %> data-dev="1"<% } %>></script>
 <% } %>
   <script src="/js/war/words.js?v=<%= assetVersion %>"></script>
   <script src="/games/war-text/<%= id %>.js?v=<%= warText.scenarioVersion(id) %>"></script>
