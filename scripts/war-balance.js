@@ -491,7 +491,8 @@ function historyOf(id) {
     return Object.assign({ flags, margin: m ? Math.round(m.muster.margin * 10) / 10 : null }, m && m.muster.arms ? { arms: m.muster.arms } : {});
 }
 
-const cardsOf = def => [...new Set(def.units.filter(u => u.card).map(u => u.card))];
+// (The wings too: an air army's card brings one.)
+const cardsOf = def => [...new Set(def.units.concat(def.wings || []).filter(u => u.card).map(u => u.card))];
 
 // ── Jobs ──
 
@@ -542,8 +543,9 @@ if (!isMainThread) {
         const boards = new Set();
         for (const margin of margins) {
             for (const cards of cardsOf(def).length ? [cardsOf(def), []] : [[]]) {
-                // One board per set of units that take the field.
-                const board = B.start(def, hist ? hist.flags : {}, { margin, fed: 1, commissar: true, cards }).units.map(u => u.id).join();
+                // One board per set of units that take the field, those that come later and the wings among them.
+                const st = B.start(def, hist ? hist.flags : {}, { margin, fed: 1, commissar: true, cards });
+                const board = [st.units, st.pending || [], st.wings || []].map(list => list.map(u => u.id).join()).join('|');
                 if (boards.has(board)) continue;
                 boards.add(board);
                 const key = `${id}:${margin}:${cards.join(',')}`;
