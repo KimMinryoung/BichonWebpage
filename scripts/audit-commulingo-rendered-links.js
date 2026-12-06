@@ -74,7 +74,7 @@ async function fetchText(url) {
 }
 
 async function pageList(base, kinds, langs) {
-    const { text } = await fetchText(base + '/sitemap.xml');
+    const { text } = await fetchText(base + '/sitemap-commulingo.xml');
     const paths = new Set();
     for (const m of text.matchAll(/<loc>https?:\/\/[^/<]+(\/[^<]*)<\/loc>/g)) {
         const match = m[1].match(/^(\/en)?\/commulingo\/(people|terms|events|docs)\/[^/?#]+$/);

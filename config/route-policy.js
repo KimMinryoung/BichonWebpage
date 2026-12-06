@@ -8,6 +8,7 @@ function isCacheablePublicTextPath(reqPath) {
     return reqPath === '/robots.txt'
         || reqPath === '/llms.txt'
         || reqPath === '/sitemap.xml'
+        || /^\/sitemap-[a-z]+\.xml$/.test(reqPath)
         || reqPath === '/atom.xml'
         || reqPath === '/rss.xml'
         || /^\/(?:index|posts|reports|ai-diary|hub)\.md$/.test(reqPath);

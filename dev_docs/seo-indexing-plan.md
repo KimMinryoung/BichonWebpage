@@ -61,8 +61,10 @@
 
 ## P2 — sitemap 관측성과 콘텐츠 품질
 
-- [ ] `sitemap.xml`을 sitemap index로 바꾸고 `core`, `reports`, `commulingo`, `diary`, `hub/pages`로 분리한다.
-- [ ] 각 sitemap에는 canonical이면서 200이고 `index,follow`인 URL만 포함한다.
+- [x] `sitemap.xml`을 sitemap index로 바꾸고 `core`, `reports`, `commulingo`, `diary`, `hub`(큐레이션·정적 페이지)로 분리한다. (2026-12-06)
+  - 색인 `/sitemap.xml` → `/sitemap-<이름>.xml` 다섯 개(`routes/public.js`의 `SITEMAP_SECTIONS`). 한 번 만들어 Redis에 함께 둔다(`xmlcache:sitemaps:v8`).
+  - 나누기 전 운영 sitemap과 URL 19,409개가 같다. Search Console에는 같은 `sitemap.xml`이 색인으로 읽히고, 종류별 색인 수는 하위 sitemap마다 따로 보인다.
+- [x] 각 sitemap에는 canonical이면서 200이고 `index,follow`인 URL만 포함한다. (2026-12-06 경로 꼴 28가지에서 표본 285개: 모두 200, noindex 없음, canonical이 자기 URL)
 - [ ] CommuLingo 2,678개 URL에서 본문이 짧거나 관계 정보만 있는 thin page를 별도 표본 검사한다.
 - [x] 실제 수정 시각을 알 수 있는 CommuLingo 문서에 정확한 `<lastmod>`를 추가한다.
   - 인물은 본문·경력·부칭·직책·소속 기관·역할 범주·상세 섹션의 `updated_at` 중 최신값을 사용한다.

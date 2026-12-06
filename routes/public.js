@@ -373,10 +373,26 @@ async function cachedXml(key, build) {
     return xml;
 }
 
-// sitemap.xml
+// sitemap.xml is an index of one sitemap per content kind, so Search Console
+// reports indexing for each kind apart. One build makes them all; the cache
+// holds them together.
+const SITEMAP_SECTIONS = ['core', 'reports', 'commulingo', 'diary', 'hub'];
+
+async function cachedSitemaps() {
+    return JSON.parse(await cachedXml('xmlcache:sitemaps:v8', async () => JSON.stringify(await buildSitemaps())));
+}
+
 router.get('/sitemap.xml', async (req, res) => {
     try {
-        const xml = await cachedXml('xmlcache:sitemap:v7', () => buildSitemapXml());
+        const files = await cachedSitemaps();
+        let xml = '<?xml version="1.0" encoding="UTF-8"?>\n';
+        xml += '<sitemapindex xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n';
+        for (const name of SITEMAP_SECTIONS) {
+            if (!files[name]) continue;
+            const lastmod = files[name].lastmod ? `<lastmod>${files[name].lastmod.split('T')[0]}</lastmod>` : '';
+            xml += `  <sitemap><loc>${seo.escapeXml(seo.absoluteUrl(`/sitemap-${name}.xml`))}</loc>${lastmod}</sitemap>\n`;
+        }
+        xml += '</sitemapindex>';
         res.type('application/xml').send(xml);
     } catch (error) {
         console.error('Sitemap error:', error);
@@ -384,7 +400,18 @@ router.get('/sitemap.xml', async (req, res) => {
     }
 });
 
-async function buildSitemapXml() {
+router.get(/^\/sitemap-([a-z]+)\.xml$/, async (req, res) => {
+    try {
+        const file = SITEMAP_SECTIONS.includes(req.params[0]) ? (await cachedSitemaps())[req.params[0]] : null;
+        if (!file) return res.status(404).send('');
+        res.type('application/xml').send(file.xml);
+    } catch (error) {
+        console.error('Sitemap error:', error);
+        res.status(500).send('');
+    }
+});
+
+async function buildSitemaps() {
         const [postsResult, diariesResult, researchResult, pagesResult, hubResult,
             peopleResult, termsResult, eventsResult, drillsResult] = await Promise.allSettled([
             db.query(`SELECT id, created_at, updated_at,
@@ -445,8 +472,14 @@ async function buildSitemapXml() {
             const entry = loc => `  <url><loc>${loc}</loc>${alternates}${dateTag(lastmod)}${freq}<priority>${priority}</priority></url>\n`;
             return entry(koUrl) + (hasEnglish ? entry(enUrl) : '');
         };
-        let xml = '<?xml version="1.0" encoding="UTF-8"?>\n';
-        xml += '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">\n';
+        const head = '<?xml version="1.0" encoding="UTF-8"?>\n'
+            + '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">\n';
+        const sections = {};
+        const add = (name, path, lastmod, ...rest) => {
+            const section = sections[name] || (sections[name] = { body: '', lastmod: null });
+            section.body += url(path, lastmod, ...rest);
+            section.lastmod = latestDate(section.lastmod, lastmod);
+        };
         const postsLastmod = latestFrom(posts, item => item.updated_at || item.created_at);
         const diariesLastmod = latestFrom(diaries, item => item.updated_at || item.created_at);
         const researchLastmod = latestFrom(researchFiles, item => item.modified_at ? item.modified_at * 1000 : null);
@@ -462,45 +495,49 @@ async function buildSitemapXml() {
             peopleLastmod, termsLastmod, eventsLastmod,
             docsLastmod, chartsLastmod, booksLastmod,
         );
-        xml += url('/', latestDate(
+        add('core', '/', latestDate(
             postsLastmod, diariesLastmod, researchLastmod,
             pagesLastmod, hubLastmod, commuLingoLastmod,
         ), '1.0', 'daily');
-        xml += url('/posts', postsLastmod, '0.8', 'daily');
-        xml += url('/reports', latestDate(researchLastmod, pagesLastmod), '0.8', 'daily');
-        xml += url('/ai-diary', diariesLastmod, '0.7', 'daily');
-        xml += url('/hub', hubLastmod, '0.7', 'daily');
-        xml += url('/chat', null, '0.5', 'monthly');
-        for (const post of posts) xml += url(`/post/${post.id}`, post.updated_at || post.created_at, '0.8', '', post.has_translation);
-        for (const diary of diaries) xml += url(`/ai-diary/${diary.id}`, diary.updated_at || diary.created_at, '0.6', '', diary.has_translation);
+        add('core', '/posts', postsLastmod, '0.8', 'daily');
+        add('core', '/reports', latestDate(researchLastmod, pagesLastmod), '0.8', 'daily');
+        add('core', '/ai-diary', diariesLastmod, '0.7', 'daily');
+        add('core', '/hub', hubLastmod, '0.7', 'daily');
+        add('core', '/chat', null, '0.5', 'monthly');
+        for (const post of posts) add('core', `/post/${post.id}`, post.updated_at || post.created_at, '0.8', '', post.has_translation);
+        for (const diary of diaries) add('diary', `/ai-diary/${diary.id}`, diary.updated_at || diary.created_at, '0.6', '', diary.has_translation);
         for (const f of researchFiles) {
             const slug = f.filename.replace(/\.md$/, '');
-            xml += url(`/reports/research/${encodeURIComponent(slug)}`, f.modified_at ? f.modified_at * 1000 : null, '0.8', '', f.has_translation);
+            add('reports', `/reports/research/${encodeURIComponent(slug)}`, f.modified_at ? f.modified_at * 1000 : null, '0.8', '', f.has_translation);
         }
-        for (const p of pagesList) xml += url(`/p/${encodeURIComponent(p.slug)}`, p.updated_at || null, '0.6', '', p.has_translation);
-        for (const item of hubItems) xml += url(`/hub/${encodeURIComponent(item.slug)}`, item.published_at || null, '0.6', '', item.has_translation);
-        xml += url('/commulingo', commuLingoLastmod, '0.8', 'daily');
-        xml += url('/commulingo/learn', commuLingoLastmod, '0.8', 'daily');
-        xml += url('/commulingo/people', peopleLastmod, '0.7', 'daily');
-        xml += url('/commulingo/terms', termsLastmod, '0.7', 'daily');
-        xml += url('/commulingo/events', eventsLastmod, '0.7', 'weekly');
-        xml += url('/commulingo/map', latestDate(peopleLastmod, eventsLastmod), '0.7', 'weekly');
-        xml += url('/commulingo/docs', docsLastmod, '0.7', 'weekly', !isKoreanOnlyPath('/commulingo/docs'));
-        xml += url('/commulingo/genealogy', chartsLastmod, '0.6', 'monthly');
-        for (const person of commuPeople) xml += url(`/commulingo/people/${encodeURIComponent(person.id)}`, person.updatedAt, '0.6');
-        for (const term of commuTerms) xml += url(`/commulingo/terms/${encodeURIComponent(term.id)}`, term.updatedAt, '0.6');
-        for (const event of commuEvents) xml += url(`/commulingo/events/${encodeURIComponent(event.id)}`, event.updatedAt, '0.6');
-        for (const code of commuLingoCountryCodes()) xml += url(`/commulingo/countries/${encodeURIComponent(code)}`, latestDate(peopleLastmod, eventsLastmod), '0.5', 'weekly');
+        for (const p of pagesList) add('hub', `/p/${encodeURIComponent(p.slug)}`, p.updated_at || null, '0.6', '', p.has_translation);
+        for (const item of hubItems) add('hub', `/hub/${encodeURIComponent(item.slug)}`, item.published_at || null, '0.6', '', item.has_translation);
+        add('commulingo', '/commulingo', commuLingoLastmod, '0.8', 'daily');
+        add('commulingo', '/commulingo/learn', commuLingoLastmod, '0.8', 'daily');
+        add('commulingo', '/commulingo/people', peopleLastmod, '0.7', 'daily');
+        add('commulingo', '/commulingo/terms', termsLastmod, '0.7', 'daily');
+        add('commulingo', '/commulingo/events', eventsLastmod, '0.7', 'weekly');
+        add('commulingo', '/commulingo/map', latestDate(peopleLastmod, eventsLastmod), '0.7', 'weekly');
+        add('commulingo', '/commulingo/docs', docsLastmod, '0.7', 'weekly', !isKoreanOnlyPath('/commulingo/docs'));
+        add('commulingo', '/commulingo/genealogy', chartsLastmod, '0.6', 'monthly');
+        for (const person of commuPeople) add('commulingo', `/commulingo/people/${encodeURIComponent(person.id)}`, person.updatedAt, '0.6');
+        for (const term of commuTerms) add('commulingo', `/commulingo/terms/${encodeURIComponent(term.id)}`, term.updatedAt, '0.6');
+        for (const event of commuEvents) add('commulingo', `/commulingo/events/${encodeURIComponent(event.id)}`, event.updatedAt, '0.6');
+        for (const code of commuLingoCountryCodes()) add('commulingo', `/commulingo/countries/${encodeURIComponent(code)}`, latestDate(peopleLastmod, eventsLastmod), '0.5', 'weekly');
         // A document has an English page when its original is published.
-        for (const doc of commuDocs) xml += url(`/commulingo/docs/${encodeURIComponent(doc.id)}`, doc.modifiedAt || doc.addedAt, '0.6', '', Boolean(doc.original));
-        for (const chart of commuCharts) xml += url(`/commulingo/genealogy/${encodeURIComponent(chart.id)}`, chart.modifiedAt, '0.5');
-        for (const book of commuBooks) xml += url(`/commulingo/book/${encodeURIComponent(book.id)}`, book.modifiedAt, '0.6');
+        for (const doc of commuDocs) add('commulingo', `/commulingo/docs/${encodeURIComponent(doc.id)}`, doc.modifiedAt || doc.addedAt, '0.6', '', Boolean(doc.original));
+        for (const chart of commuCharts) add('commulingo', `/commulingo/genealogy/${encodeURIComponent(chart.id)}`, chart.modifiedAt, '0.5');
+        for (const book of commuBooks) add('commulingo', `/commulingo/book/${encodeURIComponent(book.id)}`, book.modifiedAt, '0.6');
         // 드릴 덱은 사전에서 만들어지므로 lastmod는 사전의 최신 갱신일을 따른다.
-        if (!menuHidden('commulingo.shorts')) xml += url('/commulingo/drill/shorts', latestDate(peopleLastmod, eventsLastmod), '0.5', 'daily');
-        if (commuDrillIds.length) xml += url('/commulingo/drill', latestDate(peopleLastmod, termsLastmod, eventsLastmod), '0.6', 'weekly');
-        for (const id of commuDrillIds) xml += url(`/commulingo/drill/${encodeURIComponent(id)}`, latestDate(peopleLastmod, termsLastmod, eventsLastmod), '0.5', 'weekly');
-        xml += '</urlset>';
-        return xml;
+        if (!menuHidden('commulingo.shorts')) add('commulingo', '/commulingo/drill/shorts', latestDate(peopleLastmod, eventsLastmod), '0.5', 'daily');
+        if (commuDrillIds.length) add('commulingo', '/commulingo/drill', latestDate(peopleLastmod, termsLastmod, eventsLastmod), '0.6', 'weekly');
+        for (const id of commuDrillIds) add('commulingo', `/commulingo/drill/${encodeURIComponent(id)}`, latestDate(peopleLastmod, termsLastmod, eventsLastmod), '0.5', 'weekly');
+        const files = {};
+        for (const name of SITEMAP_SECTIONS) {
+            const section = sections[name];
+            if (section) files[name] = { xml: `${head}${section.body}</urlset>`, lastmod: section.lastmod };
+        }
+        return files;
 }
 
 router.get('/llms.txt', (req, res) => {
