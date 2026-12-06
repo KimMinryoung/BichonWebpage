@@ -63,3 +63,5 @@
 | 유고슬라비아 출신 배경 재분류(2026-09-07) | [인물별 분류·근거](yugoslav-origins-20260907.md) |
 | 혁명사·사회주의 비교 강좌 초기 작업 | [2026-09-27 미등록 항목 등록](commulingo-history-courses-registration-20260927.md), [초기 1~3편 원고](commulingo-french-revolution-drafts.md) |
 | KT 회선 지연·정적 파일 CDN (폐기, 2026-11-30) | [2026-10-12 진단과 계획](static-cdn-kt-plan-20261012.md) |
+| 기존 강좌 개선(실습 형식 전환·해설·출처) | [2026-11-10 인수인계: 소유자 기준·후보 5개 처리 결과·작업 방법](commulingo-course-improvement-handoff-20261110.md) |
+| 「동아시아 운동사」 강좌 1·2부 | [1부 구성안·공개 뒤 기록·못 구한 문헌](commulingo-east-asia-course-plan-20261115.md), [2부 진단·구성·결과](commulingo-east-asia-course-part2-plan-20261117.md) |

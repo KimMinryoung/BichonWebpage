@@ -1,6 +1,6 @@
 # CommuLingo 강좌 개선 인수인계 (2026-11-10)
 
-2026-11-10 하루 동안 기존 강좌를 점검하고 두 강좌를 고친 기록과, 남은 후보·작업 방법이다. 형식 자체의 규칙은 [실습 형식 문서](commulingo-workshop-format.md), 데이터 쓰기 규칙은 `commulingo-data-ops` 스킬이 기준이다. 여기의 수치는 2026-11-10에 내보낸 강좌 문서에서 센 것이므로 작업 전에 다시 센다.
+2026-11-10 하루 동안 기존 강좌를 점검하고 두 강좌를 고친 기록과, 남은 후보·작업 방법이다. 형식 자체의 규칙은 [실습 형식 문서](../commulingo-workshop-format.md), 데이터 쓰기 규칙은 `commulingo-data-ops` 스킬이 기준이다. 여기의 수치는 2026-11-10에 내보낸 강좌 문서에서 센 것이므로 작업 전에 다시 센다.
 
 ## 1. 소유자가 정한 기준
 
@@ -17,7 +17,7 @@
 
 | 커밋 | 내용 |
 | --- | --- |
-| `61cbfbd5` | 배포 뒤 엣지 캐시 비우기: `scripts/deploy`는 새 앱만 응답하게 된 직후, `scripts/deploy-assets publish\|rollback`은 게시 직후 `cloudflare-purge.js --everything`. 강좌 수정 때 비우는 주소에 허브 `/commulingo` 추가. 배경은 [운영 참고](frontend-operations.md)의 엣지 캐시 문단 |
+| `61cbfbd5` | 배포 뒤 엣지 캐시 비우기: `scripts/deploy`는 새 앱만 응답하게 된 직후, `scripts/deploy-assets publish\|rollback`은 게시 직후 `cloudflare-purge.js --everything`. 강좌 수정 때 비우는 주소에 허브 `/commulingo` 추가. 배경은 [운영 참고](../frontend-operations.md)의 엣지 캐시 문단 |
 | `f694491f` | 실습 형식 편도 `conceptBrief`·`conceptMap`이 있으면 문항 앞에 설명 화면을 보인다(없으면 전처럼 첫 문항에서 시작) |
 | `952d2395` | 실습 형식에서는 문항 id가 배열 자리와 같지 않아도 된다(`q<n>` 또는 `q<n>-rYYYYMMDD`, 레슨 안에서 유일). 기존 강좌를 옮길 때 문항이 제 id를 지닌 채 이야기 순서로 놓인다 |
 
@@ -31,7 +31,7 @@
 | 같은 강좌 | 3 → 4 | 80문항 해설 재작성. 한국어 평균 약 720자 → 327자(최장 378자) |
 | `course/revolutions-1848-workshop` | 4 → 5 | 5편 모두에 설명 화면 추가(`learningFocus`, `conceptBrief` 4절·3편은 5절, `conceptMap` 4개, `diagram`), 문항은 그대로, `minutes` 8 → 12 |
 
-세부는 [실습 형식 문서](commulingo-workshop-format.md)의 두 강좌 절에 있다.
+세부는 [실습 형식 문서](../commulingo-workshop-format.md)의 두 강좌 절에 있다.
 
 ### 확인이 덜 된 것
 
@@ -70,7 +70,7 @@
 
 - 해설 평균 399자, 450자를 넘는 것이 17개.
 - 출처가 고르지 않다: 영어권 저작(하트먼, 보걸)의 출처가 marxists.org 스페인어판 5개·중국어판 3개, 출판사 책 소개 페이지(gallimard.fr) 30개, 출처 없는 문항 13개.
-- 할 일: 긴 해설 다듬기와 출처 정리. 원어 원문 링크로 바꿀 수 있는지는 저작마다 확인해야 한다. 설계 배경은 [성 이론 강좌 문서](commulingo-sex-gender-theory.md).
+- 할 일: 긴 해설 다듬기와 출처 정리. 원어 원문 링크로 바꿀 수 있는지는 저작마다 확인해야 한다. 설계 배경은 [성 이론 강좌 문서](../commulingo-sex-gender-theory.md).
 
 ### 후보 5. 현대 자본주의 입문 (`modern-capitalism-intro`, 8편·46문항)
 
@@ -107,7 +107,7 @@
 5. **검토**: `brief-view.js`로 편마다 읽는다. 이날 검토에서 나온 유형: 문항 순서(배경 연표가 맨 끝에 놓임), 지어낸 낱말 풀이의 부정확(가치법칙), 직접 발언이 아닌 해석을 한쪽 주장으로 넣은 분류 항목, 보기 문체가 다른 편과 어긋남(한다체), 정답을 줄이며 빠진 내용(정답 피드백으로 옮겼는지 확인).
 6. **반영**: `node build.js`로 `course.json`을 만들고 MCP `data_document_put`(`specPath: content/<작업>/course.json`, `expectedRevision`)을 dry run → 적용 → `stores_refresh`. 커밋·배포는 없다.
 7. **확인**: 운영에서 한 편을 브라우저로 연다(`tests/lib/browser`의 `launchChromium`, 요청 헤더 `x-commulingo-test: 1`로 계측 제외, 주소에 `?verify=<시각>`). 화면은 `temp_dev/screenshots/`.
-8. **문서**: [실습 형식 문서](commulingo-workshop-format.md)에 강좌별 절을 더한다.
+8. **문서**: [실습 형식 문서](../commulingo-workshop-format.md)에 강좌별 절을 더한다.
 
 ## 5. 걸렸던 것
 
@@ -127,7 +127,7 @@
 
 ## 7. 같은 날 이어서 한 일 (후보 1·3·4·5와 남은 확인)
 
-소유자 지시(「인수인계 문서 보고 해라, 자본론 강좌 개선은 미루고」)에 따라 후보 2를 뺀 나머지를 했다. 세부는 [실습 형식 문서](commulingo-workshop-format.md)의 「셋째·넷째 강좌」 절.
+소유자 지시(「인수인계 문서 보고 해라, 자본론 강좌 개선은 미루고」)에 따라 후보 2를 뺀 나머지를 했다. 세부는 [실습 형식 문서](../commulingo-workshop-format.md)의 「셋째·넷째 강좌」 절.
 
 | 항목 | 결과 |
 | --- | --- |
@@ -141,7 +141,7 @@
 
 - **후보 2 『자본』 2·3권**: 손대지 않았다(위 3절 그대로).
 - **출처를 달지 못한 문항**: 성 이론 13~15편의 9개(파인버그, 오브라이언, 컴바히 선언, 바타차랴, 인도 형법 제377조, 투 스피릿 등)와 현대 자본주의의 27개(브레너, 아리기, 하비, 크리프너, 라파비차스, 월러스틴, 프랑크, 에마뉘엘, 피케티 비평, MMT, 베버·와스너 등)는 문항 출처 허용 호스트(`scripts/lib/commulingo-checks.js`: marxists.org, newleftreview.org, plato.stanford.edu 등)에 원문이 없거나 요점이 유료 구간에 있다. 달려면 허용 호스트를 넓히는 코드 변경과 관리 MCP 배포가 필요하고, 어떤 호스트를 믿을지는 소유자가 정할 일이다. 출판사 소개 페이지나 2차 해설은 걸지 않았다.
-- **성 이론 강좌의 번역본·출판사 링크**(하트먼 스페인어판, 보걸 중국어판, 갈리마르 도서 페이지)는 [성 이론 강좌 문서](commulingo-sex-gender-theory.md)에 적힌 대로 허용 호스트 제약에서 나온 선택이라 바꾸지 않았다.
+- **성 이론 강좌의 번역본·출판사 링크**(하트먼 스페인어판, 보걸 중국어판, 갈리마르 도서 페이지)는 [성 이론 강좌 문서](../commulingo-sex-gender-theory.md)에 적힌 대로 허용 호스트 제약에서 나온 선택이라 바꾸지 않았다.
 - **표기 결정이 필요한 것**: 「민중」/「인민」(프랑스 혁명 문헌들의 「국민방위대」/「국민위병」은 「국민방위대」로 통일함 — 2026-11-22 확인: 문헌·강좌·용어·사건에 「국민위병」 0건), 올랭프 드 구주 선언 제10조 번역의 「단두대」(원문 échafaud, 강좌는 「처형대」).
 - **확인하지 못한 사실**: 1부 17편의 KAPD 코민테른 동조 회원 가입 시점(「1920년 11월」), 1848년 2편의 공화국 선포일(24일/25일) 서술, 르 샤플리에 법 제4조 저본에 «refuser de concert»가 없는 점(사이트 원문과 번역은 서로 맞는다). — 2026-11-22 확인: KAPD 「1920년 11월」은 레닌 『「좌익」 공산주의』 marxists.org판 주 17(“temporarily admitted into the Communist International in November 1920 with the rights of a sympathising member”)과 같다. 1848년 공화국 선포일은 출처가 갈려(프랑스어 위키백과 24일 15시, 영어 위키백과·마르크스 25일) 강좌 두 곳의 「25일」을 그대로 둔다.
 - 새 id를 받은 문항: 1부 34개, 프랑스 혁명사 18개(`qN-r20261110`). 학습자의 이전 답 기록이 이어지지 않는다.

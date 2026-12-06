@@ -63,7 +63,7 @@ Cloudflare 커뮤니티에 KT 사용자가 LAX·SJC·SEA로 붙는다는 보고�
 - 다른 출처 폰트에는 CORS가 필요하므로 `config/static-assets.js`와 `releasedAssets`가 폰트에 `Access-Control-Allow-Origin`을 붙이게 한다. 붙인 헤더가 CDN 캐시에도 남는지 확인한다.
 - 수정 중인 파일(노노그램 페이지, 퍼즐 JSON 등 `no-store` 대상)은 옮기지 않는다.
 - 확인: KT PC와 LG U+에서 홈·CommuLingo 페이지의 Network 탭, 폰트 CORS 오류, CSP 위반이 없는지. `?v=` 붙은 JS가 CDN에서 새 버전으로 바뀌는지.
-- 끝나면 [운영 참고](frontend-operations.md)와 [page-speed](page-speed.md)를 갱신한다.
+- 끝나면 [운영 참고](../frontend-operations.md)와 [page-speed](../page-speed.md)를 갱신한다.
 
 ## 함께 정할 것
 
