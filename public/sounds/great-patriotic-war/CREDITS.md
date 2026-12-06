@@ -69,3 +69,11 @@
 | `turned-v1.mp3` (적 방어선 뒤로 돌아 들어감) | [Men Shouting Hey.wav](https://freesound.org/people/Jace/sounds/57204/) | Jace | CC0 |
 
 위 넷(`cut`·`cut.mine`·`starve`·`turned`)은 같은 날 뒤에 넣었고, 소유자가 듣고 정했다(`cut`만 녹음 1로 바꿈).
+
+## 카드 (2026-12-06)
+
+전차군 카드는 `move.tank-v1.mp3`(전차 이동)를 같이 쓴다.
+
+| 파일 | 원본 | 올린 사람 | 라이선스 |
+| --- | --- | --- | --- |
+| `play.airarmy-v1.mp3` (항공군 카드를 씀: 편대가 머리 위로 지나감, 엔진만) | 합성(`scripts/content/gpw-sounds/synth_strategy.py`) | — | 저작권 없음 |

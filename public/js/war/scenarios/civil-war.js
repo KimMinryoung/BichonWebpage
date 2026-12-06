@@ -2078,6 +2078,9 @@
                 'move.cav': 'great-patriotic-war/move.cav-v1.mp3',
                 'move.rail': 'civil-war/move.rail-v1.mp3',
                 'play.train': 'civil-war/move.rail-v1.mp3',
+                // The cavalry armies sent to a front gallop (2026-12-06); 「제1기병군 창설」 keeps the paper.
+                'play.konarmia': 'great-patriotic-war/move.cav-v1.mp3',
+                'play.mironov': 'great-patriotic-war/move.cav-v1.mp3',
                 feat: 'great-patriotic-war/arrive-v1.mp3',
                 'feat.strike': 'great-patriotic-war/feat.strike-v1.mp3',
                 'feat.assault': 'great-patriotic-war/feat.assault-v1.mp3',
