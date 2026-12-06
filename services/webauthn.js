@@ -48,17 +48,6 @@ async function listCredentialsForUser(userId) {
     return rows;
 }
 
-async function listCredentialsForUsername(username) {
-    const { rows } = await db.query(
-        `SELECT p.credential_id, p.public_key, p.counter, p.transports
-           FROM user_passkeys p
-           JOIN users u ON u.id = p.user_id
-          WHERE u.username = $1 AND u.is_admin = FALSE`,
-        [username]
-    );
-    return rows;
-}
-
 async function buildRegistrationOptions({ user, session, req }) {
     const rp = rpFromReq(req);
     const existing = await listCredentialsForUser(user.id);
@@ -129,16 +118,13 @@ async function confirmRegistration({ response, session, deviceName, req }) {
     return { userId: state.userId };
 }
 
-async function buildAuthenticationOptions({ session, req, username }) {
+// Every passkey is registered as a discoverable credential (residentKey:
+// 'required' above), so no credential list is sent: the browser offers its own.
+async function buildAuthenticationOptions({ session, req }) {
     const rp = rpFromReq(req);
-    const credentials = username ? await listCredentialsForUsername(username) : [];
     const options = await generateAuthenticationOptions({
         rpID: rp.id,
         userVerification: 'preferred',
-        allowCredentials: credentials.length ? credentials.map(c => ({
-            id: c.credential_id,
-            transports: c.transports || undefined,
-        })) : undefined,
     });
     session.webauthn = {
         mode: 'authenticate',

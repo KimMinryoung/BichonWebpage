@@ -152,12 +152,10 @@ router.post('/password/set', requireUser, async (req, res) => {
 // POST /auth/webauthn/auth/options
 router.post('/webauthn/auth/options', async (req, res) => {
     try {
-        const username = normalizeUsername(req.body && req.body.username);
-        const options = await buildAuthenticationOptions({
-            session: req.session,
-            req,
-            username: username || null,
-        });
+        // No username: the browser offers the passkeys it holds for this site.
+        // Listing an account's credential ids here told anyone which names
+        // exist and which keys they use.
+        const options = await buildAuthenticationOptions({ session: req.session, req });
         res.json(options);
     } catch (err) {
         console.error('auth auth/options:', err);
