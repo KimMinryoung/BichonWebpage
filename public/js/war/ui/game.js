@@ -43,8 +43,8 @@
     ui.W = W;
     const KEY = U.save;
     ui.KEY = KEY;
-    const { el, svg, link, picture, signed, josa, textWidth, NEW_TAB } = window.WarDom;
-    Object.assign(ui, { el, svg, link, picture, signed, josa, textWidth, NEW_TAB });
+    const { el, svg, link, picture, signed, josa, textWidth, sentences, NEW_TAB } = window.WarDom;
+    Object.assign(ui, { el, svg, link, picture, signed, josa, textWidth, sentences, NEW_TAB });
     const { CELL, star, starIcon, planeGlyph, unitPicture, MAP_MARKS, markOf } = window.WarGlyphs;
     Object.assign(ui, { CELL, star, starIcon, planeGlyph, unitPicture, MAP_MARKS, markOf });
     const FED = D.economy.food.fed;      // a starving division's share of its strength
@@ -200,7 +200,7 @@
     function witness(v, seen) {
         const name = v.who ? el('a', Object.assign({ href: '/commulingo/people/' + v.who[1] }, NEW_TAB), v.who[0]) : v.as;
         return el('blockquote', { class: 'cw-witness' },
-            el('p', {}, ...glossed(v.text, seen || new Set())),
+            el('p', {}, ...sentences(v.text, s => glossed(s, seen || (seen = new Set())))),
             el('footer', {}, el('strong', {}, name), ' · ', link(v.src)));
     }
 
@@ -1114,7 +1114,7 @@
         picture(face),
         el('div', { class: 'cw-voice-body' },
             el('p', { class: 'cw-voice-who' }, el('strong', {}, name), sub ? el('span', {}, sub) : null),
-            el('p', { class: 'cw-voice-text' }, v.text),
+            el('p', { class: 'cw-voice-text' }, ...sentences(v.text)),
             // The source, then the way on without waiting for the line's time.
             el('div', { class: 'cw-voice-foot' }, el('p', { title: v.src ? v.src[0] : null }, sourceOf(v)),
                 el('button', { type: 'button', class: 'cw-voice-next', 'aria-label': txt('bubble.2', count), onclick: next },

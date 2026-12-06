@@ -132,7 +132,7 @@
     function setting(c) {
         const text = glossed(c.text, new Set());
         if (!c.talk) return [el('p', {}, ...text, ' ', person(c.who))];
-        const line = v => el('li', {}, v.who ? speaker(v.who) : el('strong', { class: 'cw-talk-as' }, v.as), el('q', {}, v.text));
+        const line = v => el('li', {}, v.who ? speaker(v.who) : el('strong', { class: 'cw-talk-as' }, v.as), el('q', {}, ...ui.sentences(v.text)));
         const more = c.talk.slice(2);
         return [el('p', {}, ...text), el('ul', { class: 'cw-talk' }, ...c.talk.slice(0, 2).map(line)),
             ...(more.length ? [el('details', { class: 'cw-talk-more' }, el('summary', {}, txt('setting.1', more.length)), el('ul', { class: 'cw-talk' }, ...more.map(line)))] : [])];

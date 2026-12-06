@@ -61,5 +61,17 @@
         return word + (code >= 0 && code < 11172 && code % 28 ? a : b);
     };
 
-    root.WarDom = { el, svg, link, picture, signed, josa, textWidth, NEW_TAB };
+    // A spoken line with each sentence on its own row, so it reads at a
+    // glance. `part` turns a sentence into nodes (a glossary's links); a
+    // mark of omission (…) stays with the sentence it opens.
+    function sentences(text, part) {
+        const out = [];
+        String(text).split(/(?<=[.!?])\s+/).forEach((s, i) => {
+            if (i) out.push(el('br'));
+            out.push(...(part ? part(s) : [s]));
+        });
+        return out;
+    }
+
+    root.WarDom = { el, svg, link, picture, signed, josa, textWidth, sentences, NEW_TAB };
 })(window);
