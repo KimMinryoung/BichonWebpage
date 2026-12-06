@@ -37,7 +37,7 @@
 
 | 항목 | 문서 |
 | --- | --- |
-| 인물·기술 | [조국 전선 5절 판 7–11](great-patriotic-war-game.md), [붉은 전선 4.7–4.8.1](civil-war-game.md), [엔진 4.3·4.9](war-engine.md) |
+| 인물·기술 | [조국 전선 5절 판 7–11](great-patriotic-war-game.md), [붉은 전선 4.7](civil-war-game.md)·[4.8–4.8.1](civil-war-game-editions.md), [엔진 4.3·4.9](war-engine.md) |
 | 난이도 | [조국 전선 6–7절](great-patriotic-war-game.md) |
 | 새 전투 | [붉은 전선 5절](civil-war-game.md) |
 | 고증 보류 | [조국 전선 5절 고증 표](great-patriotic-war-game.md), [붉은 전선 4.9](civil-war-game.md) |
