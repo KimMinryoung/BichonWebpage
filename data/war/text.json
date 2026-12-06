@@ -257,7 +257,6 @@
  "sendWarning.1": "{0:battle을} 이겨도 {1:lastCity이} 떨어져 전쟁에서 진다. 한 번 더 누르면 보낸다.",
  "sendWarning.2": "{0:battle을} 지면 {1:lastCity이} 떨어져 전쟁에서 진다. 한 번 더 누르면 보낸다.",
  "sendWarning.4": "남은 {0:unit} {1:n}",
- "sendWarning.5": "{0:unit} +{1:more} 추가 시 전투에 {2:name} 합류",
  "sendWarning.6": "보내면 나아지는 전선: {0:fronts}",
  "sendWarning.7": ". 한 번 더 누르면 남긴 채 보낸다.",
  "sendWarning.8": "{0:front}에 {1:unit} +{2:more} 추가 시 전투에 {3:name} 합류",
