@@ -37,12 +37,12 @@
 | 인물 모델 | [이름·기간·원어 표기·사망·편집 계약 기준](commulingo-people.md) |
 | 인물 별칭 | [별칭 표준](commulingo-alias-standard.md) |
 | 인물 국가·출신 분류 | [국가 분류 기준](commulingo-registration-nationality.md) |
-| 기능·활동과 소속 분류 | [설계·구현·전환 상태](commulingo-role-model-plan.md) |
+| 기능·활동과 소속 분류 | [기능의 경계·소속 규칙·입장 모음·카드 색](commulingo-activity-model.md) |
 | 정치적 입장 이름·용어 연결 | [입장 이름 규칙·term_ids](commulingo-position-terms.md) |
 | 직책 계보·정치국/서기국/조직국 명부 | [구조·적용 스크립트·출처 판단](commulingo-office-lineages.md) |
 | 사건 진영(sides) | [진영 구조·배정 기준](commulingo-event-sides.md) |
 | 용어 편집·파이프라인 | [근거·revision·검토와 private RPC](commulingo-term-editorial.md) |
-| 자동 링크 중의성 | [데이터 수정·재발 방안](commulingo-link-ambiguity.md) |
+| 자동 링크 중의성 | [링크 검토·인물 판정 규칙·차단](commulingo-link-ambiguity.md) |
 | 세계지도·국가 허브·사건 지도 세력 범위·전쟁 사건 화면(전투 개요, 서술/지도 탭) | [지도·국가·사건 연결](commulingo-world-map.md) |
 | 참고 문헌 안 검색 | [구조·정규화 계약](commulingo-doc-search.md) |
 | 참고 문헌 서지 구조화 | [칸 정의·단계·번역 기록·저작권 상태](commulingo-doc-bibliography.md) |

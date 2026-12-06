@@ -62,3 +62,5 @@
 | 인물 등록·수정·보강 개선(전부 끝남) | [2026-09-07 체크리스트와 검증·반영 기록](commulingo-people-editing-plan.md) |
 | 짧은 학습 콘텐츠 설계 | [2026-09-12 제안 기록(「질문 하나 배우기」는 하지 않기로 함, 비숑 2026-12-06)](commulingo-learning-design.md) |
 | 「그람시와 서구 마르크스주의」 강좌 | [2026-11-29 기반 작업·16편 구성안·문헌 재번역·정한 번역어](commulingo-western-marxism-course-plan-20261129.md) |
+| 자동 링크의 지난 수정·미적용 계획 | [2026-09-08~10-11 수정 기록, 향후 계획 2·3·4](commulingo-link-ambiguity-records.md) |
+| 인물 역할 분류 전환(2026-09-22~09-30) | [실행 순서·운영 검증·일괄 이관 기록](commulingo-role-model-transition-20260922.md) |

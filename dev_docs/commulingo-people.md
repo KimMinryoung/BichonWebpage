@@ -540,7 +540,7 @@ The people page no longer uses emoji role icons. It uses Lucide-style inline SVG
 `commulingo_person_roles` and `commulingo_role_categories`). A card's medal,
 tag and link come from the person's primary activity
 (`commulingo_people.activities`, see
-[commulingo-role-model-plan.md](commulingo-role-model-plan.md)); a `role` key
+[commulingo-activity-model.md](commulingo-activity-model.md)); a `role` key
 sent by an old client is ignored. Offices still carry their icon in
 `commulingo_offices.icon`, seeded from `OFFICE_ICON` in
 `data/commulingo/people-standard.js`, and an activity may name its office line
@@ -565,7 +565,7 @@ Use icon ids, not raw SVG:
 - central-planning: `chart`
 - economic management: `coins`
 - Comintern: `globe`
-- non-Soviet revolutionary: `flame` (accent #9c2d3f; was `rose`/#b84f7a until 2026-07-11) — card colours now follow political position, see commulingo-role-model-plan.md (2026-10-01)
+- non-Soviet revolutionary: `flame` (accent #9c2d3f; was `rose`/#b84f7a until 2026-07-11) — card colours now follow political position, see commulingo-activity-model.md (2026-10-01)
 - socialist-bloc reform leader: `dove`
 - imperial establishment and White movement: `crown`
 - writer-artist (office-less role, label '작가·예술가'/'Writers and artists'): `feather`
@@ -801,4 +801,4 @@ See [database operations](commulingo-database.md) for rollout and rollback.
 
 ## 기능·활동 × 소속 전환 (2026-09-22)
 
-대표 표시는 새 `activities`와 기능 카탈로그를 우선한다. 기관별 재임 연표와 구 role은 호환을 위해 보존한다. 저장·분류·근거 검토 상태의 정본은 [활동 모델 문서](commulingo-role-model-plan.md)다. 새 소속은 국적을 복사하지 않으며, 기능과 소속 필터는 같은 활동 경력에서 일치해야 한다.
+대표 표시는 새 `activities`와 기능 카탈로그를 우선한다. 기관별 재임 연표와 구 role은 호환을 위해 보존한다. 저장·분류·근거 검토 상태의 정본은 [활동 모델 문서](commulingo-activity-model.md)다. 새 소속은 국적을 복사하지 않으며, 기능과 소속 필터는 같은 활동 경력에서 일치해야 한다.
