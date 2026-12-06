@@ -839,5 +839,7 @@
  "supportChart.3": "기준 {0:mark}",
  "text.14": "{0:join}을 골라야 보낼 수 있다",
  "text.15": "과 ",
- "top.7": "{0:date} 전선의 움직임"
+ "top.7": "{0:date} 전선의 움직임",
+ "soundButton.1": "소리 켜짐 · 누르면 끈다",
+ "soundButton.2": "소리 꺼짐 · 누르면 켠다"
 }

@@ -422,7 +422,28 @@
         location.href = '/games/';
     } }, txt('exitButton.1'));
     ui.exitButton = exitButton;
-    crumb.append(exitButton);
+    // Sound on/off in the crumb bar, in every phase (2026-12-06, the owner:
+    // the battle board's 「소리」 alone left the strategy screens without one).
+    const soundIcon = on => {
+        const node = svg('svg', { viewBox: '0 0 24 24', class: 'cw-sound-icon', 'aria-hidden': 'true' });
+        const line = d => svg('path', { d, fill: 'none', stroke: 'currentColor', 'stroke-width': 2, 'stroke-linecap': 'round' });
+        node.append(svg('path', { d: 'M3 9h4l5-4v14l-5-4H3z', fill: 'currentColor' }), line(on ? 'M15.5 9a4 4 0 0 1 0 6M18 6.5a7.5 7.5 0 0 1 0 11' : 'M15.5 9.5l5 5M20.5 9.5l-5 5'));
+        return node;
+    };
+    const soundButton = el('button', { type: 'button', class: 'cw-sound', hidden: true, 'data-key': 'sound-bar', onclick: () => {
+        S.toggle();
+        paintSound();
+        if (ui.s && ui.s.phase === 'battle' && !$('cwBattle').hidden) ui.renderBattle();
+    } });
+    function paintSound() {
+        const on = S.isOn();
+        soundButton.setAttribute('aria-pressed', String(on));
+        soundButton.setAttribute('aria-label', on ? txt('soundButton.1') : txt('soundButton.2'));
+        soundButton.replaceChildren(soundIcon(on), el('span', {}, txt('drawBattle.39')));
+    }
+    ui.paintSound = paintSound;
+    paintSound();
+    crumb.append(soundButton, exitButton);
 
     // Pushed on a press in the game: a browser skips an entry pushed without one.
     // On click, not pointerdown: a touch gives the page its activation only when the finger lifts.
@@ -440,6 +461,7 @@
         $('cwSetup').hidden = true;
         $('cwPlay').hidden = false;
         exitButton.hidden = false;
+        soundButton.hidden = !S.has;
         document.querySelector('.cw-shell').classList.add('is-playing');
         // On a phone the map's key starts folded.
         if (window.matchMedia('(max-width: 720px)').matches) $('cwMapKey').open = false;
