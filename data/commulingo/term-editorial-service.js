@@ -227,6 +227,8 @@ async function termReferences(client, id) {
     const checks = [
         ['child term', 'SELECT id FROM commulingo_terms WHERE parent_id=$1', [id]],
         ['event term_links', "SELECT id FROM commulingo_history_events WHERE term_links::text LIKE '%\"'||$1||'\"%'", [id]],
+        ['term page term_links', "SELECT id FROM commulingo_terms WHERE id<>$1 AND term_links::text LIKE '%\"'||$1||'\"%'", [id]],
+        ['person page term_links', "SELECT id FROM commulingo_people WHERE term_links::text LIKE '%\"'||$1||'\"%'", [id]],
         ['office term_ids', 'SELECT id FROM commulingo_offices WHERE $1 = ANY(term_ids)', [id]],
         ['position collection term_ids', 'SELECT id FROM commulingo_person_collections WHERE $1 = ANY(term_ids)', [id]],
         ['document entry', "SELECT id FROM commulingo_docs WHERE entry->'terms' ? $1", [id]],

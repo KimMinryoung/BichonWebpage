@@ -56,10 +56,12 @@ const REGISTRY_SQL = {
             COALESCE(to_jsonb(e)->'person_links', '[]'::jsonb) AS person_links FROM commulingo_history_events e
         WHERE ($1 = '' OR id = $1) AND (no_auto_link <> '[]'::jsonb OR to_jsonb(e)->'term_links' <> '[]'::jsonb
             OR COALESCE(to_jsonb(e)->'person_links', '[]'::jsonb) <> '[]'::jsonb) ORDER BY id`,
-    page_link_exceptions: `SELECT * FROM (SELECT 'term' AS kind, id, no_auto_link, COALESCE(to_jsonb(t)->'person_links', '[]'::jsonb) AS person_links
+    page_link_exceptions: `SELECT * FROM (SELECT 'term' AS kind, id, no_auto_link, COALESCE(to_jsonb(t)->'person_links', '[]'::jsonb) AS person_links,
+                COALESCE(to_jsonb(t)->'term_links', '[]'::jsonb) AS term_links
             FROM commulingo_terms t
-        UNION ALL SELECT 'person', id, no_auto_link, COALESCE(to_jsonb(h)->'person_links', '[]'::jsonb) FROM commulingo_people h) p
-        WHERE ($1 = '' OR id = $1) AND (no_auto_link <> '[]'::jsonb OR person_links <> '[]'::jsonb) ORDER BY kind, id`,
+        UNION ALL SELECT 'person', id, no_auto_link, COALESCE(to_jsonb(h)->'person_links', '[]'::jsonb),
+                COALESCE(to_jsonb(h)->'term_links', '[]'::jsonb) FROM commulingo_people h) p
+        WHERE ($1 = '' OR id = $1) AND (no_auto_link <> '[]'::jsonb OR person_links <> '[]'::jsonb OR term_links <> '[]'::jsonb) ORDER BY kind, id`,
 };
 
 // Patches read against revision `from` while other writes moved the document
@@ -111,7 +113,7 @@ const tools = [
         description: 'Registry rows without an Admin screen: collections (정치적 입장 모음 with member counts), collection_members '
             + '(q = a collection id or a person id), blocklist (auto-link exceptions; q = substring), generic_aliases (q = substring), '
             + 'event_link_exceptions (events with no_auto_link, term_links or person_links; q = event id), '
-            + 'page_link_exceptions (terms and people with no_auto_link or person_links; q = term or person id). Edit them with registry_edit.',
+            + 'page_link_exceptions (terms and people with no_auto_link, person_links or term_links; q = term or person id). Edit them with registry_edit.',
         inputSchema: object({
             table: str('Registry', { enum: Object.keys(REGISTRY_SQL) }),
             q: str('Filter (see description)'),
@@ -586,7 +588,9 @@ const tools = [
             + '(true: researched, nothing to record — note says what was searched; only an empty field; filling the field clears it); blocklist_add {kind: phrase|alias|term-phrase|term-alias|term-headword, lang, phrase, note} / blocklist_remove {kind, lang, phrase}; '
             + 'generic_alias_add {lang, phrase, note} / generic_alias_remove {lang, phrase}; '
             + 'event_no_auto_link_set {eventId, phrases[]} and event_term_links_set {eventId, termLinks [{lang, text, termId, reason}]} (each replaces the '
-            + 'whole list: read it with registry_get event_link_exceptions first); term_no_auto_link_set {termId, phrases[]} and '
+            + 'whole list: read it with registry_get event_link_exceptions first); term_term_links_set {termId, termLinks} and person_term_links_set {personId, termLinks} '
+            + '(the same on a term or person page: a word that is no proper name, kept search-only in the corpus, links on that page to the entry it means there; '
+            + 'replace the whole list: read it with registry_get page_link_exceptions first); term_no_auto_link_set {termId, phrases[]} and '
             + 'person_no_auto_link_set {personId, phrases[]} (strings that must not auto-link on that term or person page, both languages; '
             + 'replace the whole list: read it with registry_get page_link_exceptions first); '
             + 'event_person_links_set {eventId, personLinks [{lang, text, personId, reason}]}, term_person_links_set {termId, personLinks} and '

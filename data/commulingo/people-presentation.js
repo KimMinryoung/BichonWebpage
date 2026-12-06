@@ -1,4 +1,4 @@
-const { pagePeopleFor } = require('./page-person-links');
+const { pagePeopleFor, pageTermsFor } = require('./page-person-links');
 const allStrings = require('../../config/strings');
 const { renderAppView } = require('../../utils/render-app-view');
 const { paginateList } = require('./list-pagination');
@@ -123,6 +123,7 @@ async function personBody(personId, person, loaded, lang) {
             exclude: { person: person.id },
             blockStrings: person.noAutoLink,
             pagePeople: pagePeopleFor(person.personLinks, lang),
+            pageTerms: pageTermsFor(person.termLinks, lang),
             personPage: createPersonPageResolver({
                 period: life.birth ? pagePeriod(life.birth, life.death ?? 9999) : null,
                 related: [...shared.keys()],

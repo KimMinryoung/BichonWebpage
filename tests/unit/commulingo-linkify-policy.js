@@ -282,6 +282,17 @@ assert.match(createLinker(ko, { surface: 'event', pageTerms }).plain('백군이 
 const longFirst = createLinker(ko, { surface: 'event', pageTerms }).plain('러시아 백군과 백군');
 assert.match(longFirst, />러시아 백군<\/a>과 백군$/, 'the glossary phrase links first and the bare word is a later mention');
 assert.doesNotMatch(createLinker(ko, { surface: 'event', pageTerms }).plain('없는말'), /<a /, 'a mapping to a missing term is ignored');
+// The same on term and person pages (migration 392): 분트 is no proper name,
+// so the corpus leaves it unlinked and a page says which entry it means.
+for (const surface of ['term', 'person']) {
+    assert.match(createLinker(ko, { surface, pageTerms }).plain('백군이 왔다'), /href="\/commulingo\/terms\/white-movement"[^>]*>백군<\/a>/, surface);
+    assert.doesNotMatch(createLinker(ko, { surface, pageTerms, blockStrings: ['백군'] }).plain('백군이 왔다'), /<a /, `${surface}: the page's no_auto_link wins`);
+    assert.doesNotMatch(createLinker(ko, { surface, pageTerms, exclude: { term: 'white-movement' } }).plain('백군이 왔다'), /<a /, `${surface}: the page's own entry is not linked`);
+}
+const { termLinksOf, pageTermsFor } = require('../../data/commulingo/page-person-links');
+assert.deepStrictEqual(pageTermsFor(termLinksOf([{ lang: 'ko', text: ' 분트 ', termId: 'general-jewish-labour-bund', reason: 'x' },
+    { lang: 'en', text: 'the Bund', termId: 'general-jewish-labour-bund' }, { lang: 'ko', text: '분', termId: 'x' }, { lang: 'ko', text: '분트', termId: 'Bad Id' }]), 'ko'),
+[{ lang: 'ko', text: '분트', termId: 'general-jewish-labour-bund' }]);
 
 // An unknown surface is a mistake, not a silent default.
 assert.throws(() => createLinker(ko, { surface: 'whatever' }), /unknown surface/);

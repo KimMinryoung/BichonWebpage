@@ -1,7 +1,7 @@
 const fs = require('fs');
 const path = require('path');
 const { readSnapshot } = require('./read-snapshot');
-const { personLinksOf } = require('./page-person-links');
+const { personLinksOf, termLinksOf } = require('./page-person-links');
 const { createDictionarySnapshotStore } = require('./snapshot-store');
 const { personLabels, nameColumns } = require('./person-name');
 const { periodFromRow, formatPeriod } = require('./career-period');
@@ -24,16 +24,6 @@ const { periodFromRow, formatPeriod } = require('./career-period');
 
 function t(ko, en) {
     return { ko: ko || '', en: en || '' };
-}
-
-// [{lang, text, termId}] kept only when well formed; the reason stays in the
-// row for whoever edits it.
-function termLinksOf(value) {
-    if (!Array.isArray(value)) return [];
-    return value.filter(link => link && ['ko', 'en'].includes(link.lang)
-        && typeof link.text === 'string' && link.text.trim().length >= 2
-        && typeof link.termId === 'string' && /^[a-z0-9-]+$/.test(link.termId))
-        .map(link => ({ lang: link.lang, text: link.text.trim(), termId: link.termId }));
 }
 
 async function fetchEvents() {

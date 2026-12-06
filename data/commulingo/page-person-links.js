@@ -17,4 +17,21 @@ function pagePeopleFor(personLinks, lang) {
     return (personLinks || []).filter(link => link.lang === lang);
 }
 
-module.exports = { personLinksOf, pagePeopleFor };
+// A page's own word→term choices (migrations 366 and 392): `term_links` on an
+// event, term or person row, [{lang, text, termId, reason}]. A word that is no
+// proper name (분트, 백군) stays search-only in the corpus and links only on
+// the pages that say which entry it means; the linker reads them as
+// `pageTerms`.
+function termLinksOf(value) {
+    if (!Array.isArray(value)) return [];
+    return value.filter(link => link && ['ko', 'en'].includes(link.lang)
+        && typeof link.text === 'string' && link.text.trim().length >= 2
+        && typeof link.termId === 'string' && /^[a-z0-9-]+$/.test(link.termId))
+        .map(link => ({ lang: link.lang, text: link.text.trim(), termId: link.termId }));
+}
+
+function pageTermsFor(termLinks, lang) {
+    return (termLinks || []).filter(link => link.lang === lang);
+}
+
+module.exports = { personLinksOf, pagePeopleFor, termLinksOf, pageTermsFor };

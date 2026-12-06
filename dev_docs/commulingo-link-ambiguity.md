@@ -179,3 +179,11 @@
 - 2026-11-01 초안: 다른 사람 48명, 차단 70건(영어 42·한국어 28. 예: Bill Haywood → Harry Haywood, Laura Marx → Karl Marx, Pauline Bonaparte → 나폴레옹, 「시베리아의 레닌」 → 레닌, 루이제 카우츠키 → 카를 카우츠키). 서버 `scripts/reviews/link-blocklist-other-people-20261101.json`에 두고 dry-run 뒤 적용한다(데이터 작업이라 커밋하지 않는다). 적용 전 `aliases_lookup`으로 등록 인물 이름과 겹치지 않는지, 따옴표가 든 표기(「'Big Bill' Haywood」)는 본문의 실제 문자와 맞는지 확인한다.
 - 초안 밖: 「동물학자 코제브니코프」(용어 `zapovedniki`)·「블라디미르스키」(인물 `filipp-oktyabrsky`, Lev Vladimirsky 제독)는 페이지 단위 `no_auto_link`. 「George Papandreou / 요르고스 파판드레우」는 손자(2005–2022 사회주의 인터내셔널 의장)와 카드의 할아버지가 겹쳐 판단이 필요하다. 「Leonty Kritsman」(→ Lev)·「Alexei Gorky」(→ Maxim)는 본문 수정.
 
+## 고유명사가 아닌 낱말은 쪽마다 잇는다 (2026-12-06)
+
+「분트」는 독일어 Bund(동맹)의 음역일 뿐 고유명사가 아니다. 러시아 사회민주당 쪽에서는 유대인 노동자 총동맹, 일본 신좌파 쪽에서는 공산주의자동맹 (일본), 농민 봉기 쪽에서는 бунт(소요)다. 비숑 결정: 이런 낱말은 전역 승인을 검색 전용으로 두고, 그 뜻으로 쓴 쪽에서만 잇는다.
+
+- 사건은 `term_links`(마이그레이션 366, `event_term_links_set`), 용어·인물 쪽은 `term_links`(마이그레이션 392, `term_term_links_set`·`person_term_links_set`)에 `[{lang, text, termId, reason}]`로 적는다. 렌더러는 `pageTerms`로 받아 용어 패스 바로 뒤에 돈다(`linkify.js` `pageTermPass`). 같은 쪽의 `no_auto_link`가 이기고, 용어 쪽은 자기 자신으로 잇지 못한다.
+- 읽기는 `registry_get` `event_link_exceptions`·`page_link_exceptions`. 용어를 지울 때 이 목록에 남아 있으면 거부된다(`termReferences`).
+- 참고 문헌과 강좌에는 쪽별 용어 링크가 없다. 필요해지면 문헌 entry에 같은 꼴의 칸을 더한다.
+

@@ -69,6 +69,32 @@ async function eventLinks(client, eventId) {
     return row;
 }
 
+// table is one of three fixed names, never caller input. The whole list is
+// replaced; a text the same page lists in no_auto_link is refused, and a term
+// page cannot map a word to itself (its own entry is never linked there).
+async function setPageTermLinks(client, table, entityType, entityId, input) {
+    if (!Array.isArray(input)) throw badRequest('termLinks must be a list');
+    const row = (await client.query(`SELECT no_auto_link, to_jsonb(p)->'term_links' AS term_links FROM ${table} p WHERE id = $1 FOR UPDATE`, [entityId])).rows[0];
+    if (!row) throw badRequest(`${entityType} not found: ${entityId}`, 404);
+    const blocked = new Set(Array.isArray(row.no_auto_link) ? row.no_auto_link : []);
+    const links = [];
+    const seen = new Set();
+    for (const [i, link] of input.entries()) {
+        const termId = id(link && link.termId, `termLinks[${i}].termId`);
+        await mustExist(client, 'commulingo_terms', termId, 'term');
+        if (entityType === 'term' && termId === entityId) throw badRequest(`termLinks[${i}]: a term page does not link to itself`);
+        const entry = { lang: lang(link.lang), text: text(link.text, `termLinks[${i}].text`), termId, reason: text(link.reason, `termLinks[${i}].reason`, 2000) };
+        if (blocked.has(entry.text)) throw badRequest(`termLinks[${i}]: "${entry.text}" is in this page's no_auto_link`);
+        if (seen.has(`${entry.lang}:${entry.text}`)) throw badRequest(`termLinks[${i}]: "${entry.text}" is listed twice for ${entry.lang}`);
+        seen.add(`${entry.lang}:${entry.text}`);
+        links.push(entry);
+    }
+    const before = row.term_links || [];
+    await client.query(`UPDATE ${table} SET term_links = $2::jsonb, updated_at = now() WHERE id = $1`, [entityId, JSON.stringify(links)]);
+    return { entityType, entityId, note: 'set term_links', snapshot: { before, after: links },
+        changed: JSON.stringify(before) !== JSON.stringify(links) };
+}
+
 // table is one of two fixed names, never caller input.
 async function setPageNoAutoLink(client, table, entityType, entityId, input) {
     if (!Array.isArray(input)) throw badRequest('phrases must be a list');
@@ -272,18 +298,15 @@ const OPS = {
         return setPageNoAutoLink(client, 'commulingo_people', 'person', id(op.personId, 'personId'), op.phrases);
     },
     async event_term_links_set(client, op) {
-        const eventId = id(op.eventId, 'eventId');
-        if (!Array.isArray(op.termLinks)) throw badRequest('termLinks must be a list');
-        const links = [];
-        for (const [i, link] of op.termLinks.entries()) {
-            const termId = id(link && link.termId, `termLinks[${i}].termId`);
-            await mustExist(client, 'commulingo_terms', termId, 'term');
-            links.push({ lang: lang(link.lang), text: text(link.text, `termLinks[${i}].text`), termId, reason: text(link.reason, `termLinks[${i}].reason`, 2000) });
-        }
-        const before = (await eventLinks(client, eventId)).term_links || [];
-        await client.query('UPDATE commulingo_history_events SET term_links = $2::jsonb, updated_at = now() WHERE id = $1', [eventId, JSON.stringify(links)]);
-        return { entityType: 'history_event', entityId: eventId, note: 'set term_links', snapshot: { before, after: links },
-            changed: JSON.stringify(before) !== JSON.stringify(links) };
+        return setPageTermLinks(client, 'commulingo_history_events', 'history_event', id(op.eventId, 'eventId'), op.termLinks);
+    },
+    // The same on a term or person page (migration 392): a word that is no
+    // proper name links only where the page says which entry it means.
+    async term_term_links_set(client, op) {
+        return setPageTermLinks(client, 'commulingo_terms', 'term', id(op.termId, 'termId'), op.termLinks);
+    },
+    async person_term_links_set(client, op) {
+        return setPageTermLinks(client, 'commulingo_people', 'person', id(op.personId, 'personId'), op.termLinks);
     },
     // Names a page links to one person card though the namesake or
     // shared-surname rules leave them unlinked there (migration 379).
