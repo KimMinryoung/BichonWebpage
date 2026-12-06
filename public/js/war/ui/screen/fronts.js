@@ -210,9 +210,20 @@
         return el('div', { class: 'cw-muster' },
             el('p', {}, el('strong', {}, txt('musterRow.10', m.def.title)), notes.length ? ` · ${notes.join(' · ')}` : null),
             musterStep(id, m),
-            el('ul', {}, ...m.units.map(u => el('li', { class: u.joins ? 'is-in' : 'is-out' },
+            el('ul', {}, ...musterOrder(id, m).map(({ u, more }) => el('li', { class: u.joins ? 'is-in' : 'is-out' },
                 el('span', {}, u.name),
-                u.joins ? null : el('small', {}, u.card ? txt('musterRow.11', josa(D.cards[u.card].short || D.cards[u.card].title, '을', '를')) : txt('musterRow.12', W.strength, u.at))))));
+                u.joins ? null : el('small', {}, u.card ? txt('musterRow.11', josa(D.cards[u.card].short || D.cards[u.card].title, '을', '를'))
+                    : more !== undefined ? `${U.unit} +${more}` : txt('musterRow.12', W.strength, u.at))))));
+    }
+
+    // The battle's units in order (2026-12-06, the owner): those that join,
+    // then those that wait, the fewest divisions away first, then those a
+    // card brings; each that waits on strength with the divisions it takes.
+    function musterOrder(id, m) {
+        const more = musterMore(id);
+        const rank = x => (x.u.joins ? 0 : x.u.card ? 2 : 1);
+        return m.units.map((u, i) => ({ u, i, more: more[u.id] }))
+            .sort((a, b) => rank(a) - rank(b) || (rank(a) === 1 ? (a.more ?? Infinity) - (b.more ?? Infinity) || a.u.at - b.u.at : 0) || a.i - b.i);
     }
 
     // The next unit the battle waits for on strength, and the divisions it
@@ -224,15 +235,23 @@
     function musterNeed(id, m) {
         const wait = m.units.filter(u => !u.joins && !u.card && u.need !== undefined).sort((a, b) => a.need - b.need)[0];
         if (!wait) return null;
+        const more = musterMore(id)[wait.id];
+        return more === undefined ? null : { wait, more };
+    }
+
+    // For each unit that waits on strength, the divisions more on this
+    // front that bring it ({ unitId: k }; none for one no plan brings).
+    // Tried on the plan itself and put back.
+    function musterMore(id) {
         const n = ui.s.plan.alloc[id];
-        let more = null;
-        for (let k = 1; k <= ui.s.plan.divisions && more === null; k++) {
+        const out = {};
+        for (let k = 1; k <= ui.s.plan.divisions; k++) {
             ui.s.plan.alloc[id] = n + k;
             const mm = G.musterOf(ui.s);
             ui.s.plan.alloc[id] = n;
-            if (mm.units.find(u => u.id === wait.id).joins) more = k;
+            for (const u of mm.units) if (u.joins && !u.card && !(u.id in out)) out[u.id] = k;
         }
-        return more === null ? null : { wait, more };
+        return out;
     }
     function musterStep(id, m) {
         const need = musterNeed(id, m);
