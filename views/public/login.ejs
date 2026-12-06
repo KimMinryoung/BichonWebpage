@@ -40,7 +40,7 @@
         </div>
     </div>
 
-    <script src="https://cdn.jsdelivr.net/npm/@simplewebauthn/browser@13/dist/bundle/index.umd.min.js"></script>
+    <script src="/js/vendor/simplewebauthn-browser-13.3.0.umd.min.js"></script>
     <script>
     (function () {
         const csrfToken = document.querySelector('meta[name="csrf-token"]').content;
@@ -54,6 +54,7 @@
             failed: <%- JSON.stringify(strings.login.failed) %>,
             usernameOrPasswordInvalid: <%- JSON.stringify(strings.userAuth.usernameOrPasswordInvalid) %>,
             loginFailed: <%- JSON.stringify(strings.userAuth.loginFailed) %>,
+            tooManyFailures: <%- JSON.stringify(strings.userAuth.tooManyFailures) %>,
         };
 
         function showMessage(text, kind) {
@@ -77,6 +78,7 @@
             const message = err && err.message ? err.message : '';
             if (message === 'invalid username or password') return S.usernameOrPasswordInvalid;
             if (message === 'login failed') return S.loginFailed;
+            if (message === 'too many failed sign-ins') return S.tooManyFailures;
             return message || S.failed;
         }
 

@@ -4,6 +4,7 @@
 
 const express = require('express');
 const { requireUser } = require('../middleware/auth');
+const { passwordFailureLimiter } = require('../middleware/rate-limit');
 const router = express.Router();
 const {
     buildRegistrationOptions,
@@ -86,7 +87,7 @@ router.post('/password/signup', async (req, res) => {
 });
 
 // POST /auth/password/login
-router.post('/password/login', async (req, res) => {
+router.post('/password/login', passwordFailureLimiter, async (req, res) => {
     try {
         const username = normalizeUsername(req.body && req.body.username);
         const password = req.body && req.body.password;

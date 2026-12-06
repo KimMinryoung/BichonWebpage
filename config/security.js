@@ -1,5 +1,6 @@
 // Security headers. The CSP allows the two script CDNs (marked/DOMPurify on
-// the chat and report pages, @simplewebauthn/browser on the passkey pages),
+// the chat and report pages; the passkey pages' @simplewebauthn/browser is
+// served from this origin, public/js/vendor/),
 // Cloudflare Web Analytics (the beacon Cloudflare injects, and the endpoint it
 // reports to) and the asset host for images; everything else is same-origin.
 const helmet = require('helmet');

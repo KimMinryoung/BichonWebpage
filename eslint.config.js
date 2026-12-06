@@ -33,6 +33,8 @@ module.exports = [
         // Gitignored work dirs (one-off data and browser-check scripts), not site code.
         // Older versions of the war games, kept as they were (scripts/war-freeze.js).
         'public/js/war-frozen/**',
+        // Third-party bundles served from this origin, as published.
+        'public/js/vendor/**',
         'scripts/content/**', 'scripts/reviews/**', 'scripts/migrations/data/**'] },
     {
         files: ['public/js/**/*.js'],
