@@ -432,7 +432,11 @@ function ordinaryTurn(b, slip = SLIP) {
     if (!b.result) play(b, 'end');
 }
 
-function ordinaryBattle(start) {
+// (fresh: the path costs kept from another battle are dropped first. They are kept per battle turn, and a
+// battle's ground and roads change in play, so a battle fought after another would be fought differently:
+// every caller's battle starts clean; the strong player's own play-outs within one battle share them.)
+function ordinaryBattle(start, fresh = true) {
+    if (fresh) costCache.clear();
     const b = clone(start);
     for (let guard = 0; guard < 40 && !b.result; guard++) ordinaryTurn(b);
     return { result: b.result || 'lost', turns: b.turn, held: Boolean(b.held), orders: b.orders };
@@ -450,6 +454,7 @@ const DRAFTS = Number(opt('drafts', 14));     // whole turns drafted each turn
 const ROLLS = Number(opt('rolls', 6));        // battles played out from each
 function strongBattle(start) {
     if (args.includes('--beam')) return beamBattle(start);
+    costCache.clear();
     let b = clone(start);
     for (let guard = 0; guard < 40 && !b.result; guard++) {
         let best = null;
@@ -462,7 +467,7 @@ function strongBattle(start) {
             else {
                 v = 0;
                 for (let k = 0; k < ROLLS; k++) {
-                    const end = ordinaryBattle(draft);
+                    const end = ordinaryBattle(draft, false);
                     v += end.result === 'won' ? 100 - end.turns * 3 : 0;
                 }
                 // Between drafts that fare alike, the better position now.
@@ -504,11 +509,9 @@ function measure({ id, margin, cards, flags, arms, history }) {
     const b = B.start(def, flags, muster);
     const t0 = Date.now();
     // The strong player three times over (its drafts are drawn by lot): how often it wins, and its quickest.
-    const strongs = QUICK ? [] : [11, 23, 37].map(n => { seed = n; costCache.clear(); return strongBattle(b); });
+    const strongs = QUICK ? [] : [11, 23, 37].map(n => { seed = n; return strongBattle(b); });
     seed = 7;
-    // (The path costs are kept per battle turn; a battle's ground can change in play — a trail laid, a river
-    // frozen — so each battle starts without another's: a muster's record does not depend on what was measured before it.)
-    const runs = Array.from({ length: RUNS }, () => { costCache.clear(); return ordinaryBattle(b); });
+    const runs = Array.from({ length: RUNS }, () => ordinaryBattle(b));
     const wins = runs.filter(r => r.result === 'won');
     const avg = wins.length ? (wins.reduce((a, r) => a + r.turns, 0) / wins.length).toFixed(1) : '-';
     const label = `여유 ${String(margin).padStart(4)}${history && TIERS ? ' (역사)' : ''}${cardsOf(def).length ? (cards.length ? ` · 카드 ${cards.join(',')}` : ' · 카드 없음') : ''}`;
