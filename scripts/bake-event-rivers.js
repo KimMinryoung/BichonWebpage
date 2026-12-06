@@ -13,8 +13,12 @@
 //   node scripts/bake-event-rivers.js <ne_10m_rivers_lake_centerlines.geojson>
 // Source: https://raw.githubusercontent.com/nvkelso/natural-earth-vector/master/geojson/ne_10m_rivers_lake_centerlines.geojson
 //
-// Output data/commulingo/event-rivers.json (tracked in git):
-//   [{ "ko", "en", "rank", "lines": [[lng, lat, lng, lat, ...], ...] }]
+// Output scripts/content/event-rivers/event-rivers.json:
+//   { "rivers": [{ "ko", "en", "rank", "lines": [[lng, lat, lng, lat, ...], ...] }] }
+// The site reads the database document event-rivers, so publish the bake with
+// the admin MCP: data_document_put key event-rivers, specPath
+// content/event-rivers/event-rivers.json (expectedRevision from
+// data_document_get). No deploy.
 // rank is Natural Earth's scalerank (smaller = larger river; hand-drawn
 // rivers get 9); coordinates are rounded to 2 decimals.
 
@@ -108,9 +112,10 @@ for (const extra of EXTRA) {
     byName.set(extra.en, { ko: extra.ko, en: extra.en, rank: 9, lines: [flatten(extra.line.map(([lat, lng]) => [lng, lat]))] });
 }
 const rivers = [...byName.values()].sort((a, b) => a.rank - b.rank || a.en.localeCompare(b.en));
-const out = path.join(__dirname, '..', 'data', 'commulingo', 'event-rivers.json');
+const out = path.join(__dirname, 'content', 'event-rivers', 'event-rivers.json');
+fs.mkdirSync(path.dirname(out), { recursive: true });
 const tmp = `${out}.tmp`;
-fs.writeFileSync(tmp, JSON.stringify(rivers));
+fs.writeFileSync(tmp, JSON.stringify({ rivers }));
 fs.renameSync(tmp, out);
 console.log(`${rivers.length} rivers, ${rivers.reduce((n, r) => n + r.lines.length, 0)} lines, ${Math.round(fs.statSync(out).size / 1024)} KB`);
 console.log(rivers.map(r => r.ko).join(' '));

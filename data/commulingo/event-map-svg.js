@@ -10,9 +10,11 @@
 const { localize } = require('./localize');
 
 const BASEMAP = require('./event-basemap.json');
-// Named rivers (scripts/bake-event-rivers.js): drawn in water colour and
-// labelled, because a campaign is told by its rivers.
-const RIVERS = require('./event-rivers.json');
+// Named rivers: drawn in water colour and labelled, because a campaign is
+// told by its rivers. They are the data document `event-rivers`
+// (scripts/bake-event-rivers.js bakes it), so a river added for an article
+// shows without a deploy.
+const { getDataDocument } = require('./data-documents');
 
 const WIDTH = 720;
 const MIN_HEIGHT = 300;
@@ -191,10 +193,13 @@ function waterLayers(level, frame, project) {
 // prose cannot bring a river in); a river the text never names is left to the
 // thin unnamed base-map lines. minLength is in frame pixels.
 let riverBoxes = null;
+let riverSource = null;     // the document the boxes were made from
 function namedRivers(frame, project, lang, minLength = 70, mentions = '') {
     if (!mentions) return { path: '', labels: [] };
-    if (!riverBoxes) {
-        riverBoxes = RIVERS.map(river => {
+    const source = (getDataDocument('event-rivers') || {}).rivers || [];
+    if (source !== riverSource) {
+        riverSource = source;
+        riverBoxes = source.map(river => {
             let minX = Infinity, maxX = -Infinity, minY = Infinity, maxY = -Infinity;
             const lines = river.lines.map(flat => {
                 const pts = [];

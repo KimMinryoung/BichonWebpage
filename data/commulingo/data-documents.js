@@ -63,6 +63,14 @@ const VALIDATORS = [
         if (!Array.isArray(c.phases) || !c.phases.length) throw badRequest('event-control: phases missing');
         if (!Array.isArray(c.sides)) throw badRequest('event-control: sides missing');
     }],
+    // Named rivers of the event maps (scripts/bake-event-rivers.js).
+    [/^event-rivers$/, c => {
+        if (!Array.isArray(c.rivers) || !c.rivers.length) throw badRequest('event-rivers: rivers missing');
+        c.rivers.forEach((river, i) => {
+            if (!river || typeof river.ko !== 'string' || !river.ko.endsWith('강') || typeof river.en !== 'string' || !river.en) throw badRequest(`event-rivers: rivers[${i}] needs ko (ending in 강) and en`);
+            if (!Array.isArray(river.lines) || !river.lines.length || !river.lines.every(line => Array.isArray(line) && line.length >= 4 && line.length % 2 === 0 && line.every(Number.isFinite))) throw badRequest(`event-rivers: rivers[${i}] (${river.ko}) needs lines of [lng, lat, ...]`);
+        });
+    }],
     // Conflicting accounts placed in an event body (event-accounts.js;
     // required lazily because that module reads this store).
     [/^event-accounts\//, (c, key) => {
