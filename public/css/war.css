@@ -437,9 +437,8 @@
 .cw-seat-tag { font-style: normal; font-size: .76rem; font-weight: 700; white-space: nowrap; }
 .cw-seat-row.is-off .cw-seat-tag { font-weight: 400; }
 @media (max-width: 560px) {
-    .games-shell .cw-seat-row { grid-template-columns: auto 36px minmax(0, 1fr); }
+    .games-shell .cw-seat-row { grid-template-columns: auto 36px minmax(0, 1fr) auto; gap: 6px; }
     .games-shell .cw-seat-row .cw-seat-face { width: 36px; height: 36px; }
-    .cw-seat-tag { grid-column: 3; white-space: normal; }
 }
 .cw-foe-rule.is-unled { opacity: .8; }
 .cw-foe-rule.is-unled .cw-foe-rule-text { grid-column: 1 / -1; font-size: .82rem; }
@@ -1519,7 +1518,7 @@ a.cw-person:hover { color: var(--cw-chip-ink, #fff); text-decoration: none; tran
     .cw-campaign:not(.is-unveiling) .cw-map-heading { background: var(--bg-surface); border: 1px solid var(--border); }
     .cw-campaign:not(.is-unveiling) .cw-map-key { background: var(--bg-surface); border: 1px solid var(--border); border-top: 0; }
     .cw-campaign:not(.is-unveiling) .cw-board { gap: 0; }
-    .cw-campaign:not(.is-unveiling) .cw-fronts { margin-top: 12px; }
+    .cw-campaign:not(.is-unveiling) .cw-fronts { margin-top: 0; }
     .cw-campaign:not(.is-unveiling) .cw-map-frame { position: sticky; top: 34px; z-index: 4; background: var(--bg-surface); border: 1px solid var(--border); border-top: 0; }
     /* Outside planning the crumb bar does not pin, so neither gap. */
     .cw-shell:not(:has(.games-crumb.has-status)) .cw-campaign:not(.is-unveiling) .cw-map-frame { top: 0; }
@@ -2706,3 +2705,6 @@ a.cw-person:hover { color: var(--cw-chip-ink, #fff); text-decoration: none; tran
 .cw-foe-rule.is-lead .cw-trait { display: inline; margin: 0; line-height: 1.5; }
 .cw-front > .cw-muster { margin-bottom: 0; }
 .cw-muster > p { margin: 0; }
+/* The row of fronts sits on its card, no gap between (2026-12-06, the owner). */
+.cw-fronts:has(> .cw-front-tabs) { row-gap: 0; }
+.cw-fronts:has(> .cw-front-tabs) > .cw-warn { margin-top: 8px; }

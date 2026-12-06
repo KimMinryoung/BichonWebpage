@@ -353,6 +353,8 @@
                     if (on) { act('commissar', id, false); render(); return; }
                     if (!can) { notice(fixed ? (p.pinNote || txt('onclick.5')) : txt('onclick.6', josa(p.who[0], '은', '는'), tag)); return; }
                     act('commissar', id, who);
+                    // Chosen: the chooser folds (2026-12-06, the owner).
+                    seatOpen = null;
                     render();
                 },
             }, seatMark(state), el('span', { class: 'cw-seat-face' }, picture(A.portrait(p.who[1]))),
@@ -366,7 +368,7 @@
             rows.push(el('button', {
                 type: 'button', class: 'cw-seat-row is-' + state, 'data-key': `seat-${id}-nameless`, 'aria-pressed': String(on), 'aria-disabled': state === 'off' ? 'true' : null,
                 onclick: () => {
-                    if (on) act('commissar', id, false); else if (can) act('commissar', id, '*'); else { notice(txt('onclick.7')); return; }
+                    if (on) act('commissar', id, false); else if (can) { act('commissar', id, '*'); seatOpen = null; } else { notice(txt('onclick.7')); return; }
                     render();
                 },
             }, seatMark(state), el('span', { class: 'cw-seat-face is-star' }, starIcon()),
