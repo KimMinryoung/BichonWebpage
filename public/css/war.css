@@ -2713,7 +2713,6 @@ a.cw-person:hover { color: var(--cw-chip-ink, #fff); text-decoration: none; tran
 .games-shell .cw-sound[hidden] { display: none; }
 .cw-sound-icon { width: 18px; height: 18px; }
 .games-shell .cw-sound[aria-pressed="false"] { color: var(--text-secondary); }
-@media (max-width: 560px) { .cw-sound span { display: none; } }
 .cw-shell .games-crumb.has-status .cw-sound { margin-left: 0; }
 @media (max-width: 560px) {
     .games-shell .cw-sound { padding: 1px 4px; }

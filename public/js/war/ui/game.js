@@ -439,7 +439,7 @@
         const on = S.isOn();
         soundButton.setAttribute('aria-pressed', String(on));
         soundButton.setAttribute('aria-label', on ? txt('soundButton.1') : txt('soundButton.2'));
-        soundButton.replaceChildren(soundIcon(on), el('span', {}, txt('drawBattle.39')));
+        soundButton.replaceChildren(soundIcon(on));
     }
     ui.paintSound = paintSound;
     paintSound();
