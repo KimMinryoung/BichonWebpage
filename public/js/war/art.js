@@ -171,7 +171,7 @@
         sabres: `<g fill="none" stroke="${INK}" stroke-width="1.6" stroke-linecap="round"><path d="M13 29l14-16M27 29l-14-16"/><path d="M12 25l3 3M28 25l-3 3"/></g>`,
         // The Second World War's enemies: the Wehrmacht's straight-armed
         // cross (Balkenkreuz, outlined in paper), Italy's fasces, a roundel
-        // (an air force's mark: Hungary, Romania, Japan's plain disc).
+        // (an air force's mark: Japan's plain disc).
         balkenkreuz: `<path d="M17 11h6v7h7v6h-7v7h-6v-7h-7v-6h7z" fill="${INK}"/><path d="M18.6 12.6h2.8v7h7v2.8h-7v7h-2.8v-7h-7v-2.8h7z" fill="none" stroke="${PAPER}" stroke-width=".8"/>`,
         fasces: `<g fill="none" stroke="${INK}" stroke-width="1.3"><path d="M17.5 13v17M20 12v18M22.5 13v17M16.5 16h7M16.5 26h7"/><path d="M22.5 13.5c3 0 5 1.5 5 4h-5z" fill="${INK}"/></g>`,
         roundel: `<circle cx="20" cy="21" r="8" fill="none" stroke="${INK}" stroke-width="1.6"/><circle cx="20" cy="21" r="4.4" fill="${INK}"/>`,
@@ -179,6 +179,8 @@
         // middle); Finland's flag cross, its upright off to the hoist.
         mihai: `<g fill="none" stroke="${INK}" stroke-width="1.5">${[0, 90, 180, 270].map(a => `<path transform="rotate(${a} 20 21)" d="M17.4 18.4V11.6l2.6 3 2.6-3v6.8"/>`).join('')}</g>`,
         'nordic-cross': `<path d="M14.4 12h3.6v7.2h11.6v3.6h-11.6v7.2h-3.6v-7.2h-3.8v-3.6h3.8z" fill="${INK}"/>`,
+        // Hungary's arms: the double (patriarchal) cross on the three hills.
+        'double-cross': `<path d="M18.6 10.6h2.8v3h3.2v2.6h-3.2v3h5v2.6h-5v4.6h-2.8v-4.6h-5v-2.6h5v-3h-3.2v-2.6h3.2z" fill="${INK}"/><path d="M11.6 30.6c.4-2.6 2-4 4-4 1 0 1.8.4 2.4 1 .4-.8 1.1-1.4 2-1.4s1.6.6 2 1.4c.6-.6 1.4-1 2.4-1 2 0 3.6 1.4 4 4z" fill="${INK}"/>`,
         // The Red Army's own: the five-pointed red star.
         'red-star': `<polygon points="${star5(20, 21.6, 9.4, 3.8)}" fill="#d2232f" stroke="${INK}" stroke-width=".9" stroke-linejoin="round"/>`,
     };

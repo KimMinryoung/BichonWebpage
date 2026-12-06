@@ -130,7 +130,7 @@
             spoils: tx('factions.romania.spoils'),
         },
         hungary: {
-            name: tx('factions.hungary.name'), short: tx('factions.hungary.short'), kind: 'axis', flag: ['#ce2939', '#ffffff', '#477050'], sign: 'roundel', link: E('hungary-1944-1945'),
+            name: tx('factions.hungary.name'), short: tx('factions.hungary.short'), kind: 'axis', flag: ['#ce2939', '#ffffff', '#477050'], sign: 'double-cross', link: E('hungary-1944-1945'),
             note: tx('factions.hungary.note'),
             trait: { name: tx('factions.hungary.trait.name'), motion: 'march', when: { stat: ['staff', '<', 50] }, by: 2, rule: tx('factions.hungary.trait.rule'), text: tx('factions.hungary.trait.text') },
             cries: { beaten: tx('factions.hungary.cries.beaten'), surging: tx('factions.hungary.cries.surging') },
