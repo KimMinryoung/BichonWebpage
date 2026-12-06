@@ -36,11 +36,35 @@
     }
     // The city whose fall ends the war, or costs dear, on a front.
     const lastCity = (id, at) => D.fronts[id].cities[at][0];
-    // The plan as it stood when the send was pressed on a doomed front: a
-    // second press sends it; any change to the plan asks again.
-    ui.doomArmed = null;
+    // The plan as it stood when the send was pressed with a warning (sendWarning):
+    // { key, why, front, text }; a second press sends it, any change to the
+    // plan asks again.
+    ui.armed = null;
     const planKey = () => JSON.stringify(ui.s.plan);
     ui.planKey = planKey;
+
+    // What the send button warns of before the season goes, the gravest
+    // first (2026-12-06, the owner, after a visitor's war lost four times
+    // the same way and once with the season's battle won): the war lost
+    // under the plan, even should the season's battle be won (doom); the war
+    // lost should the battle be lost (risk); divisions kept back while a
+    // front would do better with them (idle: a reserve kept on purpose,
+    // with no front to gain from it, is not asked about). Null when none.
+    function sendWarning(look = outlook()) {
+        const battle = G.battleOf(ui.s);
+        const city = id => josa(lastCity(id, D.fronts[id].defeat.at), '이', '가');
+        if (look.doom) {
+            const elsewhere = battle && !battle.final && battle.front !== look.doom;
+            return { why: 'doom', front: look.doom, text: elsewhere ? txt('sendWarning.1', josa(battle.title, '을', '를'), city(look.doom)) : txt('renderCommand.12', city(look.doom)) };
+        }
+        if (look.risk) return { why: 'risk', front: look.risk, text: txt('sendWarning.2', josa(battle.title, '을', '를'), city(look.risk)) };
+        const free = G.free(ui.s);
+        if (!free) return null;
+        const gains = G.activeFronts(ui.s).map(id => ({ id, more: G.stepOf(ui.s, id).more })).filter(x => x.more && x.more <= free);
+        if (!gains.length) return null;
+        return { why: 'idle', front: gains[0].id, text: txt('sendWarning.3', U.unit, free, gains.map(x => `${D.fronts[x.id].short} +${x.more}`).join(' · ')) };
+    }
+    ui.sendWarning = sendWarning;
 
     // The doomed front's card, and the battle's that could doom it, say so,
     // in one line (2026-12-04, the owner: no wrap, the city named once):
@@ -142,13 +166,12 @@
         const chip = outlookChip(look);
         chip.id = 'cwOutlook';
         $('cwCommandNote').before(chip);
-        if (ui.doomArmed !== null && (ui.doomArmed !== planKey() || !look.doom)) ui.doomArmed = null;
+        if (ui.armed && ui.armed.key !== planKey()) ui.armed = null;
         // Pressed before the season is ready, it says what is missing and goes there.
         $('cwSettle').classList.toggle('is-waiting', !G.canSettle(ui.s));
-        $('cwSettle').classList.toggle('is-armed', ui.doomArmed !== null);
-        $('cwSettle').textContent = ui.doomArmed !== null ? txt('renderCommand.10') : G.nextBattleOf(ui.s) ? G.nextBattleOf(ui.s).settle : txt('renderCommand.11');
-        if (ui.doomArmed !== null) $('cwCommand').prepend(el('p', { class: 'cw-settle-alert', role: 'alert' },
-            txt('renderCommand.12', josa(lastCity(look.doom, D.fronts[look.doom].defeat.at), '이', '가'))));
+        $('cwSettle').classList.toggle('is-armed', ui.armed !== null);
+        $('cwSettle').textContent = ui.armed ? txt('renderCommand.10') : G.nextBattleOf(ui.s) ? G.nextBattleOf(ui.s).settle : txt('renderCommand.11');
+        if (ui.armed) $('cwCommand').prepend(el('p', { class: 'cw-settle-alert', role: 'alert' }, ui.armed.text));
     }
 
     function reviewFronts() {

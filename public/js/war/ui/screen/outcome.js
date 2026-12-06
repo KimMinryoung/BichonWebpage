@@ -5,8 +5,8 @@
 (function (ui) {
     'use strict';
 
-    const { txt, D, G, U, S, el, svg, link, signed, $, figure, witness, glossed, announce, report, save, act, trendMark, startGame, initSetup,
-        render, unveil, renderControlPhase, meter, go, outlook, planKey, medalOf, medalIcon, missingSteps, foughtText, meritsOf, meritStars,
+    const { txt, W, josa, D, G, U, S, el, svg, link, signed, $, figure, witness, glossed, announce, report, save, act, trendMark, startGame, initSetup,
+        render, unveil, renderControlPhase, meter, go, planKey, medalOf, medalIcon, missingSteps, foughtText, meritsOf, meritStars,
         battleFeats, answeredIn, skipReplay, help, nextUnit, showBest, cancel, endTurn } = ui;
     Object.assign(ui, { retryBattle, retrySeason, renderOutcome });
 
@@ -40,7 +40,7 @@
     function renderOutcome() {
         const o = ui.s.outcome;
         const endGlossed = new Set();
-        const items = [el('p', { class: 'games-kicker' }, (D.scoring[o.kind] && D.scoring[o.kind].kicker) || (o.kind === 'won' ? txt('items.11') : o.stars ? txt('items.12') : txt('items.13'))), el('h2', { id: 'cwOutcomeTitle' }, o.title), el('p', {}, o.text)];
+        const items = [el('p', { class: 'games-kicker' }, (D.scoring[o.kind] && D.scoring[o.kind].kicker) || (o.kind === 'won' ? txt('items.11') : o.stars ? txt('items.12') : txt('items.13'))), el('h2', { id: 'cwOutcomeTitle' }, o.title), el('p', {}, o.text), defeatCause()];
         if (o.stars) {
             items.push(el('ul', { class: 'cw-stars' }, ...o.stars.map(st => el('li', { class: st.got ? 'is-got' : '' }, (st.got ? '★ ' : '☆ ') + st.label))));
             items.push(el('p', {}, txt('renderOutcome.1', signed(o.diff))));
@@ -64,6 +64,25 @@
         items.push(...retrospect());
         if (o.stars) items.push(...actions);
         $('cwOutcome').replaceChildren(...items);
+    }
+
+    // A war lost at a front's last city says which front and why, in the
+    // plan's own words (2026-12-06, the owner: the verdict alone left a
+    // visitor retrying the battle when the front had no divisions): the
+    // front, its divisions, its strength against the pressure, and the
+    // season's battle when it was won elsewhere.
+    function defeatCause() {
+        if (ui.s.outcome.stars) return null;
+        const id = D.frontOrder.find(x => D.fronts[x].defeat && ui.s.lines[x] <= D.fronts[x].defeat.at);
+        const r = ui.s.records[ui.s.records.length - 1];
+        const f = id && r && r.fronts[id];
+        if (!f) return null;
+        const def = D.turns[r.turn].battle && D.battles[D.turns[r.turn].battle];
+        const won = def && def.front !== id && ui.s.battles[def.id] && ui.s.battles[def.id].result === 'won';
+        return el('p', { class: 'cw-defeat-cause' },
+            el('strong', {}, txt('defeatCause.1', josa(D.fronts[id].name, '이', '가'))),
+            txt('defeatCause.2', U.unit, f.divisions, W.strength, f.strength < 0 ? `−${-f.strength}` : f.strength, W.pressure, f.pressure),
+            won ? txt('defeatCause.3', josa(def.title, '은', '는')) : null);
     }
 
     // The war looked back on: each season's lines against history (opening
@@ -195,15 +214,17 @@
             $('cwCommandNote').textContent = '';
             return;
         }
-        // A plan that loses the war asks once more (the battle's turn end does the same).
-        if (outlook().doom && ui.doomArmed !== planKey()) {
-            ui.doomArmed = planKey();
-            ui.picked = outlook().doom;
+        // A plan that loses the war, or keeps back divisions a front would
+        // do better with, asks once more (the battle's turn end does the same for the war).
+        const warning = ui.armed && ui.armed.key === planKey() ? null : ui.sendWarning();
+        if (warning) {
+            ui.armed = Object.assign({ key: planKey() }, warning);
+            ui.picked = warning.front;
             render();
             go('cwFronts');
             return;
         }
-        ui.doomArmed = null;
+        ui.armed = null;
         const t = G.turnData(ui.s);
         if (!act('settle')) return;
         if (ui.s.phase === 'battle' && !ui.s.battle.def.final) {
