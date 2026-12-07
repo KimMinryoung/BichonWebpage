@@ -1,55 +1,57 @@
 // War layout of an event page (partials/commulingo-event-war.ejs): the
-// narrative and the map with its timeline.
+// narrative and the timeline in one column, with the map pinned over them.
 //
-// Phones show one at a time behind two tabs, each keeping its own scroll
-// position, and a part's 「지도」 button opens the map tab at that part's date.
-// Wide screens show both, the map pinned beside the text, and the map follows
-// the part being read. Memoir parts are folded <details>; a link to one opens it.
+// A phone keeps the map folded to a bar under the crumb; the bar, a part's
+// 「지도」 button (at that part's date) or a timeline row opens it over the
+// text, which goes on scrolling beneath. Wide screens show the map beside the
+// text. Either way the map follows the part being read. Memoir parts are
+// folded <details>; a link to one opens it.
 (function () {
     'use strict';
     var war = document.querySelector('[data-war]');
     if (!war) return;
-    var tabRow = war.querySelector('[data-war-tabs]');
-    var tabs = Array.prototype.slice.call(war.querySelectorAll('[data-war-tab]'));
     var wide = window.matchMedia('(min-width: 1000px)');
     var crumb = document.querySelector('.commu-crumb');
-    var current = 'text';
-    var kept = { text: null, map: null };
+    var dock = war.querySelector('[data-mapdock]');
+    var root = document.documentElement;
 
     function crumbHeight() {
         return crumb && getComputedStyle(crumb).position === 'sticky' ? crumb.getBoundingClientRect().height : 0;
     }
-    function fitTop() { war.style.setProperty('--war-top', crumbHeight() + 'px'); }
+    // --war-dock is what the pinned map takes off the top of the text column
+    // (nothing on a wide screen, where it stands beside): link targets stop
+    // below it.
+    function fitTop() {
+        war.style.setProperty('--war-top', crumbHeight() + 'px');
+        war.style.setProperty('--war-dock', (wide.matches || !dock ? 0 : dock.getBoundingClientRect().height) + 'px');
+    }
     fitTop();
     window.addEventListener('resize', fitTop);
 
-    function top() { return war.getBoundingClientRect().top + window.scrollY - crumbHeight(); }
-
-    // `at` is where the page should stand afterwards: a number, or nothing for
-    // where the reader left that tab (its top on a first visit).
-    function select(name, at) {
-        if (name !== current) {
-            kept[current] = window.scrollY;
-            current = name;
-            war.setAttribute('data-tab', name);
-            tabs.forEach(function (tab) {
-                var on = tab.getAttribute('data-war-tab') === name;
-                tab.setAttribute('aria-selected', on ? 'true' : 'false');
-                tab.classList.toggle('is-active', on);
-            });
-            // The map was laid out while hidden; let it measure itself again.
-            window.dispatchEvent(new Event('resize'));
-        }
-        if (wide.matches) return;
-        if (at === undefined) at = kept[name] === null || kept[name] < top() ? top() : kept[name];
-        window.scrollTo(0, at);
+    // The pinned map takes room in the column, so opening it pushes the text
+    // down by its height: the lines under the bar end up under the map. Scroll
+    // anchoring would instead hold the text still behind the map, so it is
+    // off while the dock changes size.
+    function setFolded(folded) {
+        if (!dock || dock.classList.contains('is-folded') === folded) return;
+        dock.dispatchEvent(new CustomEvent('commu-mapdock-fold', { detail: { folded: folded } }));
     }
-
-    war.setAttribute('data-tab', current);
-    tabRow.hidden = false;
-    tabs.forEach(function (tab) {
-        tab.addEventListener('click', function () { select(tab.getAttribute('data-war-tab')); });
-    });
+    function withoutAnchoring() {
+        root.style.overflowAnchor = 'none';
+        requestAnimationFrame(function () {
+            fitTop();
+            requestAnimationFrame(function () { root.style.overflowAnchor = ''; });
+        });
+    }
+    if (dock) {
+        dock.addEventListener('click', function (event) {
+            if (event.target.closest('[data-mapdock-fold]')) withoutAnchoring();
+        }, true);
+        dock.addEventListener('commu-mapdock-fold', withoutAnchoring, true);
+    }
+    function fitLayout() { setFolded(!wide.matches); fitTop(); }
+    fitLayout();
+    if (wide.addEventListener) wide.addEventListener('change', fitLayout);
 
     function showPhase(index) {
         document.dispatchEvent(new CustomEvent('commu-event-phase', { detail: { phase: index } }));
@@ -66,7 +68,7 @@
             button.hidden = false;
             button.addEventListener('click', function () {
                 showPhase(phaseOf(part));
-                select('map', top());
+                setFolded(false);
             });
         }
         var fold = part.querySelector('[data-sec-fold]');
@@ -79,16 +81,27 @@
         }
     });
 
-    // Wide screens: the map shows the date of the part under the reader's eye
-    // (the last one whose heading has passed the upper third). It moves only
-    // when that part changes, so the slider stays the reader's between parts.
+    // A timeline row marks its place on the map: bring the map out for it.
+    var timeline = war.querySelector('[data-war-timeline]');
+    if (timeline) {
+        timeline.addEventListener('click', function (event) {
+            if (event.target.closest('a')) return;
+            if (event.target.closest('.commu-event-timeline-list > li[data-geo-num], .commu-event-timeline-list > li[data-control-phase]')) setFolded(false);
+        });
+    }
+
+    // The map shows the date of the part under the reader's eye (the last one
+    // whose heading has passed the upper third of the text left in view). It
+    // moves only when that part changes, so the slider stays the reader's
+    // between parts.
     var dated = parts.filter(function (part) { return phaseOf(part) !== null; });
     var reading = null;
     var queued = false;
     function follow() {
         queued = false;
-        if (!wide.matches || !dated.length) return;
-        var line = window.innerHeight / 3;
+        if (!dated.length) return;
+        var from = wide.matches || !dock ? 0 : dock.getBoundingClientRect().bottom;
+        var line = from + (window.innerHeight - from) / 3;
         var found = null;
         dated.forEach(function (part) {
             if (part.getBoundingClientRect().top <= line) found = part;
@@ -185,19 +198,14 @@
     }
 
     // A link into the page (contents list, shared URL): open the folded part
-    // that holds the target and bring its tab forward.
+    // that holds the target, and the map for the timeline.
     function reveal() {
         var id = decodeURIComponent(location.hash.slice(1));
         var target = id && document.getElementById(id);
         if (!target || !war.contains(target)) return;
         var folded = target.closest('details.commu-event-sec');
         if (folded) folded.open = true;
-        var panel = target.closest('[data-war-panel]');
-        if (!panel) return;
-        var name = panel.getAttribute('data-war-panel');
-        if (name !== current) {
-            select(name, 0);
-        }
+        if (timeline && timeline.contains(target)) setFolded(false);
         target.scrollIntoView({ block: 'start' });
     }
     window.addEventListener('hashchange', reveal);

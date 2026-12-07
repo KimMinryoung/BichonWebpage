@@ -40,15 +40,22 @@
         fitDockTop();
         window.addEventListener('resize', fitDockTop);
     }
+    // Folding takes the map out of layout, so it measures itself again when
+    // it comes back. The war layout folds and opens its dock from outside
+    // (commulingo-event-war.js) with a `commu-mapdock-fold` event on the dock.
     Array.prototype.forEach.call(docks, function (dock) {
         var fold = dock.querySelector('[data-mapdock-fold]');
         if (!fold) return;
-        fold.hidden = false;
-        fold.addEventListener('click', function () {
-            var folded = dock.classList.toggle('is-folded');
+        function setFolded(folded) {
+            if (dock.classList.contains('is-folded') === folded) return;
+            dock.classList.toggle('is-folded', folded);
             fold.setAttribute('aria-expanded', folded ? 'false' : 'true');
             fold.textContent = fold.getAttribute(folded ? 'data-label-unfold' : 'data-label-fold');
-        });
+            if (!folded) window.dispatchEvent(new Event('resize'));
+        }
+        fold.hidden = false;
+        fold.addEventListener('click', function () { setFolded(!dock.classList.contains('is-folded')); });
+        dock.addEventListener('commu-mapdock-fold', function (event) { setFolded(Boolean(event.detail && event.detail.folded)); });
     });
     // The page holds loading bars where the map goes and names its URL
     // (data-map-src); everything below needs the SVG, so it runs once the
@@ -205,7 +212,7 @@
             // south fills only the middle of it. Home is the scale at which
             // the markers and numbered moves fill the plate (at most 2.5x),
             // centred on them; the reset button returns there. Measured once
-            // the map is on screen (a phone starts on the narrative tab).
+            // the map is on screen (a phone starts with it folded).
             var fitsMarkers = Boolean(figure.closest('[data-war]'));
             var homed = false;
             function goHome() {

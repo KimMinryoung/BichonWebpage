@@ -387,11 +387,6 @@
     .commu-event-oob-side + .commu-event-oob-side { border-left: 0; border-top: 1px solid var(--border); }
 }
 .commu-war { margin-top: 12px; }
-.commu-war-tabs { position: sticky; top: var(--war-top, var(--bar-height)); z-index: 21; min-height: var(--crumb-height); }
-.commu-war-tab { font-size: var(--text-sm); padding-block: 0; }
-.commu-war-tabs[hidden] { display: none; }
-.commu-war-tab { font: inherit; cursor: pointer; background: var(--bg-surface); border-block: 0; border-right: 0; }
-@media (hover: none) { .commu-war-tab:hover { color: var(--text-primary); background: var(--bg-surface); } }
 .commu-war-map { position: sticky; top: calc(var(--war-top, var(--bar-height)) + var(--crumb-height)); z-index: 20; }
 .commu-war .commu-event-mapdock { position: static; }
 .commu-war-panel.commu-event-timeline { border-top: 0; margin-top: 0; }
@@ -406,7 +401,6 @@
 }
 @media (min-width: 1000px) {
     .commu-war { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr); gap: 0 1.75rem; align-items: start; padding-inline: var(--content-inset); border-top: 1px solid var(--border); padding-top: 12px; }
-    .commu-war-tabs { display: none; }
     .commu-war-map { top: calc(var(--war-top, var(--bar-height)) + .5rem); }
     .commu-war-main .commu-person-detail-section { padding-inline: 0; }
     .commu-war-panel > .commu-event-toc { margin-top: 0; }
