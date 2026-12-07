@@ -53,6 +53,7 @@
     <% if (paired) { %><script src="/js/commulingo-pair-tabs.js?v=<%= assetVersion %>" defer></script><% } %>
     <% if (event.mapSvg) { %><script src="/js/commulingo-event-map.js?v=<%= assetVersion %>" defer></script><% } %>
     <% if (!paired) { %><script src="/js/crumb-title.js?v=<%= assetVersion %>" defer></script><% } %>
+    <script src="/js/commulingo-event-page.js?v=<%= assetVersion %>" defer></script>
     <% if (event.war) { %><script src="/js/commulingo-event-war.js?v=<%= assetVersion %>" defer></script><% } %>
     <% if (event.hasCountryFilter) { %><script src="/js/commulingo-event-timeline.js?v=<%= assetVersion %>" defer></script><% } %>
     <%- include('../partials/footer') %>

@@ -7,6 +7,7 @@
     Locals: p, sections, ep. %>
         <div class="commu-war" data-war>
             <div class="commu-war-map">
+            <% if (sections.length >= 3) { %><%- include('commulingo-event-readbar', { ep: ep }) %><% } %>
             <%- include('commulingo-event-mapdock', { p: p, ep: ep }) %>
             </div>
             <div class="commu-war-main">

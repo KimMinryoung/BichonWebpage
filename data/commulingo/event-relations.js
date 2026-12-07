@@ -15,6 +15,11 @@
 //   child    a child of the page
 //   branch   any other child of an event on the way down
 //   related  hand-picked events of any era (shown apart)
+// A long family would push the article several screens down a phone, so the
+// list opens short: entries marked `folded` wait behind the list's button.
+// What stays is the way down to the page, the page, its children and the
+// sibling on either side of it. Nothing folds on the family's top page (its
+// children are what the page is for) or when fewer than three would go.
 const { localize } = require('./localize');
 
 function eventRelationsFor(events, eventId, lang) {
@@ -58,6 +63,7 @@ function eventRelationsFor(events, eventId, lang) {
     } else {
         walk(event, 0);
     }
+    foldDistant(result);
     const relations = event.relations || {};
     (Array.isArray(relations.related) ? relations.related : []).forEach(id => {
         const item = byId.get(id);
@@ -66,6 +72,16 @@ function eventRelationsFor(events, eventId, lang) {
         result.push(entry(item, 'related'));
     });
     return result;
+}
+
+function foldDistant(entries) {
+    const at = entries.findIndex(item => item.kind === 'self');
+    if (at < 0) return;
+    const keep = new Set(entries.filter(item => item.kind !== 'sibling' && item.kind !== 'branch'));
+    for (let i = at - 1; i >= 0; i--) if (entries[i].kind === 'sibling') { keep.add(entries[i]); break; }
+    for (let i = at + 1; i < entries.length; i++) if (entries[i].kind === 'sibling') { keep.add(entries[i]); break; }
+    const distant = entries.filter(item => !keep.has(item));
+    if (distant.length >= 3) distant.forEach(item => { item.folded = true; });
 }
 
 module.exports = { eventRelationsFor };

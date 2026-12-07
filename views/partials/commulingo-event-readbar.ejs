@@ -1,0 +1,6 @@
+<%# Where the reader is, and the way back to the contents: one button under
+    the crumb that names the part being read and opens the contents list over
+    the text (commulingo-event-page.js copies the page's own list into the
+    panel). An event of three parts or more has it. Locals: ep. %>
+<button type="button" class="commu-event-readbar" data-readbar aria-expanded="false" hidden><span class="commu-event-readbar-title" data-readbar-title></span><span class="commu-event-readbar-label"><%= ep.contents %></span></button>
+<nav class="commu-event-toc commu-event-readpanel" data-readpanel aria-label="<%= ep.contents %>" hidden></nav>

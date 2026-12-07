@@ -25,6 +25,10 @@ var sections = p.event.bodySections || [];
             var relLinks = p.event.relatedEvents.filter(function(e) { return e.kind === 'related'; });
             var relLabel = en ? 'Documents from this period' : '이 시기의 문서';
             var relLinksLabel = en ? 'Related documents' : '관련 문서';
+            /* A long family opens short (event-relations.js marks the rows
+               that wait); the last row is the button that brings them out. */
+            var relFolded = relRows.filter(function(e) { return e.folded; }).length;
+            var relAll = en ? 'All ' + relRows.length + ' documents' : '전체 ' + relRows.length + '편';
         %>
         <% if (relTop || relRows.length) { %>
         <%# The whole family in one list (event-relations.js): the topmost
@@ -32,13 +36,13 @@ var sections = p.event.bodySections || [];
             parent (marked 상위 문서) the page among its siblings, one step in. %>
         <nav class="commu-event-relations" aria-label="<%= relLabel %>">
             <h2 class="commu-event-relations-head"><%= relLabel %></h2>
-            <div class="commu-event-relations-box" data-link-preview="button">
+            <div class="commu-event-relations-box<%= relFolded ? ' is-folded' : '' %>" data-link-preview="button">
                 <% if (relTop) { %>
                 <a class="commu-event-relations-parent" href="/commulingo/events/<%= encodeURIComponent(relTop.id) %>"><span class="commu-event-relations-tag"><%= relTop.direct ? (en ? 'Overview' : '상위 문서') : (en ? 'Top overview' : '최상위 문서') %></span><strong class="commu-event-relations-title"><%= relTop.title %></strong><span class="commu-event-relations-period"><%= relTop.period %></span></a>
                 <% } %>
                 <% if (relRows.length) { %>
                 <ol class="commu-event-relations-list">
-                    <% relRows.forEach(function(entry) { var relDepth = entry.depth ? ' is-depth-' + Math.min(entry.depth, 4) : ''; %>
+                    <% relRows.forEach(function(entry) { var relDepth = (entry.depth ? ' is-depth-' + Math.min(entry.depth, 4) : '') + (entry.folded ? ' is-distant' : ''); %>
                     <% if (entry.kind === 'self') { %>
                     <li class="is-current<%= relDepth %>" aria-current="page"><span class="commu-event-relations-title"><%= entry.title %></span><span class="commu-event-relations-tag"><%= en ? 'This page' : '현재 문서' %></span><span class="commu-event-relations-period"><%= entry.period %></span></li>
                     <% } else if (entry.kind === 'parent') { %>
@@ -48,6 +52,7 @@ var sections = p.event.bodySections || [];
                     <% } %>
                     <% }) %>
                 </ol>
+                <% if (relFolded) { %><button type="button" class="commu-event-relations-more" data-relations-more aria-expanded="false" data-label-more="<%= relAll %>" data-label-less="<%= en ? 'Fold' : '접기' %>"><%= relAll %></button><% } %>
                 <% } %>
             </div>
         </nav>
@@ -68,6 +73,7 @@ var sections = p.event.bodySections || [];
         <% if (p.event.war) { %>
         <%- include('commulingo-event-war', { p: p, sections: sections, ep: ep }) %>
         <% } else { %>
+        <% if (sections.length >= 3) { %><div class="commu-event-readdock" data-readdock><%- include('commulingo-event-readbar', { ep: ep }) %></div><% } %>
         <%- include('commulingo-event-narrative', { p: p, sections: sections }) %>
         <section class="commu-person-detail-section commu-section-wide commu-event-timeline<%= p.event.mapSvg ? ' has-mapdock' : '' %>" aria-labelledby="event-timeline">
             <div class="commu-event-timeline-header">
@@ -104,7 +110,13 @@ var sections = p.event.bodySections || [];
             <% var renderPeopleGroups = function(groups, headTag) { groups.forEach(function(group) { %>
             <div class="commu-event-people-group is-<%= group.kind %>">
                 <<%= headTag %> class="commu-event-people-group-head"><%= group.label %><span class="commu-event-people-group-count"><%= group.people.length %></span></<%= headTag %>>
+                <% if (group.kind !== 'leader') { %>
+                <%# Only the leadership keeps its cards: everyone else is a row
+                    that opens to the note and the way to the person's page. %>
+                <div class="commu-event-people-rows"><% group.people.forEach(function(person) { %><details class="commu-event-person-row"><summary><span class="commu-event-person-relation"><%= person.relation %></span><span class="commu-event-person-name"><strong><%= person.name %></strong><small><%= person.years %></small></span></summary><div class="commu-event-person-more"><p><%= person.note %></p><a class="commu-event-person-open" href="/commulingo/people/<%= person.id %>" target="_blank" rel="noopener"><%= en ? 'Person page' : '인물 문서' %></a></div></details><% }) %></div>
+                <% } else { %>
                 <div class="commu-event-people-grid"><% group.people.forEach(function(person) { %><a class="is-<%= person.kind %>" href="/commulingo/people/<%= person.id %>" target="_blank" rel="noopener"><span class="commu-event-person-relation"><%= person.relation %></span><strong><%= person.name %></strong><small><%= person.years %></small><p><%= person.note %></p></a><% }) %></div>
+                <% } %>
             </div>
             <% }) } %>
             <% if (p.event.peopleBySide) { %>

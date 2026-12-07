@@ -2110,6 +2110,8 @@ a.commu-person-role-tag:hover {
 .commu-event-control-legend i.is-hatch.is-green { --hatch: var(--emap-green); }
 .commu-event-control-legend i.is-hatch.is-black { --hatch: var(--emap-black); }
 .emap-ref { fill: color-mix(in srgb, var(--text-primary) 65%, transparent); }
+.commu-event-toc-tag { flex: none; padding: 0 .4rem; border: 1px solid var(--border); color: var(--text-muted); font-size: var(--text-meta); font-weight: 700; line-height: 1.5; }
+.commu-event-toc-tag { display: inline-block; margin-left: .5rem; white-space: nowrap; vertical-align: 1px; }
 .commu-accounts { margin: 1.4rem 0; padding: .9rem 1rem 1rem; border: 1px solid var(--border); border-left: 3px solid var(--accent); background: var(--card-bg); line-height: var(--leading-normal); }
 .commu-accounts-kicker,
 .commu-person-markdown .commu-accounts p.commu-accounts-kicker { margin: 0; font-size: var(--text-meta); font-weight: 700; color: var(--text-muted); letter-spacing: .04em; }
@@ -2134,6 +2136,68 @@ a.commu-person-role-tag:hover {
     .commu-account { padding: .7rem 0 0; margin-top: .7rem; border-left: 0; border-top: 1px solid var(--border); }
     .commu-account:first-child { padding-top: 0; margin-top: 0; border-top: 0; }
 }
+.commu-event-toc {
+    background: var(--bg-surface);
+    border: 1px solid var(--border);
+    border-radius: 0;
+    padding: 0;
+    margin: 1.4rem 0 0;
+}
+.commu-event-toc details:not([open]) > summary { border-bottom: 0; }
+.commu-event-toc ol { margin: 0; padding: 0; list-style: none; counter-reset: event-toc; }
+.commu-event-toc li { padding: 0; line-height: var(--leading-snug); counter-increment: event-toc; }
+.commu-event-toc li + li { border-top: 1px solid var(--border); }
+.commu-event-toc a {
+    display: grid;
+    grid-template-columns: 3ch minmax(0, 1fr);
+    align-items: baseline;
+    gap: var(--space-2);
+    min-height: var(--control-height);
+    padding: var(--space-3) var(--content-inset);
+    color: var(--text-primary);
+    font-size: var(--text-base);
+    text-decoration: none;
+    overflow-wrap: anywhere;
+    transition: background-color var(--duration-fast) var(--ease-standard);
+}
+.commu-event-toc a::before {
+    content: counter(event-toc) ".";
+    white-space: nowrap;
+    color: var(--text-muted);
+    font-size: var(--text-meta);
+    font-variant-numeric: tabular-nums;
+}
+.commu-event-toc a:hover,
+.commu-event-toc a:focus-visible {
+    color: var(--text-primary);
+    background: var(--bg-surface-hover);
+    text-decoration: none;
+}
+.commu-event-toc a:focus-visible { outline: 2px solid var(--text-primary); outline-offset: -2px; }
+.commu-event-readbar {
+    display: flex; align-items: center; gap: .6rem;
+    width: 100%; min-height: var(--crumb-height); box-sizing: border-box;
+    padding: 0 var(--content-inset); border: 0; border-bottom: 1px solid var(--border); border-radius: 0;
+    background: var(--bg-surface); color: var(--text-primary);
+    font: inherit; font-size: var(--text-sm); font-weight: 700; text-align: left; cursor: pointer;
+}
+.commu-event-readbar[hidden] { display: none; }
+@media (hover: hover) { .commu-event-readbar:hover { background: var(--bg-surface-hover); } }
+.commu-event-readbar-title { flex: 1 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.commu-event-readbar-label { flex: none; display: inline-flex; align-items: center; gap: .3rem; }
+.commu-event-readbar-label::after { content: '▾'; }
+.commu-event-readbar[aria-expanded="true"] .commu-event-readbar-label::after { content: '▴'; }
+.commu-event-toc.commu-event-readpanel {
+    position: absolute; z-index: 30; left: 0; right: 0; top: 100%;
+    margin: 0; border-width: 0 0 2px; border-bottom-color: var(--text-primary);
+    max-height: calc(100svh - var(--war-top, var(--bar-height)) - var(--crumb-height) - 2rem);
+    overflow-y: auto; overscroll-behavior: contain;
+}
+.commu-event-readpanel[hidden] { display: none; }
+.commu-event-readpanel a[aria-current] { font-weight: 700; box-shadow: inset 4px 0 0 var(--accent-line); }
+.commu-event-readbar-title:empty { display: none; }
+#event-outcome,
+#event-people { scroll-margin-top: calc(var(--war-top, var(--bar-height)) + var(--war-dock, var(--crumb-height)) + .5rem); }
 .commu-person-event-links em { display: block; color: var(--link); font-style: normal; font-weight: 700; font-size: var(--text-base); }
 .commu-person-event-links { list-style: none; padding: 0; margin: 0; }
 .commu-person-event-links li + li { margin-top: .6rem; }
@@ -2449,6 +2513,12 @@ a.commu-dict-chip:hover { text-decoration: none; }
 @media (max-width: 640px) {
     .commu-person-office-row { grid-template-columns: minmax(0, 1fr); gap: 0; }
     .commu-person-office-name { padding-bottom: 0; background: var(--bg-surface); }
+}
+.commu-event-relations-box {
+    background: var(--bg-surface);
+    border: 0;
+    border-top: 1px solid var(--border);
+    border-radius: 0;
 }
 .commu-updates {
     padding: 0;

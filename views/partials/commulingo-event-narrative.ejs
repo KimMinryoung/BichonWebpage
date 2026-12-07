@@ -1,6 +1,6 @@
 <%# Contents list, the article and its consequences. Locals: p, sections. %>
         <% if (sections.length >= 3) { %>
-        <nav class="commu-event-toc" aria-label="<%= strings.commuLingoViews.eventPanel.contents %>">
+        <nav class="commu-event-toc" data-event-toc aria-label="<%= strings.commuLingoViews.eventPanel.contents %>">
             <details open>
             <summary class="commu-event-toc-head"><%= strings.commuLingoViews.eventPanel.contents %> <span class="commu-event-toc-count"><%= sections.length + 3 %></span></summary>
             <ol role="list">
@@ -12,6 +12,9 @@
                 <li><a href="#event-people"><span class="commu-event-toc-label"><%= strings.commuLingoViews.eventPanel.relatedPeople %></span></a></li>
             </ol>
             </details>
+            <%# One column (a phone): the list starts folded so the article is
+                not a screen and a half away; before first paint, so nothing jumps. %>
+            <script>if (matchMedia('(max-width: 999px)').matches) document.currentScript.previousElementSibling.open = false;</script>
         </nav>
         <% } %>
         <% if (p.event.bodyHtml) { %>

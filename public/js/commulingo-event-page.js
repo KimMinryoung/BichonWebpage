@@ -1,0 +1,83 @@
+// An event page's own controls (partials/commulingo-event-panel.ejs):
+// the button that brings out the folded rows of 「이 시기의 문서」, and the
+// reading bar that names the part being read and opens the contents list.
+(function () {
+    'use strict';
+    Array.prototype.forEach.call(document.querySelectorAll('[data-relations-more]'), function (button) {
+        var box = button.closest('.commu-event-relations-box');
+        button.addEventListener('click', function () {
+            var folded = box.classList.toggle('is-folded');
+            button.setAttribute('aria-expanded', folded ? 'false' : 'true');
+            button.textContent = button.getAttribute(folded ? 'data-label-more' : 'data-label-less');
+            // Folding from the bottom of a long list would leave the reader
+            // far below it.
+            if (folded) box.scrollIntoView({ block: 'nearest' });
+        });
+    });
+
+    var bar = document.querySelector('[data-readbar]');
+    var panel = document.querySelector('[data-readpanel]');
+    var list = document.querySelector('[data-event-toc] ol');
+    if (!bar || !panel || !list) return;
+    panel.appendChild(list.cloneNode(true));
+    var title = bar.querySelector('[data-readbar-title]');
+    var dock = bar.closest('[data-readdock]'); // an ordinary event: the bar lies over the text
+    var crumb = document.querySelector('.commu-crumb');
+    var links = Array.prototype.slice.call(panel.querySelectorAll('a'));
+    var targets = links.map(function (link) { return document.getElementById(decodeURIComponent(link.hash.slice(1))); });
+    // The last two entries (timeline, people) are not the article: over an
+    // ordinary event the bar goes away there, where the timeline pins its map.
+    var articleEnd = links.length - 2;
+    bar.hidden = false;
+
+    function crumbBottom() {
+        return crumb && getComputedStyle(crumb).position === 'sticky' ? crumb.getBoundingClientRect().bottom : 0;
+    }
+    function open(state) {
+        panel.hidden = !state;
+        bar.setAttribute('aria-expanded', state ? 'true' : 'false');
+        if (!state) return;
+        var current = panel.querySelector('[aria-current]');
+        if (current) panel.scrollTop = current.offsetTop - panel.clientHeight / 3;
+    }
+    var reading = -2;
+    var queued = false;
+    function follow() {
+        queued = false;
+        if (!bar.parentNode.getClientRects().length) return; // the other tab of a paired page
+        var from = crumbBottom();
+        if (dock) dock.style.setProperty('--read-top', from + 'px');
+        // The part whose heading has passed the upper third of what is in view.
+        var line = from + (window.innerHeight - from) / 3;
+        var found = -1;
+        targets.forEach(function (target, index) {
+            if (target && target.getClientRects().length && target.getBoundingClientRect().top <= line) found = index;
+        });
+        if (found === reading) return;
+        reading = found;
+        links.forEach(function (link, index) {
+            if (index === found) link.setAttribute('aria-current', 'true'); else link.removeAttribute('aria-current');
+        });
+        var label = found < 0 ? null : links[found].querySelector('.commu-event-toc-label').cloneNode(true);
+        if (label) Array.prototype.forEach.call(label.querySelectorAll('.commu-event-toc-tag'), function (tag) { tag.remove(); });
+        title.textContent = label ? label.textContent.trim() : '';
+        // Before the article the page's own list is at hand; over an
+        // ordinary event the bar also leaves when the article ends.
+        var on = found >= 0 && (!dock || found < articleEnd);
+        bar.classList.toggle('is-on', on);
+        if (!on && dock) open(false);
+    }
+    bar.addEventListener('click', function () { open(panel.hidden); });
+    panel.addEventListener('click', function (event) { if (event.target.closest('a')) open(false); });
+    document.addEventListener('click', function (event) {
+        if (!panel.hidden && !event.target.closest('[data-readbar], [data-readpanel]')) open(false);
+    });
+    document.addEventListener('keydown', function (event) { if (event.key === 'Escape') open(false); });
+    window.addEventListener('scroll', function () {
+        if (queued) return;
+        queued = true;
+        requestAnimationFrame(follow);
+    }, { passive: true });
+    window.addEventListener('resize', follow);
+    follow();
+})();
