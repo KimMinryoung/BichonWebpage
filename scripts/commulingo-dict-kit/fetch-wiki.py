@@ -3,7 +3,7 @@
 # Also: wd:Q123 -> <outdir>/wd-Q123.json (Wikidata entity: labels, P569/P570 dates, sitelinks).
 # Sequential with retries; skips files that already exist (use -f to refetch).
 import json, sys, time, urllib.parse, urllib.request, os
-UA = {'User-Agent': 'CommuLingo/1.0 (https://cyber-lenin.com)'}
+UA = {'User-Agent': 'Mozilla/5.0 (compatible; wiki-fetch/1.0)'}
 args = sys.argv[1:]; force = '-f' in args; args = [a for a in args if a != '-f']
 out_dir, specs = args[0], args[1:]
 os.makedirs(out_dir, exist_ok=True)
