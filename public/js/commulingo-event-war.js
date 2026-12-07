@@ -49,6 +49,15 @@
         }, true);
         dock.addEventListener('commu-mapdock-fold', withoutAnchoring, true);
     }
+    // The legend can run to several lines: on a phone it waits behind a button.
+    var legendToggle = dock && dock.querySelector('[data-legend-toggle]');
+    if (legendToggle) {
+        legendToggle.hidden = false;
+        legendToggle.addEventListener('click', function () {
+            withoutAnchoring();
+            legendToggle.setAttribute('aria-expanded', dock.classList.toggle('is-legend-open') ? 'true' : 'false');
+        });
+    }
     function fitLayout() { setFolded(!wide.matches); fitTop(); }
     fitLayout();
     if (wide.addEventListener) wide.addEventListener('change', fitLayout);
@@ -96,11 +105,21 @@
     // between parts.
     var dated = parts.filter(function (part) { return phaseOf(part) !== null; });
     var reading = null;
+    var inTimeline = false;
     var queued = false;
     function follow() {
         queued = false;
-        if (!dated.length) return;
         var from = wide.matches || !dock ? 0 : dock.getBoundingClientRect().bottom;
+        // A phone opens the map as the timeline comes up under the bar (the
+        // heading lands just below the opened map), once per arrival: a
+        // reader who folds it again keeps it folded until they come back.
+        if (timeline && !wide.matches) {
+            var box = timeline.getBoundingClientRect();
+            var inside = box.top <= from + 8 && box.bottom > from + 8;
+            if (inside && !inTimeline) setFolded(false);
+            inTimeline = inside;
+        }
+        if (!dated.length) return;
         var line = from + (window.innerHeight - from) / 3;
         var found = null;
         dated.forEach(function (part) {

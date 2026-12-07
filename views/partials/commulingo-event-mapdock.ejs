@@ -23,6 +23,9 @@
                         <span class="commu-event-control-stops" aria-hidden="true" data-control-stops></span>
                         <input type="range" class="commu-event-control-range" min="0" max="<%= ctl.phases.length - 1 %>" step="1" value="0" aria-label="<%= ep.controlPhase %>" aria-valuetext="<%= ctl.phases[0].date %> <%= ctl.phases[0].label %>" data-control-range>
                     </div>
+                    <%# War layout on a phone: the legend is folded behind this
+                        button (commulingo-event-war.js shows it). %>
+                    <button type="button" class="commu-event-control-legend-toggle" data-legend-toggle aria-expanded="false" hidden><%= ep.mapLegend %></button>
                 </div>
                 <p class="commu-event-control-caption" aria-live="polite" data-control-caption><strong><%= ctl.phases[0].date %></strong> <span><%= ctl.phases[0].label %></span><small aria-hidden="true" data-control-count>1/<%= ctl.phases.length %></small></p>
                 <ul class="commu-event-control-legend"><% ctl.sides.forEach(function(side) { %><li><i class="is-<%= side.tone %><%= side.overlay ? ' is-hatch' : '' %>" aria-hidden="true"></i><%= side.label %></li><% }) %></ul>
