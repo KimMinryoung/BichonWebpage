@@ -197,3 +197,5 @@
 - **사건 이름을 품은 복합어**(옛 `BLOCKED_EVENT_KO`: 「대테러 작전」)는 차단 표의 `event-phrase`, **어느 사건에도 걸지 않는 낱말**(옛 `NEVER_LINK_EVENT_KO`: 「네프」)은 `event-alias`다. `registry_edit` `blocklist_add`로 더한다.
 - `people-linkify.js`의 `TRUSTED_NAME_FORMS`(오신스키의 「오볼렌스키」)는 지웠다. 카드 이름이 「발레리안 오볼렌스키」가 된 뒤로는 하는 일이 없었다.
 - 작업 폴더: `scripts/content/event-link-terms-20261206/`.
+
+확인(2026-12-07): 사건 6·용어·인물 쪽과 공개 강좌 4편(동아시아 1·2부, 사회주의 갈래 입문)에서 「분트」「Bund」가 쪽마다 정한 대상(유대인 노동자 총동맹/공산주의자동맹 (일본))으로 걸린다. 러시아 혁명사 강좌(decision-history 형식)는 화면에서 인물만 잇고 용어를 잇지 않아 `termLinks`가 쓰이지 않는다. 『유물론과 경험비판론』 강좌의 「분트」 넷은 심리학자 빌헬름 분트라 링크가 없는 지금이 맞다.
