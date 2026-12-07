@@ -24,17 +24,29 @@
     var dock = bar.closest('[data-readdock]'); // an ordinary event: the bar lies over the text
     var crumb = document.querySelector('.commu-crumb');
     var links = Array.prototype.slice.call(panel.querySelectorAll('a'));
+    var ownLinks = Array.prototype.slice.call(list.querySelectorAll('a')); // beside the article on a wide screen
     var targets = links.map(function (link) { return document.getElementById(decodeURIComponent(link.hash.slice(1))); });
     // The last two entries (timeline, people) are not the article: over an
     // ordinary event the bar goes away there, where the timeline pins its map.
     var articleEnd = links.length - 2;
     bar.hidden = false;
+    // The war layout on a wide screen keeps the list open under the map
+    // (the styles show the panel whatever its state) and drops the page's own.
+    var war = bar.closest('[data-war]');
+    if (war) war.classList.add('has-readpanel');
+    function keepCurrentInView() {
+        var current = panel.querySelector('[aria-current]');
+        if (!current || !panel.clientHeight) return;
+        if (current.offsetTop < panel.scrollTop || current.offsetTop + current.offsetHeight > panel.scrollTop + panel.clientHeight) {
+            panel.scrollTop = current.offsetTop - panel.clientHeight / 3;
+        }
+    }
 
     function crumbBottom() {
         return crumb && getComputedStyle(crumb).position === 'sticky' ? crumb.getBoundingClientRect().bottom : 0;
     }
     function open(state) {
-        panel.hidden = !state;
+        panel.classList.toggle('is-closed', !state);
         bar.setAttribute('aria-expanded', state ? 'true' : 'false');
         if (!state) return;
         var current = panel.querySelector('[aria-current]');
@@ -46,7 +58,7 @@
         queued = false;
         if (!bar.parentNode.getClientRects().length) return; // the other tab of a paired page
         var from = crumbBottom();
-        if (dock) dock.style.setProperty('--read-top', from + 'px');
+        document.documentElement.style.setProperty('--read-top', from + 'px');
         // The part whose heading has passed the upper third of what is in view.
         var line = from + (window.innerHeight - from) / 3;
         var found = -1;
@@ -55,22 +67,23 @@
         });
         if (found === reading) return;
         reading = found;
-        links.forEach(function (link, index) {
-            if (index === found) link.setAttribute('aria-current', 'true'); else link.removeAttribute('aria-current');
+        links.concat(ownLinks).forEach(function (link, index) {
+            if (index % links.length === found) link.setAttribute('aria-current', 'true'); else link.removeAttribute('aria-current');
         });
         var label = found < 0 ? null : links[found].querySelector('.commu-event-toc-label').cloneNode(true);
         if (label) Array.prototype.forEach.call(label.querySelectorAll('.commu-event-toc-tag'), function (tag) { tag.remove(); });
         title.textContent = label ? label.textContent.trim() : '';
+        keepCurrentInView();
         // Before the article the page's own list is at hand; over an
         // ordinary event the bar also leaves when the article ends.
         var on = found >= 0 && (!dock || found < articleEnd);
         bar.classList.toggle('is-on', on);
         if (!on && dock) open(false);
     }
-    bar.addEventListener('click', function () { open(panel.hidden); });
+    bar.addEventListener('click', function () { open(panel.classList.contains('is-closed')); });
     panel.addEventListener('click', function (event) { if (event.target.closest('a')) open(false); });
     document.addEventListener('click', function (event) {
-        if (!panel.hidden && !event.target.closest('[data-readbar], [data-readpanel]')) open(false);
+        if (!panel.classList.contains('is-closed') && !event.target.closest('[data-readbar], [data-readpanel]')) open(false);
     });
     document.addEventListener('keydown', function (event) { if (event.key === 'Escape') open(false); });
     window.addEventListener('scroll', function () {

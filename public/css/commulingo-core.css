@@ -2193,8 +2193,8 @@ a.commu-person-role-tag:hover {
     max-height: calc(100svh - var(--war-top, var(--bar-height)) - var(--crumb-height) - 2rem);
     overflow-y: auto; overscroll-behavior: contain;
 }
-.commu-event-readpanel[hidden] { display: none; }
-.commu-event-readpanel a[aria-current] { font-weight: 700; box-shadow: inset 4px 0 0 var(--accent-line); }
+.commu-event-readpanel.is-closed { display: none; }
+.commu-event-toc a[aria-current] { font-weight: 700; box-shadow: inset 4px 0 0 var(--accent-line); }
 .commu-event-readbar-title:empty { display: none; }
 #event-outcome,
 #event-people { scroll-margin-top: calc(var(--war-top, var(--bar-height)) + var(--war-dock, var(--crumb-height)) + .5rem); }

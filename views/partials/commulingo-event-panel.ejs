@@ -73,8 +73,12 @@ var sections = p.event.bodySections || [];
         <% if (p.event.war) { %>
         <%- include('commulingo-event-war', { p: p, sections: sections, ep: ep }) %>
         <% } else { %>
+        <%# A wide screen sets the contents beside the article and keeps the
+            lines short; one column has the reading bar instead. %>
+        <div class="commu-event-read">
         <% if (sections.length >= 3) { %><div class="commu-event-readdock" data-readdock><%- include('commulingo-event-readbar', { ep: ep }) %></div><% } %>
         <%- include('commulingo-event-narrative', { p: p, sections: sections }) %>
+        </div>
         <section class="commu-person-detail-section commu-section-wide commu-event-timeline<%= p.event.mapSvg ? ' has-mapdock' : '' %>" aria-labelledby="event-timeline">
             <div class="commu-event-timeline-header">
                 <h2 id="event-timeline"><%= p.event.mapSvg ? (strings.commuLingoViews.eventPanel.timelineMap) : (strings.commuLingoViews.eventPanel.timeline) %></h2>

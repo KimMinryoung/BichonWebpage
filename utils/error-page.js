@@ -46,7 +46,7 @@ function renderErrorPage(res, status, { message, backHref = '/', backLabel, robo
     const label = backLabel || errorStrings.backHome || 'Home';
     const locals = {
         pageTitle: heading,
-        body: `<div class="box"><h1>${heading}</h1><p>${msg}</p><a href="${backHref}">${label}</a></div>`,
+        body: `<div class="box"><h1>${heading}</h1><p>${msg}</p><a class="btn btn-primary" href="${backHref}">${label}</a></div>`,
     };
     if (robotsMeta) locals.robotsMeta = robotsMeta;
     res.status(status);

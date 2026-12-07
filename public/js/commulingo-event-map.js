@@ -215,6 +215,22 @@
             // the map is on screen (a phone starts with it folded).
             var fitsMarkers = Boolean(figure.closest('[data-war]'));
             var homed = false;
+            // Beside the text (a wide screen) the column is narrow and has
+            // room below the plate, so the viewport takes the battlefield's
+            // shape: as tall as the markers' spread asks, at most a square.
+            // The plate's own shape returns in one column.
+            var beside = window.matchMedia('(min-width: 1000px)');
+            var marksShape = null; // the markers' width over their height, in plate units
+            function shapeViewport() {
+                var ratio = box.width / box.height;
+                var shape = fitsMarkers && beside.matches && marksShape ? clamp(marksShape, 1, ratio) : ratio;
+                viewport.style.aspectRatio = shape === ratio ? box.width + ' / ' + box.height : String(shape);
+            }
+            // How far the plate must be enlarged to fill a viewport taller than it.
+            function cover() {
+                var c = viewport.clientHeight / (baseWidth() * box.height / box.width);
+                return c > 1.02 ? c : 1;
+            }
             function goHome() {
                 setScale(1);
                 if (!fitsMarkers || !viewport.clientWidth) return;
@@ -230,7 +246,10 @@
                     y1 = Math.max(y1, (r.bottom - plate.top) / plate.height);
                 });
                 homed = true;
-                var fit = clamp(Math.min(1 / ((x1 - x0) * 1.3), 1 / ((y1 - y0) * 1.3)), 1, 2.5);
+                marksShape = (x1 - x0) * box.width / ((y1 - y0) * box.height);
+                shapeViewport();
+                var fill = cover();
+                var fit = Math.max(clamp(Math.min(1 / ((x1 - x0) * 1.3), fill / ((y1 - y0) * 1.3)), 1, 2.5), fill);
                 if (fit < 1.1) return;
                 setScale(fit);
                 viewport.scrollLeft = (x0 + x1) / 2 * viewport.scrollWidth - viewport.clientWidth / 2;
@@ -241,6 +260,7 @@
                 if (fitsMarkers && !homed) goHome();
                 else setScale(scale);
             });
+            if (fitsMarkers && beside.addEventListener) beside.addEventListener('change', function () { shapeViewport(); goHome(); });
             goHome();
         });
 
@@ -331,6 +351,52 @@
             });
         })();
 
+        // Reading down the timeline moves the map: the row whose top has
+        // passed the upper third of the list still in view is the one being
+        // read. The map takes its date, and a numbered row lights its place
+        // as hovering would. A pinned row holds the map until it is let go.
+        var allRows = Array.prototype.slice.call(document.querySelectorAll('.commu-event-timeline-list > li'));
+        var readingRow = null;
+        var onRead = function () {};
+        function readingLine() {
+            var list = allRows[0].parentNode.getBoundingClientRect();
+            var dock = document.querySelector('[data-mapdock]');
+            var crumbBar = document.querySelector('.commu-crumb');
+            var from = crumbBar && getComputedStyle(crumbBar).position === 'sticky' ? crumbBar.getBoundingClientRect().bottom : 0;
+            // A map pinned above the list (one column) covers the top of it.
+            if (dock) {
+                var box = dock.getBoundingClientRect();
+                if (box.height && box.right > list.left + 10 && box.left < list.right - 10) from = Math.max(from, Math.min(box.bottom, window.innerHeight / 2));
+            }
+            if (list.top > window.innerHeight || list.bottom < from) return null;
+            return from + (window.innerHeight - from) / 3;
+        }
+        function followReading() {
+            var line = allRows.length ? readingLine() : null;
+            var found = null;
+            if (line !== null) allRows.forEach(function (row) {
+                if (row.getClientRects().length && row.getBoundingClientRect().top <= line) found = row;
+            });
+            if (found === readingRow) return;
+            if (readingRow) readingRow.classList.remove('is-reading');
+            readingRow = found;
+            if (found) found.classList.add('is-reading');
+            onRead(found);
+        }
+        if (allRows.length && control) {
+            var readQueued = false;
+            window.addEventListener('scroll', function () {
+                if (readQueued) return;
+                readQueued = true;
+                requestAnimationFrame(function () { readQueued = false; followReading(); });
+            }, { passive: true });
+            onRead = function (row) {
+                if (!row || !row.hasAttribute('data-control-phase') || row.hasAttribute('data-geo-num')) return;
+                if (control.stopPlaying) control.stopPlaying();
+                setPhase(parseInt(row.getAttribute('data-control-phase'), 10));
+            };
+        }
+
         function followRow(num) {
             if (!control || num === null) return;
             var row = document.querySelector('.commu-event-timeline-list > li[data-geo-num="' + num + '"][data-control-phase]');
@@ -412,6 +478,22 @@
                 if (pinned !== null) reveal(pinned);
             });
         });
+
+        // A numbered row being read lights its place, unless one is pinned.
+        var readPhase = onRead;
+        onRead = function (row) {
+            readPhase(row);
+            if (pinned !== null) return;
+            show(row && row.hasAttribute('data-geo-num') ? parseInt(row.getAttribute('data-geo-num'), 10) : null);
+        };
+        if (!control) {
+            var litQueued = false;
+            window.addEventListener('scroll', function () {
+                if (litQueued) return;
+                litQueued = true;
+                requestAnimationFrame(function () { litQueued = false; followReading(); });
+            }, { passive: true });
+        }
 
         function clearPin() {
             pinned = null;
