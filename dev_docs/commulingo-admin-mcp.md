@@ -51,6 +51,7 @@ leninbot은 CommuLingo 테이블을 SQL로 건드리지 않는다(2026-10-05 W5)
   - `editorial_batch` — `editorial_store`의 submit/review 요청 여러 개를 한 트랜잭션에서 순서대로, 전부 아니면 무(사건을 만들고 그 절·인물을 잇는 식). `items` 또는 `specPath`. `apply-history-terms.js`·`apply-event-person-links.js` 같은 일괄 스크립트를 대신한다.
   - `editorial_validate`, `editorial_pipeline`(idempotent 명령, 영수증), `gap_file`
   - `people_upsert` — `data/commulingo/people-upsert.js`(CLI `scripts/commulingo-people-upsert`와 공용) 일괄 등록·수정. `people` 또는 `specPath`.
+  - `evidence_remove` — 인물·용어 하나에 잘못 기록된 근거 행(출처에 없는 발췌, 없는 위치, 고친 본문과 어긋나는 주장)을 지운다. `target`(person|term)·`id`·`evidenceIds`·`reason`을 받고, 모든 id가 그 대상의 근거여야 하며 하나라도 아니면 아무것도 지우지 않는다. 지운 행은 결과와 감사 기록, 그 대상의 리비전 행(`removedEvidence`)에 남는다. 기본 dry-run. 필요한 근거는 먼저 새로 단다(2026-12-07, 통독 중 원문 확인 없이 단 발췌 정리용).
   - `doc_delete` — 참고 문헌 한 건 삭제(`expectedRevision` 필수, 리비전은 남아 `doc_restore`로 되살릴 수 있음).
   - `doc_put`·`doc_restore` — 참고 문헌 한 건(`docs-db.js:writeDocs`, `scripts/commulingo-docs put`과 같은 검증·정화). `entry`(전체) 또는 `entryPatch`(최상위 키, null은 삭제), `body` 또는 `bodyPath`, 기존 문헌은 `expectedRevision` 필수. 번역 저본은 `original`(`lang`·`public`·`bibliography`(공개면 한·영 `rights.status` 필수)·`body` 또는 `bodyPath`, 이미 있으면 `expectedRevision`에 `originalRevision`)로 함께 쓰고 `removeOriginal`로 지운다(2026-10-28, 전에는 `scripts/commulingo-docs put`만 가능). 인물 링크 감사는 개수와 경고 붙은 연결만(`fullAudit`이면 전부).
   - `data_document_put`·`data_document_restore` — 데이터 문서(`data-documents.js`): `content` 전체 또는 JSON Pointer `patches`, `expectedRevision` 필수.

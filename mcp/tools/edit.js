@@ -275,6 +275,46 @@ const tools = [
         },
         summarize: value => ({ dryRun: value.dryRun, results: value.results }),
     },
+    {
+        name: 'evidence_remove',
+        description: 'Delete evidence rows recorded wrongly on one person or term (an excerpt the source does not contain, a locator '
+            + 'that does not exist, a claim the corrected text no longer makes). Give the owner (target person|term and its id), the '
+            + 'row ids from person_get/term_get evidence, and the reason; every id must belong to that owner or nothing is deleted. '
+            + 'Add the correct evidence first (editorial_store) when the field still needs some. The deleted rows are returned and '
+            + 'kept in the audit log. dryRun (default true) reports what would go.',
+        inputSchema: object({
+            target: str('Owner kind', { enum: ['person', 'term'] }),
+            id: str('Person or term id'),
+            evidenceIds: arr('Evidence row ids', 200),
+            reason: str('Why these rows are wrong'),
+            dryRun: bool('Report and roll back (default true)'),
+            changedBy,
+        }, ['target', 'id', 'evidenceIds', 'reason']),
+        audit: ({ target, id, dryRun, changedBy: actor }, client) => ({ command: dryRun === false ? 'apply' : 'dry-run',
+            targetType: `${target}_evidence`, targetId: String(id || ''), actor: actor || `mcp:${client}` }),
+        async handler({ target, id, evidenceIds, reason, dryRun = true, changedBy: given }, { client }) {
+            const actor = actorOf(given, client);
+            const table = { person: ['commulingo_person_evidence', 'person_id'], term: ['commulingo_term_evidence', 'term_id'] }[target];
+            if (!table) throw badRequest('target must be person or term');
+            if (typeof id !== 'string' || !id.trim()) throw badRequest('id is required');
+            if (typeof reason !== 'string' || reason.trim().length < 5) throw badRequest('reason is required');
+            const ids = [...new Set((evidenceIds || []).map(Number))];
+            if (!ids.length || ids.some(n => !Number.isSafeInteger(n) || n <= 0)) throw badRequest('evidenceIds must be positive integers');
+            let removed = [];
+            await withTransaction({}, async own => {
+                const { rows } = await own.query(`DELETE FROM ${table[0]} WHERE ${table[1]}=$1 AND id=ANY($2::bigint[]) RETURNING *`, [id, ids]);
+                const found = new Set(rows.map(row => Number(row.id)));
+                const missing = ids.filter(n => !found.has(n));
+                if (missing.length) throw badRequest(`not evidence of ${target} ${id}: ${missing.join(', ')}`);
+                removed = rows;
+                await require('../../data/commulingo/admin-tx').writeRevision(own, target, id,
+                    `evidence removed (${ids.join(', ')}): ${reason.trim()}`, { removedEvidence: rows }, actor);
+                if (dryRun) throw Object.assign(new Error('dry run'), { rollback: true });
+            }).catch(err => { if (!err.rollback) throw err; });
+            return { dryRun, target, id, reason: reason.trim(), count: removed.length, removed };
+        },
+        summarize: value => value,
+    },
 ];
 
 module.exports = tools.map(tool => ({ ...tool, scope: 'edit' }));
