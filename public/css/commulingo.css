@@ -5312,33 +5312,27 @@ a.commu-person-role-tag:hover {
     .commu-event-oob-side + .commu-event-oob-side { border-left: 0; border-top: 1px solid var(--border); }
 }
 /* ── War layout (partials/commulingo-event-war.ejs) ──
-   Phones: two tabs pinned under the crumb, the narrative or the map with its
-   timeline. Wide screens: no tabs, the map pinned on the left of the text. */
+   The narrative, then the timeline, with the map pinned over both. Phones:
+   the map folds to a bar as tall as the crumb it sits under. Wide screens:
+   the map pinned on the left of the text. */
 .commu-war { margin-top: 12px; }
-/* The tab row is as tall as the crumb it sits under. */
-.commu-war-tabs { position: sticky; top: var(--war-top, var(--bar-height)); z-index: 21; min-height: var(--crumb-height); }
-.commu-war-tab { font-size: var(--text-sm); padding-block: 0; }
-.commu-war-tabs[hidden] { display: none; }
-.commu-war-tab { font: inherit; cursor: pointer; background: var(--bg-surface); border-block: 0; border-right: 0; }
-/* A tapped tab must not keep the hover colour on a touch screen. */
-@media (hover: none) { .commu-war-tab:hover { color: var(--text-primary); background: var(--bg-surface); } }
-/* The wrapper is what sticks (the dock inside it has no room to): under the
-   tab row on phones, under the crumb on wide screens. */
-.commu-war-map { position: sticky; top: calc(var(--war-top, var(--bar-height)) + var(--crumb-height)); z-index: 20; }
+.commu-war-map { position: sticky; top: var(--war-top, var(--bar-height)); z-index: 20; }
 .commu-war .commu-event-mapdock { position: static; }
 .commu-war-panel.commu-event-timeline { border-top: 0; margin-top: 0; }
 .commu-war-panel > .commu-event-toc { margin-top: .8rem; }
 .commu-war-panel > .commu-event-body { border-top: 0; margin-top: 0; }
 @media (max-width: 999px) {
     .commu-war .commu-event-mapdock { margin-inline: 0; }
-    .commu-war[data-tab="text"] > .commu-war-map,
-    .commu-war[data-tab="text"] [data-war-panel="map"],
-    .commu-war[data-tab="map"] [data-war-panel="text"] { display: none; }
-    .commu-war[data-tab="map"] .commu-event-timeline-header { display: none; }
+    .commu-war .commu-event-mapdock .commu-event-map-viewport { max-height: 40svh; }
+    .commu-war .commu-event-mapdock.is-folded { padding: 0; }
+    .commu-war .commu-event-mapdock.is-folded .commu-event-control { display: none; }
+    .commu-war .commu-event-mapdock.is-folded .commu-event-mapdock-fold { display: flex; align-items: center; justify-content: center; gap: .4rem; width: 100%; margin: 0; min-height: var(--crumb-height); border: 0; background: var(--bg-surface); font-size: var(--text-sm); font-weight: 700; }
+    .commu-war .commu-event-mapdock.is-folded .commu-event-mapdock-fold::after { content: '▾'; }
+    .commu-war #event-timeline { scroll-margin-top: calc(var(--war-top, var(--bar-height)) + var(--war-dock, var(--crumb-height)) + .5rem); }
+    .commu-war .commu-event-tl-col .commu-event-timeline-list li { scroll-margin-top: calc(var(--war-top, var(--bar-height)) + var(--war-dock, var(--crumb-height)) + .5rem); }
 }
 @media (min-width: 1000px) {
     .commu-war { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr); gap: 0 1.75rem; align-items: start; padding-inline: var(--content-inset); border-top: 1px solid var(--border); padding-top: 12px; }
-    .commu-war-tabs { display: none; }
     .commu-war-map { top: calc(var(--war-top, var(--bar-height)) + .5rem); }
     .commu-war-main .commu-person-detail-section { padding-inline: 0; }
     .commu-war-panel > .commu-event-toc { margin-top: 0; }
@@ -5362,7 +5356,7 @@ a.commu-person-role-tag:hover {
 .eplate-label.is-move { font-size: var(--text-xs); font-weight: 700; }
 /* A part of the war narrative: heading row with its 「지도」 button (phones),
    key points straight under it, memoir parts folded behind their heading. */
-.commu-event-sec { scroll-margin-top: calc(var(--war-top, var(--bar-height)) + var(--crumb-height) + .5rem); }
+.commu-event-sec { scroll-margin-top: calc(var(--war-top, var(--bar-height)) + var(--war-dock, var(--crumb-height)) + .5rem); }
 .commu-event-body .commu-person-markdown .commu-event-sec-head { display: flex; align-items: flex-end; gap: .6rem; margin: 2em 0 .7em; padding-top: .9em; border-top: 1px solid var(--border); }
 .commu-event-body .commu-person-markdown .commu-event-sec:first-child > .commu-event-sec-head { margin-top: 0; padding-top: .4em; border-top: 0; }
 .commu-event-body .commu-person-markdown .commu-event-sec-head h2 { flex: 1 1 auto; min-width: 0; margin: 0; padding: 0; border: 0; }

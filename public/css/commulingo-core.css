@@ -2110,14 +2110,6 @@ a.commu-person-role-tag:hover {
 .commu-event-control-legend i.is-hatch.is-green { --hatch: var(--emap-green); }
 .commu-event-control-legend i.is-hatch.is-black { --hatch: var(--emap-black); }
 .emap-ref { fill: color-mix(in srgb, var(--text-primary) 65%, transparent); }
-.commu-war-tabs { position: sticky; top: var(--war-top, var(--bar-height)); z-index: 21; min-height: var(--crumb-height); }
-.commu-war-tab { font-size: var(--text-sm); padding-block: 0; }
-.commu-war-tabs[hidden] { display: none; }
-.commu-war-tab { font: inherit; cursor: pointer; background: var(--bg-surface); border-block: 0; border-right: 0; }
-@media (hover: none) { .commu-war-tab:hover { color: var(--text-primary); background: var(--bg-surface); } }
-@media (min-width: 1000px) {
-    .commu-war-tabs { display: none; }
-}
 .commu-accounts { margin: 1.4rem 0; padding: .9rem 1rem 1rem; border: 1px solid var(--border); border-left: 3px solid var(--accent); background: var(--card-bg); line-height: var(--leading-normal); }
 .commu-accounts-kicker,
 .commu-person-markdown .commu-accounts p.commu-accounts-kicker { margin: 0; font-size: var(--text-meta); font-weight: 700; color: var(--text-muted); letter-spacing: .04em; }
