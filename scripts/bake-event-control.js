@@ -37,7 +37,7 @@
 // Earth units) | { provinces: [names], country: ADM0 } (Natural Earth
 // admin-1 by `name`: modern provinces standing in for historical ones).
 //
-//   { eventId, base, focus?, region: [ring, ...], sides: [{ id, label, tone }], note, sources,
+//   { eventId, frame? {south, north, west, east}, base, focus?, region: [ring, ...], sides: [{ id, label, tone }], note, sources,
 //     phases: [{ date: [year, month?, day?], label, traced, areas: { side: [ring, ...] },
 //                overlays?: { side: [ring, ...] }, spots?: { side: [[lng, lat], ...] } }] }
 // where a ring is a flat [lng, lat, ...] outline rounded to 0.01°. The
@@ -70,7 +70,10 @@ const OUT_DIR = path.join(OUT_ROOT, 'event-control');
 // A spec may coarsen it (spec.simplify) when its map spans a continent.
 const DEFAULT_SIMPLIFY = 0.08;
 let SIMPLIFY = DEFAULT_SIMPLIFY;
-const MIN_AREA = 0.004;  // square degrees; smaller slivers are dropped
+// A city map (spec.precision, spec.minArea) keeps finer outlines: decimals
+// of a degree, and the smallest area kept in square degrees.
+let PRECISION = 2;
+let MIN_AREA = 0.004;  // square degrees; smaller slivers are dropped
 
 function simplifyRing(ring, tol) {
     if (ring.length < 8) return ring;
@@ -261,8 +264,8 @@ function flatten(multi) {
             const flat = [];
             let prev = null;
             for (const [lng, lat] of simplifyRing(ring, SIMPLIFY / 2)) {
-                const x = Number(lng.toFixed(2));
-                const y = Number(lat.toFixed(2));
+                const x = Number(lng.toFixed(PRECISION));
+                const y = Number(lat.toFixed(PRECISION));
                 if (prev && prev[0] === x && prev[1] === y) continue;
                 flat.push(x, y);
                 prev = [x, y];
@@ -275,6 +278,8 @@ function flatten(multi) {
 
 function bakeEvent(spec, ne) {
     SIMPLIFY = spec.simplify || DEFAULT_SIMPLIFY;
+    PRECISION = spec.precision || 2;
+    MIN_AREA = spec.minArea || 0.004;
     const traced = spec.traced ? readTraced(spec.traced) : { phases: {} };
     const region = regionGeometry(ne, spec.region, spec.sea, spec.bounds);
     const used = new Set();
@@ -338,6 +343,7 @@ function bakeEvent(spec, ne) {
     }
     return {
         eventId: spec.eventId,
+        ...(spec.frame ? { frame: spec.frame } : {}),
         base: spec.base,
         // Extra [lat, lng] points the map frame must include, when the
         // event's own markers would crop the areas that matter.

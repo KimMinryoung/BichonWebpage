@@ -308,11 +308,33 @@ function fitFrame(markers) {
     };
 }
 
+// A frame the event-control document fixes ({south, north, west, east}):
+// a city map (the Paris Commune) that the fitted frame's regional minimum
+// would shrink to a dot. The box is kept whole and widened to the height band.
+function fixedFrame(box) {
+    if (!box || ![box.south, box.north, box.west, box.east].every(Number.isFinite)) return null;
+    if (!(box.north > box.south && box.east > box.west)) return null;
+    const midLon = (box.west + box.east) / 2, midLat = (box.south + box.north) / 2;
+    let lonSpan = box.east - box.west, latSpan = box.north - box.south;
+    const kx = Math.max(0.2, Math.cos(midLat * Math.PI / 180));
+    let height = WIDTH * latSpan / (lonSpan * kx);
+    if (height < MIN_HEIGHT) { latSpan = MIN_HEIGHT * lonSpan * kx / WIDTH; height = MIN_HEIGHT; }
+    else if (height > MAX_HEIGHT) { lonSpan = WIDTH * latSpan / (MAX_HEIGHT * kx); height = MAX_HEIGHT; }
+    const y0 = midLat - latSpan / 2, y1 = midLat + latSpan / 2;
+    return {
+        x0: midLon - lonSpan / 2, x1: midLon + lonSpan / 2,
+        y0, y1, lonSpan, latSpan, kx,
+        width: WIDTH, height: Math.round(height), lonShifted: false, fixed: true,
+    };
+}
+
 // The surround the zoomed-out view may show: the frame's aspect, widened
 // around its centre, kept on the map vertically. In frame pixels, so the
 // frame itself stays at 0 0 width height.
 function surroundOf(frame) {
-    let lonSpan = Math.min(360, Math.max(frame.lonSpan * SURROUND_FACTOR, SURROUND_MIN_LON_SPAN));
+    // A fixed (city) frame zooms out to its own surroundings, not a continent.
+    let lonSpan = Math.min(360, frame.fixed ? frame.lonSpan * SURROUND_FACTOR
+        : Math.max(frame.lonSpan * SURROUND_FACTOR, SURROUND_MIN_LON_SPAN));
     let latSpan = lonSpan * frame.latSpan / frame.lonSpan;
     if (latSpan > 170) {
         lonSpan *= 170 / latSpan;
@@ -839,7 +861,7 @@ function renderEventMapSvg(locations, lang, title, timeline, control, mentions) 
 
     const controlFit = control && Array.isArray(control.focus)
         ? control.focus.map(([lat, lng]) => ({ lat, lng })) : [];
-    const frame = fitFrame(markers.concat(geoFit, controlFit));
+    const frame = (control && fixedFrame(control.frame)) || fitFrame(markers.concat(geoFit, controlFit));
     const project = (lng, lat) => [
         (lng - frame.x0) / frame.lonSpan * frame.width,
         (frame.y1 - lat) / frame.latSpan * frame.height,
