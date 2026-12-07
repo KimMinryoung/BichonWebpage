@@ -183,7 +183,7 @@
 
 「분트」는 독일어 Bund(동맹)의 음역일 뿐 고유명사가 아니다. 러시아 사회민주당 쪽에서는 유대인 노동자 총동맹, 일본 신좌파 쪽에서는 공산주의자동맹 (일본), 농민 봉기 쪽에서는 бунт(소요)다. 비숑 결정: 이런 낱말은 전역 승인을 검색 전용으로 두고, 그 뜻으로 쓴 쪽에서만 잇는다.
 
-- 사건은 `term_links`(마이그레이션 366, `event_term_links_set`), 용어·인물 쪽은 `term_links`(마이그레이션 392, `term_term_links_set`·`person_term_links_set`)에 `[{lang, text, termId, reason}]`로 적는다. 렌더러는 `pageTerms`로 받아 용어 패스 바로 뒤에 돈다(`linkify.js` `pageTermPass`). 같은 쪽의 `no_auto_link`가 이기고, 용어 쪽은 자기 자신으로 잇지 못한다.
+- 사건은 `term_links`(마이그레이션 366, `event_term_links_set`), 용어·인물 쪽은 `term_links`(마이그레이션 392, `term_term_links_set`·`person_term_links_set`)에 `[{lang, text, termId, reason}]`로 적는다. 렌더러는 `pageTerms`로 받아 용어 패스 바로 뒤에 돈다(`linkify.js` `pageTermPass`). 같은 쪽의 `no_auto_link`가 이기고, 용어 쪽은 자기 자신으로 잇지 못한다. 2026-12-07부터 쪽에 지정한 글자 그대로의 말은 전역 용어 패스가 건너뛰어, 전역에서 다른 항목으로 걸리는 말(대만 쪽 맨 「백색테러」, 일본 분트 인물 쪽 「공산주의자동맹」)도 그 쪽 지정대로 걸린다. 그 말을 품은 더 긴 전역 표현은 여전히 먼저 걸린다. 그 전에 막아만 두었던 대만 8쪽·분트 7쪽은 같은 날 `term_links`로 옮겼다.
 - 읽기는 `registry_get` `event_link_exceptions`·`page_link_exceptions`. 용어를 지울 때 이 목록에 남아 있으면 거부된다(`termReferences`).
 - 참고 문헌은 entry `termLinks [{text, termId, reason}]`(언어가 하나라 `lang` 없음, `docs-import.js`가 검사), 강좌는 강좌 문서 맨 위의 `noAutoLink`·`personLinks`·`termLinks`(사건과 같은 꼴, `course-validation.js`가 검사)다.
 - 쪽 종류 다섯(사건·용어·인물·문헌·강좌)이 예외를 같은 함수로 읽는다: `page-person-links.js` `pageLinkOptions(record, lang)` → `{blockStrings, pagePeople, pageTerms}`. 링크 감사(`link-review-service.js`)도 같은 함수를 쓴다. 문헌의 인물 지정만 닫힌 출연진 규칙(`personLinks.names`, `doc-person-links.js`)을 그대로 쓴다.
