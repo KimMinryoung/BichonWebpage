@@ -132,7 +132,6 @@
 .commu-event-control-range:focus-visible { outline: 2px solid var(--accent-line); outline-offset: 2px; }
 .commu-event-control-caption { margin: .45rem 0 0; font-size: var(--text-base); }
 .commu-event-control-caption strong { margin-right: .4rem; font-variant-numeric: tabular-nums; }
-.commu-event-control-caption small { float: right; margin-left: .6rem; font-size: var(--text-meta); font-variant-numeric: tabular-nums; color: var(--text-muted); }
 .commu-event-control-note { margin: .45rem 0 0; font-size: var(--text-meta); line-height: var(--leading-snug); color: var(--text-muted); }
 .commu-event-control-note a { color: inherit; }
 .emap-label.is-ref { fill: var(--text-muted); font-size: var(--text-2xs); }

@@ -257,7 +257,6 @@
             var track = control.querySelector('[data-control-track]');
             var stopBox = control.querySelector('[data-control-stops]');
             var stops = [];
-            var count = control.querySelector('[data-control-count]');
             var data = control.querySelector('[data-control-phases]');
             var phases = [];
             try { phases = JSON.parse(data.textContent); } catch (e) { return; }
@@ -287,7 +286,6 @@
                 range.setAttribute('aria-valuetext', phase.date + ' ' + phase.label);
                 caption.querySelector('strong').textContent = phase.date;
                 caption.querySelector('span').textContent = phase.label;
-                if (count) count.textContent = (index + 1) + '/' + phases.length;
                 if (track) track.style.setProperty('--at', phases.length > 1 ? index / (phases.length - 1) : 0);
                 stops.forEach(function (stop, i) { stop.classList.toggle('is-past', i <= index); });
             };
