@@ -111,12 +111,13 @@
         queued = false;
         var from = wide.matches || !dock ? 0 : dock.getBoundingClientRect().bottom;
         // A phone opens the map as the timeline comes up under the bar (the
-        // heading lands just below the opened map), once per arrival: a
-        // reader who folds it again keeps it folded until they come back.
+        // heading lands just below the opened map) and folds it on the way
+        // out, once per arrival: a reader who folds it inside the timeline
+        // keeps it folded until they come back.
         if (timeline && !wide.matches) {
             var box = timeline.getBoundingClientRect();
             var inside = box.top <= from + 8 && box.bottom > from + 8;
-            if (inside && !inTimeline) setFolded(false);
+            if (inside !== inTimeline) setFolded(!inside);
             inTimeline = inside;
         }
         if (!dated.length) return;
