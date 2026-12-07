@@ -282,6 +282,11 @@ assert.match(createLinker(ko, { surface: 'event', pageTerms }).plain('백군이 
 const longFirst = createLinker(ko, { surface: 'event', pageTerms }).plain('러시아 백군과 백군');
 assert.match(longFirst, />러시아 백군<\/a>과 백군$/, 'the glossary phrase links first and the bare word is a later mention');
 assert.doesNotMatch(createLinker(ko, { surface: 'event', pageTerms }).plain('없는말'), /<a /, 'a mapping to a missing term is ignored');
+// A text the glossary itself links goes to the entry the page maps it to:
+// bare 정전협정 on this page means the kolkhoz entry, not the corpus-wide one.
+const overriding = createLinker(ko, { surface: 'person', pageTerms: [{ text: '정전협정', termId: 'kolkhoz' }] }).plain('정전협정이 왔다');
+assert.match(overriding, /href="\/commulingo\/terms\/kolkhoz"[^>]*>정전협정<\/a>/, 'the page mapping beats the glossary for that exact text');
+assert.doesNotMatch(overriding, /korean-armistice/);
 // The same on term and person pages (migration 392): 분트 is no proper name,
 // so the corpus leaves it unlinked and a page says which entry it means.
 for (const surface of ['term', 'person']) {

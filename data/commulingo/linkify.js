@@ -307,6 +307,8 @@ function topicStrings(topic) {
 // search-only and each event that means one of them says so (migration 366).
 // It runs right after the term pass, so a longer phrase the glossary already
 // links (러시아 백군) is linked first and the bare word inside it is skipped.
+// A mapped text the glossary itself links is left to this pass: the page's
+// choice wins over the corpus-wide entry for that exact text.
 //
 // `pagePeople` ([{text, personId}]) is the same for people (migration 379):
 // a bare name two cards share (알렉세이 이사예프) that the page's related
@@ -337,6 +339,10 @@ function createLinker(indexes, options = {}) {
         .filter(pass => pass.index);
     const pagePass = pageTermPass(indexes, options.pageTerms);
     if (pagePass) passes.splice(passes.findIndex(pass => pass.kind === 'term') + 1, 0, pagePass);
+    // A text the page maps is the page's to decide: the term pass leaves that
+    // exact text alone even when the glossary links it, so bare 백색테러 on a
+    // Taiwan page reaches the Taiwan entry instead of the Russian one.
+    const pageTermTexts = pagePass ? new Set(Object.keys(pagePass.index.byAlias)) : null;
     const pinned = pagePeopleOf(indexes, options.pagePeople);
     if (pinned) {
         const personPass = passes.find(pass => pass.kind === 'person');
@@ -373,6 +379,7 @@ function createLinker(indexes, options = {}) {
                 if (WORD_CHAR.test(prev)) return match;
             }
             if (insideTitle(context.text, context.offset + offset, match.length)) return match;
+            if (pageTermTexts && kind === 'term' && pass !== pagePass && pageTermTexts.has(match)) return match;
             const chosen = pass.byText && Object.hasOwn(pass.byText, match) ? pass.byText[match] : null;
             // Whatever kind of expression matched — a full name, a one-word
             // name, a representative surname, a document's own mapping — it
