@@ -5170,7 +5170,8 @@ a.commu-person-role-tag:hover {
 .commu-event-timeline-list li.is-map-active { background: color-mix(in srgb, var(--border) 6%, transparent); }
 /* The row being read (commulingo-event-map.js follows the scroll): the map
    shows its date and, for a numbered row, its place. */
-.commu-event-timeline-list li.is-reading { box-shadow: inset 3px 0 0 var(--clr-red); }
+.commu-event-timeline-list li.is-reading { position: relative; }
+.commu-event-timeline-list li.is-reading::before { content: ''; position: absolute; left: -10px; top: 0; bottom: 0; width: 3px; background: var(--clr-red); }
 .commu-event-timeline-list li.is-map-pinned { background: color-mix(in srgb, var(--border) 12%, transparent); }
 .commu-event-timeline-list li.is-map-active .commu-tl-geo-badge,
 .commu-event-timeline-list li.is-map-pinned .commu-tl-geo-badge {

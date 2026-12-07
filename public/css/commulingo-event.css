@@ -267,7 +267,8 @@
 }
 .commu-event-timeline-list li[data-geo-num] { cursor: pointer; }
 .commu-event-timeline-list li.is-map-active { background: color-mix(in srgb, var(--border) 6%, transparent); }
-.commu-event-timeline-list li.is-reading { box-shadow: inset 3px 0 0 var(--clr-red); }
+.commu-event-timeline-list li.is-reading { position: relative; }
+.commu-event-timeline-list li.is-reading::before { content: ''; position: absolute; left: -10px; top: 0; bottom: 0; width: 3px; background: var(--clr-red); }
 .commu-event-timeline-list li.is-map-pinned { background: color-mix(in srgb, var(--border) 12%, transparent); }
 .commu-event-timeline-list li.is-map-active .commu-tl-geo-badge,
 .commu-event-timeline-list li.is-map-pinned .commu-tl-geo-badge {
