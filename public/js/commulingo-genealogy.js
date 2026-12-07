@@ -101,22 +101,30 @@
         edgeEls.forEach(function (el) { el.classList.remove('is-on'); });
     }
 
-    function row(edge, otherId) {
+    function row(edge, otherId, markText) {
         var other = nodes[otherId];
         var li = document.createElement('li');
         var button = document.createElement('button');
         button.type = 'button';
         button.setAttribute('data-node', otherId);
+        var mark = document.createElement('span');
+        mark.className = 'gen-panel-mark';
+        mark.setAttribute('aria-hidden', 'true');
+        mark.textContent = markText;
+        var text = document.createElement('span');
+        text.className = 'gen-panel-row-text';
+        var name = document.createElement('strong');
+        name.textContent = other.label;
         var rel = document.createElement('span');
         rel.className = 'gen-panel-rel';
         rel.textContent = edge.label || data.text.rel[edge.type] || '';
-        var name = document.createElement('strong');
-        name.textContent = other.label;
+        text.appendChild(name);
+        text.appendChild(rel);
         var period = document.createElement('span');
         period.className = 'gen-panel-period';
         period.textContent = other.period;
-        button.appendChild(rel);
-        button.appendChild(name);
+        button.appendChild(mark);
+        button.appendChild(text);
         button.appendChild(period);
         li.appendChild(button);
         return li;
@@ -127,7 +135,7 @@
         list.textContent = '';
         edges.forEach(function (edge) {
             var otherId = otherOf(edge);
-            if (nodes[otherId]) list.appendChild(row(edge, otherId));
+            if (nodes[otherId]) list.appendChild(row(edge, otherId, group.getAttribute('data-mark') || ''));
         });
         group.hidden = !list.children.length;
     }
@@ -139,7 +147,7 @@
         note.hidden = !node.note;
         if (node.href) {
             entry.href = node.href;
-            entry.textContent = (data.text.open[node.refType] || data.text.open.term) + ' →';
+            entry.textContent = data.text.open[node.refType] || data.text.open.term;
             entry.hidden = false;
         } else {
             entry.hidden = true;
@@ -242,7 +250,6 @@
         var width = 0; // 0 = fitted
         var fitWidth = function() { return Math.min(scroller.clientWidth, drawnWidth); };
         var maxWidth = function() { return Math.max(fitWidth(), drawnWidth * MAX_SCALE); };
-        // The buttons stand twice: over the chart, and in the selected node's panel.
         var zoomButtons = figure.querySelectorAll('[data-gen-zoom]');
         var setDisabled = function(action, disabled) {
             Array.prototype.forEach.call(zoomButtons, function(button) {
@@ -254,20 +261,23 @@
             var top = (crumb ? crumb.getBoundingClientRect().height : 0) + (cols ? cols.getBoundingClientRect().height : 0);
             controls.style.top = top + 'px';
         };
-        var setWidth = function(next) {
+        // (cx, cy) is the point of the window that stays put: the pinch centre
+        // or the pointer, the middle for the buttons.
+        var setWidth = function(next, cx, cy) {
             var fit = fitWidth();
             var before = drawing.getBoundingClientRect();
-            // The point of the drawing at the middle of the window stays there.
-            var fx = before.width ? (scroller.scrollLeft + scroller.clientWidth / 2) / before.width : 0.5;
-            var fy = before.height ? (window.innerHeight / 2 - before.top) / before.height : 0;
+            var ax = cx === undefined ? scroller.clientWidth / 2 : cx - scroller.getBoundingClientRect().left;
+            var ay = cy === undefined ? window.innerHeight / 2 : cy;
+            var fx = before.width ? (scroller.scrollLeft + ax) / before.width : 0.5;
+            var fy = before.height ? (ay - before.top) / before.height : 0;
             var inView = before.top < window.innerHeight && before.bottom > 0;
             next = Math.max(fit, Math.min(maxWidth(), next));
             width = next > fit + 1 ? next : 0;
             figure.classList.toggle('is-zoomed', Boolean(width));
             if (width) figure.style.setProperty('--gen-w', Math.round(width) + 'px');
             var after = drawing.getBoundingClientRect();
-            scroller.scrollLeft = width ? fx * after.width - scroller.clientWidth / 2 : 0;
-            if (inView && fy > 0 && fy < 1) window.scrollBy(0, (after.top + fy * after.height) - window.innerHeight / 2);
+            scroller.scrollLeft = width ? fx * after.width - ax : 0;
+            if (inView && fy > 0 && fy < 1) window.scrollBy(0, (after.top + fy * after.height) - ay);
             followScroll();
             setDisabled('in', (width || fit) >= maxWidth() - 1);
             setDisabled('out', !width);
@@ -283,6 +293,34 @@
             else if (action === 'out') setWidth(current / STEP);
             else setWidth(0);
         });
+        // Two fingers on the chart enlarge the chart, not the page (the
+        // panel and everything else keep their size); so does Ctrl/⌘ + wheel,
+        // which is also what a trackpad pinch sends. One finger still scrolls.
+        var pinch = null;
+        var apart = function(touches) {
+            return Math.hypot(touches[0].clientX - touches[1].clientX, touches[0].clientY - touches[1].clientY);
+        };
+        scroller.addEventListener('touchstart', function(event) {
+            pinch = event.touches.length === 2 ? { apart: apart(event.touches), width: width || fitWidth() } : null;
+        }, { passive: true });
+        scroller.addEventListener('touchmove', function(event) {
+            if (!pinch || event.touches.length !== 2 || !pinch.apart) return;
+            event.preventDefault();
+            setWidth(pinch.width * apart(event.touches) / pinch.apart,
+                (event.touches[0].clientX + event.touches[1].clientX) / 2,
+                (event.touches[0].clientY + event.touches[1].clientY) / 2);
+        }, { passive: false });
+        scroller.addEventListener('touchend', function() { pinch = null; });
+        scroller.addEventListener('touchcancel', function() { pinch = null; });
+        // Safari's own pinch events would still zoom the page.
+        ['gesturestart', 'gesturechange'].forEach(function(type) {
+            scroller.addEventListener(type, function(event) { event.preventDefault(); });
+        });
+        scroller.addEventListener('wheel', function(event) {
+            if (!event.ctrlKey && !event.metaKey) return;
+            event.preventDefault();
+            setWidth((width || fitWidth()) * Math.exp(-event.deltaY / 300), event.clientX, event.clientY);
+        }, { passive: false });
         scroller.addEventListener('scroll', followScroll, { passive: true });
         window.addEventListener('resize', function() { setWidth(width); });
 

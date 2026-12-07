@@ -43,26 +43,22 @@
 <% if (chart.hasUnlinkedNodes) { %><span class="gen-legend-item"><svg viewBox="0 0 34 14" width="34" height="14"><rect class="gen-legend-swatch" x="1" y="1" width="32" height="12"/></svg><%= strings.commuLingoViews.genealogy.noEntryYet %></span><% } %>
             </figcaption>
             <section class="gen-panel" id="gen-panel" aria-label="<%= strings.commuLingoViews.genealogy.panel %>" aria-live="polite" hidden>
+                <%# One tight block: name and place in the chart, the way to
+                    its entry and the close button on the first line, the note,
+                    then each direct connection as one row (↑ what came
+                    before, ↓ what followed) that selects the other end. %>
                 <div class="gen-panel-head">
-                    <span class="gen-panel-meta"></span>
-                    <%# The zoom buttons again, in the panel a selected node
-                        pins to the bottom of the window: in reach of the thumb
-                        while reading down the chart. Shown by the page script. %>
+                    <div class="gen-panel-heading"><h2 class="gen-panel-title"></h2><span class="gen-panel-meta"></span></div>
                     <span class="gen-panel-tools">
-                        <button type="button" class="gen-panel-zoom" data-gen-zoom="in" hidden aria-label="<%= strings.commuLingoViews.genealogy.zoomIn %>" title="<%= strings.commuLingoViews.genealogy.zoomIn %>">+</button>
-                        <button type="button" class="gen-panel-zoom" data-gen-zoom="out" hidden aria-label="<%= strings.commuLingoViews.genealogy.zoomOut %>" title="<%= strings.commuLingoViews.genealogy.zoomOut %>">−</button>
+                        <a class="gen-panel-entry" href="#"></a>
                         <button type="button" class="gen-panel-close" aria-label="<%= strings.commuLingoViews.genealogy.closePanel %>">×</button>
                     </span>
                 </div>
                 <div class="gen-panel-body">
-                    <div class="gen-panel-main">
-                        <h2 class="gen-panel-title"></h2>
-                        <p class="gen-panel-note"></p>
-                        <a class="gen-panel-entry" href="#"></a>
-                    </div>
+                    <p class="gen-panel-note"></p>
                     <div class="gen-panel-links">
-                        <div class="gen-panel-group" data-dir="from"><h3><%= strings.commuLingoViews.genealogy.from %></h3><ul></ul></div>
-                        <div class="gen-panel-group" data-dir="to"><h3><%= strings.commuLingoViews.genealogy.to %></h3><ul></ul></div>
+                        <div class="gen-panel-group" data-dir="from" data-mark="↑"><h3 class="commu-sr-only"><%= strings.commuLingoViews.genealogy.from %></h3><ul></ul></div>
+                        <div class="gen-panel-group" data-dir="to" data-mark="↓"><h3 class="commu-sr-only"><%= strings.commuLingoViews.genealogy.to %></h3><ul></ul></div>
                     </div>
                 </div>
             </section>

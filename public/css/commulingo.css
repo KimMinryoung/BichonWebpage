@@ -6488,7 +6488,8 @@ a.commu-faction-position:focus-visible { color: var(--pos-ink); text-decoration:
 /* On a phone the chart is scaled to whatever width the box leaves it, so the
    padding is coming straight out of the drawing's legibility. */
 @media (max-width: 560px) { .gen-figure { padding: .3rem; } }
-.gen-scroll { overflow-x: auto; -webkit-overflow-scrolling: touch; }
+/* Two fingers enlarge the chart (commulingo-genealogy.js), not the page. */
+.gen-scroll { overflow-x: auto; -webkit-overflow-scrolling: touch; touch-action: pan-x pan-y; }
 /* The chart is wider than a phone, and the whole point of it is reading the
    four lanes against each other, so it scales down to fit rather than being
    scrolled a lane at a time. The `max-width: 100%` reset in ui.css already does
@@ -6505,7 +6506,7 @@ a.commu-faction-position:focus-visible { color: var(--pos-ink); text-decoration:
 .gen-zoom-ctl { display: flex; gap: 4px; justify-content: flex-end; position: sticky; top: 0; z-index: 39; height: 0; padding-right: 6px; pointer-events: none; }
 .gen-zoom-ctl[hidden] { display: none; }
 .gen-zoom-ctl button {
-    align-items: center; background: var(--btn-bg); border: 1px solid var(--border); color: var(--text-primary);
+    align-items: center; background: var(--bg-canvas); border: 1px solid var(--border); color: var(--text-primary);
     cursor: pointer; display: flex; flex: 0 0 34px; font: inherit; font-size: var(--text-lg); font-weight: 700;
     height: 34px; min-height: 34px; justify-content: center; line-height: var(--leading-none); margin-top: 6px;
     padding: 0; pointer-events: auto; width: 34px; min-width: 34px;
@@ -6600,75 +6601,75 @@ a:hover .gen-node-linked rect, a:focus-visible .gen-node-linked rect { stroke: v
 .gen-legend-swatch { fill: var(--bg-surface-hover); stroke: color-mix(in srgb, var(--border) 32%, transparent); stroke-dasharray: 4 3; }
 
 /* The selected node's panel, pinned to the bottom of the window while the
-   chart is on screen and bled to the figure's edges. */
+   chart is on screen and bled to the figure's edges. Kept tight, since on a
+   phone it stands over the chart it describes: name, lane and years with the
+   entry button and the close button on one line, the note, then one row per
+   direct connection. */
 .gen-panel {
     position: sticky;
     bottom: 0;
     z-index: 40;
-    max-height: 46vh;
+    max-height: 42svh;
     overflow-y: auto;
     margin: .75rem -.75rem -.75rem;
-    padding: .75rem;
+    padding: .5rem .75rem .6rem;
     background: var(--bg-surface);
-    border-top: 1px solid var(--border-emphasis);
+    border-top: 2px solid var(--text-primary);
 }
 .gen-panel[hidden] { display: none; }
-@media (max-width: 560px) { .gen-panel { margin: .3rem -.3rem -.3rem; } }
-.gen-panel-head { display: flex; align-items: flex-start; justify-content: space-between; gap: .75rem; }
-.gen-panel-meta { color: var(--text-muted); font-size: var(--text-meta); font-weight: 600; padding-top: .2rem; }
-.gen-panel-close,
-.gen-panel-zoom {
-    flex: none;
-    width: 2rem;
-    height: 2rem;
-    padding: 0;
-    border: 1px solid var(--border);
-    background: transparent;
-    color: var(--text-primary);
-    font-size: var(--text-lg);
-    line-height: 1;
-    cursor: pointer;
-}
-.gen-panel-close:hover,
-.gen-panel-zoom:hover:not(:disabled) { background: var(--bg-surface-hover); }
+@media (max-width: 560px) { .gen-panel { margin: .3rem -.3rem -.3rem; padding: .45rem .6rem .5rem; } }
+.gen-panel-head { display: flex; align-items: flex-start; justify-content: space-between; gap: .6rem; }
+.gen-panel-heading { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 .55rem; min-width: 0; }
+.gen-panel-title { margin: 0; font-size: var(--text-md); line-height: var(--leading-snug); }
+.gen-panel-meta { color: var(--text-muted); font-size: var(--text-meta); line-height: var(--leading-snug); }
 .gen-panel-tools { display: flex; flex: none; gap: 4px; }
-.gen-panel-zoom[hidden] { display: none; }
-.gen-panel-zoom:disabled { cursor: default; opacity: .42; }
-.gen-panel-body { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: .75rem 1.25rem; }
-@media (max-width: 760px) { .gen-panel-body { grid-template-columns: minmax(0, 1fr); } }
-.gen-panel-title { margin: .1rem 0 .4rem; font-size: var(--text-lg); }
-.gen-panel-note { margin: 0 0 .6rem; line-height: 1.6; }
+.gen-panel-close,
 .gen-panel-entry {
-    display: block;
-    padding: .55rem .7rem;
-    border: 1px solid var(--border);
-    color: var(--text-primary);
-    font-weight: 600;
-    text-decoration: none;
+    display: inline-flex; align-items: center; justify-content: center;
+    flex: none; box-sizing: border-box; height: 2rem; padding: 0 .65rem;
+    border: 1px solid var(--text-primary); border-radius: 0;
+    background: var(--bg-canvas); color: var(--text-primary);
+    font: inherit; font-size: var(--text-sm); font-weight: 700; line-height: 1;
+    text-decoration: none; white-space: nowrap; cursor: pointer;
 }
-.gen-panel-entry:hover { background: var(--bg-surface-hover); text-decoration: none; }
+.gen-panel-close { width: 2rem; padding: 0; border-color: var(--border); font-size: var(--text-lg); font-weight: 400; }
+.gen-panel-entry[hidden] { display: none; }
+@media (hover: hover) {
+    .gen-panel-entry:hover { background: var(--text-primary); color: var(--bg-canvas); text-decoration: none; }
+    .gen-panel-close:hover { background: var(--bg-surface-hover); }
+}
+.gen-panel-body { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: .35rem 1.25rem; align-items: start; margin-top: .3rem; }
+@media (max-width: 760px) { .gen-panel-body { grid-template-columns: minmax(0, 1fr); } }
+.gen-panel-note { margin: 0; font-size: var(--text-sm); line-height: var(--leading-snug); }
+.gen-panel-note[hidden] { display: none; }
+.gen-panel-links { border-bottom: 1px solid var(--border); }
+.gen-panel-links:not(:has(li)) { display: none; }
 .gen-panel-group[hidden] { display: none; }
-.gen-panel-group + .gen-panel-group { margin-top: .6rem; }
-.gen-panel-group h3 { margin: 0 0 .3rem; color: var(--text-muted); font-size: var(--text-meta); font-weight: 600; }
 .gen-panel-group ul { list-style: none; margin: 0; padding: 0; }
-.gen-panel-group li + li button { border-top: none; }
 .gen-panel-group button {
     display: grid;
-    grid-template-columns: 6rem minmax(0, 1fr) auto;
-    gap: .6rem;
+    grid-template-columns: 1.1rem minmax(0, 1fr) auto;
+    gap: .45rem;
     align-items: baseline;
     width: 100%;
-    padding: .45rem .6rem;
-    border: 1px solid var(--border);
+    min-height: 2.1rem;
+    padding: .3rem .2rem;
+    border: 0;
+    border-top: 1px solid var(--border);
+    border-radius: 0;
     background: transparent;
     color: var(--text-primary);
     font: inherit;
+    font-size: var(--text-sm);
+    line-height: var(--leading-snug);
     text-align: left;
     cursor: pointer;
 }
-.gen-panel-group button:hover { background: var(--bg-surface-hover); }
+@media (hover: hover) { .gen-panel-group button:hover { background: var(--bg-surface-hover); } }
+.gen-panel-mark { color: var(--text-muted); text-align: center; }
+.gen-panel-row-text { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 .5rem; min-width: 0; }
 .gen-panel-rel { color: var(--text-muted); font-size: var(--text-meta); }
-.gen-panel-period { color: var(--text-muted); font-size: var(--text-meta); white-space: nowrap; }
+.gen-panel-period { color: var(--text-muted); font-size: var(--text-meta); white-space: nowrap; font-variant-numeric: tabular-nums; }
 
 /* ---------------------------------------------------------------- 훈련장
    /commulingo/drill — 사전에서 만든 무작위 퀴즈·연표 게임. 퀴즈 화면은
