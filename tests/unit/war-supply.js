@@ -150,4 +150,44 @@ const ev = (b, type) => b.events.filter(e => e.type === type).map(e => e.id || e
     assert.ok(B.byId(b, 'staff').acted);
 }
 
-console.log('war supply: pockets, prisoners, arrivals, sallies, posts, all goals, barrage and sortie');
+// The flood has two workings (battle.js: by rows of bits for who is in supply, tile by tile for the roads drawn):
+// they reach the same tiles on every board of the published wars, at every order of a battle played through.
+{
+    const Engine = require('../../public/js/war/engine.js');
+    const Balance = require('../../scripts/war-balance.js');
+    let boards = 0;
+    for (const id of ['civil-war', 'great-patriotic-war']) {
+        const D = require(`../../public/js/war/scenarios/${id}.js`);
+        const G = Engine.create(D);
+        for (const battle of Object.keys(D.battles).filter(x => D.battles[x].supply)) {
+            const b = Balance.clone(G.rehearse(battle).battle);
+            Balance.reseed(7);
+            const orders = Balance.ordinaryBattle(b).orders;
+            const same = at => {
+                const rows = B.supplyRows(b).map, tiles = B.supplyFlood(b, false).map;
+                for (const side of Object.keys(tiles)) {
+                    assert.equal(rows[side] === null, tiles[side] === null, `${battle} ${at}: ${side} has sources`);
+                    if (!tiles[side]) continue;
+                    for (let r = 0; r < b.def.map.length; r++) for (let c = 0; c < b.def.map[0].length; c++) {
+                        assert.equal(rows[side].has(r * 100 + c), tiles[side].has(r * 100 + c), `${battle} ${at}: ${side} supply at ${r},${c}`);
+                    }
+                }
+                boards++;
+            };
+            // (Also with a unit asked about on every tile in turn, another's among them: wouldCut weighs a move so.)
+            const everywhere = at => {
+                const u = b.units.find(x => x.hp > 0 && B.isPlayer(b, x));
+                if (!u) return;
+                const r0 = u.r, c0 = u.c;
+                for (let r = 0; r < b.def.map.length; r++) for (let c = 0; c < b.def.map[0].length; c++) { u.r = r; u.c = c; same(`${at}, ${u.id} on ${r},${c}`); }
+                u.r = r0; u.c = c0;
+            };
+            same('start');
+            everywhere('start');
+            orders.forEach((order, i) => { B.act(b, ...order); same(`order ${i}`); if (i % 10 === 0) everywhere(`order ${i}`); });
+        }
+    }
+    assert.ok(boards > 500, 'the two floods were held together on boards in play');
+}
+
+console.log('war supply: pockets, prisoners, arrivals, sallies, posts, all goals, barrage and sortie, the two floods');

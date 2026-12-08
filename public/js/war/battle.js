@@ -244,12 +244,100 @@
     // side's units stand beside as well. A river is closed unless bridged
     // (span) or a crossing (terrain supply: true, a ferry). Kept until
     // the board changes.
-    // (The measuring bots ask after every move they weigh, so the flood
-    // runs on arrays indexed by a tile's key; what the roads' drawing
-    // needs is kept only when a road is asked for: supplyRoad.)
+    // (The measuring bots ask after every move they weigh, so the flood is
+    // worked on whole rows at once, each row a number with a bit for each
+    // of its tiles: supplyRows. What the roads' drawing needs is worked out
+    // tile by tile, and only when a road is asked for: supplyFlood, which
+    // is also the flood of a board too wide for a row's bits. The two
+    // follow the same rule and tests/unit/war-supply.js holds them to the
+    // same tiles.)
     class Reach {
         constructor(bits) { this.bits = bits; }
         has(k) { return this.bits[k] === 1; }
+    }
+    class ReachRows {
+        constructor(rows, cols) { this.rows = rows; this.cols = cols; }
+        has(k) {
+            const c = k % 100;
+            return c >= 0 && c < this.cols && ((this.rows[(k / 100) | 0] >> c) & 1) === 1;
+        }
+    }
+    // The ground supply can cross, a row's bits for each row of the board
+    // under a weather. Read off the map once for each board: a board's map
+    // and terrain are not changed once it is fought on.
+    const supplyGrounds = new WeakMap();
+    function supplyGround(b) {
+        const def = b.def, weather = weatherOf(b);
+        let kept = supplyGrounds.get(def);
+        if (!kept || kept.map !== def.map || kept.terrain !== def.terrain) supplyGrounds.set(def, kept = { map: def.map, terrain: def.terrain, by: new Map() });
+        let open = kept.by.get(weather);
+        if (!open) {
+            const rows = def.map.length, cols = def.map[0].length;
+            open = new Int32Array(rows);
+            for (let r = 0; r < rows; r++) {
+                for (let c = 0; c < cols; c++) {
+                    const t = terrain(b, r, c);
+                    if (!(t.cost >= 99 && !t.span && !t.supply)) open[r] |= 1 << c;
+                }
+            }
+            kept.by.set(weather, open);
+        }
+        return open;
+    }
+    const ROW_BITS = 30;
+    function supplyRows(b) {
+        const sup = b.def.supply;
+        const def = b.def, rows = def.map.length, cols = def.map[0].length;
+        const open = supplyGround(b);
+        // Where each side's units stand ([1] the player's, [2] the enemy's, [0] another's).
+        const stand = [new Int32Array(rows), new Int32Array(rows), new Int32Array(rows)];
+        for (const u of b.units) {
+            if (u.hp <= 0 || u.r < 0 || u.c < 0 || u.r >= rows || u.c >= cols) continue;
+            // (Two units asked about on one tile, a move being weighed: the tile is the later one's.)
+            const bit = 1 << u.c;
+            stand[0][u.r] &= ~bit; stand[1][u.r] &= ~bit; stand[2][u.r] &= ~bit;
+            stand[u.side === b.sides.player ? 1 : u.side === b.sides.enemy ? 2 : 0][u.r] |= bit;
+        }
+        const map = {};
+        for (const side of [b.sides.player, b.sides.enemy]) {
+            const sources = sup[side === b.sides.player ? 'player' : 'enemy'];
+            if (!sources) { map[side] = null; continue; }
+            const mine = stand[side === b.sides.player ? 1 : 2], theirs = stand[side === b.sides.player ? 2 : 1], other = stand[0];
+            const seen = new Int32Array(rows);
+            // The ground supply may come onto, and the ground it passes on through: not where the enemy stands
+            // beside it unless a friend stands on it or beside it too; a source gives out until the enemy stands on it.
+            const enter = new Int32Array(rows), pass = new Int32Array(rows);
+            for (let r = 0; r < rows; r++) {
+                const foe = theirs[r] | other[r];
+                const foeNear = (foe << 1) | (foe >>> 1) | (r > 0 ? theirs[r - 1] | other[r - 1] : 0) | (r + 1 < rows ? theirs[r + 1] | other[r + 1] : 0);
+                const friendNear = (mine[r] << 1) | (mine[r] >>> 1) | (r > 0 ? mine[r - 1] : 0) | (r + 1 < rows ? mine[r + 1] : 0);
+                enter[r] = open[r] & ~foe;
+                pass[r] = mine[r] | ~(foeNear & ~friendNear);
+            }
+            for (const [r, c] of sources) {
+                if (r < 0 || c < 0 || r >= rows || c >= cols) continue;
+                if ((theirs[r] | other[r]) & (1 << c)) continue;
+                seen[r] |= 1 << c; pass[r] |= 1 << c;
+            }
+            // Down and up the board until nothing more is reached.
+            for (let grew = true; grew;) {
+                grew = false;
+                for (let sweep = 0; sweep < 2; sweep++) {
+                    for (let i = 0; i < rows; i++) {
+                        const r = sweep ? rows - 1 - i : i;
+                        const across = (r > 0 ? seen[r - 1] & pass[r - 1] : 0) | (r + 1 < rows ? seen[r + 1] & pass[r + 1] : 0);
+                        for (;;) {
+                            const on = seen[r] & pass[r];
+                            const more = ((on << 1) | (on >>> 1) | across) & enter[r] & ~seen[r];
+                            if (!more) break;
+                            seen[r] |= more; grew = true;
+                        }
+                    }
+                }
+            }
+            map[side] = new ReachRows(seen, cols);
+        }
+        return { map, roads: null };
     }
     // The board a flood was made for: the turn, and every living unit's side and tile.
     function supplyStamp(b) {
@@ -342,7 +430,7 @@
         if (!b.def.supply) return null;
         const kept = b.supplyCache;
         if (kept && supplyFresh(b, kept.stamp)) return kept.map;
-        const flood = supplyFlood(b, false);
+        const flood = b.def.map[0].length <= ROW_BITS ? supplyRows(b) : supplyFlood(b, false);
         b.supplyCache = { stamp: supplyStamp(b), map: flood.map, roads: null };
         return flood.map;
     }
@@ -1778,7 +1866,7 @@
     }
 
     const api = {
-        start, tagOf, joins, act, reachable, fogged, rangeNow, skyOf, raidDue, wingOf, wingBlock, wingTargets, wingPreview, grounded, cutOff, wouldCut, cutRule, supplyMap, supplyRoad, supplyShut, postsOf, aimOf, enterCost, targets, preview, hitParts, halts, menace, marching, dangers, reserveSector, behind,
+        start, tagOf, joins, act, reachable, fogged, rangeNow, skyOf, raidDue, wingOf, wingBlock, wingTargets, wingPreview, grounded, cutOff, wouldCut, cutRule, supplyMap, supplyRows, supplyFlood, supplyRoad, supplyShut, postsOf, aimOf, enterCost, targets, preview, hitParts, halts, menace, marching, dangers, reserveSector, behind,
         terrain, groundOf, tileAt, weatherOf, raidsOf, raidTurns, raidOn, kindOf, unitAt, byId, defenseOf, fordOpen, onRail, isPlayer, isEnemy, alone, preyOf,
         canMove, hugging, stuck, muted, giftsDue, raidUnits, raidDmg, shieldOf, featBlock, featTargets, featMod, featAimed, featPreview, featReach, featField, musterSpot, yields, lost, YIELD_RING, FEATS, ROLES, KINDS,
     };
