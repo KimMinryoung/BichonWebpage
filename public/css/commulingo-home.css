@@ -105,6 +105,7 @@
     border: 1px solid var(--border);
     background: var(--card-bg);
     padding: 14px;
+    scroll-margin-top: 80px;
 }
 .commu-book-group-title {
     border-left: 4px solid var(--accent-line);
@@ -230,10 +231,6 @@
     color: inherit;
 }
 
-.commu-book-group {
-    scroll-margin-top: 80px;
-}
-
 .is-hidden {
     display: none !important;
 }
@@ -280,27 +277,6 @@
     .commu-dict-tab .commu-role-icon { width: 14px; height: 14px; }
     .commu-dict-tab span[data-short] { font-size: 0; }
     .commu-dict-tab span[data-short]::after { content: attr(data-short); font-size: var(--text-sm); }
-}
-
-.commu-drill-promo {
-    align-items: center;
-    display: flex;
-    flex-wrap: wrap;
-    gap: 14px;
-    justify-content: space-between;
-    margin-bottom: 20px;
-}
-
-.commu-drill-promo h2 {
-    font-size: var(--text-lg);
-    margin: 0 0 6px;
-}
-
-.commu-drill-promo p {
-    color: var(--text-secondary);
-    font-size: var(--text-base);
-    line-height: var(--leading-snug);
-    margin: 0;
 }
 .commu-updates {
     padding: 0;
@@ -534,17 +510,6 @@
 .commulingo-home .commu-updates {
     border-top: 1px solid var(--border);
 }
-.commulingo-home .commu-drill-promo {
-    display: grid;
-    grid-template-columns: minmax(0, 1fr) auto;
-    gap: 12px 18px;
-    padding: 18px;
-    margin: 0;
-}
-.commulingo-home .commu-drill-promo p {
-    word-break: keep-all;
-    overflow-wrap: anywhere;
-}
 .commulingo-home .commulingo-book-groups {
     gap: 18px;
     margin-top: 14px;
@@ -585,14 +550,6 @@
     .commulingo-home .commulingo-hero-dict .commu-dict-tab .commu-role-icon {
         width: 18px;
         height: 18px;
-    }
-    .commulingo-home .commu-drill-promo {
-        padding: 14px 12px;
-        grid-template-columns: minmax(0, 1fr);
-    }
-    .commulingo-home .commu-drill-promo .btn {
-        text-align: center;
-        min-height: 44px;
     }
 }
 

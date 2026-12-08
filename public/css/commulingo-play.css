@@ -394,10 +394,10 @@
     background: var(--accent);
     transition: width 0.2s ease;
 }
-
 .commu-quiz {
     border: 1px solid var(--border);
     background: var(--card-bg);
+    scroll-margin-top: calc(var(--crumb-height) + var(--space-2));
 }
 
 .commu-quiz-top {
@@ -564,33 +564,6 @@
     padding: 20px 18px;
 }
 
-.commu-story-when {
-    color: var(--link);
-    font-size: var(--text-sm);
-    font-weight: 700;
-    margin: 0;
-}
-
-.commu-story-title {
-    color: var(--text-primary);
-    font-size: var(--text-lg);
-    line-height: var(--leading-tight);
-    margin: 0;
-}
-
-.commu-story-lines {
-    display: grid;
-    gap: 10px;
-}
-
-.commu-story-lines p {
-    color: var(--text-primary);
-    font-size: var(--text-base);
-    line-height: var(--leading-prose);
-    margin: 0;
-    word-break: keep-all;
-}
-
 .commu-story-cast {
     display: grid;
     gap: 10px;
@@ -612,9 +585,6 @@
 .commu-story-cast dt {
     color: var(--link);
     font-weight: 700;
-}
-
-.commu-story-cast dt {
     align-items: center;
     display: flex;
     flex-wrap: wrap;
@@ -698,9 +668,12 @@
 
 .commu-intro-summary,
 .commu-intro-focus {
-    color: var(--text-secondary);
     line-height: var(--leading-prose);
     margin: 0 0 10px;
+}
+
+.commu-intro-summary {
+    color: var(--text-secondary);
 }
 
 .commu-intro-focus {
@@ -1197,10 +1170,6 @@
 }
 
 @media (max-width: 700px) {
-    .commu-question {
-        padding: 18px 14px;
-    }
-
     .commu-question h2 {
         font-size: var(--text-lg);
     }
@@ -1231,8 +1200,7 @@
     }
 
     .commu-volume-grid,
-.commu-choices,
-.commu-drill-grid {
+.commu-choices {
         grid-template-columns: 1fr;
     }
 
@@ -1375,7 +1343,7 @@
     place-items: center;
     border-radius: 50%;
     background: var(--accent);
-    color: #fff;
+    color: var(--text-on-fill);
     font-weight: 700;
     font-size: var(--text-base);
 }
@@ -1414,7 +1382,7 @@
 .commu-graph-node.is-open .commu-graph-node-toggle {
     background: var(--accent);
     border-color: var(--link);
-    color: #fff;
+    color: var(--text-on-fill);
 }
 
 .commu-graph-stages {
@@ -1513,7 +1481,7 @@
     font-weight: 700;
     padding: 2px 10px;
     background: var(--accent-red);
-    color: #fff;
+    color: var(--text-on-fill);
 }
 
 .commu-myth-truth { display: none; }
@@ -1955,7 +1923,6 @@ button.commu-dc-option:hover { border-color: var(--link); }
 .commu-dc-block.is-insight .commu-dc-block-label { color: var(--text-primary); }
 
 .commu-dc-block p {
-    margin: 0;
     color: var(--text-secondary);
     line-height: var(--leading-relaxed);
 }
@@ -2222,7 +2189,6 @@ details.commu-dc-option-note[open] summary { margin-bottom: 6px; }
 .commu-faction-guide[open] > .commu-faction-head { border-bottom: 1px solid var(--border); }
 .commu-faction-head-text { flex: 1; min-width: 0; }
 .commu-faction-eyebrow { display: block; }
-.commu-faction-intro { display: block; }
 .commu-faction-toggle {
     flex: none;
     padding: 6px 14px;
@@ -2252,7 +2218,7 @@ details.commu-dc-option-note[open] summary { margin-bottom: 6px; }
     text-transform: uppercase;
 }
 .commu-faction-head h2 { margin: 0; font-family: var(--font-display); font-size: var(--text-2xl); line-height: var(--leading-tight); }
-.commu-faction-intro { max-width: 54rem; margin: var(--space-3) 0 0; color: var(--text-secondary); line-height: var(--leading-normal); }
+.commu-faction-intro { display: block; max-width: 54rem; margin: var(--space-3) 0 0; color: var(--text-secondary); line-height: var(--leading-normal); }
 .commu-faction-caveat {
     margin: 0;
     padding: var(--space-3) var(--content-inset);
@@ -2771,7 +2737,6 @@ a.commu-faction-position:focus-visible { color: var(--pos-ink); text-decoration:
 }
 
 .commu-sort-item {
-    cursor: grab;
     touch-action: none;
     user-select: none;
     -webkit-user-select: none;
@@ -3055,6 +3020,7 @@ a.commu-faction-position:focus-visible { color: var(--pos-ink); text-decoration:
 
 .commu-story-title {
     margin: 0;
+    color: var(--text-primary);
     font-size: var(--text-xl);
     line-height: var(--leading-snug);
 }
@@ -3099,6 +3065,7 @@ a.commu-faction-position:focus-visible { color: var(--pos-ink); text-decoration:
     color: var(--text-primary);
     font-size: var(--text-md);
     line-height: var(--leading-normal);
+    word-break: keep-all;
 }
 
 .commu-story-moment {
@@ -3114,4 +3081,3 @@ a.commu-faction-position:focus-visible { color: var(--pos-ink); text-decoration:
 .commu-story-more {
     align-self: flex-start;
 }
-.commu-quiz { scroll-margin-top: calc(var(--crumb-height) + var(--space-2)); }
