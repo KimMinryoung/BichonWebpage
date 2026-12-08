@@ -10,13 +10,19 @@ const { localizeHtmlLinks } = require('../utils/seo');
 const router = express.Router();
 const MAX_ITEMS = 40;
 const MAX_ITEM_CHARS = 40000;
+// Linking runs synchronously on the event loop, so the request as a whole is
+// capped too: the chat client's batches stop at 80,000 characters.
+const MAX_TOTAL_CHARS = 100000;
 
-router.post('/', rateLimit({ windowMs: 60000, limit: 60, standardHeaders: true, legacyHeaders: false, keyGenerator: clientKey }), async (req, res) => {
+// Answers are linked once each as they finish (or are recovered), and the chat
+// itself allows 10 questions a minute, so 20 batches a minute is ample.
+router.post('/', rateLimit({ windowMs: 60000, limit: 20, standardHeaders: true, legacyHeaders: false, keyGenerator: clientKey }), async (req, res) => {
     res.set('Cache-Control', 'private, no-store');
     if (!req.is('application/json') || req.headers['x-commulingo-chat-links'] !== '1') return res.status(403).end();
     const items = req.body && req.body.items;
     if (!Array.isArray(items) || !items.length || items.length > MAX_ITEMS
-        || items.some(html => typeof html !== 'string' || html.length > MAX_ITEM_CHARS)) {
+        || items.some(html => typeof html !== 'string' || html.length > MAX_ITEM_CHARS)
+        || items.reduce((sum, html) => sum + html.length, 0) > MAX_TOTAL_CHARS) {
         return res.status(400).json({ error: 'invalid chat answers' });
     }
     const lang = req.body.lang === 'en' ? 'en' : 'ko';

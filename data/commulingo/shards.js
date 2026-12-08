@@ -15,7 +15,7 @@ const { loadCommuLingoBundle } = require('./index');
 // a logic change must not reuse URLs cached as immutable under the old shape.
 const CODE_DIGEST = crypto.createHash('sha256').update(fs.readFileSync(__filename)).digest('hex').slice(0, 8);
 
-let built = null; // { bundleVersion, version, catalog, lessons: Map(id -> JSON text) }
+let built = null; // { bundleVersion, version, catalog, lessons: Map(id -> JSON text), questionIds: Map(id -> Set) }
 
 function lessonQuestionCount(lesson) {
     return Array.isArray(lesson.questions) ? lesson.questions.length : 0;
@@ -139,6 +139,7 @@ function ensureCommuLingoShards() {
         version,
         catalog: JSON.parse(JSON.stringify(catalog)),
         lessons: new Map(lessons.map(lesson => [lesson.id, JSON.stringify({ version, lesson })])),
+        questionIds: new Map(lessons.map(lesson => [lesson.id, new Set(lesson.questions.map(q => q && q.id).filter(Boolean))])),
     };
     return built;
 }
@@ -159,6 +160,11 @@ function loadCommuLingoLesson(lessonId) {
     return text ? JSON.parse(text) : null;
 }
 
+// The question ids of a public lesson (a Set), or null for an unknown id.
+function loadCommuLingoQuestionIds(lessonId) {
+    return (typeof lessonId === 'string' && ensureCommuLingoShards().questionIds.get(lessonId)) || null;
+}
+
 // { [collection id]: ISO time } of each course document's last write
 // (sitemap lastmod, book page dates).
 function commuLingoBookModifiedTimes() {
@@ -170,6 +176,7 @@ module.exports = {
     ensureCommuLingoShards,
     loadCommuLingoCatalog,
     loadCommuLingoLesson,
+    loadCommuLingoQuestionIds,
     publicLessonPayload,
     commuLingoBookModifiedTimes,
 };

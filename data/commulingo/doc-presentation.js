@@ -1,6 +1,6 @@
 const { searchableAliases } = require('./link-expressions');
 const { getLinkIndexes } = require('./linkify');
-const { renderDocPersonLinks, docRelatedPeople } = require('./doc-person-links');
+const { prepareDocPersonLinks, renderDocPersonLinks, docRelatedPeople } = require('./doc-person-links');
 const { localize } = require('./localize');
 const { docKindId } = require('./doc-kinds');
 
@@ -73,12 +73,24 @@ async function linkDocHtml(content, raw, lang, key, html) {
         const target = Number(key.slice(1));
         const relatedPeople = await docRelatedPeople(raw);
         const paging = entry.paging?.[lang] || ((entry.paging ||= {})[lang] = { state: { seen: new Set(), introduced: new Set() }, done: 0 });
-        while (paging.done < Math.min(target, content.paged.pages.length)) {
+        // The document-wide part of the person linking is built once for all
+        // its pages; per page it was most of a page's cost (undefined: each
+        // page prepares its own, as when there is no whole text to check against).
+        paging.prepared ||= { value: content.html ? prepareDocPersonLinks(raw, indexes, content.html) : undefined };
+        const last = Math.min(target, content.paged.pages.length);
+        for (let step = 0; paging.done < last; step += 1) {
+            // Other requests run between pages. A page is read, counted and
+            // stored without an await in between, so a concurrent request for
+            // the same document continues the same walk.
+            if (step > 0) {
+                await new Promise(resolve => setImmediate(resolve));
+                if (paging.done >= last) break;
+            }
             const page = content.paged.pages[paging.done];
             paging.done += 1;
             linkStats.pagesLinked += 1;
             entry.byKey.set(lang + '\0p' + paging.done, classifyEntityLinks(openEntityLinksInNewTab(renderDocPersonLinks(page.html, raw, indexes,
-                { sourceHtml: content.html || page.html, relatedPeople, state: paging.state }).html)));
+                { sourceHtml: content.html || page.html, relatedPeople, state: paging.state, prepared: paging.prepared.value }).html)));
         }
         out = entry.byKey.get(memoKey);
         if (out !== undefined) return out;

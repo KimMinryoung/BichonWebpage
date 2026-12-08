@@ -92,22 +92,22 @@ function placeQualifier(text, end) {
         || /^(?:\s+)(?:Street|Avenue|Road|Boulevard|City|Factory|Station|University|School|Foundation|Bank)\b/i.test(after);
 }
 
-// `state` carries what earlier parts of the same document already did — the
-// entries linked (one link per document, not per section) and the people
-// introduced by full name — when a paged document is rendered page by page.
-function renderDocPersonLinks(html, raw, indexes, { audit = false, sourceHtml = html, relatedPeople = new Set(),
-    state = { seen: new Set(), introduced: new Set() } } = {}) {
+// What a document's rendering needs that does not depend on the part being
+// rendered: the policy checks, the candidate names over the whole dictionary
+// and their alias pattern. Building it costs about 0.2 s, so a paged document
+// prepares it once for all its pages (doc-presentation.js) instead of per page.
+// Null when the indexes have no person index.
+function prepareDocPersonLinks(raw, indexes, sourceHtml) {
     const policy = raw.personLinks || {};
     validatePersonLinks(raw.personLinks);
     const allowed = new Set(policy.allowedPeople ?? raw.people ?? []);
     const base = indexes.person;
-    if (!base) return { html, mentions: [], warnings: [], truncated: false };
+    if (!base) return null;
     const lang = indexes.lang || (base.en ? 'en' : 'ko');
     const normalize = text => base.en ? text.toLowerCase() : text;
     const names = (policy.names || []).filter(name => name.lang === lang);
     for (const personId of policy.allowedPeople || []) if (!base.byId[personId]) invalid('unknown allowed person ' + personId);
     for (const name of policy.names || []) if (name.personId !== null && (!base.byId[name.personId] || !allowed.has(name.personId))) invalid('mapped person must exist and be allowed: ' + name.personId);
-    const sections = sectionsOf(html);
     const sourceSections = sectionsOf(sourceHtml);
     for (const name of policy.names || []) if (name.section && !sourceSections.some(section => section.id === name.section)) invalid('missing section ' + name.section);
     const candidates = new Map();
@@ -142,14 +142,29 @@ function renderDocPersonLinks(html, raw, indexes, { audit = false, sourceHtml = 
         defaultAliases[candidate.text] = base.byId[personId];
         defaultExpressions[personId + ':' + candidate.text] = { policy: 'auto', role: 'identity' };
     }
-    const mentions = [], warnings = [];
-    const shorts = {}, byPerson = {}, defaultFullNames = {}, nameDataCache = new Map();
+    const shorts = {}, byPerson = {}, defaultFullNames = {};
     for (const person of Object.values(base.byId)) {
         const family = person.names?.family;
         byPerson[person.id] = family ? [family] : [];
         if (family) (shorts[family] ||= []).push(person.id);
     }
     for (const candidate of candidates.values()) if (candidate.full) defaultFullNames[candidate.text] = [...candidate.ids];
+    return { indexes, policy, allowed, base, normalize, names, candidates, pattern, defaultAliases, defaultExpressions,
+        shorts, byPerson, defaultFullNames, nameDataCache: new Map(), variants: new Map() };
+}
+
+// `state` carries what earlier parts of the same document already did — the
+// entries linked (one link per document, not per section) and the people
+// introduced by full name — when a paged document is rendered page by page;
+// `prepared` is prepareDocPersonLinks's result for the same raw, indexes and
+// sourceHtml (its indexes are the ones used).
+function renderDocPersonLinks(html, raw, indexes, { audit = false, sourceHtml = html, relatedPeople = new Set(),
+    state = { seen: new Set(), introduced: new Set() }, prepared = prepareDocPersonLinks(raw, indexes, sourceHtml) } = {}) {
+    if (!prepared) return { html, mentions: [], warnings: [], truncated: false };
+    const { policy, allowed, base, normalize, names, candidates, pattern, defaultAliases, defaultExpressions,
+        shorts, byPerson, defaultFullNames, nameDataCache, variants } = prepared;
+    const sections = sectionsOf(html);
+    const mentions = [], warnings = [];
     let truncated = false;
     // A curated cast (personLinks.allowedPeople) keeps the closed rules above.
     // Every other document is open like the dictionary pages: people outside
@@ -220,17 +235,27 @@ function renderDocPersonLinks(html, raw, indexes, { audit = false, sourceHtml = 
             else truncated = true;
             for (const code of codes) if (!warnings.some(w => w.personId === personId && w.code === code)) warnings.push({ personId, code });
         }
-        const byAlias = Object.assign(Object.create(null), defaultAliases), expressions = { ...defaultExpressions };
-        for (const mapping of mappings.values()) {
-            const candidate = candidates.get(normalize(mapping.text));
-            const personId = mapping.personId;
-            if (personId) {
-                byAlias[candidate.text] = base.byId[personId];
-                expressions[personId + ':' + candidate.text] = { policy: 'auto', role: 'identity' };
-            } else delete byAlias[candidate.text];
+        // The section's index set, shared by every section (and page) with the
+        // same name mappings: copying the alias tables per section was slow,
+        // and the linker's entity registry (linked-entities.js) is memoized
+        // against the index set's identity.
+        const variantKey = JSON.stringify([...mappings.values()].map(mapping => [mapping.text, mapping.personId || null]));
+        let sectionIndexes = variants.get(variantKey);
+        if (!sectionIndexes) {
+            const byAlias = Object.assign(Object.create(null), defaultAliases), expressions = { ...defaultExpressions };
+            for (const mapping of mappings.values()) {
+                const candidate = candidates.get(normalize(mapping.text));
+                const personId = mapping.personId;
+                if (personId) {
+                    byAlias[candidate.text] = base.byId[personId];
+                    expressions[personId + ':' + candidate.text] = { policy: 'auto', role: 'identity' };
+                } else delete byAlias[candidate.text];
+            }
+            const personIndex = { ...base, byAlias, expressions, context: null,
+                pattern };
+            sectionIndexes = { ...prepared.indexes, person: personIndex };
+            variants.set(variantKey, sectionIndexes);
         }
-        const personIndex = { ...base, byAlias, expressions, context: null,
-            pattern };
         const introduced = new Set();
         const conflicting = new Set();
         const sectionText = plainText(section.html);
@@ -307,7 +332,7 @@ function renderDocPersonLinks(html, raw, indexes, { audit = false, sourceHtml = 
             }
             return reason.startsWith('linked') || reason === 'already-linked';
         };
-        return createLinker({ ...indexes, person: personIndex }, { surface: 'doc', exclude: { doc: raw.id }, seen: state.seen,
+        return createLinker(sectionIndexes, { surface: 'doc', exclude: { doc: raw.id }, seen: state.seen,
             blockStrings: noAutoLinkStrings(raw.noAutoLink), pageTerms: Array.isArray(raw.termLinks) ? raw.termLinks : [], personGuard: guard, personAfterContext: text => {
                 for (const evidence of nameContext.analyze(text, nameData).evidence) {
                     if (evidence.ids.length !== 1 || placeQualifier(text, evidence.end)) continue;
@@ -338,4 +363,5 @@ async function inspectDocPersonLinks(html, raw) {
         { audit: true, relatedPeople: await docRelatedPeople(raw) });
 }
 
-module.exports = { validatePersonLinks, renderDocPersonLinks, inspectDocPersonLinks, docRelatedPeople, sectionsOf };
+module.exports = {
+    prepareDocPersonLinks, validatePersonLinks, renderDocPersonLinks, inspectDocPersonLinks, docRelatedPeople, sectionsOf };
