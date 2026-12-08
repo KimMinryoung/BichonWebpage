@@ -1,7 +1,9 @@
 const express = require('express');
+const rateLimit = require('express-rate-limit');
 const { requireUser } = require('../middleware/auth');
 const db = require('../config/database');
 const { transaction } = require('../utils/db-transaction');
+const { loadCommuLingoQuestionIds } = require('../data/commulingo/shards');
 
 // Per-account lesson progress (commulingo_progress) and per-question answer
 // history (commulingo_question_progress, migration 163). GET is open (answers
@@ -10,6 +12,14 @@ const { transaction } = require('../utils/db-transaction');
 // the review schedule; the server stores whichever record is newer.
 
 const router = express.Router();
+
+// Counted per account (requireUser runs first). A first sign-in posts one
+// lesson record for each lesson this browser is ahead on, all at once; the
+// answer uploads go one batch at a time, at least 1.5 s apart.
+const accountLimit = limit => rateLimit({
+    windowMs: 60000, limit, standardHeaders: true, legacyHeaders: false,
+    keyGenerator: req => `user:${req.session.user.id}`,
+});
 
 function normalizeProgress(raw) {
     const lessonId = typeof raw.lessonId === 'string' ? raw.lessonId.trim() : '';
@@ -105,7 +115,7 @@ router.get('/progress', async (req, res) => {
     }
 });
 
-router.post('/progress', requireUser, async (req, res) => {
+router.post('/progress', requireUser, accountLimit(300), async (req, res) => {
     const progress = normalizeProgress(req.body || {});
     if (!progress.lessonId || progress.lessonId.length > 120) {
         return res.status(400).json({ error: 'invalid lesson id' });
@@ -113,6 +123,9 @@ router.post('/progress', requireUser, async (req, res) => {
     if (progress.score > progress.totalQuestions && progress.totalQuestions > 0) {
         return res.status(400).json({ error: 'invalid score' });
     }
+    // A browser may still hold a lesson since taken out of the catalog and
+    // posts it on every sync: accept it without storing, so it stops there.
+    if (!loadCommuLingoQuestionIds(progress.lessonId)) return res.json({ saved: false });
 
     try {
         await db.query(
@@ -147,11 +160,18 @@ router.post('/progress', requireUser, async (req, res) => {
 // Batch upsert of answer records. The newer `lastAt` wins per question, so a
 // device that was offline for a while cannot roll back a schedule advanced
 // elsewhere; counts travel with the record rather than being summed.
-router.post('/progress/answers', requireUser, async (req, res) => {
+// Records of lessons or questions no longer in the catalog are well-formed but
+// dropped: the browser clears them on a 200 instead of retrying forever.
+router.post('/progress/answers', requireUser, accountLimit(60), async (req, res) => {
     const list = Array.isArray(req.body && req.body.answers) ? req.body.answers : [];
-    const items = list.slice(0, MAX_ANSWER_BATCH).map(normalizeAnswer)
+    const wellFormed = list.slice(0, MAX_ANSWER_BATCH).map(normalizeAnswer)
         .filter(item => item.lessonId && item.lessonId.length <= 120 && /^q\d{1,3}(?:-r\d{8})?$/.test(item.questionId) && item.lastAt);
-    if (!items.length) return res.status(400).json({ error: 'no answers' });
+    if (!wellFormed.length) return res.status(400).json({ error: 'no answers' });
+    const items = wellFormed.filter(item => {
+        const questionIds = loadCommuLingoQuestionIds(item.lessonId);
+        return questionIds && questionIds.has(item.questionId);
+    });
+    if (!items.length) return res.json({ saved: 0 });
 
     try {
         await transaction(async client => {

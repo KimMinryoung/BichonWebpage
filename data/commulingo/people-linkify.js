@@ -4,6 +4,7 @@ const { registerAlias } = require('./alias-registry');
 const { koreanNameVariants } = require('./korean-name-variants');
 const { createLiteralPattern } = require('./literal-pattern');
 const { familyNameOf, linkableFamilyNameOf } = require('./family-name');
+const { escapeHtml } = require('../../utils/markdown');
 // The person alias index, plus the HTML-walking and escaping helpers every
 // index shares. Who links where, in what order, and how one link is written is
 // linkify.js; this file only answers which strings belong to which person.
@@ -58,14 +59,6 @@ const WORD_CHAR = /[0-9A-Za-z가-힣]/;
 // ahead of these, because the collision is the whole string.
 
 
-
-function escapeHtml(value = '') {
-    return String(value)
-        .replace(/&/g, '&amp;')
-        .replace(/</g, '&lt;')
-        .replace(/>/g, '&gt;')
-        .replace(/"/g, '&quot;');
-}
 
 function escapeRegExp(value) {
     return String(value).replace(/[.*+?^${}()|[\]\\]/g, '\\$&');

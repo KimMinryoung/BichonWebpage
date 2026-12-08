@@ -25,6 +25,24 @@ router.get('/api/people', async (req, res) => {
     }
 });
 
+// The API's sections are the plain rendered markdown (the page's personBody
+// links them as well), rendered once per snapshot and language.
+const apiSectionsMemo = new WeakMap(); // snapshot -> Map(lang \0 personId -> sections)
+function apiPersonSections(data, personId, lang) {
+    let byPerson = apiSectionsMemo.get(data);
+    if (!byPerson) {
+        byPerson = new Map();
+        apiSectionsMemo.set(data, byPerson);
+    }
+    const key = `${lang}\0${personId}`;
+    let sections = byPerson.get(key);
+    if (!sections) {
+        sections = localizedPersonSections((data.sections || {})[personId] || [], lang);
+        byPerson.set(key, sections);
+    }
+    return sections;
+}
+
 router.get('/api/people/:personId', async (req, res) => {
     try {
         const personId = typeof req.params.personId === 'string' ? req.params.personId.trim() : '';
@@ -35,7 +53,7 @@ router.get('/api/people/:personId', async (req, res) => {
             if (merged) return res.redirect(301, `/commulingo/api/people/${merged}`);
             return res.status(404).json({ error: 'person not found' });
         }
-        const sections = localizedPersonSections((loaded.data.sections || {})[personId] || [], standardized.lang);
+        const sections = apiPersonSections(loaded.data, personId, standardized.lang);
         setShortPublicCache(res);
         res.json({ schemaVersion: standardized.schemaVersion, source: loaded.source, lang: standardized.lang, person, sections });
     } catch (err) {
