@@ -378,7 +378,10 @@ function ordinaryTurn(b, slip = SLIP) {
         // How many enemy units could strike each tile next turn (by the tile's key).
         const danger = new Uint8Array(def.map.length * 100);
         for (const e of them) for (const t of B.menace(b, e)) danger[t.r * 100 + t.c]++;
-        const cutBefore = them.filter(e => B.cutOff(b, e)).length;
+        // The enemy units cut off as the board stands (one reading of the supply map for all of them), and whether a unit is.
+        const cutAt = (reach, o) => Boolean(reach[o.side]) && !reach[o.side].has(o.r * 100 + o.c);
+        const cutCount = reach => { let n = 0; for (const e of them) if (cutAt(reach, e)) n++; return n; };
+        const cutBefore = def.supply ? cutCount(B.supplyMap(b)) : 0;
         const road = goals.length && !def.outlast ? costTo(b, u, goals) : null;
         const here = { r: u.r, c: u.c };
         // 4. A post within the enemy's reach is not left.
@@ -397,11 +400,12 @@ function ordinaryTurn(b, slip = SLIP) {
             if (at(goals, t)) ground += 500;
             if (def.outlast && posts.length) ground -= near(t, posts) * 4;
             if (at(posts, t)) ground += 25;
-            if (def.supply) ground += (them.filter(e => B.cutOff(b, e)).length - cutBefore) * 30 - (B.cutOff(b, u) ? 60 : 0);
+            const reach = def.supply ? B.supplyMap(b) : null;
+            if (reach) ground += (cutCount(reach) - cutBefore) * 30 - (cutAt(reach, u) ? 60 : 0);
             choices.push({ t, v: ground, act: null });
             for (const e of B.targets(b, u)) {
                 const p = B.preview(b, u, e);
-                const prize = (at(goals, e) ? 30 : 0) + (B.cutOff(b, e) ? 6 : 0);
+                const prize = (at(goals, e) ? 30 : 0) + (reach && cutAt(reach, e) ? 6 : 0);
                 // 1. a finishing blow; 2. a blow worth its cost.
                 const v = p.dmg >= e.hp || p.surrender ? 120 + prize + e.maxHp : p.dmg > p.counter ? (p.dmg - p.counter) * 5 + prize + (1 - e.hp / e.maxHp) * 10 : -20;
                 choices.push({ t, v: ground + v, act: ['attack', e.id] });
