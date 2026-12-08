@@ -282,6 +282,7 @@
     <script>
         window.COMMULINGO_STRINGS = <%- JSON.stringify(strings.commuLingo).replace(/</g, '\\u003c') %>;
     </script>
+    <script src="/js/commulingo-common.js?v=<%= assetVersion %>"></script>
     <% if (isDecision) { %>
     <script src="/js/commulingo-name-context.js?v=<%= assetVersion %>"></script>
     <script src="/js/commulingo-decision.js?v=<%= assetVersion %>"></script>

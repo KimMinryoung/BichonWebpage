@@ -5,6 +5,8 @@
     var strings = window.COMMULINGO_STRINGS || {};
     var shell = document.querySelector('.commulingo-shell');
     var lang = shell ? shell.getAttribute('data-lang') : 'ko';
+    var common = window.__commuCommon;
+    var text = common.textIn(lang);
     var metaNode = document.getElementById('commulingo-shorts-meta');
     var feed = document.getElementById('shortsFeed');
     if (!metaNode || !feed) return;
@@ -27,12 +29,6 @@
     var queue = [];
     var rendered = [];
     var currentIndex = 0;
-
-    function text(value) {
-        if (!value) return '';
-        if (typeof value === 'string') return value;
-        return value[lang] || value.ko || value.en || '';
-    }
 
     function range(n) {
         var out = [];

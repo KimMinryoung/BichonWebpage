@@ -2,6 +2,9 @@
     var strings = window.COMMULINGO_STRINGS || {};
     var shell = document.querySelector('.commulingo-shell');
     var lang = shell ? shell.getAttribute('data-lang') : 'ko';
+    var common = window.__commuCommon;
+    var escapeHtml = common.escapeHtml;
+    var text = common.textIn(lang);
     var raw = document.getElementById('commulingo-graph');
     var root = document.getElementById('commuGraph');
     if (!raw || !root) return;
@@ -15,25 +18,10 @@
 
     var en = lang === 'en';
 
-    function text(value) {
-        if (!value) return '';
-        if (typeof value === 'string') return value;
-        return value[lang] || value.ko || value.en || '';
-    }
-
     function localizeList(value) {
         if (!value) return [];
         var list = Array.isArray(value) ? value : (value[lang] || value.ko || value.en);
         return Array.isArray(list) ? list : [];
-    }
-
-    function escapeHtml(value) {
-        return String(value)
-            .replace(/&/g, '&amp;')
-            .replace(/</g, '&lt;')
-            .replace(/>/g, '&gt;')
-            .replace(/"/g, '&quot;')
-            .replace(/'/g, '&#39;');
     }
 
     function render() {

@@ -1,6 +1,10 @@
 (function() {
     var shell = document.querySelector('.commulingo-shell');
     var lang = shell ? shell.getAttribute('data-lang') : 'ko';
+    var common = window.__commuCommon;
+    var escapeHtml = common.escapeHtml;
+    var text = common.textIn(lang);
+    var fill = common.fill;
     var raw = document.getElementById('commulingo-decision');
     var root = document.getElementById('commuDecision');
     if (!raw || !root) return;
@@ -81,25 +85,6 @@
     function yearsLabel(years) {
         if (!Array.isArray(years)) return text(years);
         return years[1] && years[1] !== years[0] ? years[0] + (en ? '–' : '~') + years[1] : String(years[0]);
-    }
-
-    function fill(template, values) {
-        return template.replace(/\{(\w+)\}/g, function(_, k) { return values[k] == null ? '' : String(values[k]); });
-    }
-
-    function text(value) {
-        if (!value) return '';
-        if (typeof value === 'string') return value;
-        return value[lang] || value.ko || value.en || '';
-    }
-
-    function escapeHtml(value) {
-        return String(value)
-            .replace(/&/g, '&amp;')
-            .replace(/</g, '&lt;')
-            .replace(/>/g, '&gt;')
-            .replace(/"/g, '&quot;')
-            .replace(/'/g, '&#39;');
     }
 
     // Person-name auto-linking. This page renders its episodes in the browser,
