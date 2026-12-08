@@ -82,6 +82,41 @@
                 if (head) loadGroup(head).catch(function() {});
             });
         });
+    // The index bar stays under the crumb while the list scrolls, marks the
+    // group being read and keeps that key in view along the bar.
+    var index = document.querySelector('[data-dict-index]');
+    var crumb = document.querySelector('.commu-crumb');
+    if (index) {
+        var allHeads = Array.prototype.slice.call(list.querySelectorAll('.commu-term-group-head'));
+        var keys = {};
+        Array.prototype.forEach.call(index.querySelectorAll('a[href^="#"]'), function(link) { keys[link.getAttribute('href').slice(1)] = link; });
+        var marked = null;
+        var queued = false;
+        var mark = function() {
+            queued = false;
+            var top = crumb && getComputedStyle(crumb).position === 'sticky' ? crumb.getBoundingClientRect().bottom : 0;
+            document.documentElement.style.setProperty('--dict-top', top + 'px');
+            var line = top + index.getBoundingClientRect().height + 12;
+            var found = null;
+            allHeads.forEach(function(head) {
+                if (head.getClientRects().length && head.getBoundingClientRect().top <= line) found = head;
+            });
+            var link = found ? keys[found.id] : null;
+            if (link === marked) return;
+            if (marked) marked.removeAttribute('aria-current');
+            marked = link;
+            if (!link) return;
+            link.setAttribute('aria-current', 'true');
+            if (index.scrollWidth > index.clientWidth) index.scrollLeft = link.offsetLeft - (index.clientWidth - link.offsetWidth) / 2;
+        };
+        window.addEventListener('scroll', function() {
+            if (queued) return;
+            queued = true;
+            requestAnimationFrame(mark);
+        }, { passive: true });
+        window.addEventListener('resize', mark);
+        mark();
+    }
     if (window.location.hash) {
         var target = document.getElementById(window.location.hash.slice(1));
         if (target && target.hasAttribute('data-pending')) loadGroup(target).catch(function() {});

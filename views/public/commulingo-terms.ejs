@@ -44,7 +44,7 @@
             <% } %>
         </div>
         <% if (groups.length > 1) { %>
-        <nav class="commu-dict-index" aria-label="<%= strings.commuLingoViews.terms.jumpToGroup %>">
+        <nav class="commu-dict-index is-pinned" data-dict-index aria-label="<%= strings.commuLingoViews.terms.jumpToGroup %>">
             <% groups.forEach(function(group) { %>
             <a href="#<%= group.id %>"><%= group.label %></a>
             <% }) %>

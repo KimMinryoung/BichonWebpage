@@ -1633,6 +1633,8 @@ a.commu-person-role-tag:hover {
     white-space: nowrap;
 }
 .commu-event-period { display: block; color: var(--text-muted); font-weight: 700; letter-spacing: .04em; }
+.commu-person-page section > h2[id],
+.commu-person-page section[id] { scroll-margin-top: calc(var(--read-top, var(--bar-height)) + var(--crumb-height) + .5rem); }
 .commu-person-history-events .commu-person-event-links a { align-content: start; grid-template-columns: 6.6rem minmax(0, 1fr); }
 .commu-person-history-events .commu-person-event-links a > span { grid-row: span 3; }
 @media (max-width: 560px) { .commu-person-history-events .commu-person-event-links a { grid-template-columns: 1fr; } .commu-person-history-events .commu-person-event-links a > span { grid-row: auto; } }
@@ -1746,6 +1748,20 @@ a.commu-dict-chip:hover { text-decoration: none; }
     scroll-margin-top: 4.5rem;
 }
 .commu-term-group-head:first-child { margin-top: 0; }
+.commu-term-group-head { scroll-margin-top: calc(var(--dict-top, var(--bar-height)) + 52px); }
+.commu-dict-index.is-pinned { position: sticky; top: var(--dict-top, var(--bar-height)); z-index: 15; margin-top: 0; padding: var(--space-2) 0 6px; background: var(--bg-canvas); scrollbar-width: none; }
+.commu-dict-index.is-pinned::-webkit-scrollbar { display: none; }
+@media (min-width: 700px) { .commu-dict-index.is-pinned { flex-wrap: wrap; overflow: visible; } }
+.commu-dict-index a[aria-current] { background: var(--text-primary); border-color: var(--text-primary); color: var(--bg-canvas); font-weight: 700; }
+.commu-terms-page .commu-event-card.commu-term-row { padding: .6rem .9rem .65rem; }
+.commu-terms-page .commu-term-row-head { display: flex; align-items: baseline; justify-content: space-between; gap: .75rem; }
+.commu-terms-page .commu-term-row h3 { margin: 0; min-width: 0; font-size: var(--text-base); line-height: var(--leading-snug); }
+.commu-terms-page .commu-term-row .commu-event-period { flex: none; margin: 0; white-space: nowrap; font-variant-numeric: tabular-nums; }
+.commu-terms-page .commu-event-card.commu-term-row p { margin: .15rem 0 0; -webkit-line-clamp: 1; line-clamp: 1; line-height: var(--leading-snug); }
+@media (min-width: 700px) { .commu-terms-page .commu-event-card.commu-term-row p { -webkit-line-clamp: 2; line-clamp: 2; } }
+.commu-terms-page .commu-term-row-meta { display: block; margin-top: .15rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--text-muted); font-size: var(--text-xs); }
+.commu-event-card:hover .commu-term-row-meta { color: color-mix(in srgb, var(--clr-cream) 72%, var(--accent)); }
+.commu-terms-page .commu-event-grid.is-filtering .commu-term-row-meta { white-space: normal; }
 .commu-event-grid.is-filtering .commu-term-group-head,
 .commu-event-grid.is-ungrouped .commu-term-group-head { display: none; }
 .commu-term-link,

@@ -188,6 +188,13 @@ function groupTerms(terms, sort, lang) {
         }
         group.terms.push(term);
     });
+    // By name the list opens on ㄱ (or A): the '#' group (digits, as in
+    // '1·21 사태', and other scripts) collates first but goes last, so the
+    // first screen is not a hundred and sixty dated incidents.
+    if (sort !== 'chrono' && groups.length > 1) {
+        const at = groups.findIndex(group => group.key === '#');
+        if (at >= 0) groups.push(groups.splice(at, 1)[0]);
+    }
     return groups;
 }
 

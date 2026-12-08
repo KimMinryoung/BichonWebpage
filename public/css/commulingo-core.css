@@ -1808,7 +1808,7 @@ a.commu-person-role-tag:hover {
     line-height: var(--leading-tight);
     margin: 0 0 12px;
 }
-
+.commu-person-detail-career .commu-career-year { flex: 0 0 5.4rem; white-space: normal; overflow-wrap: anywhere; line-height: var(--leading-snug); }
 .commu-person-detail-career .commu-person-career {
     background: var(--bg-surface);
     border: 1px solid var(--border);
@@ -2143,7 +2143,23 @@ a.commu-person-role-tag:hover {
     padding: 0;
     margin: 1.4rem 0 0;
 }
+.commu-event-toc-head {
+    font-size: var(--text-meta);
+    letter-spacing: .04em;
+    text-transform: uppercase;
+    color: var(--text-muted);
+    margin: 0;
+    padding: var(--space-3) var(--content-inset);
+    border-bottom: 1px solid var(--border);
+}
+.commu-event-toc summary.commu-event-toc-head { cursor: pointer; min-height: var(--control-height); display: flex; align-items: center; gap: var(--space-2); box-sizing: border-box; }
+.commu-event-toc summary.commu-event-toc-head:hover { background: var(--bg-surface-hover); }
 .commu-event-toc details:not([open]) > summary { border-bottom: 0; }
+.commu-event-toc-count { font-weight: 400; }
+.commu-event-toc summary.commu-event-toc-head { list-style: none; }
+.commu-event-toc summary.commu-event-toc-head::-webkit-details-marker { display: none; }
+.commu-event-toc summary.commu-event-toc-head::after { content: '▾'; margin-left: auto; font-size: var(--text-md); line-height: var(--leading-none); }
+.commu-event-toc details[open] > summary.commu-event-toc-head::after { content: '▴'; }
 .commu-event-toc ol { margin: 0; padding: 0; list-style: none; counter-reset: event-toc; }
 .commu-event-toc li { padding: 0; line-height: var(--leading-snug); counter-increment: event-toc; }
 .commu-event-toc li + li { border-top: 1px solid var(--border); }
@@ -2195,90 +2211,55 @@ a.commu-person-role-tag:hover {
 }
 .commu-event-readpanel.is-closed { display: none; }
 .commu-event-toc a[aria-current] { font-weight: 700; box-shadow: inset 4px 0 0 var(--accent-line); }
+.commu-event-readdock { position: sticky; top: var(--read-top, var(--bar-height)); z-index: 20; height: 0; }
+.commu-event-readdock > .commu-event-readbar { position: absolute; left: 0; right: 0; top: 0; }
+.commu-event-readdock > .commu-event-readbar:not(.is-on) { display: none; }
 .commu-event-readbar-title:empty { display: none; }
+@media (min-width: 1000px) {
+    .commu-event-read > .commu-event-readdock { display: none; }
+    .commu-event-read:has(> .commu-event-toc) { display: grid; grid-template-columns: 15rem minmax(0, 1fr); gap: 0 1.75rem; align-items: start; padding-inline: var(--content-inset); margin-top: 1.4rem; border-top: 1px solid var(--border); padding-top: 12px; }
+    .commu-event-read > .commu-event-toc { grid-column: 1; grid-row: 1 / span 3; position: sticky; top: calc(var(--read-top, var(--bar-height)) + .6rem); max-height: calc(100svh - var(--read-top, var(--bar-height)) - 1.2rem); overflow-y: auto; margin: 0; }
+    .commu-event-read > .commu-event-toc .commu-event-toc-head { padding: var(--space-2) .7rem; }
+    .commu-event-read > .commu-event-toc a { grid-template-columns: 2.4ch minmax(0, 1fr); padding: .5rem .7rem; font-size: var(--text-sm); min-height: 0; }
+    .commu-event-read:has(> .commu-event-toc) > .commu-person-detail-section { grid-column: 2; padding-inline: 0; }
+    .commu-event-read:not(:has(> .commu-event-toc)) .commu-person-markdown { max-width: 42rem; }
+    .commu-event-read.is-whole { display: block; padding: 0; margin: 0; border: 0; }
+    .commu-event-read.is-whole.has-toc { display: grid; grid-template-columns: 15rem minmax(0, 1fr); gap: 0 1.75rem; align-items: start; padding-inline: var(--content-inset); margin-top: 1rem; }
+    .commu-event-read.is-whole > .commu-event-toc { grid-row: 1 / span 60; }
+    .commu-event-read.is-whole.has-toc > :not(.commu-event-toc):not(.commu-event-readdock) { grid-column: 2; min-width: 0; padding-inline: 0; }
+    .commu-event-read.is-whole.has-toc > .commu-person-detail-section:first-of-type { border-top: 0; margin-top: 0; padding-top: 0; }
+}
+.commu-event-toc[hidden] { display: none; }
+.commu-person-page section > h2[id],
+.commu-person-page section[id] { scroll-margin-top: calc(var(--read-top, var(--bar-height)) + var(--crumb-height) + .5rem); }
+.commu-event-readdock > .commu-event-readpanel { top: var(--crumb-height); max-height: calc(100svh - var(--read-top, var(--bar-height)) - var(--crumb-height) - 2rem); }
 #event-outcome,
 #event-people { scroll-margin-top: calc(var(--war-top, var(--bar-height)) + var(--war-dock, var(--crumb-height)) + .5rem); }
-.commu-person-event-links em { display: block; color: var(--link); font-style: normal; font-weight: 700; font-size: var(--text-base); }
-.commu-person-event-links { list-style: none; padding: 0; margin: 0; }
-.commu-person-event-links li + li { margin-top: .6rem; }
-.commu-person-event-links a { display: grid; grid-template-columns: 8.5rem 1fr; gap: .2rem .75rem; padding: .8rem; border: 1px solid var(--border); border-radius: 0; color: inherit; text-decoration: none; }
-.commu-person-event-links a:hover { background: var(--accent); border-color: var(--accent); color: var(--clr-cream); text-decoration: none; }
-.commu-person-event-links a:hover span { color: color-mix(in srgb, var(--clr-cream) 72%, var(--accent)); }
-.commu-person-event-links a:hover em { color: var(--clr-cream); }
-.commu-person-event-links span { color: var(--text-muted); font-weight: 700; }
-.commu-person-event-links strong { font-size: var(--text-md); }
-.commu-person-event-links em,
-.commu-person-event-links small { grid-column: 2; }
-.commu-person-history-events .commu-person-event-links a { align-content: start; grid-template-columns: 6.6rem minmax(0, 1fr); }
-.commu-person-history-events .commu-person-event-links a > span { grid-row: span 3; }
+.commu-event-person-relation { display: block; color: var(--link); font-style: normal; font-weight: 700; font-size: var(--text-base); }
 .commu-person-event-from { display: block; }
-@media (max-width: 560px) { .commu-person-event-links a { grid-template-columns: 1fr; } .commu-person-history-events .commu-person-event-links a { grid-template-columns: 1fr; } .commu-person-history-events .commu-person-event-links a > span { grid-row: auto; } .commu-person-event-from { display: inline; } .commu-person-event-links em,
-.commu-person-event-links small { grid-column: 1; } }
-
-.commu-person-event-links li.is-executor a { border-color: var(--role-executor); background: color-mix(in srgb, var(--role-executor) 14%, transparent); }
-.commu-person-event-links li.is-executor span,
-.commu-person-event-links li.is-executor em { color: var(--role-executor-bright); }
-.commu-person-event-links li.is-target a { border-color: var(--role-target); background: color-mix(in srgb, var(--role-target) 14%, transparent); }
-.commu-person-event-links li.is-target span,
-.commu-person-event-links li.is-target em { color: var(--role-target-bright); }
-.commu-person-event-links li.is-leader a { border-color: var(--role-leader); background: color-mix(in srgb, var(--role-leader) 14%, transparent); }
-.commu-person-event-links li.is-leader span,
-.commu-person-event-links li.is-leader em { color: var(--role-leader-bright); }
-.commu-person-event-links li.is-participant a { border-color: var(--role-participant); background: color-mix(in srgb, var(--role-participant) 14%, transparent); }
-.commu-person-event-links li.is-participant span,
-.commu-person-event-links li.is-participant em { color: var(--role-participant-bright); }
-.commu-person-event-links li.is-opponent a { border-color: var(--role-opponent); background: color-mix(in srgb, var(--role-opponent) 14%, transparent); }
-.commu-person-event-links li.is-opponent span,
-.commu-person-event-links li.is-opponent em { color: var(--role-opponent-bright); }
-.commu-person-event-links li.is-witness a { border-color: var(--role-witness); background: color-mix(in srgb, var(--role-witness) 14%, transparent); }
-.commu-person-event-links li.is-witness span,
-.commu-person-event-links li.is-witness em { color: var(--role-witness-bright); }
-.commu-person-event-links li.is-historian a { border-color: var(--role-historian); background: color-mix(in srgb, var(--role-historian) 14%, transparent); }
-.commu-person-event-links li.is-historian span,
-.commu-person-event-links li.is-historian em { color: var(--role-historian-bright); }
-.commu-person-event-links li.is-unclassified a { border-color: var(--role-unclassified); border-style: dashed; background: color-mix(in srgb, var(--role-unclassified) 10%, transparent); }
-.commu-person-event-links li.is-unclassified span,
-.commu-person-event-links li.is-unclassified em { color: var(--role-unclassified-bright); }
-.commu-person-event-links li.is-executor a:hover { background: color-mix(in srgb, var(--role-executor) 70%, var(--clr-black)); border-color: var(--role-executor); }
-.commu-person-event-links li.is-target a:hover { background: color-mix(in srgb, var(--role-target) 70%, var(--clr-black)); border-color: var(--role-target); }
-.commu-person-event-links li.is-leader a:hover { background: color-mix(in srgb, var(--role-leader) 70%, var(--clr-black)); border-color: var(--role-leader); }
-.commu-person-event-links li.is-participant a:hover { background: color-mix(in srgb, var(--role-participant) 70%, var(--clr-black)); border-color: var(--role-participant); }
-.commu-person-event-links li.is-opponent a:hover { background: color-mix(in srgb, var(--role-opponent) 70%, var(--clr-black)); border-color: var(--role-opponent); }
-.commu-person-event-links li.is-witness a:hover { background: color-mix(in srgb, var(--role-witness) 70%, var(--clr-black)); border-color: var(--role-witness); }
-.commu-person-event-links li.is-historian a:hover { background: color-mix(in srgb, var(--role-historian) 70%, var(--clr-black)); border-color: var(--role-historian); }
-.commu-person-event-links li.is-unclassified a:hover { background: color-mix(in srgb, var(--role-unclassified) 70%, var(--clr-black)); border-color: var(--role-unclassified); }
-[data-theme="light"] .commu-person-event-links li.is-executor span,
-[data-theme="light"] .commu-person-event-links li.is-executor em { color: color-mix(in srgb, var(--role-executor) 75%, #000); }
-[data-theme="light"] .commu-person-event-links li.is-target span,
-[data-theme="light"] .commu-person-event-links li.is-target em { color: color-mix(in srgb, var(--role-target) 75%, #000); }
-[data-theme="light"] .commu-person-event-links li.is-leader span,
-[data-theme="light"] .commu-person-event-links li.is-leader em { color: color-mix(in srgb, var(--role-leader) 75%, #000); }
-[data-theme="light"] .commu-person-event-links li.is-participant span,
-[data-theme="light"] .commu-person-event-links li.is-participant em { color: color-mix(in srgb, var(--role-participant) 75%, #000); }
-[data-theme="light"] .commu-person-event-links li.is-opponent span,
-[data-theme="light"] .commu-person-event-links li.is-opponent em { color: color-mix(in srgb, var(--role-opponent) 75%, #000); }
-[data-theme="light"] .commu-person-event-links li.is-witness span,
-[data-theme="light"] .commu-person-event-links li.is-witness em { color: color-mix(in srgb, var(--role-witness) 75%, #000); }
-[data-theme="light"] .commu-person-event-links li.is-historian span,
-[data-theme="light"] .commu-person-event-links li.is-historian em { color: color-mix(in srgb, var(--role-historian) 75%, #000); }
-[data-theme="light"] .commu-person-event-links li.is-unclassified span,
-[data-theme="light"] .commu-person-event-links li.is-unclassified em { color: color-mix(in srgb, var(--role-unclassified) 75%, #000); }
-[data-theme="light"] .commu-person-event-links li.is-executor a:hover span,
-[data-theme="light"] .commu-person-event-links li.is-executor a:hover em { color: var(--role-executor-bright); }
-[data-theme="light"] .commu-person-event-links li.is-target a:hover span,
-[data-theme="light"] .commu-person-event-links li.is-target a:hover em { color: var(--role-target-bright); }
-[data-theme="light"] .commu-person-event-links li.is-leader a:hover span,
-[data-theme="light"] .commu-person-event-links li.is-leader a:hover em { color: var(--role-leader-bright); }
-[data-theme="light"] .commu-person-event-links li.is-participant a:hover span,
-[data-theme="light"] .commu-person-event-links li.is-participant a:hover em { color: var(--role-participant-bright); }
-[data-theme="light"] .commu-person-event-links li.is-opponent a:hover span,
-[data-theme="light"] .commu-person-event-links li.is-opponent a:hover em { color: var(--role-opponent-bright); }
-[data-theme="light"] .commu-person-event-links li.is-witness a:hover span,
-[data-theme="light"] .commu-person-event-links li.is-witness a:hover em { color: var(--role-witness-bright); }
-[data-theme="light"] .commu-person-event-links li.is-historian a:hover span,
-[data-theme="light"] .commu-person-event-links li.is-historian a:hover em { color: var(--role-historian-bright); }
-[data-theme="light"] .commu-person-event-links li.is-unclassified a:hover span,
-[data-theme="light"] .commu-person-event-links li.is-unclassified a:hover em { color: var(--role-unclassified-bright); }
+@media (max-width: 560px) { .commu-person-event-from { display: inline; } }
+.commu-event-people-rows { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(20rem, 100%), 1fr)); align-items: start; gap: 0 1.2rem; border-bottom: 1px solid var(--border); }
+.commu-event-person-row { border-top: 1px solid var(--border); }
+.commu-event-person-row > summary {
+    display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: .1rem .6rem;
+    min-height: var(--control-height); box-sizing: border-box; padding: .45rem .3rem;
+    list-style: none; cursor: pointer;
+}
+.commu-event-person-row > summary::-webkit-details-marker { display: none; }
+.commu-event-person-row > summary::after { content: '▾'; grid-column: 2; grid-row: 1 / span 2; font-size: var(--text-md); line-height: var(--leading-none); color: var(--text-muted); }
+.commu-event-person-row[open] > summary::after { content: '▴'; }
+@media (hover: hover) { .commu-event-person-row > summary:hover { background: var(--bg-surface-hover); } }
+.commu-event-person-row .commu-event-person-relation { grid-column: 1; font-size: var(--text-sm); line-height: var(--leading-snug); color: var(--text-muted); }
+.commu-event-person-name { grid-column: 1; display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 .5rem; line-height: var(--leading-snug); }
+.commu-event-person-name small { color: var(--text-muted); font-size: var(--text-meta); font-variant-numeric: tabular-nums; }
+.commu-event-person-more { padding: 0 .3rem .7rem; }
+.commu-event-person-more p { margin: 0 0 .6rem; font-size: var(--text-sm); line-height: var(--leading-normal); color: var(--text-secondary); }
+.commu-event-person-open {
+    display: inline-flex; align-items: center; min-height: 2rem; padding: 0 .8rem;
+    border: 1px solid var(--text-primary); background: var(--bg-canvas); color: var(--text-primary);
+    font-size: var(--text-sm); font-weight: 700; text-decoration: none;
+}
+.commu-event-person-open:hover { background: var(--text-primary); color: var(--bg-canvas); text-decoration: none; }
 .commu-link-list { list-style: none; padding: 0; margin: 0; }
 .commu-link-list li + li { margin-top: .6rem; }
 .commu-link-list a { display: grid; grid-template-columns: 6rem 1fr; gap: .2rem .75rem; padding: .8rem; border: 1px solid var(--border); border-radius: 0; color: inherit; text-decoration: none; }
@@ -2287,6 +2268,14 @@ a.commu-person-role-tag:hover {
 .commu-link-list span { color: var(--text-muted); font-weight: 700; }
 .commu-link-list strong { font-size: var(--text-md); }
 @media (max-width: 560px) { .commu-link-list a { grid-template-columns: 1fr; } }
+.commu-link-rows { border-bottom: 1px solid var(--border); }
+.commu-link-rows li + li { margin-top: 0; }
+.commu-link-rows a { grid-template-columns: 7rem minmax(0, 1fr); align-items: baseline; gap: 0 .75rem; padding: .5rem .3rem; border: 0; border-top: 1px solid var(--border); line-height: var(--leading-snug); }
+.commu-link-rows span { font-size: var(--text-meta); font-weight: 400; }
+.commu-link-rows strong { font-size: var(--text-base); font-weight: 600; }
+.commu-link-rows a:hover { background: var(--bg-surface-hover); border-color: var(--border); color: inherit; }
+.commu-link-rows a:hover span { color: var(--text-muted); }
+@media (max-width: 560px) { .commu-link-rows a { grid-template-columns: 1fr; padding: .45rem var(--content-inset); } }
 .commu-practice-list a { grid-template-columns: 1fr; }
 .commu-war-promo-list { list-style: none; padding: 0; margin: 0; }
 .commu-war-promo-list li + li { margin-top: .6rem; }
@@ -2416,6 +2405,20 @@ a.commu-dict-chip:hover { text-decoration: none; }
     scroll-margin-top: 4.5rem;
 }
 .commu-term-group-head:first-child { margin-top: 0; }
+.commu-term-group-head { scroll-margin-top: calc(var(--dict-top, var(--bar-height)) + 52px); }
+.commu-dict-index.is-pinned { position: sticky; top: var(--dict-top, var(--bar-height)); z-index: 15; margin-top: 0; padding: var(--space-2) 0 6px; background: var(--bg-canvas); scrollbar-width: none; }
+.commu-dict-index.is-pinned::-webkit-scrollbar { display: none; }
+@media (min-width: 700px) { .commu-dict-index.is-pinned { flex-wrap: wrap; overflow: visible; } }
+.commu-dict-index a[aria-current] { background: var(--text-primary); border-color: var(--text-primary); color: var(--bg-canvas); font-weight: 700; }
+.commu-terms-page .commu-event-card.commu-term-row { padding: .6rem .9rem .65rem; }
+.commu-terms-page .commu-term-row-head { display: flex; align-items: baseline; justify-content: space-between; gap: .75rem; }
+.commu-terms-page .commu-term-row h3 { margin: 0; min-width: 0; font-size: var(--text-base); line-height: var(--leading-snug); }
+.commu-terms-page .commu-term-row .commu-event-period { flex: none; margin: 0; white-space: nowrap; font-variant-numeric: tabular-nums; }
+.commu-terms-page .commu-event-card.commu-term-row p { margin: .15rem 0 0; -webkit-line-clamp: 1; line-clamp: 1; line-height: var(--leading-snug); }
+@media (min-width: 700px) { .commu-terms-page .commu-event-card.commu-term-row p { -webkit-line-clamp: 2; line-clamp: 2; } }
+.commu-terms-page .commu-term-row-meta { display: block; margin-top: .15rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--text-muted); font-size: var(--text-xs); }
+.commu-event-card:hover .commu-term-row-meta { color: color-mix(in srgb, var(--clr-cream) 72%, var(--accent)); }
+.commu-terms-page .commu-event-grid.is-filtering .commu-term-row-meta { white-space: normal; }
 .commu-event-grid.is-filtering .commu-term-group-head,
 .commu-event-grid.is-ungrouped .commu-term-group-head { display: none; }
 .commu-doc-toc-l1 { margin-top: .5rem; }

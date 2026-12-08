@@ -25,6 +25,8 @@
 .commu-event-head { padding: 14px var(--content-inset) 16px; margin: 8px 0 0; border: 1px solid var(--border); background: var(--card-bg); }
 .commu-event-head > p:last-child { margin-bottom: 0; }
 .commu-event-head h1 { margin: .25rem 0; }
+.commu-term-sub { display: block; margin: -.1rem 0 .35rem; color: var(--text-muted); font-size: var(--text-sm); line-height: var(--leading-snug); }
+.commu-event-head > p { max-width: 44rem; }
 .commu-event-question { font-weight: 700; font-size: var(--text-lg); }
 .commu-event-head > p { font-size: var(--text-base); line-height: var(--leading-relaxed); }
 .commu-event-head > p.commu-event-question { font-size: var(--text-md); line-height: var(--leading-normal); }
@@ -493,36 +495,9 @@
     padding-top: 0;
     border-top: 0;
 }
-.commu-event-toc-head {
-    font-size: var(--text-meta);
-    letter-spacing: .04em;
-    text-transform: uppercase;
-    color: var(--text-muted);
-    margin: 0;
-    padding: var(--space-3) var(--content-inset);
-    border-bottom: 1px solid var(--border);
-}
-.commu-event-toc summary.commu-event-toc-head { cursor: pointer; min-height: var(--control-height); display: flex; align-items: center; gap: var(--space-2); box-sizing: border-box; }
-.commu-event-toc summary.commu-event-toc-head:hover { background: var(--bg-surface-hover); }
-.commu-event-toc-count { font-weight: 400; }
-.commu-event-toc summary.commu-event-toc-head { list-style: none; }
-.commu-event-toc summary.commu-event-toc-head::-webkit-details-marker { display: none; }
-.commu-event-toc summary.commu-event-toc-head::after { content: '▾'; margin-left: auto; font-size: var(--text-md); line-height: var(--leading-none); }
-.commu-event-toc details[open] > summary.commu-event-toc-head::after { content: '▴'; }
-.commu-event-readdock { position: sticky; top: var(--read-top, var(--bar-height)); z-index: 20; height: 0; }
-.commu-event-readdock > .commu-event-readbar { position: absolute; left: 0; right: 0; top: 0; }
-.commu-event-readdock > .commu-event-readbar:not(.is-on) { display: none; }
 @media (min-width: 1000px) {
-    .commu-event-read > .commu-event-readdock { display: none; }
-    .commu-event-read:has(> .commu-event-toc) { display: grid; grid-template-columns: 15rem minmax(0, 1fr); gap: 0 1.75rem; align-items: start; padding-inline: var(--content-inset); margin-top: 1.4rem; border-top: 1px solid var(--border); padding-top: 12px; }
-    .commu-event-read > .commu-event-toc { grid-column: 1; grid-row: 1 / span 3; position: sticky; top: calc(var(--read-top, var(--bar-height)) + .6rem); max-height: calc(100svh - var(--read-top, var(--bar-height)) - 1.2rem); overflow-y: auto; margin: 0; }
-    .commu-event-read > .commu-event-toc .commu-event-toc-head { padding: var(--space-2) .7rem; }
-    .commu-event-read > .commu-event-toc a { grid-template-columns: 2.4ch minmax(0, 1fr); padding: .5rem .7rem; font-size: var(--text-sm); min-height: 0; }
-    .commu-event-read:has(> .commu-event-toc) > .commu-person-detail-section { grid-column: 2; padding-inline: 0; }
     .commu-event-read:has(> .commu-event-toc) > .commu-event-body { border-top: 0; margin-top: 0; padding-top: 0; }
-    .commu-event-read:not(:has(> .commu-event-toc)) .commu-person-markdown { max-width: 42rem; }
 }
-.commu-event-readdock > .commu-event-readpanel { top: var(--crumb-height); max-height: calc(100svh - var(--read-top, var(--bar-height)) - var(--crumb-height) - 2rem); }
 .commu-event-body h2[id] { scroll-margin-top: calc(var(--war-top, var(--bar-height)) + var(--war-dock, var(--crumb-height)) + .5rem); }
 
 .commu-event-timeline-list { list-style: none; padding: 0; margin: 0; }
@@ -568,7 +543,7 @@ h2 .commu-section-flags .commu-flag { height: 15px; width: auto; }
     .commu-event-tl-col .commu-event-timeline-list li > div > p { flex: 1 0 100%; }
 }
 .commu-event-people-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: .8rem; }
-.commu-event-person-relation { display: block; color: var(--link); font-style: normal; font-weight: 700; font-size: var(--text-base); }
+.commu-person-event-links em { display: block; color: var(--link); font-style: normal; font-weight: 700; font-size: var(--text-base); }
 .commu-event-people-grid strong,
 .commu-event-people-grid small { display: block; margin-top: .2rem; }
 .commu-event-people-grid > a > p {
@@ -580,23 +555,69 @@ h2 .commu-section-flags .commu-flag { height: 15px; width: auto; }
 }
 .commu-event-sources { padding-inline: var(--content-inset); font-size: var(--text-sm); opacity: .8; }
 .commu-event-sources a { margin-left: .45rem; }
+.commu-person-event-links { list-style: none; padding: 0; margin: 0; }
+.commu-person-event-links li + li { margin-top: .6rem; }
+.commu-person-event-links a { display: grid; grid-template-columns: 8.5rem 1fr; gap: .2rem .75rem; padding: .8rem; border: 1px solid var(--border); border-radius: 0; color: inherit; text-decoration: none; }
+.commu-person-event-links a:hover { background: var(--accent); border-color: var(--accent); color: var(--clr-cream); text-decoration: none; }
+.commu-person-event-links a:hover span { color: color-mix(in srgb, var(--clr-cream) 72%, var(--accent)); }
+.commu-person-event-links a:hover em { color: var(--clr-cream); }
+.commu-person-event-links span { color: var(--text-muted); font-weight: 700; }
+.commu-person-event-links strong { font-size: var(--text-md); }
+.commu-person-event-links em,
+.commu-person-event-links small { grid-column: 2; }
+.commu-person-history-events .commu-person-event-links a { align-content: start; grid-template-columns: 6.6rem minmax(0, 1fr); }
+.commu-person-history-events .commu-person-event-links a > span { grid-row: span 3; }
+@media (max-width: 560px) { .commu-person-event-links a { grid-template-columns: 1fr; } .commu-person-history-events .commu-person-event-links a { grid-template-columns: 1fr; } .commu-person-history-events .commu-person-event-links a > span { grid-row: auto; } .commu-person-event-links em,
+.commu-person-event-links small { grid-column: 1; } }
 
-.commu-event-people-grid > a.is-executor { border-color: var(--role-executor); background: color-mix(in srgb, var(--role-executor) 14%, transparent); }
-.commu-event-people-grid > a.is-executor .commu-event-person-relation { color: var(--role-executor-bright); }
-.commu-event-people-grid > a.is-target { border-color: var(--role-target); background: color-mix(in srgb, var(--role-target) 14%, transparent); }
-.commu-event-people-grid > a.is-target .commu-event-person-relation { color: var(--role-target-bright); }
-.commu-event-people-grid > a.is-leader { border-color: var(--role-leader); background: color-mix(in srgb, var(--role-leader) 14%, transparent); }
-.commu-event-people-grid > a.is-leader .commu-event-person-relation { color: var(--role-leader-bright); }
-.commu-event-people-grid > a.is-participant { border-color: var(--role-participant); background: color-mix(in srgb, var(--role-participant) 14%, transparent); }
-.commu-event-people-grid > a.is-participant .commu-event-person-relation { color: var(--role-participant-bright); }
-.commu-event-people-grid > a.is-opponent { border-color: var(--role-opponent); background: color-mix(in srgb, var(--role-opponent) 14%, transparent); }
-.commu-event-people-grid > a.is-opponent .commu-event-person-relation { color: var(--role-opponent-bright); }
-.commu-event-people-grid > a.is-witness { border-color: var(--role-witness); background: color-mix(in srgb, var(--role-witness) 14%, transparent); }
-.commu-event-people-grid > a.is-witness .commu-event-person-relation { color: var(--role-witness-bright); }
-.commu-event-people-grid > a.is-historian { border-color: var(--role-historian); background: color-mix(in srgb, var(--role-historian) 14%, transparent); }
-.commu-event-people-grid > a.is-historian .commu-event-person-relation { color: var(--role-historian-bright); }
-.commu-event-people-grid > a.is-unclassified { border-color: var(--role-unclassified); border-style: dashed; background: color-mix(in srgb, var(--role-unclassified) 10%, transparent); }
-.commu-event-people-grid > a.is-unclassified .commu-event-person-relation { color: var(--role-unclassified-bright); }
+.commu-event-people-grid > a.is-executor,
+.commu-person-event-links li.is-executor a { border-color: var(--role-executor); background: color-mix(in srgb, var(--role-executor) 14%, transparent); }
+.commu-event-people-grid > a.is-executor .commu-event-person-relation,
+.commu-person-event-links li.is-executor span,
+.commu-person-event-links li.is-executor em { color: var(--role-executor-bright); }
+.commu-event-people-grid > a.is-target,
+.commu-person-event-links li.is-target a { border-color: var(--role-target); background: color-mix(in srgb, var(--role-target) 14%, transparent); }
+.commu-event-people-grid > a.is-target .commu-event-person-relation,
+.commu-person-event-links li.is-target span,
+.commu-person-event-links li.is-target em { color: var(--role-target-bright); }
+.commu-event-people-grid > a.is-leader,
+.commu-person-event-links li.is-leader a { border-color: var(--role-leader); background: color-mix(in srgb, var(--role-leader) 14%, transparent); }
+.commu-event-people-grid > a.is-leader .commu-event-person-relation,
+.commu-person-event-links li.is-leader span,
+.commu-person-event-links li.is-leader em { color: var(--role-leader-bright); }
+.commu-event-people-grid > a.is-participant,
+.commu-person-event-links li.is-participant a { border-color: var(--role-participant); background: color-mix(in srgb, var(--role-participant) 14%, transparent); }
+.commu-event-people-grid > a.is-participant .commu-event-person-relation,
+.commu-person-event-links li.is-participant span,
+.commu-person-event-links li.is-participant em { color: var(--role-participant-bright); }
+.commu-event-people-grid > a.is-opponent,
+.commu-person-event-links li.is-opponent a { border-color: var(--role-opponent); background: color-mix(in srgb, var(--role-opponent) 14%, transparent); }
+.commu-event-people-grid > a.is-opponent .commu-event-person-relation,
+.commu-person-event-links li.is-opponent span,
+.commu-person-event-links li.is-opponent em { color: var(--role-opponent-bright); }
+.commu-event-people-grid > a.is-witness,
+.commu-person-event-links li.is-witness a { border-color: var(--role-witness); background: color-mix(in srgb, var(--role-witness) 14%, transparent); }
+.commu-event-people-grid > a.is-witness .commu-event-person-relation,
+.commu-person-event-links li.is-witness span,
+.commu-person-event-links li.is-witness em { color: var(--role-witness-bright); }
+.commu-event-people-grid > a.is-historian,
+.commu-person-event-links li.is-historian a { border-color: var(--role-historian); background: color-mix(in srgb, var(--role-historian) 14%, transparent); }
+.commu-event-people-grid > a.is-historian .commu-event-person-relation,
+.commu-person-event-links li.is-historian span,
+.commu-person-event-links li.is-historian em { color: var(--role-historian-bright); }
+.commu-event-people-grid > a.is-unclassified,
+.commu-person-event-links li.is-unclassified a { border-color: var(--role-unclassified); border-style: dashed; background: color-mix(in srgb, var(--role-unclassified) 10%, transparent); }
+.commu-event-people-grid > a.is-unclassified .commu-event-person-relation,
+.commu-person-event-links li.is-unclassified span,
+.commu-person-event-links li.is-unclassified em { color: var(--role-unclassified-bright); }
+.commu-person-event-links li.is-executor a:hover { background: color-mix(in srgb, var(--role-executor) 70%, var(--clr-black)); border-color: var(--role-executor); }
+.commu-person-event-links li.is-target a:hover { background: color-mix(in srgb, var(--role-target) 70%, var(--clr-black)); border-color: var(--role-target); }
+.commu-person-event-links li.is-leader a:hover { background: color-mix(in srgb, var(--role-leader) 70%, var(--clr-black)); border-color: var(--role-leader); }
+.commu-person-event-links li.is-participant a:hover { background: color-mix(in srgb, var(--role-participant) 70%, var(--clr-black)); border-color: var(--role-participant); }
+.commu-person-event-links li.is-opponent a:hover { background: color-mix(in srgb, var(--role-opponent) 70%, var(--clr-black)); border-color: var(--role-opponent); }
+.commu-person-event-links li.is-witness a:hover { background: color-mix(in srgb, var(--role-witness) 70%, var(--clr-black)); border-color: var(--role-witness); }
+.commu-person-event-links li.is-historian a:hover { background: color-mix(in srgb, var(--role-historian) 70%, var(--clr-black)); border-color: var(--role-historian); }
+.commu-person-event-links li.is-unclassified a:hover { background: color-mix(in srgb, var(--role-unclassified) 70%, var(--clr-black)); border-color: var(--role-unclassified); }
 .commu-event-people-side {
     margin-top: 1.6rem;
     border: 1px solid color-mix(in srgb, var(--border) 38%, transparent);
@@ -640,29 +661,6 @@ h2 .commu-section-flags .commu-flag { height: 15px; width: auto; }
     font-family: var(--font-sans); font-size: var(--text-meta);
     font-weight: 400; color: var(--text-muted);
 }
-.commu-event-people-rows { display: grid; grid-template-columns: minmax(0, 1fr); align-items: start; gap: 0 1.2rem; border-bottom: 1px solid var(--border); }
-@media (min-width: 800px) { .commu-event-people-rows { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
-.commu-event-person-row { border-top: 1px solid var(--border); }
-.commu-event-person-row > summary {
-    display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: .1rem .6rem;
-    min-height: var(--control-height); box-sizing: border-box; padding: .45rem .3rem;
-    list-style: none; cursor: pointer;
-}
-.commu-event-person-row > summary::-webkit-details-marker { display: none; }
-.commu-event-person-row > summary::after { content: '▾'; grid-column: 2; grid-row: 1 / span 2; font-size: var(--text-md); line-height: var(--leading-none); color: var(--text-muted); }
-.commu-event-person-row[open] > summary::after { content: '▴'; }
-@media (hover: hover) { .commu-event-person-row > summary:hover { background: var(--bg-surface-hover); } }
-.commu-event-person-row .commu-event-person-relation { grid-column: 1; font-size: var(--text-sm); line-height: var(--leading-snug); color: var(--text-muted); }
-.commu-event-person-name { grid-column: 1; display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 .5rem; line-height: var(--leading-snug); }
-.commu-event-person-name small { color: var(--text-muted); font-size: var(--text-meta); font-variant-numeric: tabular-nums; }
-.commu-event-person-more { padding: 0 .3rem .7rem; }
-.commu-event-person-more p { margin: 0 0 .6rem; font-size: var(--text-sm); line-height: var(--leading-normal); color: var(--text-secondary); }
-.commu-event-person-open {
-    display: inline-flex; align-items: center; min-height: 2rem; padding: 0 .8rem;
-    border: 1px solid var(--text-primary); background: var(--bg-canvas); color: var(--text-primary);
-    font-size: var(--text-sm); font-weight: 700; text-decoration: none;
-}
-.commu-event-person-open:hover { background: var(--text-primary); color: var(--bg-canvas); text-decoration: none; }
 .commu-event-people-group.is-executor .commu-event-people-group-head { border-left-color: var(--role-executor); color: var(--role-executor-bright); }
 .commu-event-people-group.is-leader .commu-event-people-group-head { border-left-color: var(--role-leader); color: var(--role-leader-bright); }
 .commu-event-people-group.is-participant .commu-event-people-group-head { border-left-color: var(--role-participant); color: var(--role-participant-bright); }
@@ -672,21 +670,53 @@ h2 .commu-section-flags .commu-flag { height: 15px; width: auto; }
 .commu-event-people-group.is-historian .commu-event-people-group-head { border-left-color: var(--role-historian); color: var(--role-historian-bright); }
 .commu-event-people-group.is-unclassified .commu-event-people-group-head { border-left-color: var(--role-unclassified); color: var(--role-unclassified-bright); }
 [data-theme="light"] .commu-event-people-grid > a.is-executor .commu-event-person-relation,
+[data-theme="light"] .commu-person-event-links li.is-executor span,
+[data-theme="light"] .commu-person-event-links li.is-executor em,
 [data-theme="light"] .commu-event-people-group.is-executor .commu-event-people-group-head { color: color-mix(in srgb, var(--role-executor) 75%, #000); }
 [data-theme="light"] .commu-event-people-grid > a.is-target .commu-event-person-relation,
+[data-theme="light"] .commu-person-event-links li.is-target span,
+[data-theme="light"] .commu-person-event-links li.is-target em,
 [data-theme="light"] .commu-event-people-group.is-target .commu-event-people-group-head { color: color-mix(in srgb, var(--role-target) 75%, #000); }
 [data-theme="light"] .commu-event-people-grid > a.is-leader .commu-event-person-relation,
+[data-theme="light"] .commu-person-event-links li.is-leader span,
+[data-theme="light"] .commu-person-event-links li.is-leader em,
 [data-theme="light"] .commu-event-people-group.is-leader .commu-event-people-group-head { color: color-mix(in srgb, var(--role-leader) 75%, #000); }
 [data-theme="light"] .commu-event-people-grid > a.is-participant .commu-event-person-relation,
+[data-theme="light"] .commu-person-event-links li.is-participant span,
+[data-theme="light"] .commu-person-event-links li.is-participant em,
 [data-theme="light"] .commu-event-people-group.is-participant .commu-event-people-group-head { color: color-mix(in srgb, var(--role-participant) 75%, #000); }
 [data-theme="light"] .commu-event-people-grid > a.is-opponent .commu-event-person-relation,
+[data-theme="light"] .commu-person-event-links li.is-opponent span,
+[data-theme="light"] .commu-person-event-links li.is-opponent em,
 [data-theme="light"] .commu-event-people-group.is-opponent .commu-event-people-group-head { color: color-mix(in srgb, var(--role-opponent) 75%, #000); }
 [data-theme="light"] .commu-event-people-grid > a.is-witness .commu-event-person-relation,
+[data-theme="light"] .commu-person-event-links li.is-witness span,
+[data-theme="light"] .commu-person-event-links li.is-witness em,
 [data-theme="light"] .commu-event-people-group.is-witness .commu-event-people-group-head { color: color-mix(in srgb, var(--role-witness) 75%, #000); }
 [data-theme="light"] .commu-event-people-grid > a.is-historian .commu-event-person-relation,
+[data-theme="light"] .commu-person-event-links li.is-historian span,
+[data-theme="light"] .commu-person-event-links li.is-historian em,
 [data-theme="light"] .commu-event-people-group.is-historian .commu-event-people-group-head { color: color-mix(in srgb, var(--role-historian) 75%, #000); }
 [data-theme="light"] .commu-event-people-grid > a.is-unclassified .commu-event-person-relation,
+[data-theme="light"] .commu-person-event-links li.is-unclassified span,
+[data-theme="light"] .commu-person-event-links li.is-unclassified em,
 [data-theme="light"] .commu-event-people-group.is-unclassified .commu-event-people-group-head { color: color-mix(in srgb, var(--role-unclassified) 75%, #000); }
+[data-theme="light"] .commu-person-event-links li.is-executor a:hover span,
+[data-theme="light"] .commu-person-event-links li.is-executor a:hover em { color: var(--role-executor-bright); }
+[data-theme="light"] .commu-person-event-links li.is-target a:hover span,
+[data-theme="light"] .commu-person-event-links li.is-target a:hover em { color: var(--role-target-bright); }
+[data-theme="light"] .commu-person-event-links li.is-leader a:hover span,
+[data-theme="light"] .commu-person-event-links li.is-leader a:hover em { color: var(--role-leader-bright); }
+[data-theme="light"] .commu-person-event-links li.is-participant a:hover span,
+[data-theme="light"] .commu-person-event-links li.is-participant a:hover em { color: var(--role-participant-bright); }
+[data-theme="light"] .commu-person-event-links li.is-opponent a:hover span,
+[data-theme="light"] .commu-person-event-links li.is-opponent a:hover em { color: var(--role-opponent-bright); }
+[data-theme="light"] .commu-person-event-links li.is-witness a:hover span,
+[data-theme="light"] .commu-person-event-links li.is-witness a:hover em { color: var(--role-witness-bright); }
+[data-theme="light"] .commu-person-event-links li.is-historian a:hover span,
+[data-theme="light"] .commu-person-event-links li.is-historian a:hover em { color: var(--role-historian-bright); }
+[data-theme="light"] .commu-person-event-links li.is-unclassified a:hover span,
+[data-theme="light"] .commu-person-event-links li.is-unclassified a:hover em { color: var(--role-unclassified-bright); }
 .commu-event-nav {
     display: grid;
     grid-template-columns: 1fr 1fr;

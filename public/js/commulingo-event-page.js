@@ -15,10 +15,36 @@
         });
     });
 
+    // A person page lists its own headings: the contents list arrives empty
+    // (data-toc-auto) and takes every section heading of the page, in order.
+    var auto = document.querySelector('[data-event-toc][data-toc-auto]');
+    if (auto) (function () {
+        var ol = auto.querySelector('ol');
+        var heads = auto.parentNode.querySelectorAll('section > h2');
+        Array.prototype.forEach.call(heads, function (head) {
+            var section = head.parentNode;
+            var id = head.id || section.id;
+            if (!id || !head.textContent.trim()) return;
+            var li = document.createElement('li');
+            var link = document.createElement('a');
+            link.href = '#' + id;
+            var label = document.createElement('span');
+            label.className = 'commu-event-toc-label';
+            label.textContent = head.textContent.trim();
+            link.appendChild(label);
+            li.appendChild(link);
+            ol.appendChild(li);
+        });
+        if (ol.children.length < 3) return;
+        auto.querySelector('.commu-event-toc-count').textContent = ol.children.length;
+        auto.hidden = false;
+        auto.parentNode.classList.add('has-toc');
+    })();
+
     var bar = document.querySelector('[data-readbar]');
     var panel = document.querySelector('[data-readpanel]');
     var list = document.querySelector('[data-event-toc] ol');
-    if (!bar || !panel || !list) return;
+    if (!bar || !panel || !list || !list.children.length) return;
     panel.appendChild(list.cloneNode(true));
     var title = bar.querySelector('[data-readbar-title]');
     var dock = bar.closest('[data-readdock]'); // an ordinary event: the bar lies over the text
@@ -28,7 +54,8 @@
     var targets = links.map(function (link) { return document.getElementById(decodeURIComponent(link.hash.slice(1))); });
     // The last two entries (timeline, people) are not the article: over an
     // ordinary event the bar goes away there, where the timeline pins its map.
-    var articleEnd = links.length - 2;
+    // A page that is one article throughout keeps the bar to the end.
+    var articleEnd = dock && dock.hasAttribute('data-read-whole') ? links.length : links.length - 2;
     bar.hidden = false;
     // The war layout on a wide screen keeps the list open under the map
     // (the styles show the panel whatever its state) and drops the page's own.
@@ -56,7 +83,9 @@
     var queued = false;
     function follow() {
         queued = false;
-        if (!bar.parentNode.getClientRects().length) return; // the other tab of a paired page
+        // The other tab of a paired page is not laid out; the dock itself is
+        // hidden on a wide screen, where the list beside the page is marked.
+        if (!(dock ? dock.parentNode : bar.parentNode).getClientRects().length) return;
         var from = crumbBottom();
         document.documentElement.style.setProperty('--read-top', from + 'px');
         // The part whose heading has passed the upper third of what is in view.

@@ -4500,6 +4500,9 @@ a.commu-person-role-tag:hover {
     margin: 0 0 12px;
 }
 
+/* A dated entry (1919.03.30–1920.02.07) breaks after its dash inside the
+   year column, so every line of the table starts at the same place. */
+.commu-person-detail-career .commu-career-year { flex: 0 0 5.4rem; white-space: normal; overflow-wrap: anywhere; line-height: var(--leading-snug); }
 .commu-person-detail-career .commu-person-career {
     background: var(--bg-surface);
     border: 1px solid var(--border);
@@ -4846,6 +4849,9 @@ a.commu-person-role-tag:hover {
 .commu-event-head { padding: 14px var(--content-inset) 16px; margin: 8px 0 0; border: 1px solid var(--border); background: var(--card-bg); }
 .commu-event-head > p:last-child { margin-bottom: 0; }
 .commu-event-head h1 { margin: .25rem 0; }
+.commu-term-sub { display: block; margin: -.1rem 0 .35rem; color: var(--text-muted); font-size: var(--text-sm); line-height: var(--leading-snug); }
+/* The summary keeps the article's reading width on a wide screen. */
+.commu-event-head > p { max-width: 44rem; }
 .commu-event-question { font-weight: 700; font-size: var(--text-lg); }
 /* The head paragraphs are the 개요, read as prose rather than card text, so
    they take the long-form scale below instead of the 1.65 card leading. The
@@ -5571,7 +5577,16 @@ a.commu-person-role-tag:hover {
     .commu-event-read:has(> .commu-event-toc) > .commu-person-detail-section { grid-column: 2; padding-inline: 0; }
     .commu-event-read:has(> .commu-event-toc) > .commu-event-body { border-top: 0; margin-top: 0; padding-top: 0; }
     .commu-event-read:not(:has(> .commu-event-toc)) .commu-person-markdown { max-width: 42rem; }
+    /* A person page: every section stands beside the contents, once the
+       script has listed them (.has-toc). */
+    .commu-event-read.is-whole { display: block; padding: 0; margin: 0; border: 0; }
+    .commu-event-read.is-whole.has-toc { display: grid; grid-template-columns: 15rem minmax(0, 1fr); gap: 0 1.75rem; align-items: start; padding-inline: var(--content-inset); margin-top: 1rem; }
+    .commu-event-read.is-whole > .commu-event-toc { grid-row: 1 / span 60; }
+    .commu-event-read.is-whole.has-toc > :not(.commu-event-toc):not(.commu-event-readdock) { grid-column: 2; min-width: 0; padding-inline: 0; }
+    .commu-event-read.is-whole.has-toc > .commu-person-detail-section:first-of-type { border-top: 0; margin-top: 0; padding-top: 0; }
 }
+.commu-event-toc[hidden] { display: none; }
+.commu-person-page section > h2[id], .commu-person-page section[id] { scroll-margin-top: calc(var(--read-top, var(--bar-height)) + var(--crumb-height) + .5rem); }
 .commu-event-readdock > .commu-event-readpanel { top: var(--crumb-height); max-height: calc(100svh - var(--read-top, var(--bar-height)) - var(--crumb-height) - 2rem); }
 .commu-event-body h2[id], #event-outcome, #event-people { scroll-margin-top: calc(var(--war-top, var(--bar-height)) + var(--war-dock, var(--crumb-height)) + .5rem); }
 
@@ -5745,8 +5760,7 @@ h2 .commu-section-flags .commu-flag { height: 15px; width: auto; }
 }
 /* Everyone but the leadership: a row that opens to the note and the way to
    the person's page. A card each made this section a quarter of a phone page. */
-.commu-event-people-rows { display: grid; grid-template-columns: minmax(0, 1fr); align-items: start; gap: 0 1.2rem; border-bottom: 1px solid var(--border); }
-@media (min-width: 800px) { .commu-event-people-rows { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+.commu-event-people-rows { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(20rem, 100%), 1fr)); align-items: start; gap: 0 1.2rem; border-bottom: 1px solid var(--border); }
 .commu-event-person-row { border-top: 1px solid var(--border); }
 .commu-event-person-row > summary {
     display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: .1rem .6rem;
@@ -5847,6 +5861,16 @@ h2 .commu-section-flags .commu-flag { height: 15px; width: auto; }
 .commu-link-list span { color: var(--text-muted); font-weight: 700; }
 .commu-link-list strong { font-size: var(--text-md); }
 @media (max-width: 560px) { .commu-link-list a { grid-template-columns: 1fr; } }
+/* Reference documents and reports on an entry page: one ruled row each,
+   the kind as a quiet label before the title (a box each ran to screens). */
+.commu-link-rows { border-bottom: 1px solid var(--border); }
+.commu-link-rows li + li { margin-top: 0; }
+.commu-link-rows a { grid-template-columns: 7rem minmax(0, 1fr); align-items: baseline; gap: 0 .75rem; padding: .5rem .3rem; border: 0; border-top: 1px solid var(--border); line-height: var(--leading-snug); }
+.commu-link-rows span { font-size: var(--text-meta); font-weight: 400; }
+.commu-link-rows strong { font-size: var(--text-base); font-weight: 600; }
+.commu-link-rows a:hover { background: var(--bg-surface-hover); border-color: var(--border); color: inherit; }
+.commu-link-rows a:hover span { color: var(--text-muted); }
+@media (max-width: 560px) { .commu-link-rows a { grid-template-columns: 1fr; padding: .45rem var(--content-inset); } }
 .commu-practice-list a { grid-template-columns: 1fr; }
 .commu-war-promo-list { list-style: none; padding: 0; margin: 0; }
 .commu-war-promo-list li + li { margin-top: .6rem; }
@@ -6005,6 +6029,25 @@ a.commu-dict-chip:hover { text-decoration: none; }
     scroll-margin-top: 4.5rem;
 }
 .commu-term-group-head:first-child { margin-top: 0; }
+.commu-term-group-head { scroll-margin-top: calc(var(--dict-top, var(--bar-height)) + 52px); }
+/* The glossary's index bar stays under the crumb and marks the group being
+   read (commulingo-term-groups.js); it wraps where the row has the room. */
+.commu-dict-index.is-pinned { position: sticky; top: var(--dict-top, var(--bar-height)); z-index: 15; margin-top: 0; padding: var(--space-2) 0 6px; background: var(--bg-canvas); scrollbar-width: none; }
+.commu-dict-index.is-pinned::-webkit-scrollbar { display: none; }
+@media (min-width: 700px) { .commu-dict-index.is-pinned { flex-wrap: wrap; overflow: visible; } }
+.commu-dict-index a[aria-current] { background: var(--text-primary); border-color: var(--text-primary); color: var(--bg-canvas); font-weight: 700; }
+/* A glossary row: the term and its years on one line, the definition held
+   to one line (two on a wide screen), then category, region and the original
+   as one quiet line. A search lifts the clamp, as on the other lists. */
+.commu-terms-page .commu-event-card.commu-term-row { padding: .6rem .9rem .65rem; }
+.commu-terms-page .commu-term-row-head { display: flex; align-items: baseline; justify-content: space-between; gap: .75rem; }
+.commu-terms-page .commu-term-row h3 { margin: 0; min-width: 0; font-size: var(--text-base); line-height: var(--leading-snug); }
+.commu-terms-page .commu-term-row .commu-event-period { flex: none; margin: 0; white-space: nowrap; font-variant-numeric: tabular-nums; }
+.commu-terms-page .commu-event-card.commu-term-row p { margin: .15rem 0 0; -webkit-line-clamp: 1; line-clamp: 1; line-height: var(--leading-snug); }
+@media (min-width: 700px) { .commu-terms-page .commu-event-card.commu-term-row p { -webkit-line-clamp: 2; line-clamp: 2; } }
+.commu-terms-page .commu-term-row-meta { display: block; margin-top: .15rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--text-muted); font-size: var(--text-xs); }
+.commu-event-card:hover .commu-term-row-meta { color: color-mix(in srgb, var(--clr-cream) 72%, var(--accent)); }
+.commu-terms-page .commu-event-grid.is-filtering .commu-term-row-meta { white-space: normal; }
 .commu-event-grid.is-filtering .commu-term-group-head,
 .commu-event-grid.is-ungrouped .commu-term-group-head { display: none; }
 

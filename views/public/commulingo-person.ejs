@@ -57,6 +57,18 @@
             <% } %>
         </header>
 
+        <%# The reading bar and the contents (commulingo-event-page.js lists the
+            page's headings into the empty list): beside the page on a wide
+            screen, a folded list and a bar under the crumb in one column. %>
+        <div class="commu-event-read is-whole">
+        <div class="commu-event-readdock" data-readdock data-read-whole><%- include('../partials/commulingo-event-readbar', { ep: strings.commuLingoViews.eventPanel }) %></div>
+        <nav class="commu-event-toc" data-event-toc data-toc-auto aria-label="<%= strings.commuLingoViews.eventPanel.contents %>" hidden>
+            <details open>
+            <summary class="commu-event-toc-head"><%= strings.commuLingoViews.eventPanel.contents %> <span class="commu-event-toc-count"></span></summary>
+            <ol role="list"></ol>
+            </details>
+            <script>if (matchMedia('(max-width: 999px)').matches) document.currentScript.previousElementSibling.open = false;</script>
+        </nav>
         <% if (activities.length) { %>
         <section class="commu-person-detail-section" aria-labelledby="person-activities">
             <h2 id="person-activities"><%= en ? 'Activities and affiliations' : '주요 활동과 소속' %></h2>
@@ -130,7 +142,10 @@
         <% if (historyEvents && historyEvents.length) { %>
         <section class="commu-person-detail-section commu-person-history-events" aria-labelledby="history-events">
             <h2 id="history-events"><%= strings.commuLingoViews.person.relatedHistoricalEvents %></h2>
-            <ul class="commu-person-event-links" data-link-preview="button"><% historyEvents.forEach(function(event) { %><li class="is-<%= event.kind %>"><a href="/commulingo/events/<%= event.id %>"><span><% var periodCut = String(event.period || '').indexOf('–'); %><% if (periodCut > 0 && periodCut < String(event.period).length - 1) { %><span class="commu-person-event-from"><%= event.period.slice(0, periodCut + 1) %></span><%= event.period.slice(periodCut + 1) %><% } else { %><%= event.period %><% } %></span><strong><%= event.title %></strong><em><%= event.relation %></em><small><%= event.note %></small></a></li><% }) %></ul>
+            <%# One row an event (a card each ran to half a major figure's page):
+                years and role over the event's name; the row opens to what the
+                person did there and the way to the event. %>
+            <div class="commu-event-people-rows"><% historyEvents.forEach(function(event) { %><details class="commu-event-person-row"><summary><span class="commu-event-person-relation"><%= [event.period, event.relation].filter(Boolean).join(' · ') %></span><span class="commu-event-person-name"><strong><%= event.title %></strong></span></summary><div class="commu-event-person-more"><% if (event.note) { %><p><%= event.note %></p><% } %><a class="commu-event-person-open" href="/commulingo/events/<%= event.id %>"><%= en ? 'Event page' : '사건 문서' %></a></div></details><% }) %></div>
         </section>
         <% } %>
 
@@ -144,8 +159,10 @@
             relatedDocs: typeof relatedDocs !== 'undefined' ? relatedDocs : [],
             relatedReports: typeof relatedReports !== 'undefined' ? relatedReports : [],
             copy: strings.commuLingoViews.person }) %>
+        </div>
     </main>
 
+    <script src="/js/commulingo-event-page.js?v=<%= assetVersion %>" defer></script>
     <%- include('../partials/footer') %>
 </body>
 </html>

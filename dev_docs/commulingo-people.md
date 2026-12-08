@@ -634,6 +634,16 @@ Current `/commulingo/people` UX:
   - `#office-...` opens the outer office timeline and the target office card.
   - `#p-...` opens the target people group and scrolls to the person card.
 
+### Detail page and glossary list reading aids — 2026-12-08
+
+- **Person page contents.** The sections after the header sit in `.commu-event-read.is-whole`; `commulingo-event-page.js` fills the empty `data-toc-auto` list from every `section > h2` (shown only at three or more). Wide screens keep it beside the page and mark the section being read; one column gets the event page's reading bar under the crumb, kept to the end of the page (`data-read-whole`).
+- **Related events as rows.** One `details.commu-event-person-row` an event (years · role over the title; opens to the note and a 「사건 문서」 button), the event page's people-row markup. A card each took 48% of Stalin's phone page (83 events).
+- **Reference documents and reports** (`commulingo-related-resources`, term and person pages): `.commu-link-rows`, one ruled row each instead of a box.
+- **Career table**: the year column is a fixed width and a full-date range breaks after its dash.
+- **Offices section stays open** (owner decision 2026-12-08: do not fold it, although it repeats posts shown above).
+- **Glossary list.** By name the `#` group (digits, other scripts) goes last (`groupTerms`), so the list opens on ㄱ. Cards are `.commu-term-row`: term and years on one line, the definition clamped to one line (two from 700px), then category · region · original. The index bar is sticky under the crumb, wraps from 700px and marks the group being read (`commulingo-term-groups.js`). Rules for these classes must start with `.commu-terms-page`, or the list sheet drops them (`build-commulingo-list-css.js` keeps a rule by its first class).
+- **Term header**: original and years are a quiet line under the name; the summary keeps a 44rem measure.
+
 ## Admin CRUD API
 
 Admin API is intended for internal tooling first, not public clients.
