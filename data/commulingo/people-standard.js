@@ -531,7 +531,7 @@ function normalizeCommuLingoPeople(data, options = {}) {
     const peopleById = people.reduce((index, person) => {
         index[person.id] = person;
         return index;
-    }, {});
+    }, Object.create(null)); // ids come from URLs: no inherited `constructor` or `__proto__`
     const offices = (data.offices || []).map(office => ({
         schemaVersion: SCHEMA_VERSION,
         id: office.id,

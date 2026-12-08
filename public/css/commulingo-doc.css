@@ -683,7 +683,7 @@
 }
 
 .doc-resume .doc-resume-dismiss:hover {
-  color: var(--text);
+  color: var(--text-primary);
 }
 
 /* 밑줄은 늘 있되 글자보다 훨씬 옅게: 링크인 줄은 알아보되, 여덟 개가 한 줄에
@@ -903,7 +903,7 @@
   max-width: min(300px, calc(100vw - 24px));
   padding: 8px 12px;
   background: var(--bg-surface);
-  color: var(--text);
+  color: var(--text-primary);
   border: 1px solid var(--border);
   box-shadow: 0 4px 16px rgba(0, 0, 0, 0.35);
   font-size: var(--text-sm);

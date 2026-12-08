@@ -124,7 +124,11 @@ router.post('/progress', requireUser, async (req, res) => {
                 completed = commulingo_progress.completed OR EXCLUDED.completed,
                 score = GREATEST(commulingo_progress.score, EXCLUDED.score),
                 total_questions = GREATEST(commulingo_progress.total_questions, EXCLUDED.total_questions),
-                updated_at = NOW()`,
+                updated_at = NOW()
+             -- A repeat of what the account already holds leaves the row (and updated_at) alone.
+             WHERE (EXCLUDED.completed AND NOT commulingo_progress.completed)
+                OR EXCLUDED.score > commulingo_progress.score
+                OR EXCLUDED.total_questions > commulingo_progress.total_questions`,
             [
                 req.session.user.id,
                 progress.lessonId,

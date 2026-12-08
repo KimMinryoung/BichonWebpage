@@ -336,6 +336,45 @@ function affiliationMatches(actual, wanted, activity) {
     return false;
 }
 
+// Every affiliation id affiliationMatches(actual, id, activity) accepts: the
+// parent chain, plus a faction's party chain when the activity began in time.
+function matchedAffiliations(actual, activity, out = new Set()) {
+    const seen = new Set();
+    while (actual && !seen.has(actual)) {
+        out.add(actual);
+        seen.add(actual);
+        const row = affiliations.get(actual);
+        const began = activity ? activity.startYear ?? activity.endYear : null;
+        if (row?.factionOf && began != null && began <= row.factionOf.until) matchedAffiliations(row.factionOf.id, null, out);
+        actual = row?.parentId;
+    }
+    return out;
+}
+
+// A person's activities flattened for counting: one key per activity and per
+// merged post, { functionId, officeId, affiliations }, such that
+// matchesActivities(person, filter) is keys.some(k => keyMatches(k, filter)).
+// Kept per person object until the catalog changes.
+const keyMemo = new WeakMap();
+function activityKeys(person) {
+    const source = current().source;
+    const memo = keyMemo.get(person);
+    if (memo && memo.source === source) return memo.keys;
+    const keys = [];
+    for (const a of person.activities || []) {
+        const affs = matchedAffiliations(a.affiliationId, a);
+        for (const own of [a, ...(a.posts || [])]) keys.push({ functionId: own.functionId, officeId: own.officeId, affiliations: affs });
+    }
+    keyMemo.set(person, { source, keys });
+    return keys;
+}
+
+function keyMatches(key, filter) {
+    return (!filter.functionId || key.functionId === filter.functionId)
+        && (!filter.affiliationId || key.affiliations.has(filter.affiliationId))
+        && (!filter.officeId || key.officeId === filter.officeId);
+}
+
 function matchesActivities(person, filter) {
     if (!filter.functionId && !filter.affiliationId && !filter.officeId) return true;
     // A post merged into its party membership (mergeMemberships) still counts:
@@ -346,6 +385,6 @@ function matchesActivities(person, filter) {
     return (person.activities || []).some(a => hit(a, a) || (a.posts || []).some(post => hit(a, post)));
 }
 
-module.exports = { affiliationByTerm, LEGACY_BASIS, assertNoNewLegacyBasis, assertNewActivitiesDated, isUnresolvedGap, OFFICE_AFFILIATIONS, functions, affiliations, periodsOverlap, validateActivities, displayActivities, chronologicalActivities, activityYears, activityHref, affiliationMatches, matchesActivities };
+module.exports = { affiliationByTerm, LEGACY_BASIS, assertNoNewLegacyBasis, assertNewActivitiesDated, isUnresolvedGap, OFFICE_AFFILIATIONS, functions, affiliations, periodsOverlap, validateActivities, displayActivities, chronologicalActivities, activityYears, activityHref, affiliationMatches, matchesActivities, activityKeys, keyMatches };
 // The whole catalog object; read it through the module (activities.catalog), not by destructuring.
 Object.defineProperty(module.exports, 'catalog', { enumerable: true, get: () => current().source });

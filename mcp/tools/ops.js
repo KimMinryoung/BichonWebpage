@@ -6,6 +6,9 @@ const { str, int, arr, object } = require('../schema');
 const ROOT = path.join(__dirname, '..', '..');
 const AUDIT_NAME = /^audit-[a-z0-9-]+$/;
 const AUDIT_ARG = /^[A-Za-z0-9_.,:=@/+-]{1,200}$/;
+// Flags that make an audit script write (documents, or a file anywhere the
+// container can): an MCP audit only reports. Run those from the shell.
+const AUDIT_WRITE_FLAGS = new Set(['--apply', '--out']);
 const READ_SQL = /^\s*(select|with|explain|table|values)\b/i;
 
 // Columns of the commulingo_* tables a failed statement names (or the table list
@@ -148,6 +151,8 @@ module.exports = [
             if (!name) return { available };
             if (!available.includes(name)) throw badRequest(`unknown audit: ${name}; available: ${available.join(', ')}`);
             if (!args.every(arg => typeof arg === 'string' && AUDIT_ARG.test(arg))) throw badRequest('args must be plain tokens');
+            const writing = args.find(arg => AUDIT_WRITE_FLAGS.has(arg.split('=')[0]));
+            if (writing) throw badRequest(`${writing} writes; audit_run only reads (run the script from a shell)`);
             const { execFile } = require('child_process');
             const started = Date.now();
             const outcome = await new Promise(resolve => {

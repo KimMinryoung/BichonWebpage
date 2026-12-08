@@ -437,9 +437,17 @@
                     dirtyAnswers = {};
                 }
                 if (!payload.authenticated) return dropped;
+                var serverRows = {};
+                (payload.progress || []).forEach(function(item) { serverRows[item.lessonId] = item; });
                 var changed = mergeProgress(payload.progress || []) || dropped;
+                // Only what this browser knows beyond the account goes up.
                 Object.keys(progress).forEach(function(lessonId) {
-                    postProgress(lessonId, progress[lessonId], true);
+                    var mine = progress[lessonId];
+                    var theirs = serverRows[lessonId];
+                    if (theirs && (Boolean(theirs.completed) || !mine.completed)
+                        && (Number(theirs.score) || 0) >= (Number(mine.score) || 0)
+                        && (Number(theirs.totalQuestions) || 0) >= (Number(mine.totalQuestions) || 0)) return;
+                    postProgress(lessonId, mine, true);
                 });
                 if (Schedule) {
                     var remote = payload.answers || {};

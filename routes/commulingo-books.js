@@ -46,7 +46,7 @@ router.get('/book/:collectionId', async (req, res) => {
         const collectionId = typeof req.params.collectionId === 'string' ? req.params.collectionId.trim() : '';
         const catalog = loadCommuLingoCatalog();
         const collection = (catalog.collections || []).find(item => item.id === collectionId);
-        if (!collection && MERGED_BOOKS[collectionId]) return res.redirect(301, `/commulingo/book/${MERGED_BOOKS[collectionId]}`);
+        if (!collection && Object.hasOwn(MERGED_BOOKS, collectionId)) return res.redirect(301, `/commulingo/book/${MERGED_BOOKS[collectionId]}`);
         if (!collection) return res.redirect('/commulingo/learn');
 
         // Linked chapters, chapter dictionary chips, and the decision-link payload are

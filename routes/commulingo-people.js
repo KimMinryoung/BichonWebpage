@@ -51,7 +51,8 @@ router.get('/people', async (req, res) => {
     try {
         const { lang, loaded, standardized } = await loadStandardizedPeople(res.locals.lang);
         const state = explorer.parseExplorerQuery(req.query);
-        const merged = activitiesModel.catalog.retired?.[state.affiliationId];
+        const retired = activitiesModel.catalog.retired || {};
+        const merged = Object.hasOwn(retired, state.affiliationId) && retired[state.affiliationId];
         if (merged) return res.redirect(301, languagePath(explorer.explorerHref(state, { affiliationId: merged, officeId: state.officeId, page: state.page }), lang));
         // A retired position collection (communist → marxism-leninism) keeps its links.
         const position = state.positionId && !(standardized.collections || []).some(c => c.id === state.positionId)
@@ -240,9 +241,10 @@ router.get('/activities', (req, res) => {
 router.get('/roles/:categoryId', async (req, res) => {
     try {
         const categoryId = typeof req.params.categoryId === 'string' ? req.params.categoryId.trim() : '';
-        const mapped = activitiesModel.catalog.legacy[categoryId];
+        const legacy = activitiesModel.catalog.legacy || {};
+        const mapped = Object.hasOwn(legacy, categoryId) && legacy[categoryId];
         if (mapped) return res.redirect(301, activitiesModel.activityHref({ functionId: mapped[0], affiliationId: mapped[1] }));
-        const retired = RETIRED_ROLE_PAGES[categoryId];
+        const retired = Object.hasOwn(RETIRED_ROLE_PAGES, categoryId) && RETIRED_ROLE_PAGES[categoryId];
         if (retired) {
             const lang = res.locals.lang === 'en' ? 'en' : 'ko';
             const links = retired.links.map(([kind, id]) => {

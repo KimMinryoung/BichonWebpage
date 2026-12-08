@@ -127,6 +127,7 @@ const { readSpecJson } = require('../../mcp/spec');
     const audits = await tool('audit_run').handler({}, ctx);
     assert.ok(audits.available.includes('audit-link-fires'), 'audit_run lists the audit scripts');
     await assert.rejects(tool('audit_run').handler({ name: 'deploy' }, ctx), /unknown audit/);
+    await assert.rejects(tool('audit_run').handler({ name: 'audit-commulingo-doc-links', args: ['--apply'] }, ctx), /only reads/);
     await assert.rejects(tool('audit_run').handler({ name: 'audit-link-fires', args: ['ko; rm -rf /'] }, ctx), /plain tokens/);
     const { applyRegistryEdits, REGISTRY_OPS } = require('../../data/commulingo/registry-edits');
     assert.ok(REGISTRY_OPS.includes('collection_member_add'));

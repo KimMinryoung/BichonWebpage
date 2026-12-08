@@ -381,7 +381,8 @@ function clearCommuLingoPeopleCache() {
 function redirectTarget(data, entityType, id) {
     if (!data || !id) return '';
     const map = (data.redirects || {})[entityType];
-    return (map && map[id]) || '';
+    // Own keys only: a URL id like `constructor` must not find Object's.
+    return (map && Object.hasOwn(map, id) && typeof map[id] === 'string' && map[id]) || '';
 }
 
 module.exports = {

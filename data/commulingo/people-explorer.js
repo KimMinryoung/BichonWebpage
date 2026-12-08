@@ -97,14 +97,26 @@ function sortPeople(people, sort, lang) {
 // active option stays listed even at zero so the reader can see and drop it.
 function facetsFor(standardized, state, pool, lang) {
     const activityPool = pool.filter(p => matches(p, state, 'activity'));
-    const countIn = (people, test) => people.reduce((n, p) => n + (test(p) ? 1 : 0), 0);
+    // One pass over the pool per activity facet: each person adds one to every
+    // option some activity key reaches under the other activity conditions.
+    const tally = (pick, filter) => {
+        const counts = new Map();
+        for (const p of activityPool) {
+            const reached = new Set();
+            for (const k of activitiesModel.activityKeys(p)) if (activitiesModel.keyMatches(k, filter)) pick(k, reached);
+            for (const id of reached) counts.set(id, (counts.get(id) || 0) + 1);
+        }
+        return counts;
+    };
+    const functionCounts = tally((k, out) => k.functionId && out.add(k.functionId), activityFilter(state, { functionId: '' }));
+    const affiliationCounts = tally((k, out) => k.affiliations.forEach(id => out.add(id)), { functionId: state.functionId });
     const keep = (rows, activeId) => rows.filter(r => r.count > 0 || r.id === activeId);
 
     // Functions follow the current filters: most people first (ties keep the
     // catalog order). Positions, by contrast, keep their fixed curated order.
     const functions = keep(activitiesModel.catalog.functions.map(f => ({
         id: f.id, icon: f.icon, label: localize(f.label, lang),
-        count: countIn(activityPool, p => activitiesModel.matchesActivities(p, activityFilter(state, { functionId: f.id }))),
+        count: functionCounts.get(f.id) || 0,
     })), state.functionId).sort((a, b) => b.count - a.count);
 
     // Picking another affiliation drops the institution line, so these counts ignore it.
@@ -113,7 +125,7 @@ function facetsFor(standardized, state, pool, lang) {
         // State labels already say 국가기관 / state institutions in the catalog.
         label: localize(a.label, lang),
         countryCode: a.countryCode || '', countryLabel: localize(a.countryLabel, lang),
-        count: countIn(activityPool, p => activitiesModel.matchesActivities(p, { functionId: state.functionId, affiliationId: a.id })),
+        count: affiliationCounts.get(a.id) || 0,
     })), state.affiliationId);
     const grouped = new Map();
     for (const a of affiliations) {
@@ -133,10 +145,12 @@ function facetsFor(standardized, state, pool, lang) {
     const officeCountry = activitiesModel.OFFICE_AFFILIATIONS.has(state.affiliationId)
         ? 'soviet' : activitiesModel.affiliations.get(state.affiliationId)?.countryCode;
     const countryOffices = standardized.offices.filter(o => (officeCountry && o.country === officeCountry) || o.id === state.officeId);
+    const officeCounts = countryOffices.length
+        ? tally((k, out) => k.officeId && out.add(k.officeId), activityFilter(state, { officeId: '' })) : null;
     const offices = countryOffices.length
         ? keep(countryOffices.map(o => ({
             id: o.id, label: o.title,
-            count: countIn(activityPool, p => activitiesModel.matchesActivities(p, activityFilter(state, { officeId: o.id }))),
+            count: officeCounts.get(o.id) || 0,
         })), state.officeId)
         : [];
 
@@ -177,8 +191,7 @@ function facetsFor(standardized, state, pool, lang) {
     return { functions, affiliations, affiliationGroups, topAffiliations, offices, eras, positions, citizenships, origins };
 }
 
-// Facet counts walk every option over the pool (the affiliation facet is
-// ~230 × 2,700 activity checks), so repeat visits to the same state reuse
+// Facet counts are one pass over the pool per facet; repeat visits to the same state reuse
 // them until the snapshot refreshes.
 const facetMemo = new WeakMap(); // standardized -> Map(key -> facets)
 const FACET_MEMO_LIMIT = 300;
