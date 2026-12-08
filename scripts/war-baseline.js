@@ -8,11 +8,11 @@
 // beside the one recorded in scripts/war-baseline.json, so a change to one
 // board that moved another shows at once.
 //
-//   node scripts/war-baseline.js            measure and compare (minutes; `nice` on the production host)
+//   node scripts/war-baseline.js            measure and compare (about a minute; the measure lowers its own priority)
 //   node scripts/war-baseline.js --write    measure and keep as the new baseline (after a change that was meant)
 //   node scripts/war-baseline.js --runs=300 battles per muster (default 200; the baseline's when comparing)
 //   node scripts/war-baseline.js --history  history's road's musters alone (a third of the time; not with --write)
-//   node scripts/war-baseline.js --jobs=2   worker threads (default: the cores less one; fewer on the production host)
+//   node scripts/war-baseline.js --jobs=2   worker threads (default: half the cores)
 //
 // A rate is marked when it left the baseline by more than the lot can
 // explain (three standard errors of the difference, and at least 8 points).

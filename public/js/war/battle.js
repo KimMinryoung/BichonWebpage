@@ -208,7 +208,11 @@
         return (w && w.tiles && w.tiles[ch]) || ch;
     };
     // The weather of turn n (b's own turn by default): the first span that holds it.
-    const weatherOf = (b, n = b.turn) => (b.def.weather || []).find(w => n >= w.from && n <= (w.to ?? Infinity)) || null;
+    const weatherOf = (b, n = b.turn) => {
+        const spans = b.def.weather;
+        if (spans) for (const w of spans) if (n >= w.from && n <= (w.to ?? Infinity)) return w;
+        return null;
+    };
     // The air raids of a board: one or a list; a raid comes on its turn
     // or on each of its turns.
     const raidsOf = def => [].concat(def.air || []);
@@ -240,54 +244,107 @@
     // side's units stand beside as well. A river is closed unless bridged
     // (span) or a crossing (terrain supply: true, a ferry). Kept until
     // the board changes.
-    function supplyMap(b) {
+    // (The measuring bots ask after every move they weigh, so the flood
+    // runs on arrays indexed by a tile's key; what the roads' drawing
+    // needs is kept only when a road is asked for: supplyRoad.)
+    class Reach {
+        constructor(bits) { this.bits = bits; }
+        has(k) { return this.bits[k] === 1; }
+    }
+    // The board a flood was made for: the turn, and every living unit's side and tile.
+    function supplyStamp(b) {
+        const stamp = [b.turn];
+        for (const u of b.units) if (u.hp > 0) stamp.push(u.side, u.r, u.c);
+        return stamp;
+    }
+    function supplyFresh(b, stamp) {
+        if (stamp[0] !== b.turn) return false;
+        let i = 1;
+        for (const u of b.units) {
+            if (u.hp <= 0) continue;
+            if (stamp[i] !== u.side || stamp[i + 1] !== u.r || stamp[i + 2] !== u.c) return false;
+            i += 3;
+        }
+        return i === stamp.length;
+    }
+    // The four tiles beside one, as steps of its key (DIRS' order).
+    const BESIDE = [-100, 100, -1, 1];
+    // Who stands where, and each side's sources: filled and emptied by each flood.
+    let floodAt = new Uint8Array(0), floodBase = new Uint8Array(0);
+    function supplyFlood(b, withRoads) {
         const sup = b.def.supply;
-        if (!sup) return null;
-        const live = alive(b);
-        const stamp = b.turn + ':' + live.map(u => `${u.side}${u.r},${u.c}`).join('|');
-        if (b.supplyCache && b.supplyCache.stamp === stamp) return b.supplyCache.map;
-        const at = new Map(live.map(u => [key(u.r, u.c), u]));
+        const def = b.def, rows = def.map.length, cols = def.map[0].length;
+        const size = rows * 100;
+        const weather = weatherOf(b), swap = weather && weather.tiles;
+        if (floodAt.length < size) { floodAt = new Uint8Array(size); floodBase = new Uint8Array(size); }
+        // Who stands where: 1 the player's side, 2 the enemy's, 3 another's.
+        const at = floodAt, base = floodBase;
+        for (const u of b.units) {
+            if (u.hp <= 0 || u.r < 0 || u.c < 0 || u.r >= rows || u.c >= 100) continue;
+            at[u.r * 100 + u.c] = u.side === b.sides.player ? 1 : u.side === b.sides.enemy ? 2 : 3;
+        }
         const map = {}, roads = {};
         for (const side of [b.sides.player, b.sides.enemy]) {
             const sources = sup[side === b.sides.player ? 'player' : 'enemy'];
             if (!sources) { map[side] = null; continue; }
-            const beside = (r, c, mine) => DIRS.some(([dr, dc]) => { const o = at.get(key(r + dr, c + dc)); return o && (o.side === side) === mine; });
-            const seen = new Set();
+            const me = side === b.sides.player ? 1 : 2;
+            const seen = new Uint8Array(size);
             const queue = [];
-            const base = new Set();
-            // Each reached tile's step back toward its source (the road drawn on the board).
             // Each reached tile's distance from a source, and the tiles
             // supply passes on through (for the road drawn on the board).
-            const dist = new Map(), passes = new Set(), order = [];
+            const dist = withRoads ? new Map() : null, passes = withRoads ? new Set() : null, order = withRoads ? [] : null;
             for (const [r, c] of sources) {
-                const o = at.get(key(r, c));
-                if (o && o.side !== side) continue;
-                seen.add(key(r, c)); base.add(key(r, c)); queue.push([r, c]); dist.set(key(r, c), 0);
+                const k = key(r, c);
+                const o = at[k];
+                if (o && o !== me) continue;
+                seen[k] = 1; base[k] = 1; queue.push(k);
+                if (withRoads) dist.set(k, 0);
             }
-            while (queue.length) {
-                const [r, c] = queue.shift();
-                const here = at.get(key(r, c));
-                order.push(key(r, c));
+            for (let head = 0; head < queue.length; head++) {
+                const k = queue[head];
+                if (withRoads) order.push(k);
                 // Supply does not pass on through ground the enemy stands
                 // beside unless a friend stands on it or beside it too (ground
                 // both sides reach is open); a source itself gives out until
                 // the enemy stands on it.
-                if (!(here && here.side === side) && !base.has(key(r, c)) && beside(r, c, false) && !beside(r, c, true)) continue;
-                passes.add(key(r, c));
-                for (const [dr, dc] of DIRS) {
-                    const rr = r + dr, cc = c + dc, k = key(rr, cc);
-                    if (!inside(b, rr, cc) || seen.has(k)) continue;
-                    const t = terrain(b, rr, cc);
+                if (at[k] !== me && !base[k]) {
+                    let foe = false, friend = false;
+                    for (let i = 0; i < 4; i++) {
+                        const o = at[k + BESIDE[i]];
+                        if (o) { if (o === me) friend = true; else foe = true; }
+                    }
+                    if (foe && !friend) continue;
+                }
+                if (withRoads) passes.add(k);
+                const r = (k / 100) | 0, c = k % 100;
+                for (let i = 0; i < 4; i++) {
+                    const rr = r + DIRS[i][0], cc = c + DIRS[i][1];
+                    if (rr < 0 || cc < 0 || rr >= rows || cc >= cols) continue;
+                    const kk = rr * 100 + cc;
+                    if (seen[kk]) continue;
+                    const ch = def.map[rr][cc];
+                    const t = def.terrain[(swap && swap[ch]) || ch] || def.terrain['.'];
                     if (t.cost >= 99 && !t.span && !t.supply) continue;
-                    const o = at.get(k);
-                    if (o && o.side !== side) continue;
-                    seen.add(k); dist.set(k, dist.get(key(r, c)) + 1); queue.push([rr, cc]);
+                    const o = at[kk];
+                    if (o && o !== me) continue;
+                    seen[kk] = 1; queue.push(kk);
+                    if (withRoads) dist.set(kk, dist.get(k) + 1);
                 }
             }
-            map[side] = seen; roads[side] = { order, dist, passes };
+            for (const [r, c] of sources) base[key(r, c)] = 0;
+            map[side] = new Reach(seen);
+            if (withRoads) roads[side] = { order, dist, passes };
         }
-        b.supplyCache = { stamp, map, roads };
-        return map;
+        for (const u of b.units) if (u.hp > 0 && u.r >= 0 && u.c >= 0 && u.r < rows && u.c < 100) at[u.r * 100 + u.c] = 0;
+        return { map, roads: withRoads ? roads : null };
+    }
+    function supplyMap(b) {
+        if (!b.def.supply) return null;
+        const kept = b.supplyCache;
+        if (kept && supplyFresh(b, kept.stamp)) return kept.map;
+        const flood = supplyFlood(b, false);
+        b.supplyCache = { stamp: supplyStamp(b), map: flood.map, roads: null };
+        return flood.map;
     }
 
     // The roads drawn on the board: among the shortest ways back to a
@@ -332,6 +389,7 @@
     // has no sources).
     function supplyRoad(b, u) {
         if (!supplyMap(b) || cutOff(b, u)) return null;
+        if (!b.supplyCache.roads) b.supplyCache.roads = supplyFlood(b, true).roads;
         const flood = b.supplyCache.roads[u.side];
         if (!flood) return null;
         // Worked out only when a road is drawn (the players never ask).
@@ -386,7 +444,10 @@
     // has turned.
     function enterCost(b, u, r, c) {
         if (!inside(b, r, c)) return Infinity;
-        const t = terrain(b, r, c);
+        return costOn(b, u, terrain(b, r, c), r, c);
+    }
+    // (The same, of a tile on the board whose ground is in hand.)
+    function costOn(b, u, t, r, c) {
         if (u && u.naval) return t.water || t.span ? 1 : Infinity;
         if (u && u.rail) return onRail(b, r, c) ? 1 : Infinity;
         if (u && u.ferrying && t.water) return 1;
@@ -425,40 +486,65 @@
     // Tiles a unit can reach this turn: Dijkstra over entry costs; units
     // block; entering a tile next to an enemy ends the move (zone of control);
     // one tile is always in reach whatever it costs.
+    // (Each tile's cheapest cost, who stands where and where another side's unit stands: filled and emptied by each call.)
+    let reachBest = new Float64Array(0), reachAt = new Uint8Array(0), reachFoe = new Uint8Array(0);
     function reachable(b, u) {
-        const best = new Map([[key(u.r, u.c), 0]]);
+        const def = b.def, rows = def.map.length, cols = def.map[0].length, size = rows * 100;
+        const weather = weatherOf(b), swap = weather && weather.tiles;
+        if (reachAt.length < size) { reachBest = new Float64Array(size).fill(Infinity); reachAt = new Uint8Array(size); reachFoe = new Uint8Array(size); }
+        // Who stands where (the first living unit on a tile, as unitAt finds it): 1 the unit's own side, 2 another;
+        // and where any unit of another side stands.
+        const at = reachAt, foe = reachFoe, best = reachBest;
+        for (const o of b.units) {
+            if (o.hp <= 0 || o.r < 0 || o.c < 0 || o.r >= rows || o.c >= 100) continue;
+            const k = o.r * 100 + o.c;
+            if (!at[k]) at[k] = o.side === u.side ? 1 : 2;
+            if (o.side !== u.side) foe[k] = 1;
+        }
+        // The tiles in the order they were first reached.
+        const start = key(u.r, u.c);
+        const found = [start];
+        best[start] = 0;
+        // The tiles to go on from, cheapest first, and among equals the one found first.
         const queue = [{ r: u.r, c: u.c, cost: 0 }];
+        // Raiders ride past the enemy; everyone else halts beside him.
+        const halts = u.role !== 'raid' && !u.riding && !u.breaks;
         const out = [];
-        while (queue.length) {
-            queue.sort((a, z) => a.cost - z.cost);
-            const cur = queue.shift();
-            if (cur.cost > (best.get(key(cur.r, cur.c)) ?? Infinity)) continue;
-            // Raiders ride past the enemy; everyone else halts beside him.
-            const stop = u.role !== 'raid' && !u.riding && !u.breaks && (cur.r !== u.r || cur.c !== u.c) && enemiesAdjacent(b, u, cur.r, cur.c);
-            if (stop) continue;
-            for (const [dr, dc] of DIRS) {
-                const r = cur.r + dr, c = cur.c + dc;
-                const step = enterCost(b, u, r, c);
+        for (let head = 0; head < queue.length; head++) {
+            const cur = queue[head];
+            const k = cur.r * 100 + cur.c;
+            if (cur.cost > best[k]) continue;
+            if (halts && k !== start && (foe[k - 100] || foe[k + 100] || foe[k - 1] || foe[k + 1])) continue;
+            for (let i = 0; i < 4; i++) {
+                const r = cur.r + DIRS[i][0], c = cur.c + DIRS[i][1];
+                if (r < 0 || c < 0 || r >= rows || c >= cols) continue;
+                const ch = def.map[r][c];
+                const step = costOn(b, u, def.terrain[(swap && swap[ch]) || ch] || def.terrain['.'], r, c);
                 const cost = cur.cost + step;
                 // A first step always goes in, however dear the ground: the
                 // guns (move 2) cross a wall (cost 3) in a turn of their own.
                 if (cost > u.mv && !(cur.cost === 0 && step < Infinity)) continue;
-                const other = unitAt(b, r, c);
-                if (other && other.side !== u.side) continue;
-                if (cost < (best.get(key(r, c)) ?? Infinity)) {
-                    best.set(key(r, c), cost);
-                    queue.push({ r, c, cost });
+                const kk = r * 100 + c;
+                if (at[kk] === 2) continue;
+                if (cost < best[kk]) {
+                    if (best[kk] === Infinity) found.push(kk);
+                    best[kk] = cost;
+                    let spot = queue.length;
+                    while (spot > head + 1 && queue[spot - 1].cost > cost) spot--;
+                    if (spot === queue.length) queue.push({ r, c, cost }); else queue.splice(spot, 0, { r, c, cost });
                 }
             }
         }
-        for (const [k, cost] of best) {
-            const r = Math.floor(k / 100), c = k % 100;
-            if (r === u.r && c === u.c) continue;
-            if (unitAt(b, r, c)) continue;
+        for (const k of found) {
+            const cost = best[k];
+            best[k] = Infinity;
+            if (k === start || at[k]) continue;
+            const r = (k / 100) | 0, c = k % 100;
             // A ferried unit lands; it does not stop on the river.
             if (u.ferrying && terrain(b, r, c).water) continue;
             out.push({ r, c, cost });
         }
+        for (const o of b.units) if (o.hp > 0 && o.r >= 0 && o.c >= 0 && o.r < rows && o.c < 100) { at[o.r * 100 + o.c] = 0; foe[o.r * 100 + o.c] = 0; }
         return out;
     }
 
@@ -1428,18 +1514,32 @@
 
     // Tiles an enemy unit could strike in its next turn: from where it
     // stands, or from anywhere it may march to.
+    let menaceSeen = new Uint8Array(0);
     function menace(b, u) {
-        const from = [{ r: u.r, c: u.c }].concat(marching(b, u) ? reachable(b, u) : []);
-        const out = new Map();
-        for (const p of from) {
-            for (let r = p.r - rangeNow(b, u); r <= p.r + rangeNow(b, u); r++) {
-                for (let c = p.c - rangeNow(b, u); c <= p.c + rangeNow(b, u); c++) {
-                    const d = Math.abs(r - p.r) + Math.abs(c - p.c);
-                    if (d >= 1 && d <= rangeNow(b, u) && inside(b, r, c) && terrain(b, r, c).cost < 99) out.set(key(r, c), { r, c });
+        const from = marching(b, u) ? reachable(b, u) : [];
+        const def = b.def, rows = def.map.length, cols = def.map[0].length;
+        const reach = rangeNow(b, u);
+        const weather = weatherOf(b), swap = weather && weather.tiles;
+        if (menaceSeen.length < rows * 100) menaceSeen = new Uint8Array(rows * 100);
+        const seen = menaceSeen;
+        const out = [];
+        // Around each tile it may strike from, its own first: the tiles within its range, row by row.
+        for (let i = -1; i < from.length; i++) {
+            const p = i < 0 ? u : from[i];
+            for (let r = Math.max(0, p.r - reach); r <= p.r + reach && r < rows; r++) {
+                const span = reach - Math.abs(r - p.r), row = def.map[r];
+                for (let c = Math.max(0, p.c - span); c <= p.c + span && c < cols; c++) {
+                    const k = r * 100 + c;
+                    if (seen[k] || (r === p.r && c === p.c)) continue;
+                    const ch = row[c];
+                    if (((def.terrain[(swap && swap[ch]) || ch]) || def.terrain['.']).cost >= 99) continue;
+                    seen[k] = 1;
+                    out.push({ r, c });
                 }
             }
         }
-        return [...out.values()];
+        for (const t of out) seen[t.r * 100 + t.c] = 0;
+        return out;
     }
 
     function bestTarget(b, u) {

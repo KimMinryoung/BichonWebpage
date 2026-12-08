@@ -8,12 +8,13 @@
 //   node scripts/war-balance.js --margins=-1,0,3,6   more musters' margins than history's road's
 //   node scripts/war-balance.js --tiers              every muster the margin can bring: one below each unit's `need`, and each
 //   node scripts/war-balance.js --runs=40 --width=24 the ordinary player's runs, the strong one's beam
-//   node scripts/war-balance.js --jobs=4             worker threads (default: the cores less one)
+//   node scripts/war-balance.js --jobs=4             worker threads (default: half the cores)
 //   node scripts/war-balance.js --quick --runs=40    the ordinary player alone, in seconds
 //   node scripts/war-balance.js --json=out.json      the ordinary player's record as data too (scripts/war-baseline.js)
 //
 // Each muster of each battle is one job; the jobs run in worker threads,
-// one per core but one, and the report keeps the battles' order.
+// on half the cores and at a low priority (the work host is the production
+// server), and the report keeps the battles' order.
 //
 // Two players:
 //   strong    the ordinary player with foresight: each turn it drafts
@@ -67,7 +68,7 @@ for (const [id, def] of Object.entries(D.battles)) {
 }
 const G = Engine.create(D);
 const MARGINS = opt('margins', '').split(',').filter(Boolean).map(Number);
-const JOBS = Number(opt('jobs', Math.max(1, os.cpus().length - 1)));
+const JOBS = Number(opt('jobs', Math.max(1, Math.floor(os.cpus().length / 2))));
 const RUNS = Number(opt('runs', 20));
 const WIDTH = Number(opt('width', 32));     // orders kept while a turn is built
 const TURN_KEEP = Number(opt('keep', 6));   // positions carried to the next turn
@@ -123,19 +124,22 @@ function costTo(b, u, tiles) {
     if (costCache.has(key)) return costCache.get(key);
     const rows = b.def.map.length, cols = b.def.map[0].length;
     const d = Array.from({ length: rows }, () => Array(cols).fill(Infinity));
+    // The tiles whose cost is not settled yet, the nearest taken first (a tile settled since it was put in is passed over).
     const queue = [];
-    for (const [r, c] of tiles) { d[r][c] = 0; queue.push([r, c]); }
+    for (const [r, c] of tiles) { d[r][c] = 0; queue.push(r, c, 0); }
     while (queue.length) {
         let best = 0;
-        for (let i = 1; i < queue.length; i++) if (d[queue[i][0]][queue[i][1]] < d[queue[best][0]][queue[best][1]]) best = i;
-        const [r, c] = queue.splice(best, 1)[0];
-        for (const [dr, dc] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) {
-            const nr = r + dr, nc = c + dc;
-            if (nr < 0 || nc < 0 || nr >= rows || nc >= cols) continue;
-            const step = Math.min(B.enterCost(b, u, r, c), 6);
-            const nd = d[r][c] + step;
-            if (nd < d[nr][nc]) { d[nr][nc] = nd; queue.push([nr, nc]); }
-        }
+        for (let i = 3; i < queue.length; i += 3) if (queue[i + 2] < queue[best + 2]) best = i;
+        const r = queue[best], c = queue[best + 1], at = queue[best + 2];
+        const last = queue.length - 3;
+        queue[best] = queue[last]; queue[best + 1] = queue[last + 1]; queue[best + 2] = queue[last + 2];
+        queue.length = last;
+        if (at > d[r][c]) continue;
+        const nd = at + Math.min(B.enterCost(b, u, r, c), 6);
+        if (r + 1 < rows && nd < d[r + 1][c]) { d[r + 1][c] = nd; queue.push(r + 1, c, nd); }
+        if (r > 0 && nd < d[r - 1][c]) { d[r - 1][c] = nd; queue.push(r - 1, c, nd); }
+        if (c + 1 < cols && nd < d[r][c + 1]) { d[r][c + 1] = nd; queue.push(r, c + 1, nd); }
+        if (c > 0 && nd < d[r][c - 1]) { d[r][c - 1] = nd; queue.push(r, c - 1, nd); }
     }
     costCache.set(key, d);
     return d;
@@ -371,13 +375,14 @@ function ordinaryTurn(b, slip = SLIP) {
         }
         // The order of the day, when two or more units stand beside an enemy.
         if (u.feat && u.feat.kind === 'order' && !B.featBlock(b, u) && reds(b).filter(o => o.id !== id && them.some(e => Math.abs(e.r - o.r) + Math.abs(e.c - o.c) === 1)).length >= 2) { play(b, 'feat', id); return; }
-        const danger = new Map();
-        for (const e of them) for (const t of B.menace(b, e)) danger.set(t.r * 100 + t.c, (danger.get(t.r * 100 + t.c) || 0) + 1);
+        // How many enemy units could strike each tile next turn (by the tile's key).
+        const danger = new Uint8Array(def.map.length * 100);
+        for (const e of them) for (const t of B.menace(b, e)) danger[t.r * 100 + t.c]++;
         const cutBefore = them.filter(e => B.cutOff(b, e)).length;
         const road = goals.length && !def.outlast ? costTo(b, u, goals) : null;
         const here = { r: u.r, c: u.c };
         // 4. A post within the enemy's reach is not left.
-        const pinned = at(posts, here) && danger.has(here.r * 100 + here.c);
+        const pinned = at(posts, here) && danger[here.r * 100 + here.c] > 0;
         const tiles = [here].concat(!pinned && B.canMove(b, u) ? B.reachable(b, u) : []);
         // A feat that is a blow (a charge counts from where the unit sets out).
         const charge = u.feat && u.feat.kind === 'charge' && B.featBlock(b, u) === 'still';
@@ -387,7 +392,7 @@ function ordinaryTurn(b, slip = SLIP) {
         for (const t of tiles) {
             u.r = t.r; u.c = t.c;
             // 3. The ground itself.
-            let ground = B.groundOf(b, t.r, t.c) * 3 - (danger.get(t.r * 100 + t.c) || 0) * (u.hp * 2 < u.maxHp ? 7 : 3);
+            let ground = B.groundOf(b, t.r, t.c) * 3 - danger[t.r * 100 + t.c] * (u.hp * 2 < u.maxHp ? 7 : 3);
             if (road) ground -= road[t.r][t.c] / Math.max(1, u.mv) * 14;
             if (at(goals, t)) ground += 500;
             if (def.outlast && posts.length) ground -= near(t, posts) * 4;
@@ -578,6 +583,8 @@ if (!isMainThread) {
     // grows about as the square of the player's units, and with the turns.
     const weight = j => D.battles[j.id].units.filter(u => u.side === D.battles[j.id].sides.player).length ** 2 * D.battles[j.id].turnLimit;
     const queue = jobs.slice().sort((a, b) => weight(b) - weight(a));
+    // The threads take the priority of the one that starts them: below the site's own work.
+    try { os.setPriority(os.constants.priority.PRIORITY_LOW); } catch (_) { /* measured at the caller's priority */ }
     const workers = Array.from({ length: Math.min(JOBS, jobs.length) }, () => new Worker(__filename, { workerData: { argv: args } }));
     let open = workers.length;
     for (const w of workers) {
