@@ -80,11 +80,12 @@ const tools = [
     {
         name: 'event_raw',
         description: 'One history event as stored (also unpublished skeletons): card fields, full ko/en bodies, timeline, sources, '
-            + 'focus, sides and linked people with relation, note and side.' + VIEW_HINT,
+            + 'focus, sides and linked people with relation, note and side. updated_at is what an event edit passes as '
+            + 'request.expectedUpdatedAt to refuse overwriting a change made since this read.' + VIEW_HINT,
         inputSchema: object({ id: str('Event id'), ...viewArgs }, ['id']),
         async handler({ id, ...view }) {
             const event = (await db().query(`SELECT id, start_year, start_month, start_day, end_year, end_month, end_day, title_ko, title_en, question_ko, question_en, blurb_ko, blurb_en, summary_ko, summary_en,
-                    outcome_ko, outcome_en, body_ko, body_en, timeline, sources, to_jsonb(e)->'focus' AS focus, to_jsonb(e)->'sides' AS sides
+                    outcome_ko, outcome_en, body_ko, body_en, timeline, sources, to_jsonb(e)->'focus' AS focus, to_jsonb(e)->'sides' AS sides, updated_at
                 FROM commulingo_history_events e WHERE id = $1`, [id])).rows[0];
             if (!event) throw notFound('event', id);
             event.people = (await db().query(`SELECT person_id, sort_order, relation_kind, side, relation_ko, relation_en, note_ko, note_en
@@ -114,29 +115,48 @@ const tools = [
     {
         name: 'changes_since',
         description: 'Ids of people, events, terms and offices changed after an ISO timestamp (updated_at columns and the revision log; '
-            + 'office rows count for their office and person, career entries for their person).',
-        inputSchema: object({ since: str('ISO timestamp', { maxLength: 40 }) }, ['since']),
-        async handler({ since }) {
+            + 'office rows count for their office and person, career entries for their person). At most limit ids per kind (default 5000); '
+            + 'truncated: true means some kind had more (ids are cut in id order), so call again with a higher limit.',
+        inputSchema: object({
+            since: str('ISO timestamp', { maxLength: 40 }),
+            limit: int('Max ids per kind (default 5000)', 1, 50000, { default: 5000 }),
+        }, ['since']),
+        async handler({ since, limit = 5000 }) {
             if (Number.isNaN(Date.parse(since))) throw badRequest('since must be an ISO timestamp');
             const changed = { person: new Set(), event: new Set(), term: new Set(), office: new Set() };
+            let truncated = false;
+            // Each source is capped in SQL (one row past the cap tells that it was cut).
+            const add = (kind, rows) => {
+                if (rows.length > limit) truncated = true;
+                for (const row of rows.slice(0, limit)) if (row.id) changed[kind].add(String(row.id));
+            };
             for (const [kind, sql] of [
                 ['person', 'SELECT id FROM commulingo_people WHERE updated_at > $1'],
                 ['event', 'SELECT id FROM commulingo_history_events WHERE updated_at > $1'],
                 ['term', 'SELECT id FROM commulingo_terms WHERE updated_at > $1'],
                 ['office', 'SELECT id FROM commulingo_offices WHERE updated_at > $1'],
-                ['office', 'SELECT office_id AS id FROM commulingo_office_rows WHERE updated_at > $1'],
-                ['person', 'SELECT person_id AS id FROM commulingo_office_rows WHERE updated_at > $1 AND person_id IS NOT NULL'],
-                ['person', 'SELECT person_id AS id FROM commulingo_person_career_entries WHERE updated_at > $1'],
+                ['office', 'SELECT DISTINCT office_id AS id FROM commulingo_office_rows WHERE updated_at > $1'],
+                ['person', 'SELECT DISTINCT person_id AS id FROM commulingo_office_rows WHERE updated_at > $1 AND person_id IS NOT NULL'],
+                ['person', 'SELECT DISTINCT person_id AS id FROM commulingo_person_career_entries WHERE updated_at > $1'],
             ]) {
-                for (const row of (await db().query(sql, [since])).rows) if (row.id) changed[kind].add(String(row.id));
+                add(kind, (await db().query(`${sql} ORDER BY 1 LIMIT $2`, [since, limit + 1])).rows);
             }
-            const revisions = (await db().query('SELECT entity_type, entity_id FROM commulingo_people_revisions WHERE created_at > $1', [since])).rows;
+            const revisions = (await db().query(`SELECT DISTINCT entity_type, split_part(entity_id, '/', 1) AS id
+                FROM commulingo_people_revisions WHERE created_at > $1 AND entity_type = ANY($2::text[]) ORDER BY 1, 2 LIMIT $3`,
+            [since, Object.keys(REVISION_KIND), limit * Object.keys(changed).length + 1])).rows;
+            if (revisions.length > limit * Object.keys(changed).length) truncated = true;
             for (const row of revisions) {
                 const kind = REVISION_KIND[row.entity_type];
-                if (kind && row.entity_id) changed[kind].add(String(row.entity_id).split('/')[0]);
+                if (kind && row.id) changed[kind].add(String(row.id));
+            }
+            for (const kind of Object.keys(changed)) {
+                if (changed[kind].size > limit) {
+                    truncated = true;
+                    changed[kind] = new Set([...changed[kind]].sort().slice(0, limit));
+                }
             }
             const latest = (await db().query('SELECT max(created_at) AS at FROM commulingo_people_revisions')).rows[0].at;
-            return { ...Object.fromEntries(Object.entries(changed).map(([k, v]) => [k, [...v].sort()])), latestRevisionAt: latest };
+            return { ...Object.fromEntries(Object.entries(changed).map(([k, v]) => [k, [...v].sort()])), latestRevisionAt: latest, truncated };
         },
     },
 ];

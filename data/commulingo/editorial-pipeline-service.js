@@ -5,6 +5,18 @@ const people = require('./person-editorial-service');
 const terms = require('./term-editorial-service');
 const {patchHash} = require('./editorial-patch');
 
+const REVIEWER = 'commulingo-pipeline-reviewer';
+
+// The actor a command's write is recorded under (the stores' own defaults when
+// request.changedBy is absent); null for commands that write nothing. The MCP
+// audit row names this actor.
+function writerOf(request) {
+    if (['review', 'publish'].includes(request.command)) return REVIEWER;
+    if (request.command === 'enrichment') return request.changedBy || (request.target === 'term' ? null : 'commulingo-maintainer');
+    if (['submit', 'note'].includes(request.command)) return request.changedBy || 'commulingo-editorial';
+    return null;
+}
+
 async function execute(request) {
     if (!['person','person_section','term'].includes(request.target)) throw badRequest('invalid target');
     if (request.command==='capabilities') return {atomicPublish:true,patchVersion:1};
@@ -44,10 +56,10 @@ async function execute(request) {
             }
             const staged = await service.submit({...request,directApply:false,dryRun:false},{client});
             const note = request.review.reason+'\n'+JSON.stringify(request.review.checks);
-            const result = await service.review(staged.suggestionId,true,note,{client,changedBy:'commulingo-pipeline-reviewer'});
+            const result = await service.review(staged.suggestionId,true,note,{client,changedBy:REVIEWER});
             if (result.status!=='approved') throw badRequest('publication did not produce an approved edit');
             if (request.replacesSuggestionId) {
-                await service.review(request.replacesSuggestionId,false,'Replaced by independently approved patch '+request.approvedPatchHash,{client,changedBy:'commulingo-pipeline-reviewer'});
+                await service.review(request.replacesSuggestionId,false,'Replaced by independently approved patch '+request.approvedPatchHash,{client,changedBy:REVIEWER});
             }
             if (request.notes) await service.note({id:request.id,note:request.notes,jobRef:request.jobRef,changedBy:'commulingo-pipeline'},{client});
             const receipt = {...result,patchHash:request.approvedPatchHash};
@@ -64,11 +76,11 @@ async function execute(request) {
         const result = alreadyReviewed || (request.command==='note' ? await service.note(request,{client})
             : request.command==='enrichment' ? await service.enrichment(request,{client}) : request.command==='submit'
             ? await service.submit({...request,directApply:false,dryRun:false},{client})
-            : await service.review(request.suggestionId,request.approve,request.note,{client,changedBy:'commulingo-pipeline-reviewer'}));
+            : await service.review(request.suggestionId,request.approve,request.note,{client,changedBy:REVIEWER}));
         await client.query('INSERT INTO commulingo_editorial_receipts(key,request_hash,result) VALUES ($1,$2,$3)',
             [request.idempotencyKey,hash,JSON.stringify(result)]);
         return result;
     });
 }
 
-module.exports = {execute};
+module.exports = {execute, writerOf};

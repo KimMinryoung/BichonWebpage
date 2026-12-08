@@ -89,6 +89,58 @@ const { readSpecJson } = require('../../mcp/spec');
         && /a: timeline\[0\] '행' country fr is not in the event's countries \[de\]/.test(err.message)
         && /a: needs at least 6 sections \(has 0\)/.test(err.message));
 
+    // The history_events_create preflight runs the inserts and revision rows,
+    // then rolls back, so a database error shows up before apply.
+    const { applyBatch } = require('../../scripts/apply-history-events');
+    const urls = Array.from({ length: 10 }, (_, i) => `https://example.org/${i}`);
+    const sections = Array.from({ length: 6 }, (_, i) => ({ heading: { ko: `절${i}`, en: `Part ${i}` },
+        paragraphs: [0, 1].map(() => ({ ko: '가'.repeat(450), en: 'a'.repeat(450), sources: [urls[0]] })) }));
+    const render = lang => sections.map(sec => `## ${sec.heading[lang]}\n\n` + sec.paragraphs.map(par => `${par[lang]} [1](${urls[0]})`).join('\n\n')).join('\n\n');
+    const eventSpec = () => ({ id: 'test-batch-20261208', events: [{ id: 'test-event', expected: null, sections, people: [
+        { person_id: 'lenin', sort_order: 0, relation_kind: 'leader', relation_ko: '지도', relation_en: 'Leader', note_ko: '메모', note_en: 'Note' }],
+    fields: { title_ko: '시험 사건', title_en: 'Test event', start_year: 1905, start_month: null, start_day: null, end_year: null, end_month: null, end_day: null,
+        blurb_ko: '1905년의 시험 사건', blurb_en: 'A test event in 1905', summary_ko: '요약', summary_en: 'Summary', outcome_ko: '결과', outcome_en: 'Outcome',
+        body_ko: render('ko'), body_en: render('en'), sources: urls, countries: ['algeria'], relations: {}, no_auto_link: [], link_expressions: [],
+        locations: [{ lat: 1, lng: 2, kind: 'main', label: { ko: '곳', en: 'Place' } }], focus: null, sides: null,
+        timeline: Array.from({ length: 12 }, (_, i) => ({ period: { start: [1905, i + 1] }, title: { ko: `행${i}`, en: `Row ${i}` },
+            body: { ko: '내용', en: 'Text' }, country: ['algeria'] })) } }] });
+    const fakeDb = (failInsert = false) => {
+        const log = [];
+        const conn = { release: () => {}, query: async (sql, params = []) => {
+            log.push([sql.replace(/\s+/g, ' ').trim(), params]);
+            if (failInsert && /^INSERT INTO commulingo_history_events /.test(sql)) throw new Error('value too long for type character varying(200)');
+            if (/FROM commulingo_history_events e WHERE id = \$1/.test(sql)) {
+                return { rows: [{ id: params[0], summary_ko: '요약', countries: ['algeria'], timeline: [], focus: null, sides: null }] };
+            }
+            if (/^SELECT (1|id) FROM commulingo_people /.test(sql)) return { rows: [{ id: params[0] }], rowCount: 1 };
+            return { rows: [], rowCount: 0 };
+        } };
+        return { log, db: { connect: async () => conn } };
+    };
+    const preflight = fakeDb();
+    const ready = await applyBatch(preflight.db, eventSpec(), { actor: 'mcp:operator' });
+    assert.deepEqual(ready, { committed: false, events: [{ id: 'test-event', status: 'ready', missingPeople: ['lenin'] }] });
+    const ran = preflight.log.map(([sql]) => sql);
+    assert.equal(ran[0], 'BEGIN');
+    assert.equal(ran[ran.length - 1], 'ROLLBACK');
+    assert(ran.some(sql => sql.startsWith('INSERT INTO commulingo_history_events ')), 'the event insert runs in the preflight');
+    assert(ran.some(sql => sql.startsWith('INSERT INTO commulingo_history_event_people ')), 'the people insert runs in the preflight');
+    const revisions = preflight.log.filter(([sql]) => sql.startsWith('INSERT INTO commulingo_people_revisions'));
+    assert.deepEqual(revisions.map(([, params]) => [params[0], params[1], params[4]]),
+        [['history_event', 'test-event', 'mcp:operator'], ['history_event_person', 'test-event/lenin', 'mcp:operator']]);
+    const failing = fakeDb(true);
+    await assert.rejects(applyBatch(failing.db, eventSpec(), {}), err => err.status === 400 && /test-event: value too long/.test(err.message));
+    assert.equal(failing.log[failing.log.length - 1][0], 'ROLLBACK');
+
+    // Event writes with expectedUpdatedAt refuse a row changed since the read.
+    const { assertEventFresh } = require('../../data/commulingo/content-editorial-service');
+    const stored = { id: 'e', updated_at: new Date('2026-12-08T01:02:03.456Z') };
+    assertEventFresh(stored, undefined);
+    assertEventFresh(stored, '2026-12-08T01:02:03.456Z');
+    assert.throws(() => assertEventFresh(stored, '2026-12-08T01:02:03.000Z'), err => err.status === 409 && err.code === 'revision_conflict'
+        && err.currentRevision === '2026-12-08T01:02:03.456Z');
+    assert.throws(() => assertEventFresh(stored, 'yesterday'), /ISO timestamp/);
+
     // specPath: only content/ and reviews/, no traversal, no symlink out.
     assert.deepEqual(readSpecJson('content/batch/spec.json'), { items: [1] });
     for (const bad of ['secret/key.json', '../secret/key.json', 'content/../secret/key.json', '/etc/passwd', 'content', 'content//x.json']) {
@@ -151,6 +203,13 @@ const { readSpecJson } = require('../../mcp/spec');
     for (const bad of ['reviews/x.json', 'content/x.json', 'content/job/../x.json', 'content/job/x.txt', 'content/.hidden/x.json']) {
         assert.throws(() => writeExport(bad, 'sql_read', {}), /outPath must be/, bad);
     }
+    // A symlinked directory or target file is refused, and nothing is created outside.
+    fs.symlinkSync(path.join(work, 'secret'), path.join(work, 'content', 'escape'));
+    assert.throws(() => writeExport('content/escape/sub/x.json', 'sql_read', {}), /leaves its work directory/);
+    assert(!fs.existsSync(path.join(work, 'secret', 'sub')), 'no directory is made through the link');
+    fs.writeFileSync(path.join(work, 'secret', 'old.json'), JSON.stringify({ mcpExport: {} }));
+    fs.symlinkSync(path.join(work, 'secret', 'old.json'), path.join(work, 'content', 'export-job', 'linked.json'));
+    assert.throws(() => writeExport('content/export-job/linked.json', 'sql_read', {}), /not a plain file/);
     const allTools = require('../../mcp/index').tools;
     assert(allTools.find(t => t.name === 'event_raw').inputSchema.properties.outPath);
     assert(!allTools.find(t => t.name === 'editorial_batch').inputSchema.properties.outPath);

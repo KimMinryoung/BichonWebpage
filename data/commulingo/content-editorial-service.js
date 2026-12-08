@@ -97,7 +97,7 @@ async function eventRow(client, id, lock = false) {
     const { rows } = await client.query(
         `SELECT id, start_year, start_month, start_day, end_year, end_month, end_day, title_ko, title_en, question_ko, question_en, blurb_ko, blurb_en, summary_ko, summary_en,
                 outcome_ko, outcome_en, body_ko, body_en, timeline, sources, locations, countries, to_jsonb(e)->'relations' AS relations,
-                to_jsonb(e)->'focus' AS focus, to_jsonb(e)->'sides' AS sides
+                to_jsonb(e)->'focus' AS focus, to_jsonb(e)->'sides' AS sides, updated_at
          FROM commulingo_history_events e WHERE id = $1${lock ? ' FOR UPDATE' : ''}`, [id]);
     return rows[0] || null;
 }
@@ -106,7 +106,24 @@ function snapshot(row) {
     if (!row) return null;
     const rest = { ...row };
     delete rest.sides;
+    delete rest.updated_at;
     return rest;
+}
+
+// Optional optimistic check for event writes: request.expectedUpdatedAt is the
+// updated_at the caller read (event_raw). The event row is already locked by
+// validate, so a stale value means another write landed since that read and
+// this one would overwrite it.
+function assertEventFresh(event, expectedUpdatedAt) {
+    if (expectedUpdatedAt === undefined || expectedUpdatedAt === null || !event) return;
+    const expected = Date.parse(expectedUpdatedAt);
+    if (typeof expectedUpdatedAt !== 'string' || Number.isNaN(expected)) throw badRequest('expectedUpdatedAt must be the ISO timestamp event_raw returned as updated_at');
+    const current = event.updated_at ? new Date(event.updated_at) : null;
+    // pg hands timestamptz back as a Date at millisecond precision, as event_raw returns it.
+    if (!current || current.getTime() !== expected) {
+        throw Object.assign(badRequest(`history event '${event.id}' changed since it was read (updated_at ${current ? current.toISOString() : 'unknown'}, `
+            + `not ${expectedUpdatedAt}); read it again`), { status: 409, code: 'revision_conflict', currentRevision: current ? current.toISOString() : undefined });
+    }
 }
 
 function checkKeys(target, fields) {
@@ -441,7 +458,7 @@ function checkRequest(target, action, fields) {
     checkKeys(target, fields);
 }
 
-// request: {target, action, id, fields, sources, confidence?, directApply?, dryRun?, changedBy}
+// request: {target, action, id, fields, sources, confidence?, directApply?, dryRun?, changedBy, expectedUpdatedAt?}
 async function submitContentEdit(request, options = {}) {
     const { target, action } = request;
     const fields = request.fields || {};
@@ -451,7 +468,9 @@ async function submitContentEdit(request, options = {}) {
     const sources = Array.isArray(request.sources) ? request.sources.filter(s => typeof s === 'string' && s.trim()) : [];
     const actor = options.changedBy || request.changedBy || 'commulingo-editorial';
     return withTransaction(options, async client => {
-        await validate(client, target, action, id, fields);
+        const event = await validate(client, target, action, id, fields);
+        if (target !== 'office_row') assertEventFresh(event, request.expectedUpdatedAt);
+        else if (request.expectedUpdatedAt !== undefined) throw badRequest('expectedUpdatedAt applies to history event targets');
         const pending = !options.reviewed && request.directApply === false;
         await client.query('SAVEPOINT content_validation');
         const applied = await apply(client, target, action, id, fields, actor);
@@ -492,4 +511,4 @@ async function reviewContentSuggestion(id, approve, note, options = {}) {
     });
 }
 
-module.exports = { submitContentEdit, reviewContentSuggestion, splitBody, findSection, spliceSection, headingKey, TARGETS, RELATION_KINDS };
+module.exports = { submitContentEdit, reviewContentSuggestion, validateEvent, validateEventPerson, assertEventFresh, splitBody, findSection, spliceSection, headingKey, TARGETS, RELATION_KINDS };

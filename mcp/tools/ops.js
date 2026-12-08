@@ -27,6 +27,23 @@ async function schemaHint(client, sql) {
 
 const { badRequest } = require('../common');
 
+// sql_read logs in as the read-only role scripts/query-db uses (leninbot_ro:
+// pg_read_all_data, no write grants), so a statement can never write even if
+// it slipped past the READ ONLY transaction. The admin container gets its env
+// from .env: set DB_RO_PASSWORD there (or DB_RO_PASSWORD_FILE to a mounted
+// file; DB_RO_USER defaults to leninbot_ro; host, port and database stay the
+// app's, since query-db's DB_RO_HOST/PORT are the host-side mapping).
+// Until one is set, sql_read keeps using the app's own login, guarded only by
+// the READ ONLY transaction and the single prepared statement.
+function readOnlyLogin() {
+    let password = process.env.DB_RO_PASSWORD || '';
+    if (!password && process.env.DB_RO_PASSWORD_FILE) {
+        try { password = fs.readFileSync(process.env.DB_RO_PASSWORD_FILE, 'utf8').trim(); } catch { password = ''; }
+    }
+    if (!password) return null;
+    return { user: process.env.DB_RO_USER || 'leninbot_ro', password };
+}
+
 function cut(text, maxChars) {
     return text.length > maxChars ? `${text.slice(0, maxChars)}…[+${text.length - maxChars} chars]` : text;
 }
@@ -91,7 +108,8 @@ module.exports = [
         readOnly: true,
         name: 'sql_read',
         description: 'One read-only SQL statement against the production database (SELECT/WITH/EXPLAIN), for checks no typed read tool '
-            + 'covers. Runs as a single prepared statement in a READ ONLY transaction on its own connection, 10 s timeout, rows capped. '
+            + 'covers. Runs as a single prepared statement in a READ ONLY transaction on its own connection as the read-only role '
+            + '(leninbot_ro, when DB_RO_PASSWORD is configured; role says which login ran it), 10 s timeout, rows capped. '
             + 'Prefer the typed tools (person_get, registry_get, aliases_lookup, dataset_rows); this never writes.',
         inputSchema: object({
             sql: str('One SELECT/WITH/EXPLAIN statement; $1… placeholders for params', { maxLength: 20000 }),
@@ -108,7 +126,8 @@ module.exports = [
             const { Client } = require('pg');
             // A connection of its own, closed afterwards, so nothing the statement
             // leaves behind (a session advisory lock, a setting) reaches the pool.
-            const client = new Client(require('../../config/database').options);
+            const login = readOnlyLogin();
+            const client = new Client({ ...require('../../config/database').options, ...(login || {}), application_name: 'commulingo-mcp-sql-read' });
             await client.connect();
             try {
                 await client.query("BEGIN TRANSACTION READ ONLY");
@@ -119,7 +138,7 @@ module.exports = [
                 const result = await client.query({ name, text: sql, values: params });
                 await client.query('ROLLBACK');
                 const rows = result.rows || [];
-                return { rowCount: rows.length, truncated: rows.length > limit, fields: (result.fields || []).map(f => f.name), rows: rows.slice(0, limit) };
+                return { role: login ? login.user : 'app', rowCount: rows.length, truncated: rows.length > limit, fields: (result.fields || []).map(f => f.name), rows: rows.slice(0, limit) };
             } catch (err) {
                 err.status = err.status || 400;
                 // A guessed table or column name is the commonest failure: name the real ones.

@@ -74,7 +74,10 @@ const stages = {
     research: {
         request: async job => (job.target === 'skip' ? { value: { reason: 'nothing to do' }, nextStage: 'complete', status: 'complete' }
             : { lane: 'person', request: { instructions: `research ${job.target}` } }),
-        complete: async (job, _artifacts, task) => ({ value: { found: task.result.value }, nextStage: 'draft' }),
+        complete: async (job, _artifacts, task) => {
+            if (state.completeFails) throw new Error('stage complete failed');
+            return { value: { found: task.result.value }, nextStage: 'draft' };
+        },
     },
 };
 const engine = new Engine(stages, config);
@@ -120,12 +123,30 @@ const job = (id, stage, extra = {}) => ({ id, stage, kind: 'person', action: 'up
     assert.equal(calls[1][3].usage.total_cost, 0.013);
     reset();
 
+    // The task finished but completing the stage failed: the handle is kept
+    // (keepWaiting), so the next claim collects the same result instead of
+    // submitting the model work again.
+    state.completeFails = true;
+    state.queue = [parked()];
+    assert.equal((await engine.runOne()).status, 'error');
+    assert.deepEqual(calls[0], ['settle', 'res-9', 0.013]);
+    assert.equal(calls[1][0], 'defer');
+    assert.equal(calls[1][3].keepWaiting, true);
+    assert(!calls.some(c => c[0] === 'submit'));
+    state.completeFails = false;
+    reset();
+    state.queue = [parked()];
+    assert.equal((await engine.runOne()).status, 'ready');
+    assert(!calls.some(c => c[0] === 'submit'), 'the retry completes from the finished task');
+    reset();
+
     // A failed task still settles what it spent, and the job is deferred (handle dropped by defer).
     state.task = { status: 'failed', error: 'no accepted result', usage: { costUsd: 0.02 } };
     state.queue = [parked()];
     assert.equal((await engine.runOne()).status, 'error');
     assert.deepEqual(calls[0], ['settle', 'res-9', 0.02]);
     assert.equal(calls[1][0], 'defer');
+    assert.equal(calls[1][3].keepWaiting, undefined, 'a failed task is not kept: the stage starts over');
     reset();
 
     // A session task: checkpoints are stored even on failure; unknown usage keeps the reservation.

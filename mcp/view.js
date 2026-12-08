@@ -6,7 +6,7 @@
 const { int, str, arr } = require('./schema');
 
 const viewArgs = {
-    fields: arr('Top-level keys to return (id and revision are always kept); omit for all', 50),
+    fields: arr('Top-level keys to return (id, revision and updated_at are always kept); omit for all', 50),
     lang: str('Keep only this language of every {ko, en} value', { enum: ['ko', 'en'] }),
     maxChars: int('Cut strings longer than this, marking the cut as …[+N chars] (never send a cut string back as an edit)', 200, 1000000),
 };
@@ -39,7 +39,7 @@ function project(entry, { fields, lang, maxChars } = {}) {
     }
     let out = entry;
     if (fields && fields.length) {
-        const keep = new Set(['id', 'revision', ...fields]);
+        const keep = new Set(['id', 'revision', 'updated_at', ...fields]);
         out = Object.fromEntries(Object.entries(entry).filter(([key]) => keep.has(key)));
     }
     return lang || maxChars ? shape(out, lang, maxChars) : out;

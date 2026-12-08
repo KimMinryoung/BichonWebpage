@@ -352,29 +352,34 @@ const tools = [
             // A body that has no p-N yet; one that has nothing to number stays
             // a candidate but is skipped below.
             const lacking = "body !~ 'id=\"p-[0-9]+\"'";
-            const docRows = ids?.length
-                ? (await db().query('SELECT id, entry, body, revision FROM commulingo_docs WHERE id = ANY($1) ORDER BY id', [ids])).rows
-                : (await db().query(`SELECT id, entry, body, revision FROM commulingo_docs WHERE ${lacking} ORDER BY id`)).rows;
-            const originalRows = ids?.length
-                ? (await db().query('SELECT * FROM commulingo_doc_originals WHERE doc_id = ANY($1) ORDER BY doc_id', [ids])).rows
-                : (await db().query(`SELECT * FROM commulingo_doc_originals WHERE ${lacking} ORDER BY doc_id`)).rows;
+            // Candidate ids only (no bodies); bodies are then read a page at a
+            // time until limit documents have something to number, so a call
+            // never loads every stored body.
+            const candidates = ids?.length ? [...new Set(ids)].sort()
+                : (await db().query(`SELECT id FROM commulingo_docs WHERE ${lacking}
+                    UNION SELECT doc_id FROM commulingo_doc_originals WHERE ${lacking} ORDER BY 1`)).rows.map(row => row.id);
             const upserts = [];
             const originals = { set: [], remove: [] };
             const take = new Set();
-            for (const row of docRows) {
-                if (take.size >= limit && !take.has(row.id)) continue;
-                if (freezeIds(row.body) === row.body) continue;
-                take.add(row.id);
-                upserts.push({ id: row.id, entry: storedEntry(row.entry), body: row.body, expectedRevision: row.revision });
+            for (let at = 0; at < candidates.length && take.size < limit; at += limit) {
+                const page = candidates.slice(at, at + limit);
+                const docRows = (await db().query('SELECT id, entry, body, revision FROM commulingo_docs WHERE id = ANY($1) ORDER BY id', [page])).rows;
+                const originalRows = (await db().query('SELECT * FROM commulingo_doc_originals WHERE doc_id = ANY($1) ORDER BY doc_id', [page])).rows;
+                for (const row of docRows) {
+                    if (take.size >= limit && !take.has(row.id)) continue;
+                    if (freezeIds(row.body) === row.body) continue;
+                    take.add(row.id);
+                    upserts.push({ id: row.id, entry: storedEntry(row.entry), body: row.body, expectedRevision: row.revision });
+                }
+                for (const row of originalRows) {
+                    if (take.size >= limit && !take.has(row.doc_id)) continue;
+                    if (freezeIds(row.body) === row.body) continue;
+                    take.add(row.doc_id);
+                    originals.set.push({ docId: row.doc_id, lang: row.lang, body: row.body, public: row.public,
+                        bibliography: row.bibliography, expectedRevision: row.revision });
+                }
             }
-            for (const row of originalRows) {
-                if (take.size >= limit && !take.has(row.doc_id)) continue;
-                if (freezeIds(row.body) === row.body) continue;
-                take.add(row.doc_id);
-                originals.set.push({ docId: row.doc_id, lang: row.lang, body: row.body, public: row.public,
-                    bibliography: row.bibliography, expectedRevision: row.revision });
-            }
-            const pending = new Set([...docRows.map(row => row.id), ...originalRows.map(row => row.doc_id)]);
+            const pending = new Set(candidates);
             if (!upserts.length && !originals.set.length) return { dryRun, written: { docs: [], originals: [] }, remaining: 0 };
             const actor = actorOf(given, client);
             const result = await inTransaction(dryRun, c => writeDocs({ upserts, originals },
@@ -409,12 +414,16 @@ const tools = [
     {
         scope: 'edit',
         name: 'doc_restore',
-        description: 'Restore a reference document to a superseded revision from doc_revisions (itself recorded as a new revision).',
-        inputSchema: object({ id: str('Document id'), revision: int('Revision to restore', 1, 100000000), note: noteArg, changedBy }, ['id', 'revision']),
+        description: 'Restore a reference document to a superseded revision from doc_revisions (itself recorded as a new revision). '
+            + 'Applies at once (no dry run); expectedRevision is the live revision from doc_get (0 for a deleted document), and the '
+            + 'restore is refused when the document has moved on since.',
+        inputSchema: object({ id: str('Document id'), revision: int('Revision to restore', 1, 100000000),
+            expectedRevision: int('Live revision from doc_get (0 when deleted)', 0, 100000000), note: noteArg, changedBy }, ['id', 'revision', 'expectedRevision']),
         audit: ({ id, revision, changedBy: actor }, client) => ({ command: `restore ${revision}`, targetType: 'doc', targetId: id, actor: actor || `mcp:${client}` }),
-        async handler({ id, revision, note, changedBy: given }, { client }) {
+        async handler({ id, revision, expectedRevision, note, changedBy: given }, { client }) {
+            if (!Number.isInteger(expectedRevision)) throw badRequest('expectedRevision (the live revision from doc_get) is required');
             const { restoreDocRevision } = require('../../data/commulingo/docs-db');
-            return restoreDocRevision(id, revision, { actor: actorOf(given, client), note });
+            return restoreDocRevision(id, revision, { actor: actorOf(given, client), note, expectedRevision });
         },
     },
     {
@@ -469,13 +478,16 @@ const tools = [
     {
         scope: 'edit',
         name: 'data_document_restore',
-        description: 'Restore a data document to a superseded revision from data_document_revisions.',
-        inputSchema: object({ key: str('Document key'), revision: int('Revision to restore', 1, 100000000), note: noteArg, changedBy }, ['key', 'revision']),
+        description: 'Restore a data document to a superseded revision from data_document_revisions. Applies at once (no dry run); '
+            + 'expectedRevision is the live revision from data_document_get, and the restore is refused when the document has moved on since.',
+        inputSchema: object({ key: str('Document key'), revision: int('Revision to restore', 1, 100000000),
+            expectedRevision: int('Live revision from data_document_get', 0, 100000000), note: noteArg, changedBy }, ['key', 'revision', 'expectedRevision']),
         audit: ({ key, revision, changedBy: actor }, client) => ({ command: `restore ${revision}`, targetType: 'data_document', targetId: key, actor: actor || `mcp:${client}` }),
-        async handler({ key, revision, note, changedBy: given }, { client }) {
+        async handler({ key, revision, expectedRevision, note, changedBy: given }, { client }) {
             assertCourseWriter(key, client);
+            if (!Number.isInteger(expectedRevision)) throw badRequest('expectedRevision (the live revision from data_document_get) is required');
             const { restoreDataDocumentRevision } = require('../../data/commulingo/data-documents');
-            return restoreDataDocumentRevision(key, revision, { actor: actorOf(given, client), note });
+            return restoreDataDocumentRevision(key, revision, { actor: actorOf(given, client), note, expectedRevision });
         },
     },
     {
@@ -562,15 +574,16 @@ const tools = [
         description: 'Create new history events from a batch spec (scripts/apply-history-events.js format: {id: <topic>-YYYYMMDD, events: [{id, '
             + 'expected: null, fields: {title_ko, title_en, start_year…end_day, blurb_ko, blurb_en, summary_*, outcome_*, body_*, timeline, sources, locations, countries, relations, no_auto_link, link_expressions, focus, sides}, '
             + 'sections, people}]}), with that script\'s checks (body_ko/body_en equal to the rendered sections, ≥10 https sources, ≥12 timeline rows, one main marker, '
-            + '≥6 sections, people exist, no duplicate title; question_ko/en optional, blurb_ko/blurb_en required: ' + BLURB_GUIDE + ') apply: false (default) is a read-only preflight. An id that already exists must match the spec '
+            + '≥6 sections, people exist, no duplicate title, and the editorial_store event checks; question_ko/en optional, blurb_ko/blurb_en required: ' + BLURB_GUIDE + ') apply: false (default) '
+            + 'runs every insert and rolls back, so it fails where the real run would. Each new event and event-person row leaves a revision row recorded as changedBy. An id that already exists must match the spec '
             + 'exactly (reported unchanged) and is never overwritten; change existing events with editorial_store. People cards go first (people_upsert); approve the new titles with link_reviews_apply.',
         inputSchema: object({ spec: obj('Batch spec'), specPath: specPathArg, apply: bool('Write (default false: preflight)'), changedBy }),
         audit: ({ specPath, apply, changedBy: actor }, client) => ({ command: apply ? 'apply' : 'preflight', targetType: 'history_event',
             targetId: specPath || 'inline', actor: actor || `mcp:${client}` }),
-        async handler({ spec, specPath, apply = false }) {
+        async handler({ spec, specPath, apply = false, changedBy: given }, { client }) {
             const batch = payload(spec, specPath, 'spec');
             const { applyBatch } = require('../../scripts/apply-history-events');
-            return applyBatch(db(), batch, { apply });
+            return applyBatch(db(), batch, { apply, actor: actorOf(given, client) });
         },
         summarize: value => ({ committed: value.committed, events: (value.events || []).map(e => `${e.id}:${e.status}`) }),
     },

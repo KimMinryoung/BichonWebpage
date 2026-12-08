@@ -54,6 +54,10 @@ async function callTool(tools, client, params, { log, recordAudit }) {
     try {
         args = validateArguments(tool.inputSchema, params.arguments);
         const { outPath, ...handlerArgs } = args;
+        // outPath writes a file in the work directory: only clients that may edit.
+        if (tool.exportable && outPath && !client.scopes.has('edit')) {
+            throw Object.assign(new Error('outPath needs the edit scope; call without it to get the result inline'), { status: 403 });
+        }
         value = await tool.handler(tool.exportable ? handlerArgs : args, { client: client.name });
         if (tool.exportable && outPath) value = require('./spec').writeExport(outPath, tool.name, value);
         outcome = 'ok';

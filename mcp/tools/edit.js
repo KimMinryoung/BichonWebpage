@@ -134,7 +134,9 @@ const tools = [
             + '(term: term|blurb|definition|body; person: bio|epithet; person_section: heading|body with fields.slug; history_event: '
             + 'title|blurb|question|summary|outcome; history_event_section: body with fields.heading {ko, en}); each find must occur exactly once in the '
             + 'stored text, and the stored text is read and written back in one transaction. A history_event update may carry request.timelineEdits '
-            + '[{index, set: {country: [...]}}] (null removes a key) instead of the whole timeline. Evidence and revision rules are unchanged. brief: true returns '
+            + '[{index, set: {country: [...]}}] (null removes a key) instead of the whole timeline. Evidence and revision rules are unchanged. '
+            + 'History event targets take request.expectedUpdatedAt (updated_at from event_raw): the write is refused with a revision_conflict when the '
+            + 'event changed since that read. brief: true returns '
             + 'only {status, suggestionId, revision} instead of the whole stored entry.',
         inputSchema: object({
             command: str('Store command', { enum: ['submit', 'review', 'enrichment', 'note'] }),
@@ -143,8 +145,9 @@ const tools = [
             brief: bool('Return only status, suggestion id and revision (default false)'),
             changedBy,
         }, ['command', 'request']),
+        // The handler writes as changedBy, else request.changedBy: the audit names the same actor.
         audit: ({ command, target, request, changedBy: actor }, client) => ({ command, targetType: target,
-            targetId: String(request.id || request.suggestionId || ''), actor: actor || `mcp:${client}` }),
+            targetId: String(request.id || request.suggestionId || ''), actor: actor || request.changedBy || `mcp:${client}` }),
         async handler({ command, target, request, brief, changedBy: given }, { client }) {
             const value = await storeEdit(command, target, request, actorOf(given || request.changedBy, client));
             return brief ? summary(value) : value;
@@ -221,8 +224,11 @@ const tools = [
             target: str('Target type', { enum: TARGETS }),
             request: obj('Command payload: id, action, fields, sources, changedBy, idempotencyKey, …'),
         }, ['command', 'target']),
+        // The actor the pipeline service actually writes as (reviews and publishes
+        // approve as its reviewer label, whatever request.changedBy says).
         audit: ({ command, target, request = {} }, client) => ({ command, targetType: target,
-            targetId: String(request.id || request.suggestionId || ''), actor: request.changedBy || `mcp:${client}` }),
+            targetId: String(request.id || request.suggestionId || ''),
+            actor: require('../../data/commulingo/editorial-pipeline-service').writerOf({ ...request, command, target }) || request.changedBy || `mcp:${client}` }),
         async handler({ command, target, request = {} }, { client }) {
             const { execute } = require('../../data/commulingo/editorial-pipeline-service');
             if (request.changedBy !== undefined) actorOf(request.changedBy, client);

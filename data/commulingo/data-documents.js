@@ -330,12 +330,17 @@ async function listDataDocumentRevisions(key, { client = db } = {}) {
            FROM commulingo_data_document_revisions WHERE key = $1 ORDER BY revision DESC`, [key])).rows;
 }
 
-async function restoreDataDocumentRevision(key, revision, { actor, note } = {}) {
+// expectedRevision, when given, is the live revision the caller read (409 otherwise).
+async function restoreDataDocumentRevision(key, revision, { actor, note, expectedRevision } = {}) {
     const old = (await db.query(
         'SELECT content::text AS content_text FROM commulingo_data_document_revisions WHERE key = $1 AND revision = $2', [key, revision])).rows[0];
     if (!old) throw badRequest(`${key}: no revision ${revision}`, 404);
     const current = (await db.query('SELECT revision FROM commulingo_data_documents WHERE key = $1', [key])).rows[0];
-    return writeDataDocuments({ upserts: [{ key, content: JSON.parse(old.content_text), expectedRevision: current ? current.revision : 0 }] },
+    const live = current ? Number(current.revision) : 0;
+    if (expectedRevision !== undefined && live !== expectedRevision) {
+        throw Object.assign(badRequest(`${key}: live revision is ${live}, not ${expectedRevision}; read it again`, 409), { currentRevision: live });
+    }
+    return writeDataDocuments({ upserts: [{ key, content: JSON.parse(old.content_text), expectedRevision: expectedRevision ?? live }] },
         { actor, note: note || `restore revision ${revision}` });
 }
 

@@ -62,12 +62,16 @@ class Engine {
         const attempt = await store.startAttempt(job);
         let outcome = 'error', nextStage = null, error = '';
         const metrics = {};
+        // Set once a parked worker task has finished and been settled: from then
+        // on a failure (stage.complete, finishStage) must keep the task handle,
+        // or the next claim would submit the model work again and pay twice.
+        const progress = { collected: false };
         try {
             const { artifacts } = await store.detail(job.id);
             const waiting = (job.payload || {}).waiting;
             let result;
             if (waiting && waiting.stage === job.stage) {
-                result = await this.collect(job, artifacts, stage, waiting, metrics);
+                result = await this.collect(job, artifacts, stage, waiting, metrics, progress);
                 if (!result) {
                     outcome = 'waiting';
                     return { status: 'waiting', job_id: job.id, task: waiting.taskId };
@@ -123,7 +127,7 @@ class Engine {
                 return { status: 'worker_unavailable', job_id: job.id, error: err.message };
             }
             console.error(`[pipeline] job ${job.id} ${job.stage} failed:`, err);
-            await store.defer(job, err, { escalate: job.attempts >= 3 }).catch(() => {});
+            await store.defer(job, err, { escalate: job.attempts >= 3, ...(progress.collected ? { keepWaiting: true } : {}) }).catch(() => {});
             return { status: 'error', disposition: 'failed', job_id: job.id, error: err.message };
         } finally {
             await store.finishAttempt(attempt, { outcome, nextStage, error, durationSeconds: (Date.now() - started) / 1000, metrics })
@@ -133,7 +137,7 @@ class Engine {
 
     // A parked worker stage: still running -> park again; finished -> settle the
     // reservation with the reported cost and let the stage turn it into a Result.
-    async collect(job, artifacts, stage, waiting, metrics) {
+    async collect(job, artifacts, stage, waiting, metrics, progress = {}) {
         const task = await worker.get(waiting.taskId);
         if (['queued', 'running'].includes(task.status)) {
             if (Date.now() - Date.parse(waiting.submittedAt) > WORKER_TIMEOUT_MS) {
@@ -151,6 +155,9 @@ class Engine {
         Object.assign(metrics, { worker_task: waiting.taskId, total_cost: cost, model_calls: task.usage?.modelCalls,
             provider_fallback: task.usage?.providerFallback, rejections: (task.rejections || []).slice(-12) });
         if (task.status !== 'done') throw new Error(`worker task ${waiting.taskId} ${task.status}: ${task.error || 'no result'}`);
+        // A retry collects the same finished task again: settle accepts the same
+        // cost twice, and the stage completes from the stored result.
+        progress.collected = true;
         return stage.complete(job, artifacts, task, this.config);
     }
 }

@@ -27,6 +27,8 @@ const tools = [
             if (request.conflict) throw Object.assign(new Error('stale'), { status: 409, code: 'revision_conflict', currentRevision: 'v1-x' });
             return { status: 'approved', value: { big: 'payload' } };
         } },
+    { scope: 'read', name: 'export', exportable: true, description: 'export', inputSchema: object({ outPath: str('o') }),
+        handler: async () => ({ rows: [] }) },
     { scope: 'ops', name: 'status', description: 'status', inputSchema: object({}), handler: async () => ({ ok: true }) },
 ];
 
@@ -61,7 +63,12 @@ const tools = [
 
         // Scope filtering.
         const readerTools = (await rpc(READ_TOKEN, 'tools/list')).result.tools.map(t => t.name);
-        assert.deepEqual(readerTools, ['echo', 'missing', 'boom']);
+        assert.deepEqual(readerTools, ['echo', 'missing', 'boom', 'export']);
+        // outPath writes a work file: refused without the edit scope, before the handler runs.
+        const exported = await rpc(READ_TOKEN, 'tools/call', { name: 'export', arguments: { outPath: 'content/job/x.json' } });
+        assert.equal(exported.result.structuredContent.status, 403);
+        assert.match(exported.result.structuredContent.error, /edit scope/);
+        assert.deepEqual((await rpc(READ_TOKEN, 'tools/call', { name: 'export', arguments: {} })).result.structuredContent, { rows: [] });
         const operatorTools = (await rpc(OPS_TOKEN, 'tools/list')).result.tools.map(t => t.name);
         assert.ok(operatorTools.includes('status') && operatorTools.includes('write'));
         // Read tools are announced as read-only; the others carry no hint.

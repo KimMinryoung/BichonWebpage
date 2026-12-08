@@ -502,18 +502,24 @@ async function listDocRevisions(id, { client = db } = {}) {
 
 // Put an earlier revision back as a new version (the current one is kept in
 // the history like any other overwrite). Works for deleted documents too.
-async function restoreDocRevision(id, revision, { actor, note } = {}) {
+// expectedRevision, when given, is the live revision the caller read: a restore
+// over a write it has not seen is refused (409) rather than silently undone.
+async function restoreDocRevision(id, revision, { actor, note, expectedRevision } = {}) {
     const rows = (await db.query(
         'SELECT * FROM commulingo_doc_revisions WHERE doc_id = $1 AND revision >= $2 ORDER BY revision', [id, revision])).rows;
     if (!rows.length || rows[0].revision !== revision) throw badRequest(`${id}: no revision ${revision}`, 404);
     let body = rows.find(row => row.body !== null)?.body;
     const current = await readDocRow(id);
+    const live = current ? Number(current.revision) : 0;
+    if (expectedRevision !== undefined && live !== expectedRevision) {
+        throw Object.assign(badRequest(`${id}: live revision is ${live}, not ${expectedRevision}; read it again`, 409), { currentRevision: live });
+    }
     if (body === undefined) {
         if (!current) throw badRequest(`${id}: body of revision ${revision} not found`, 404);
         body = current.body;
     }
     // A restore puts back what was once stored, structure, entry and all.
-    return writeDocs({ upserts: [{ id, entry: rows[0].entry, body, expectedRevision: current ? current.revision : 0 }] },
+    return writeDocs({ upserts: [{ id, entry: rows[0].entry, body, expectedRevision: expectedRevision ?? live }] },
         { actor, note: note || `restore revision ${revision}`, allowStructureIssues: true, canonicalizeEntries: false });
 }
 

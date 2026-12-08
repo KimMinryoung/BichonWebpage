@@ -157,11 +157,13 @@ async function finishDiscovery(client, job, value) {
 }
 
 // Drops a parked worker handle: the stage starts over on the next claim.
-async function defer(job, error, { seconds = 3600, escalate = false, failed = true } = {}) {
+// keepWaiting keeps it when the worker task already finished and only the
+// frontend side failed: the next claim collects the same result again.
+async function defer(job, error, { seconds = 3600, escalate = false, failed = true, keepWaiting = false } = {}) {
     await tx(client => fenced(client, `UPDATE commulingo_pipeline_jobs SET status=$3, available_at=now() + $4 * interval '1 second',
             last_error=$5, attempts=GREATEST(0, attempts - $6), lease_token=NULL, lease_until=NULL, updated_at=now(),
-            payload = payload - 'waiting' WHERE ${FENCE} RETURNING id`,
-    [job.id, job.lease_token, escalate ? 'escalated' : 'deferred', seconds, String(error?.message || error).slice(0, 2000), failed ? 0 : 1], job));
+            payload = CASE WHEN $7::boolean THEN payload ELSE payload - 'waiting' END WHERE ${FENCE} RETURNING id`,
+    [job.id, job.lease_token, escalate ? 'escalated' : 'deferred', seconds, String(error?.message || error).slice(0, 2000), failed ? 0 : 1, keepWaiting], job));
 }
 
 // A stage handed its model work to the leninbot worker: keep the task handle on

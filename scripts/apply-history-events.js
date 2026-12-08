@@ -2,6 +2,8 @@
 // New history-event batch (scripts/content/<batch>.json). Default: read-only preflight.
 // docker exec -i leninbot-frontend node /app/scripts/apply-history-events.js - --production < spec.json
 // (`-` reads the spec from stdin; DB_HOST is leninbot-pg inside the container)
+// Without --apply every write still runs and is rolled back, so the preflight
+// fails where the real run would.
 // Add --apply --backup=/tmp/unique-before.json to publish. People cards go first
 // through scripts/commulingo-people-upsert; this script never edits people.
 const fs = require('fs');
@@ -153,7 +155,21 @@ function validateEvent(e, at, check) {
         check(p.relation_ko && p.relation_en && p.note_ko && p.note_en, `${who}: needs relation_ko, relation_en, note_ko and note_en`);
     }
 }
-async function applyBatch(db, spec, { apply = false, backup } = {}) {
+// Spec columns -> the field shape content-editorial-service validates, so a new
+// event passes the same structure checks (timeline geo and flags, indicators,
+// map markers, sides, relations) as every later edit of it.
+function editorialFields(f) {
+    const pair = name => ({ ko: f[`${name}_ko`] ?? '', en: f[`${name}_en`] ?? '' });
+    const end = [f.end_year, f.end_month, f.end_day].filter(v => v != null);
+    return { title: pair('title'), period: { start: [f.start_year, f.start_month, f.start_day].filter(v => v != null), ...(end.length ? { end } : {}) },
+        question: pair('question'), blurb: pair('blurb'), summary: pair('summary'), outcome: pair('outcome'),
+        timeline: JSON.parse(JSON.stringify(f.timeline)), sources: f.sources, locations: f.locations, countries: f.countries,
+        relations: f.relations, focus: f.focus ?? null, sides: fieldValue(f, 'sides') };
+}
+// The preflight (apply false) runs every INSERT and revision row as the real
+// run would and rolls back, so constraint and type errors show up there too.
+// Each event runs in its own savepoint: all problems are reported together.
+async function applyBatch(db, spec, { apply = false, backup, actor = 'apply-history-events' } = {}) {
     validate(spec);
     // This script writes with raw SQL, so it applies the Korean quote rules
     // (korean-quotes.js) the editorial services apply to every other write.
@@ -162,16 +178,18 @@ async function applyBatch(db, spec, { apply = false, backup } = {}) {
         for (const c of ['timeline', 'focus', 'sides']) if (e.fields[c]) e.fields[c] = normalizeKoreanTree(e.fields[c]);
         for (const p of e.people) for (const c of ['relation_ko', 'note_ko']) if (typeof p[c] === 'string') p[c] = normalizeKoreanQuotes(p[c]);
     }
+    const { writeRevision } = require(path.join(root, 'data/commulingo/admin-tx'));
+    const editorial = require(path.join(root, 'data/commulingo/content-editorial-service'));
     const client = await db.connect();
     const report = [], before = { batch: spec.id, specSha256: crypto.createHash('sha256').update(canonical(spec)).digest('hex'), events: [], people: [] };
     try {
-        await client.query(apply ? 'BEGIN' : 'BEGIN READ ONLY');
+        await client.query('BEGIN');
         await client.query("SET LOCAL lock_timeout='3s'");
         await client.query("SET LOCAL statement_timeout='30s'");
-        if (apply) await client.query('SELECT pg_advisory_xact_lock(hashtext($1))', [spec.id]);
+        await client.query('SELECT pg_advisory_xact_lock(hashtext($1))', [spec.id]);
         const problems = [];
         for (const e of spec.events) {
-            const old = (await client.query('SELECT * FROM commulingo_history_events WHERE id=$1' + (apply ? ' FOR UPDATE' : ''), [e.id])).rows[0];
+            const old = (await client.query('SELECT * FROM commulingo_history_events WHERE id=$1 FOR UPDATE', [e.id])).rows[0];
             const duplicate = (await client.query('SELECT id FROM commulingo_history_events WHERE id<>$1 AND (lower(title_en)=lower($2) OR title_ko=$3)', [e.id, e.fields.title_en, e.fields.title_ko])).rows;
             if (duplicate.length) problems.push(`${e.id}: an existing event already has this title: ${duplicate.map(r => r.id).join(', ')}`);
             // Related events may be other events of this batch; a parent must already exist.
@@ -195,17 +213,50 @@ async function applyBatch(db, spec, { apply = false, backup } = {}) {
             report.push({ id: e.id, status: old ? 'unchanged' : (apply ? 'created' : 'ready'), missingPeople: e.people.filter(p => !links.some(l => l.person_id === p.person_id)).map(p => p.person_id) });
         }
         if (problems.length) throw specError(problems);
-        if (apply && backup) fs.writeFileSync(backup, JSON.stringify(before, null, 2) + '\n', { flag: 'wx', mode: 0o600 });
-        if (apply) for (const e of spec.events) {
+        // Related ids may name later events of the batch: insert every new row
+        // first, then check each against the editorial rules.
+        const inserted = [];
+        for (const e of spec.events) {
             const entry = report.find(r => r.id === e.id);
-            if (entry.status !== 'unchanged') {
-                await client.query(`INSERT INTO commulingo_history_events (id,${columns.join(',')}) VALUES ($1,${columns.map((c, i) => '$' + (i + 2) + (jsonColumns.has(c) ? '::jsonb' : '')).join(',')})`,
-                    [e.id, ...columns.map(c => sqlValue(c, fieldValue(e.fields, c)))]);
-            }
-            for (const p of e.people.filter(p => entry.missingPeople.includes(p.person_id))) {
-                await client.query(`INSERT INTO commulingo_history_event_people (event_id,${personColumns.join(',')}) VALUES ($1,${personColumns.map((_, i) => '$' + (i + 2)).join(',')})`, [e.id, ...personColumns.map(c => personValue(p, c))]);
+            await client.query('SAVEPOINT history_event_row');
+            try {
+                if (entry.status !== 'unchanged') {
+                    await client.query(`INSERT INTO commulingo_history_events (id,${columns.join(',')}) VALUES ($1,${columns.map((c, i) => '$' + (i + 2) + (jsonColumns.has(c) ? '::jsonb' : '')).join(',')})`,
+                        [e.id, ...columns.map(c => sqlValue(c, fieldValue(e.fields, c)))]);
+                    inserted.push(e);
+                }
+                await client.query('RELEASE SAVEPOINT history_event_row');
+            } catch (err) {
+                await client.query('ROLLBACK TO SAVEPOINT history_event_row');
+                problems.push(`${e.id}: ${err.message}`);
             }
         }
+        for (const e of spec.events) {
+            const entry = report.find(r => r.id === e.id);
+            if (entry.status === 'unchanged' && !entry.missingPeople.length) continue;
+            if (entry.status !== 'unchanged' && !inserted.includes(e)) continue;
+            await client.query('SAVEPOINT history_event_row');
+            try {
+                if (entry.status !== 'unchanged') {
+                    await editorial.validateEvent(client, e.id, editorialFields(e.fields));
+                    await writeRevision(client, 'history_event', e.id, `create event (batch ${spec.id})`,
+                        { before: null, after: (await client.query('SELECT * FROM commulingo_history_events WHERE id=$1', [e.id])).rows[0] }, actor);
+                }
+                for (const p of e.people.filter(p => entry.missingPeople.includes(p.person_id))) {
+                    await editorial.validateEventPerson(client, e.id, { personId: p.person_id, relationKind: p.relation_kind,
+                        relation: { ko: p.relation_ko, en: p.relation_en }, note: { ko: p.note_ko, en: p.note_en }, side: p.side ?? null, sortOrder: p.sort_order });
+                    await client.query(`INSERT INTO commulingo_history_event_people (event_id,${personColumns.join(',')}) VALUES ($1,${personColumns.map((_, i) => '$' + (i + 2)).join(',')})`, [e.id, ...personColumns.map(c => personValue(p, c))]);
+                    await writeRevision(client, 'history_event_person', `${e.id}/${p.person_id}`, `create event person (batch ${spec.id})`,
+                        { before: null, after: Object.fromEntries(personColumns.map(c => [c, personValue(p, c)])) }, actor);
+                }
+                await client.query('RELEASE SAVEPOINT history_event_row');
+            } catch (err) {
+                await client.query('ROLLBACK TO SAVEPOINT history_event_row');
+                problems.push(`${e.id}: ${err.message}`);
+            }
+        }
+        if (problems.length) throw specError(problems);
+        if (apply && backup) fs.writeFileSync(backup, JSON.stringify(before, null, 2) + '\n', { flag: 'wx', mode: 0o600 });
         await client.query(apply ? 'COMMIT' : 'ROLLBACK');
         return { committed: apply, events: report };
     } catch (error) {

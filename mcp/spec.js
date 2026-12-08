@@ -58,17 +58,34 @@ function writeExport(outPath, tool, value) {
         || !/\.json$/.test(parts[parts.length - 1])) {
         throw badRequest('outPath must be content/<job>/<file>.json without . or .. segments');
     }
-    const dir = path.join(ROOT, 'content');
-    const target = path.join(ROOT, ...parts);
-    fs.mkdirSync(path.dirname(target), { recursive: true });
-    if (!fs.realpathSync(path.dirname(target)).startsWith(fs.realpathSync(dir) + path.sep)) throw badRequest('outPath leaves its work directory');
-    if (fs.existsSync(target)) {
+    // Walk down from the real content directory one segment at a time: an
+    // existing segment must be a plain directory (no symlink out), and a missing
+    // one is created only once its parent is known to be inside.
+    let dir = fs.realpathSync(path.join(ROOT, 'content'));
+    for (const part of parts.slice(1, -1)) {
+        const next = path.join(dir, part);
+        let stat = null;
+        try { stat = fs.lstatSync(next); } catch (err) { if (err.code !== 'ENOENT') throw err; }
+        if (!stat) {
+            try { fs.mkdirSync(next); } catch (err) { if (err.code !== 'EEXIST') throw err; }
+            stat = fs.lstatSync(next);
+        }
+        if (stat.isSymbolicLink() || !stat.isDirectory()) throw badRequest('outPath leaves its work directory');
+        dir = next;
+    }
+    const target = path.join(dir, parts[parts.length - 1]);
+    let existing = null;
+    try { existing = fs.lstatSync(target); } catch (err) { if (err.code !== 'ENOENT') throw err; }
+    if (existing) {
+        if (!existing.isFile()) throw badRequest(`outPath ${outPath} is not a plain file (a link or directory); choose another name`, 409);
         let previous = null;
         try { previous = JSON.parse(fs.readFileSync(target, 'utf8')); } catch { /* not an export */ }
         if (!previous || typeof previous !== 'object' || !previous.mcpExport) throw badRequest(`outPath ${outPath} exists and is not an earlier export; choose another name`, 409);
     }
     const text = JSON.stringify({ mcpExport: { tool, at: new Date().toISOString() }, value }, null, 1) + '\n';
-    fs.writeFileSync(target, text);
+    // O_NOFOLLOW: a link swapped in after the check above is refused, not followed.
+    const fd = fs.openSync(target, fs.constants.O_WRONLY | fs.constants.O_CREAT | fs.constants.O_TRUNC | fs.constants.O_NOFOLLOW, 0o644);
+    try { fs.writeSync(fd, text); } finally { fs.closeSync(fd); }
     return { outPath, bytes: Buffer.byteLength(text) };
 }
 

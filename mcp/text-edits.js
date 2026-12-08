@@ -56,8 +56,10 @@ async function storedTexts(target, request, client) {
         if (!section) throw badRequest(`person ${id} has no section ${slug} (fields.slug names it)`);
         return section;
     }
+    // Locked: the expanded full-field write lands in this transaction, so no
+    // other writer may change the row between this read and that write.
     const { rows } = await client.query(`SELECT title_ko, title_en, question_ko, question_en, blurb_ko, blurb_en, summary_ko, summary_en, outcome_ko, outcome_en,
-            body_ko, body_en, timeline FROM commulingo_history_events WHERE id = $1`, [id]);
+            body_ko, body_en, timeline FROM commulingo_history_events WHERE id = $1 FOR UPDATE`, [id]);
     if (!rows.length) throw badRequest(`history event ${id} not found`);
     const row = rows[0];
     const pair = name => ({ ko: row[`${name}_ko`] || '', en: row[`${name}_en`] || '' });
