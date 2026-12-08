@@ -44,7 +44,7 @@
         <% if (p.term.children && p.term.children.length) { %>
         <section class="commu-person-detail-section" aria-labelledby="term-children">
             <h2 id="term-children"><%= strings.commuLingoViews.termPanel.withinThisEntry %></h2>
-            <ul class="commu-person-event-links commu-term-child-list">
+            <ul class="commu-person-event-links commu-link-rows commu-term-child-list">
                 <% p.term.children.forEach(function(child) { %>
                 <li><a href="/commulingo/terms/<%= encodeURIComponent(child.id) %>"><span><%= child.period %></span><strong><%= child.term %></strong></a></li>
                 <% }) %>
@@ -64,7 +64,7 @@
         <% if (p.affiliationMembers) { %>
         <section class="commu-person-detail-section" aria-labelledby="term-members">
             <h2 id="term-members"><%= strings.commuLingoViews.termPanel.affiliationMembers %></h2>
-            <ul class="commu-person-event-links">
+            <ul class="commu-person-event-links commu-link-rows">
                 <li><a href="<%= p.affiliationMembers.href %>"><span><%= strings.commuLingoViews.termPanel.affiliationMembersCount(p.affiliationMembers.count) %></span><strong><%= strings.commuLingoViews.termPanel.affiliationMembersRow(p.affiliationMembers.label) %></strong></a></li>
             </ul>
         </section>
@@ -72,7 +72,7 @@
         <% if (p.officePages && p.officePages.length) { %>
         <section class="commu-person-detail-section" aria-labelledby="term-offices">
             <h2 id="term-offices"><%= strings.commuLingoViews.termPanel.officePages %></h2>
-            <ul class="commu-person-event-links">
+            <ul class="commu-person-event-links commu-link-rows">
                 <% p.officePages.forEach(function(page) { %>
                 <li><a href="<%= page.href %>"><span><%= page.range %></span><strong><%= page.title %></strong></a></li>
                 <% }) %>
@@ -92,7 +92,7 @@
         <% if (p.term.events.length) { %>
         <section class="commu-person-detail-section" aria-labelledby="term-events">
             <h2 id="term-events"><%= strings.commuLingoViews.termPanel.relatedHistoricalEvents %></h2>
-            <ul class="commu-person-event-links" data-link-preview="button">
+            <ul class="commu-person-event-links commu-link-rows" data-link-preview="button">
                 <% p.term.events.forEach(function(event) { %>
                 <li><a href="/commulingo/events/<%= encodeURIComponent(event.id) %>"><span><%= event.period %></span><strong><%= event.title %></strong></a></li>
                 <% }) %>

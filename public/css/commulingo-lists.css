@@ -1756,7 +1756,7 @@ a.commu-dict-chip:hover { text-decoration: none; }
 .commu-terms-page .commu-event-card.commu-term-row { padding: .6rem .9rem .65rem; }
 .commu-terms-page .commu-term-row-head { display: flex; align-items: baseline; justify-content: space-between; gap: .75rem; }
 .commu-terms-page .commu-term-row h3 { margin: 0; min-width: 0; font-size: var(--text-base); line-height: var(--leading-snug); }
-.commu-terms-page .commu-term-row .commu-event-period { flex: none; margin: 0; white-space: nowrap; font-variant-numeric: tabular-nums; }
+.commu-terms-page .commu-term-row .commu-event-period { font-weight: 400; flex: none; margin: 0; white-space: nowrap; font-variant-numeric: tabular-nums; }
 .commu-terms-page .commu-event-card.commu-term-row p { margin: .15rem 0 0; -webkit-line-clamp: 1; line-clamp: 1; line-height: var(--leading-snug); }
 @media (min-width: 700px) { .commu-terms-page .commu-event-card.commu-term-row p { -webkit-line-clamp: 2; line-clamp: 2; } }
 .commu-terms-page .commu-term-row-meta { display: block; margin-top: .15rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--text-muted); font-size: var(--text-xs); }
