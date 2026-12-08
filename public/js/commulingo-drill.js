@@ -2,22 +2,10 @@
     var strings = window.COMMULINGO_STRINGS || {};
     var shell = document.querySelector('.commulingo-shell');
     var lang = shell ? shell.getAttribute('data-lang') : 'ko';
+    var common = window.__commuCommon;
+    var escapeHtml = common.escapeHtml;
+    var text = common.textIn(lang);
     var storageKey = 'commulingo-drill-v1';
-
-    function text(value) {
-        if (!value) return '';
-        if (typeof value === 'string') return value;
-        return value[lang] || value.ko || value.en || '';
-    }
-
-    function escapeHtml(value) {
-        return String(value)
-            .replace(/&/g, '&amp;')
-            .replace(/</g, '&lt;')
-            .replace(/>/g, '&gt;')
-            .replace(/"/g, '&quot;')
-            .replace(/'/g, '&#39;');
-    }
 
     function shuffle(items) {
         var out = items.slice();

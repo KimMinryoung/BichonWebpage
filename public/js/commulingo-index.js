@@ -21,6 +21,9 @@
     var strings = window.COMMULINGO_STRINGS || {};
     var shell = document.querySelector('.commulingo-shell');
     var lang = shell ? shell.getAttribute('data-lang') : 'ko';
+    var common = window.__commuCommon;
+    var escapeHtml = common.escapeHtml;
+    var text = common.textIn(lang);
     var raw = document.getElementById('commulingo-books');
     if (!raw) return;
 
@@ -28,9 +31,8 @@
     var books = (data.collections || []).slice().sort(function(a, b) {
         return (a.volumeNumber || 0) - (b.volumeNumber || 0);
     });
-    var storageKey = 'commulingo-progress-v1';
     var lastKey = 'commulingo-last-v1';
-    var progress = loadLocalProgress();
+    var progress = common.loadProgress();
 
     var els = {
         list: document.getElementById('commuBookList'),
@@ -39,41 +41,12 @@
         resume: document.getElementById('commuResume')
     };
 
-    function text(value) {
-        if (!value) return '';
-        if (typeof value === 'string') return value;
-        return value[lang] || value.ko || value.en || '';
-    }
-
-    function loadLocalProgress() {
-        try {
-            var parsed = JSON.parse(localStorage.getItem(storageKey) || '{}');
-            return parsed && typeof parsed === 'object' && !Array.isArray(parsed) ? parsed : {};
-        } catch (err) {
-            return {};
-        }
-    }
-
-    function saveLocalProgress() {
-        try { localStorage.setItem(storageKey, JSON.stringify(progress)); } catch (err) {}
-    }
-
     function loadLast() {
         try {
             return JSON.parse(localStorage.getItem(lastKey) || 'null');
         } catch (err) {
             return null;
         }
-    }
-
-    function mergeOne(existing, incoming) {
-        existing = existing || {};
-        return {
-            completed: Boolean(existing.completed || incoming.completed),
-            score: Math.max(Number(existing.score) || 0, Number(incoming.score) || 0),
-            totalQuestions: Math.max(Number(existing.totalQuestions) || 0, Number(incoming.totalQuestions) || 0),
-            updatedAt: incoming.updatedAt || existing.updatedAt
-        };
     }
 
     function syncServerProgress() {
@@ -87,19 +60,7 @@
                 var dropped = Schedule && Schedule.settleOwner ? Schedule.settleOwner(payload) : false;
                 if (dropped) progress = {};
                 if (!payload.authenticated) return dropped;
-                var changed = dropped;
-                (payload.progress || []).forEach(function(item) {
-                    var merged = mergeOne(progress[item.lessonId], {
-                        completed: item.completed,
-                        score: item.score,
-                        totalQuestions: item.totalQuestions,
-                        updatedAt: item.updatedAt
-                    });
-                    if (JSON.stringify(merged) !== JSON.stringify(progress[item.lessonId])) changed = true;
-                    progress[item.lessonId] = merged;
-                });
-                if (changed) saveLocalProgress();
-                return changed;
+                return common.mergeProgressRows(progress, payload.progress) || dropped;
             })
             .catch(function() { return false; });
     }
@@ -160,15 +121,6 @@
             '<span class="commu-resume-target">' + escapeHtml(chapter) + '</span>'
         ].join('');
         els.resume.classList.remove('is-hidden');
-    }
-
-    function escapeHtml(value) {
-        return String(value)
-            .replace(/&/g, '&amp;')
-            .replace(/</g, '&lt;')
-            .replace(/>/g, '&gt;')
-            .replace(/"/g, '&quot;')
-            .replace(/'/g, '&#39;');
     }
 
     // Enhance server-rendered cards with local progress, then merge server progress.

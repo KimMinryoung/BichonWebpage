@@ -138,6 +138,7 @@ const source = fs.readFileSync(path.join(__dirname, '..', '..', 'public', 'js', 
 vm.createContext(sandbox);
 vm.runInContext(fs.readFileSync(path.join(__dirname, '..', '..', 'public/js/commulingo-name-context.js'), 'utf8'), sandbox);
 sandbox.window.CommuLingoNameContext = sandbox.CommuLingoNameContext;
+vm.runInContext(fs.readFileSync(path.join(__dirname, '..', '..', 'public/js/commulingo-common.js'), 'utf8'), sandbox);
 vm.runInContext(source, sandbox, { filename: 'commulingo-decision.js' });
 // The book shows one fork at a time; a #episode link opens the second one.
 sandbox.window.location.hash = '#ep-2';

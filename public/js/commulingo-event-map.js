@@ -10,6 +10,19 @@
 // row replaces it. Tapping a map badge pins and scrolls to its row.
 (function () {
     'use strict';
+    // A timeline row that acts on a click is the button itself: reachable by
+    // Tab, and Enter or Space clicks it (the click handlers do the rest).
+    function rowButton(row) {
+        if (row.hasAttribute('tabindex')) return;
+        row.setAttribute('tabindex', '0');
+        row.setAttribute('role', 'button');
+        row.addEventListener('keydown', function (event) {
+            if (event.target !== row) return;
+            if (event.key !== 'Enter' && event.key !== ' ') return;
+            event.preventDefault();
+            row.click();
+        });
+    }
     // A city-scale event has no map numbers; its rows name their sites
     // (data-place), and pointing at one lights every row at the same site.
     var placeRows = Array.prototype.slice.call(
@@ -333,6 +346,7 @@
             // A row without a map number still moves the map to its date.
             document.querySelectorAll('.commu-event-timeline-list > li[data-control-phase]').forEach(function (row) {
                 if (row.hasAttribute('data-geo-num')) return;
+                rowButton(row);
                 row.addEventListener('click', function (event) {
                     if (event.target.closest('a')) return;
                     stop();
@@ -441,8 +455,9 @@
 
         function markPinned() {
             rows.forEach(function (row) {
-                row.classList.toggle('is-map-pinned',
-                    row.getAttribute('data-geo-num') === String(pinned));
+                var on = row.getAttribute('data-geo-num') === String(pinned);
+                row.classList.toggle('is-map-pinned', on);
+                row.setAttribute('aria-pressed', on ? 'true' : 'false');
             });
         }
 
@@ -464,6 +479,8 @@
 
         rows.forEach(function (row) {
             var num = parseInt(row.getAttribute('data-geo-num'), 10);
+            rowButton(row);
+            row.setAttribute('aria-pressed', 'false');
             row.addEventListener('mouseenter', function () {
                 if (pinned === null) show(num);
             });

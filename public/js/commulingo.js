@@ -2,14 +2,18 @@
     var strings = window.COMMULINGO_STRINGS || {};
     var shell = document.querySelector('.commulingo-shell');
     var lang = shell ? shell.getAttribute('data-lang') : 'ko';
+    var common = window.__commuCommon;
+    var escapeHtml = common.escapeHtml;
+    var text = common.textIn(lang);
+    var fill = common.fill;
+    var mergeOne = common.mergeOne;
     var raw = document.getElementById('commulingo-data');
     if (!raw) return;
 
     var data = JSON.parse(raw.textContent);
     var lessons = flattenLessons(data);
-    var storageKey = 'commulingo-progress-v1';
     var lastKey = 'commulingo-last-v1';
-    var progress = loadLocalProgress();
+    var progress = common.loadProgress();
     var lessonDetails = {};
     var active = null;
     var answered = false;
@@ -149,18 +153,6 @@
             els.next.click();
         }
     });
-
-    function text(value) {
-        if (!value) return '';
-        if (typeof value === 'string') return value;
-        return value[lang] || value.ko || value.en || '';
-    }
-
-    function fill(template, values) {
-        return String(template || '').replace(/\{(\w+)\}/g, function(_, key) {
-            return typeof values[key] === 'undefined' ? '' : String(values[key]);
-        });
-    }
 
     // A round is a lesson: all its questions, or the missed ones on a retry.
     function roundLength() {
@@ -377,19 +369,8 @@
             });
     }
 
-    function loadLocalProgress() {
-        try {
-            var parsed = JSON.parse(localStorage.getItem(storageKey) || '{}');
-            return parsed && typeof parsed === 'object' && !Array.isArray(parsed) ? parsed : {};
-        } catch (err) {
-            return {};
-        }
-    }
-
-    // Blocked or full storage must not stop a lesson from finishing; the
-    // progress then lives in this page (and the account, when signed in).
     function saveLocalProgress() {
-        try { localStorage.setItem(storageKey, JSON.stringify(progress)); } catch (err) {}
+        common.saveProgress(progress);
     }
 
     function saveLast(lesson) {
@@ -405,22 +386,6 @@
                 updatedAt: new Date().toISOString()
             }));
         } catch (err) {}
-    }
-
-    function mergeProgress(items) {
-        var changed = false;
-        (items || []).forEach(function(item) {
-            var merged = mergeOne(progress[item.lessonId], {
-                completed: item.completed,
-                score: item.score,
-                totalQuestions: item.totalQuestions,
-                updatedAt: item.updatedAt
-            });
-            if (JSON.stringify(merged) !== JSON.stringify(progress[item.lessonId])) changed = true;
-            progress[item.lessonId] = merged;
-        });
-        if (changed) saveLocalProgress();
-        return changed;
     }
 
     function syncServerProgress() {
@@ -439,7 +404,7 @@
                 if (!payload.authenticated) return dropped;
                 var serverRows = {};
                 (payload.progress || []).forEach(function(item) { serverRows[item.lessonId] = item; });
-                var changed = mergeProgress(payload.progress || []) || dropped;
+                var changed = common.mergeProgressRows(progress, payload.progress) || dropped;
                 // Only what this browser knows beyond the account goes up.
                 Object.keys(progress).forEach(function(lessonId) {
                     var mine = progress[lessonId];
@@ -694,9 +659,19 @@
             if (year && reading.endYear) year += '–' + reading.endYear;
             var href = reading.doc ? '/commulingo/docs/' + encodeURIComponent(reading.doc) + (reading.anchor ? '#' + encodeURIComponent(reading.anchor) : '')
                 : reading.genealogy ? '/commulingo/genealogy/' + encodeURIComponent(reading.genealogy)
-                : (reading.url || '');
-            return { author: text(reading.author), title: text(reading.title), year: year, href: href, external: !reading.doc && !reading.genealogy && !!reading.url };
+                : safeLinkUrl(reading.url);
+            return { author: text(reading.author), title: text(reading.title), year: year, href: href, external: !reading.doc && !reading.genealogy && !!href };
         }).filter(function(reading) { return reading.title; });
+    }
+
+    // A link from course data goes out only as http(s) or a relative address;
+    // any other scheme (javascript:, data:) leaves the reading unlinked.
+    // Browsers drop tabs and newlines inside a URL, so the test ignores them.
+    function safeLinkUrl(url) {
+        var value = String(url || '').trim();
+        var probe = value.replace(/[\u0000-\u0020\u007f]/g, '');
+        if (/^https?:\/\//i.test(probe)) return value;
+        return /^[a-z][a-z0-9+.-]*:/i.test(probe) ? '' : value;
     }
 
     // A reading whose full text is in the site library links to it, and one
@@ -1502,6 +1477,7 @@
     }
 
     function renderChoices(question) {
+        teardownActivity();
         els.choices.innerHTML = '';
         els.choices.classList.remove('is-activity');
         var choices = shuffleChoices(text(question.choices).map(function(choice, index) {
@@ -1524,12 +1500,22 @@
     // something and then checks it with the action button; the whole
     // arrangement must be right. The markup reuses the drill's order list.
     var pendingCheck = null;
+    // A drag in progress hangs listeners on the document; whatever replaces
+    // the activity (next question, finish screen) removes them first.
+    var activityTeardown = null;
+
+    function teardownActivity() {
+        var teardown = activityTeardown;
+        activityTeardown = null;
+        if (teardown) teardown();
+    }
 
     function isActivity(question) {
         return Boolean(question) && (question.type === 'order' || question.type === 'sort' || question.type === 'cloze');
     }
 
     function renderActivity(question) {
+        teardownActivity();
         els.choices.classList.remove('is-paired');
         els.choices.classList.add('is-activity');
         els.choices.innerHTML = '';
@@ -1631,6 +1617,7 @@
             document.removeEventListener('pointerup', endDrag);
             document.removeEventListener('pointercancel', endDrag);
         }
+        activityTeardown = function() { endDrag(); };
 
         function draw() {
             list.innerHTML = '';
@@ -1764,6 +1751,14 @@
             }
             draw();
         }
+        activityTeardown = function() {
+            if (!drag) return;
+            document.removeEventListener('pointermove', moveDrag);
+            document.removeEventListener('pointerup', endDrag);
+            document.removeEventListener('pointercancel', endDrag);
+            if (drag.ghost) drag.ghost.remove();
+            drag = null;
+        };
 
         function itemButton(item) {
             var button = activityButton('commu-sort-item', item.label);
@@ -2206,6 +2201,7 @@
         hideStory();
         els.prompt.classList.remove('is-hidden');
         els.choices.classList.remove('is-hidden');
+        teardownActivity();
         els.choices.innerHTML = '';
         els.feedback.className = 'commu-feedback' + (perfect ? ' is-perfect' : '');
         els.feedback.innerHTML = finishFeedbackHtml(perfect, firstScore, total) + takeawayHtml(active.lesson)
@@ -2277,25 +2273,6 @@
             '<span>' + escapeHtml(score) + '</span>',
             '<span class="commu-choice-feedback">' + escapeHtml(note) + '</span>'
         ].join('');
-    }
-
-    function mergeOne(existing, incoming) {
-        existing = existing || {};
-        return {
-            completed: Boolean(existing.completed || incoming.completed),
-            score: Math.max(Number(existing.score) || 0, Number(incoming.score) || 0),
-            totalQuestions: Math.max(Number(existing.totalQuestions) || 0, Number(incoming.totalQuestions) || 0),
-            updatedAt: incoming.updatedAt || existing.updatedAt || new Date().toISOString()
-        };
-    }
-
-    function escapeHtml(value) {
-        return String(value)
-            .replace(/&/g, '&amp;')
-            .replace(/</g, '&lt;')
-            .replace(/>/g, '&gt;')
-            .replace(/"/g, '&quot;')
-            .replace(/'/g, '&#39;');
     }
 
     // Paint immediately from the embedded lesson data and local progress;
