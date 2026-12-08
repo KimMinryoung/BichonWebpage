@@ -3,8 +3,6 @@
     line-height: var(--leading-normal);
     margin: 0;
     word-break: normal;
-}
-.commu-politburo-era-intro {
     color: var(--text-muted);
     font-size: var(--text-sm);
 }

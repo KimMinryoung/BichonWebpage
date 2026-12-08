@@ -136,6 +136,9 @@
 
   /* Text on a filled green or red control, the same in both themes. */
   --text-on-fill: #fff;
+  /* A popover lifted off the page (link previews, the reader's notes and
+     find bar), the same in both themes. */
+  --shadow-pop: 0 4px 16px rgba(0, 0, 0, 0.35);
   /* A found word in a reading body: one marker yellow on both themes, so it
      does not sink into the cream ground of the light theme. */
   --highlight-bg: var(--clr-yellow);

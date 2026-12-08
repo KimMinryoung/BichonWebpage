@@ -146,7 +146,7 @@
 }
 
 .book .source-table th {
-  background: var(--surface-raised, rgba(127, 127, 127, 0.08));
+  background: rgba(127, 127, 127, 0.08);
   font-weight: 600;
 }
 
@@ -894,22 +894,12 @@
    historical figure behind a fictionalized name (.doc-pop-name). It is a
    span inserted right after its anchor inside the paragraph, absolutely
    placed by the script, so it must not inherit the paragraph's justification
-   or the superscript's size. A long note scrolls inside the box. */
+   or the superscript's size. A long note scrolls inside the box. The box
+   itself (border, ground, shadow, type) is shared with the link previews in
+   commulingo-link-preview.css. */
 .doc-pop {
-  position: absolute;
-  z-index: 60;
   display: block;
-  box-sizing: border-box;
   max-width: min(300px, calc(100vw - 24px));
-  padding: 8px 12px;
-  background: var(--bg-surface);
-  color: var(--text-primary);
-  border: 1px solid var(--border);
-  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.35);
-  font-size: var(--text-sm);
-  font-weight: 400;
-  line-height: var(--leading-snug);
-  text-align: start;
   text-indent: 0;
   vertical-align: baseline;
   white-space: normal;
@@ -1263,7 +1253,7 @@
   border: 1px solid var(--border);
   background: var(--bg-surface);
   font-size: var(--text-base);
-  box-shadow: 0 4px 16px rgb(0 0 0 / 35%);
+  box-shadow: var(--shadow-pop);
 }
 
 .doc-find[hidden] {

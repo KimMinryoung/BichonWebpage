@@ -1,21 +1,26 @@
 /* Hover previews of person, event and term links
-   (public/js/commulingo-link-preview.js): the reader's footnote popover look
-   (.doc-pop in commulingo-doc.css), placed by the script under the link. */
-.link-pop {
+   (public/js/commulingo-link-preview.js), placed by the script under the
+   link. The box is the reader's footnote popover (.doc-pop, whose own rules
+   are in commulingo-doc.css; the reader loads this sheet after that one). */
+.link-pop,
+.doc-pop {
   position: absolute;
   z-index: 60;
   box-sizing: border-box;
-  max-width: min(320px, calc(100vw - 24px));
-  width: max-content;
   padding: 8px 12px;
   background: var(--bg-surface);
   color: var(--text-primary);
   border: 1px solid var(--border);
-  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.35);
+  box-shadow: var(--shadow-pop);
   font-size: var(--text-sm);
   font-weight: 400;
   line-height: var(--leading-snug);
   text-align: start;
+}
+
+.link-pop {
+  max-width: min(320px, calc(100vw - 24px));
+  width: max-content;
   pointer-events: auto;
 }
 

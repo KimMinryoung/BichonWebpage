@@ -118,13 +118,14 @@ a:focus-visible .gen-node-linked rect { stroke: var(--border-emphasis); stroke-w
 .gen-panel-close,
 .gen-panel-entry {
     display: inline-flex; align-items: center; justify-content: center;
-    flex: none; box-sizing: border-box; height: 2rem; padding: 0 .65rem;
-    border: 1px solid var(--text-primary); border-radius: 0;
+    flex: none; box-sizing: border-box; height: 2rem;
+    border-radius: 0;
     background: var(--bg-canvas); color: var(--text-primary);
-    font: inherit; font-size: var(--text-sm); font-weight: 700; line-height: 1;
+    font: inherit; line-height: 1;
     text-decoration: none; white-space: nowrap; cursor: pointer;
 }
-.gen-panel-close { width: 2rem; padding: 0; border-color: var(--border); font-size: var(--text-lg); font-weight: 400; }
+.gen-panel-close { width: 2rem; padding: 0; border: 1px solid var(--border); font-size: var(--text-lg); font-weight: 400; }
+.gen-panel-entry { padding: 0 .65rem; border: 1px solid var(--text-primary); font-size: var(--text-sm); font-weight: 700; }
 .gen-panel-entry[hidden] { display: none; }
 @media (hover: hover) {
     .gen-panel-entry:hover { background: var(--text-primary); color: var(--bg-canvas); text-decoration: none; }

@@ -73,7 +73,7 @@
 .commu-world-map-note { color: var(--text-muted); font-size: var(--text-meta); line-height: var(--leading-normal); margin: 9px 0 0; }
 .commu-country-groups { display: grid; gap: 1.2rem; margin-top: var(--space-5); }
 .commu-country-grid { display: grid; gap: 0; padding: 1px 0 0 1px; grid-template-columns: repeat(auto-fill, minmax(min(240px, 100%), 1fr)); }
-.commu-country-empty { margin-top: var(--space-3); }
+.commu-country-empty { margin-top: var(--space-3); color: var(--text-muted); }
 .commu-country-empty > p { color: var(--text-muted); font-size: var(--text-meta); margin: 0 0 var(--space-2); }
 .commu-country-empty:not(:has(.commu-country-card:not([hidden]))) { display: none; }
 .commu-country-grid.is-empty { grid-template-columns: repeat(auto-fill, minmax(min(150px, 50%), 1fr)); }
@@ -137,7 +137,6 @@
 .commu-country-section-head small { color: var(--text-muted); font-size: .75em; font-weight: 500; }
 .commu-country-section-action { flex-shrink: 0; font-size: var(--text-meta); font-weight: 500; }
 .commu-country-page .commu-hub-section { scroll-margin-top: 82px; }
-.commu-country-empty { color: var(--text-muted); }
 .commu-country-lineage { border: 1px solid var(--border); margin-top: 14px; }
 .commu-country-lineage h2 { border-bottom: 1px solid var(--border); color: var(--text-muted); font-size: var(--text-sm); margin: 0; padding: 8px 12px; }
 .commu-country-lineage ol { list-style: none; margin: 0; padding: 0; }

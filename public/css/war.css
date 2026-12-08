@@ -1016,7 +1016,7 @@ a.cw-person:hover { color: var(--cw-chip-ink, #fff); text-decoration: none; tran
 .cw-moment span { font-size: .85rem; }
 /* A named commander's feat: his face left of the feat's name and his own. */
 /* A named enemy's gift, or an ace's: a ruled block in the card; on the board a dark badge and banner. */
-.cw-gift { border-left: 3px solid var(--text); padding: 2px 0 2px 8px; margin: 6px 0; display: grid; gap: 3px; }
+.cw-gift { border-left: 3px solid var(--text-primary); padding: 2px 0 2px 8px; margin: 6px 0; display: grid; gap: 3px; }
 .cw-gift p { margin: 0; }
 .cw-gift-head { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
 .cw-moment.is-foe { background: #2b2b2b; color: #fff; }
