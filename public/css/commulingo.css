@@ -5881,6 +5881,7 @@ h2 .commu-section-flags .commu-flag { height: 15px; width: auto; }
 .commu-link-rows a:hover span { color: var(--text-muted); }
 @media (max-width: 560px) { .commu-link-rows a { grid-template-columns: 1fr; padding: .45rem var(--content-inset); } }
 .commu-practice-list a { grid-template-columns: 1fr; }
+.commu-link-rows.commu-practice-list a { padding-inline: var(--content-inset); }
 .commu-war-promo-list { list-style: none; padding: 0; margin: 0; }
 .commu-war-promo-list li + li { margin-top: .6rem; }
 .commu-war-promo-card { display: grid; grid-template-columns: 9rem minmax(0, 1fr); gap: 1rem; padding: .8rem; border: 1px solid var(--border); border-left: 4px solid var(--text-primary); border-radius: 0; color: inherit; text-decoration: none; }
@@ -7764,6 +7765,19 @@ a:hover .gen-node-linked rect, a:focus-visible .gen-node-linked rect { stroke: v
     .commu-person-office-row { grid-template-columns: minmax(0, 1fr); gap: 0; }
     .commu-person-office-name { padding-bottom: 0; background: var(--bg-surface); }
 }
+/* The person page's record sections share one form (2026-12-08): rows
+   parted by a hairline, no box around a section and none around a row. */
+.commu-person-page .commu-person-detail-career .commu-person-career { gap: 0; padding: 0; background: none; border: 0; border-bottom: 1px solid var(--border); }
+.commu-person-page .commu-person-detail-career .commu-person-career li { padding: .45rem .3rem; border-top: 1px solid var(--border); }
+.commu-person-page .commu-person-office-table { gap: 0; background: none; border: 0; border-bottom: 1px solid var(--border); }
+.commu-person-page .commu-person-office-row { gap: 0 .75rem; padding: .5rem .3rem; background: none; border-top: 1px solid var(--border); }
+.commu-person-page .commu-person-office-name, .commu-person-page .commu-person-office-posts { padding: 0; background: none; }
+.commu-person-page .commu-person-office-name { align-items: flex-start; }
+.commu-person-page .commu-person-office-row:hover { background: var(--bg-surface-hover); }
+.commu-person-page .commu-person-office-row:hover :is(.commu-person-office-name, .commu-person-office-posts) { background: none; }
+@media (max-width: 640px) { .commu-person-page .commu-person-office-posts { margin-top: .2rem; } }
+/* The next section's rule closes a list; a second line under it is dropped. */
+.commu-person-page .commu-person-detail-section :is(.commu-person-career, .commu-person-office-table, .commu-link-rows, .commu-event-people-rows) { border-bottom: 0; }
 
 
 /* Documents from this period: the cluster an event belongs to. The overview
