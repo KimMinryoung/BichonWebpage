@@ -2230,6 +2230,13 @@ a.commu-person-role-tag:hover {
     .commu-event-read.is-whole.has-toc > .commu-person-detail-section:first-of-type { border-top: 0; margin-top: 0; padding-top: 0; }
 }
 .commu-event-toc[hidden] { display: none; }
+@media (max-width: 999px) {
+    .commu-event-read.is-whole > .commu-event-toc { margin-top: 0; border-top: 0; }
+    .commu-event-read.is-whole > .commu-event-toc .commu-event-toc-head { min-height: var(--crumb-height); padding-block: 0; color: var(--text-primary); font-size: var(--text-sm); font-weight: 700; letter-spacing: 0; text-transform: none; }
+    .commu-event-read.is-whole > .commu-event-toc .commu-event-toc-count { color: var(--text-muted); }
+    .commu-event-read.is-whole > .commu-event-toc .commu-event-toc-head::after { font-size: inherit; }
+    .commu-event-read.is-whole > .commu-event-toc + .commu-person-detail-section { border-top: 0; margin-top: 0; }
+}
 .commu-person-page section > h2[id],
 .commu-person-page section[id] { scroll-margin-top: calc(var(--read-top, var(--bar-height)) + var(--crumb-height) + .5rem); }
 .commu-event-readdock > .commu-event-readpanel { top: var(--crumb-height); max-height: calc(100svh - var(--read-top, var(--bar-height)) - var(--crumb-height) - 2rem); }
