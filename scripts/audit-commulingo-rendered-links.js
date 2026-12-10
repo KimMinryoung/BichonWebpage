@@ -3,7 +3,7 @@
 // running server, so a change to the link engine or its data can be judged by
 // what readers see rather than by regex estimates (audit-link-fires.js).
 //
-//   node scripts/audit-commulingo-rendered-links.js [--base URL] [--kinds people,terms,events,docs,lessons]
+//   node scripts/audit-commulingo-rendered-links.js [--base URL] [--kinds people,terms,events,docs,lessons,books,reports]
 //        [--lang ko|en|both] [--limit N] [--out file.json] [--exceptions file.json]
 //   node scripts/audit-commulingo-rendered-links.js --diff before.json after.json [--json]
 //   node scripts/audit-commulingo-rendered-links.js --suspects report.json [--json]
@@ -12,7 +12,9 @@
 // The page list comes from the server's sitemap. Paged reference documents are
 // followed through ?p=. Course lessons come from catalog.json and each
 // lesson's JSON, whose linked fields (…Html) are read as that lesson's page;
-// a decision-history book links in the browser and is not covered. Only the engine's own anchors (class commu-*-link
+// a course's own page (books) carries its chapter summaries in the page's
+// data script; research reports come from sitemap-reports.xml. A
+// decision-history book links in the browser and is not covered. Only the engine's own anchors (class commu-*-link
 // with a title) are collected; curated lists and the links a template writes
 // itself (an event's commander table) are not automatic links.
 //
@@ -30,7 +32,7 @@
 
 const fs = require('fs');
 
-const KINDS = ['people', 'terms', 'events', 'docs', 'lessons'];
+const KINDS = ['people', 'terms', 'events', 'docs', 'lessons', 'books', 'reports'];
 const ANCHOR_RE = /<a\b([^>]*\bclass="commu-(person|term|event|doc|topic)-link"[^>]*)>([\s\S]*?)<\/a>/g;
 const CONTEXT = 40;
 
@@ -115,15 +117,26 @@ function lessonFragments(value, lang, out) {
     return out;
 }
 
-async function lessonList(base) {
+async function lessonList(base, kinds) {
     const { text } = await fetchText(base + '/commulingo/catalog.json');
-    const ids = [];
+    const lessons = [], books = [];
     try {
         for (const collection of JSON.parse(text).collections || []) {
-            for (const chapter of collection.chapters || []) for (const lesson of chapter.lessons || []) if (lesson.id) ids.push(lesson.id);
+            if (collection.id) books.push(collection.id);
+            for (const chapter of collection.chapters || []) for (const lesson of chapter.lessons || []) if (lesson.id) lessons.push(lesson.id);
         }
     } catch { /* no catalog: no lessons */ }
-    return [...new Set(ids)].sort().map(id => '/commulingo/lesson/' + encodeURIComponent(id));
+    const paths = (ids, folder) => [...new Set(ids)].sort().map(id => '/commulingo/' + folder + '/' + encodeURIComponent(id));
+    return (kinds.includes('lessons') ? paths(lessons, 'lesson') : []).concat(kinds.includes('books') ? paths(books, 'book') : []);
+}
+
+async function reportList(base, langs) {
+    const { text } = await fetchText(base + '/sitemap-reports.xml');
+    const paths = new Set();
+    for (const m of text.matchAll(/<loc>https?:\/\/[^/<]+((\/en)?\/reports\/[^<?#]+)<\/loc>/g)) {
+        if (langs.includes(m[2] ? 'en' : 'ko')) paths.add(m[1]);
+    }
+    return [...paths].sort();
 }
 
 async function crawl() {
@@ -135,7 +148,8 @@ async function crawl() {
     const concurrency = Number(arg('--concurrency', 4));
     const outFile = arg('--out', '');
     let paths = await pageList(base, kinds, langs);
-    if (kinds.includes('lessons')) paths = paths.concat(await lessonList(base));
+    if (kinds.includes('lessons') || kinds.includes('books')) paths = paths.concat(await lessonList(base, kinds));
+    if (kinds.includes('reports')) paths = paths.concat(await reportList(base, langs));
     if (limit) paths = paths.slice(0, limit);
     const links = [];
     const failures = [];
@@ -155,9 +169,14 @@ async function crawl() {
     async function visit(path) {
         const first = await fetchText(base + path);
         if (first.status !== 200) { failures.push({ path, status: first.status }); return; }
-        if (path.startsWith('/commulingo/lesson/')) {
+        if (/^\/commulingo\/(?:lesson|book)\//.test(path)) {
+            // A lesson is JSON; a book page carries its data in a script.
+            const book = path.startsWith('/commulingo/book/');
+            const source = book ? (first.text.match(/<script id="commulingo-data"[^>]*>([\s\S]*?)<\/script>/) || [])[1] : first.text;
+            // A decision-history book has no data script: nothing to read.
+            if (book && !source) return;
             let payload = null;
-            try { payload = JSON.parse(first.text); } catch { failures.push({ path, status: 'not json' }); return; }
+            try { payload = JSON.parse(source); } catch { failures.push({ path, status: 'not json' }); return; }
             for (const { lang, html } of lessonFragments(payload, '', [])) {
                 if (langs.includes(lang)) links.push(...extractLinks((lang === 'en' ? '/en' : '') + path, html, true));
             }
