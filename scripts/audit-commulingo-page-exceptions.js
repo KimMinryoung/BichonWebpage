@@ -3,6 +3,8 @@
 // (scripts/audit-commulingo-rendered-links.js --exceptions): each page's
 // no_auto_link strings and the texts it maps to a person, term or event.
 // Read-only; prints JSON [{ path, blocks: [text], pins: [{ lang, text, target }] }].
+// Only the JSON goes to stdout: the pool's own start-up lines are dropped.
+for (const method of ['log', 'info', 'debug']) console[method] = () => {};
 const { db } = require('./lib/bootstrap');
 
 const PIN_COLUMNS = [['person_links', 'personId', 'people'], ['term_links', 'termId', 'terms'], ['event_links', 'eventId', 'events']];
@@ -31,5 +33,5 @@ function pins(row, columns) {
         const row = { path: `/commulingo/docs/${id}`, blocks: Array.isArray(entry.noAutoLink) ? entry.noAutoLink : [], pins: pins(entry, ENTRY_PINS) };
         if (row.blocks.length || row.pins.length) rows.push(row);
     }
-    console.log(JSON.stringify(rows));
+    process.stdout.write(JSON.stringify(rows) + '\n');
 })().then(() => db.end()).catch(error => { console.error(error); process.exitCode = 1; return db.end(); });
