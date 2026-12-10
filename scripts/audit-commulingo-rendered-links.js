@@ -4,9 +4,10 @@
 // what readers see rather than by regex estimates (audit-link-fires.js).
 //
 //   node scripts/audit-commulingo-rendered-links.js [--base URL] [--kinds people,terms,events,docs,lessons]
-//        [--lang ko|en|both] [--limit N] [--out file.json]
+//        [--lang ko|en|both] [--limit N] [--out file.json] [--exceptions file.json]
 //   node scripts/audit-commulingo-rendered-links.js --diff before.json after.json [--json]
 //   node scripts/audit-commulingo-rendered-links.js --suspects report.json [--json]
+//   node scripts/audit-commulingo-rendered-links.js --dead report.json
 //
 // The page list comes from the server's sitemap. Paged reference documents are
 // followed through ?p=. Course lessons come from catalog.json and each
@@ -14,6 +15,14 @@
 // a decision-history book links in the browser and is not covered. Only the engine's own anchors (class commu-*-link
 // with a title) are collected; curated lists and the links a template writes
 // itself (an event's commander table) are not automatic links.
+//
+// --exceptions takes the stored page exceptions
+// (scripts/audit-commulingo-page-exceptions.js) and the crawl notes which of
+// them no longer do anything; --dead lists those:
+//   block-absent — a no_auto_link string the page's text no longer holds
+//   pin-absent   — a mapped text the page no longer holds in that language
+//   pin-unlinked — a mapped text the page holds, with no link to its target
+//     (it may stand only where nothing links: a heading, a table label)
 //
 // --suspects hides what scripts/reviews/commulingo-link-suspects-reviewed.json
 // lists as read and found right, so the daily list holds only new items.
@@ -131,6 +140,18 @@ async function crawl() {
     const links = [];
     const failures = [];
     let next = 0, done = 0;
+    // Page exceptions by Korean path; `seen` gathers each page's text by
+    // language (a paged document's pages together).
+    const exceptionFile = arg('--exceptions', '');
+    const exceptions = new Map((exceptionFile ? JSON.parse(fs.readFileSync(exceptionFile, 'utf8')) : []).map(row => [row.path, row]));
+    const seen = new Map();
+    const note = (path, text) => {
+        const key = path.replace(/^\/en(?=\/)/, '').replace(/\?.*$/, '');
+        if (!exceptions.has(key)) return;
+        const lang = path.startsWith('/en/') ? 'en' : 'ko';
+        const entry = seen.get(key) || seen.set(key, {}).get(key);
+        entry[lang] = (entry[lang] || '') + ' ' + plain(mainHtml(text));
+    };
     async function visit(path) {
         const first = await fetchText(base + path);
         if (first.status !== 200) { failures.push({ path, status: first.status }); return; }
@@ -143,6 +164,7 @@ async function crawl() {
             return;
         }
         links.push(...extractLinks(path, first.text));
+        note(path, first.text);
         // Paged documents: the pager carries ?p=N links up to the last page.
         // Only documents page; a ?p= inside another page's prose (a cited
         // URL) is not a pager.
@@ -152,6 +174,7 @@ async function crawl() {
             const res = await fetchText(base + path + '?p=' + p);
             if (res.status !== 200) { failures.push({ path: path + '?p=' + p, status: res.status }); continue; }
             links.push(...extractLinks(path + '?p=' + p, res.text));
+            note(path, res.text);
         }
     }
     async function worker() {
@@ -164,10 +187,65 @@ async function crawl() {
     await Promise.all(Array.from({ length: concurrency }, worker));
     links.sort((a, b) => a.page.localeCompare(b.page) || a.target.localeCompare(b.target) || a.text.localeCompare(b.text));
     const report = { base, generatedAt: new Date().toISOString(), pages: paths.length, failures, links };
+    if (exceptionFile) report.exceptions = { pages: seen.size, ...deadExceptions(exceptions, seen, links) };
     const json = JSON.stringify(report);
     if (outFile) fs.writeFileSync(outFile + '.tmp', json), fs.renameSync(outFile + '.tmp', outFile);
     else process.stdout.write(json + '\n');
     process.stderr.write(`pages=${paths.length} links=${links.length} failures=${failures.length}\n`);
+}
+
+// The exceptions of the crawled pages that do nothing there now. A block is
+// read against every crawled language of the page, a mapping against its own
+// (a document's has none: any).
+function deadExceptions(exceptions, seen, links) {
+    const linked = new Set(links.map(link => link.page.replace(/\?.*$/, '') + ' ' + link.target));
+    const { isLinkHub } = require('../data/commulingo/link-hubs');
+    // As a word of its own: Bund is not in Bundist, nor 주의 in 사회주의.
+    const holds = (page, text) => {
+        for (let at = page.indexOf(text); at !== -1; at = page.indexOf(text, at + 1)) {
+            if (!/[\p{L}\p{N}]/u.test(page.charAt(at - 1)) && !/[A-Za-z0-9]/.test(page.charAt(at + text.length))) return true;
+        }
+        return false;
+    };
+    const dead = [];
+    let blocks = 0, pins = 0;
+    for (const [path, texts] of seen) {
+        const row = exceptions.get(path);
+        const langs = Object.keys(texts);
+        for (const text of row.blocks || []) {
+            blocks++;
+            if (!langs.some(lang => holds(texts[lang], text))) dead.push({ page: path, state: 'block-absent', text });
+        }
+        for (const pin of row.pins || []) {
+            const own = pin.lang ? langs.filter(lang => lang === pin.lang) : langs;
+            if (!own.length) continue;
+            pins++;
+            // A hub stays plain by design; the mapping still keeps the word
+            // from another entry.
+            const [folder, id] = pin.target.split('/');
+            const hub = folder === 'terms' && isLinkHub('term', id);
+            const held = own.filter(lang => holds(texts[lang], pin.text));
+            if (!held.length) dead.push({ page: path, state: 'pin-absent', lang: pin.lang, text: pin.text, target: pin.target });
+            else if (!hub && !held.some(lang => linked.has((lang === 'en' ? '/en' : '') + path + ' ' + pin.target))) {
+                dead.push({ page: path, state: 'pin-unlinked', lang: pin.lang, text: pin.text, target: pin.target });
+            }
+        }
+    }
+    dead.sort((a, b) => a.state.localeCompare(b.state) || a.page.localeCompare(b.page) || a.text.localeCompare(b.text));
+    return { blocks, pins, dead };
+}
+
+function dead(file) {
+    const found = JSON.parse(fs.readFileSync(file, 'utf8')).exceptions;
+    if (!found) { console.log('no exceptions in this report (crawl with --exceptions)'); return; }
+    const states = ['block-absent', 'pin-absent', 'pin-unlinked'];
+    console.log(`pages=${found.pages} blocks=${found.blocks} pins=${found.pins} ` + states.map(state => state + '=' + found.dead.filter(d => d.state === state).length).join(' '));
+    for (const state of states) {
+        const rows = found.dead.filter(d => d.state === state);
+        if (!rows.length) continue;
+        console.log(state + ':');
+        rows.forEach(d => console.log(`  ${d.page}  ${d.lang ? d.lang + ' ' : ''}[${d.text}${d.target ? ' → ' + d.target : ''}]`));
+    }
 }
 
 // A link is identified by where it is and what it points at; its context only
@@ -204,6 +282,7 @@ function diff(beforeFile, afterFile) {
 // bypasses them. The other two are review lists, not errors:
 //   preceded-by-name — an English given name the dictionary does not know
 //     (Gregory Grossman, Joan Malleson) in front of a surname it links.
+//     A roman numeral or the last word of a linked title is not one.
 //     Correct spelling variants (Lev Trotsky) show up there too.
 //   glued-tail — a Korean term, event or document name running on into more
 //     letters that are no particle (뉴레프트|리뷰, 프랑스 혁명|력). Ordinary
@@ -213,12 +292,13 @@ const REVIEWED = require('path').join(__dirname, 'reviews', 'commulingo-link-sus
 // What may follow a term without changing what it names: a derivational
 // suffix (then only particles), a verb made from it, or a copula ending the
 // name rules do not list.
-const DERIVED_SUFFIX = /^(?:주의자|주의|론자|자|원|장|론|사|화|파|계|식|군|기|적|상|직|권|법|령|안)/;
-const DERIVED_VERB = /^(?:하|한|할|함|했|해|된|되|됐|돼|될|됨|시키|시킨|시켰|당하|당한|당했|받|라|임|이냐|냐|이니|이지|이거나|이어야|입니|이었는지|였지|끼리)/;
+const DERIVED_SUFFIX = /^(?:주의자|주의|론자|자|원|장|론|사|화|파|계|식|군|기|적|상|직|권|법|령|안|량|율|률)/;
+const DERIVED_VERB = /^(?:하|한|할|함|했|해|된|되|됐|돼|될|됨|시키|시킨|시켰|당하|당한|당했|받|라|임|이냐|냐|이니|이지|이거나|이어야|입니|이었는지|였지|끼리|면)/;
 function derivedTail(tail, koreanTail) {
     if (DERIVED_VERB.test(tail)) return true;
     const suffix = (tail.match(DERIVED_SUFFIX) || [''])[0];
-    return Boolean(suffix) && (tail.length === suffix.length || koreanTail(tail.slice(suffix.length)));
+    const rest = tail.slice(suffix.length);
+    return Boolean(suffix) && (!rest || koreanTail(rest) || DERIVED_VERB.test(rest));
 }
 
 function reviewedSuspects() {
@@ -235,6 +315,16 @@ function suspects(file) {
     const { precededByName } = require('../data/commulingo/person-page-links');
     const report = JSON.parse(fs.readFileSync(file, 'utf8'));
     const reviewed = reviewedSuspects();
+    // Words the report itself shows to be no given name: the last word of
+    // something a term, event or document link names (… Notebooks, …
+    // Programme). A roman numeral (chapter II, Volume III) is none either.
+    const named = new Set();
+    for (const link of report.links) {
+        if (link.kind === 'person' || !/^\/en\//.test(link.page)) continue;
+        const last = (link.text.match(/(\p{Lu}[\p{L}'’-]*)[^\p{L}]*$/u) || [])[1];
+        if (last) named.add(last);
+    }
+    const noGivenName = word => /^[IVXLC]+$/.test(word) || named.has(word) || reviewed.words.has(word);
     const found = [];
     let hidden = 0;
     for (const link of report.links) {
@@ -243,7 +333,8 @@ function suspects(file) {
         if (link.kind !== 'person') {
             if (en) continue;
             const tail = (link.after.match(/^[가-힣]+/) || [''])[0];
-            if (!tail || nameContext.koreanTail(tail) || derivedTail(tail, nameContext.koreanTail)) continue;
+            // A closing quotation mark ends the name whatever follows it.
+            if (!tail || /[』」》〉”’"']$/.test(link.text) || nameContext.koreanTail(tail) || derivedTail(tail, nameContext.koreanTail)) continue;
             kind = 'glued-tail';
             key = link.text + '|' + tail + ' → ' + link.target;
         } else {
@@ -260,8 +351,8 @@ function suspects(file) {
             else if (!nameContext.standsAlone(text, start, end, { en, own, shortWords: { has: () => true } }, ['x'])) kind = 'followed-by-name';
             else if (en && single) {
                 const word = (link.before.match(/(\p{Lu}[\p{L}.'’-]*)\s+$/u) || [])[1] || '';
-                if (word && !/(?:['’]s|\.)$/u.test(word) && precededByName(link.before) && !own.x.has(fold(word))) {
-                    if (reviewed.words.has(word)) { hidden++; continue; }
+                if (word && !/(?:['’]s|\.|['’”"])$/u.test(word) && precededByName(link.before) && !own.x.has(fold(word))) {
+                    if (noGivenName(word)) { hidden++; continue; }
                     kind = 'preceded-by-name';
                     key = word + ' ' + link.text + ' → ' + link.target;
                 }
@@ -287,7 +378,9 @@ function suspects(file) {
     }
 }
 
-if (process.argv.includes('--suspects')) {
+if (process.argv.includes('--dead')) {
+    dead(process.argv[process.argv.indexOf('--dead') + 1]);
+} else if (process.argv.includes('--suspects')) {
     suspects(process.argv[process.argv.indexOf('--suspects') + 1]);
 } else if (process.argv.includes('--diff')) {
     const i = process.argv.indexOf('--diff');

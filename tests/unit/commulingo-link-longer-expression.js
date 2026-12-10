@@ -61,4 +61,14 @@ const purge = createLinker({
 assert.match(purge, /terms\/great-repression-mongolia[^>]*>대숙청<\/a>/);
 assert.doesNotMatch(purge, /great-terror/);
 
+// Nor does a glossary word inside the mapped text link first.
+const strike = createLinker({
+    term: buildTermLinkIndex([
+        { id: 'strike', term: { ko: '총파업' }, aliases: { ko: [] } },
+        { id: 'september-strike', term: { ko: '9월 총파업 (1946)' }, aliases: { ko: [] } },
+    ], { lang: 'ko', legacyReview: true }),
+}, { surface: 'event', pageTerms: [{ text: '9월 총파업', termId: 'september-strike' }] }).plain('전평이 이끈 9월 총파업이다. 총파업은 번졌다.');
+assert.match(strike, /terms\/september-strike[^>]*>9월 총파업<\/a>/);
+assert.match(strike, /terms\/strike"[^>]*>총파업<\/a>은/);
+
 console.log('smoke-commulingo-link-longer-expression: ok');

@@ -355,6 +355,17 @@ function createLinker(indexes, options = {}) {
         pagePasses.push(pass);
         for (const text of Object.keys(pass.index.byAlias)) pageTexts.add(text);
     }
+    // Nor a shorter word inside it: 총파업 in a mapped 9월 총파업 is not the
+    // glossary's to link (or to fence as a hub) before the page's pass.
+    const withinPageText = (source, offset, match) => {
+        for (const text of pageTexts) {
+            if (text.length <= match.length) continue;
+            for (let at = text.indexOf(match); at !== -1; at = text.indexOf(match, at + 1)) {
+                if (offset >= at && source.startsWith(text, offset - at)) return true;
+            }
+        }
+        return false;
+    };
     const pinned = pagePeopleOf(indexes, options.pagePeople);
     if (pinned) {
         const personPass = passes.find(pass => pass.kind === 'person');
@@ -423,7 +434,7 @@ function createLinker(indexes, options = {}) {
                 if (WORD_CHAR.test(prev)) return match;
             }
             if (insideTitle(context.text, context.offset + offset, match.length)) return match;
-            if (!pagePasses.includes(pass) && pageTexts.has(match)) return match;
+            if (!pagePasses.includes(pass) && (pageTexts.has(match) || withinPageText(source, offset, match))) return match;
             const chosen = pass.byText && Object.hasOwn(pass.byText, match) ? pass.byText[match] : null;
             // Whatever kind of expression matched — a full name, a one-word
             // name, a representative surname, a document's own mapping — it
