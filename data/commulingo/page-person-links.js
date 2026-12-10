@@ -30,27 +30,41 @@ function termLinksOf(value) {
         .map(link => ({ lang: link.lang, text: link.text.trim(), termId: link.termId }));
 }
 
+// A page's own name→event choices (migration 394): `event_links` on an
+// event, term or person row, [{lang, text, eventId, reason}]. A name several
+// events share (2월 혁명) links on a page to the event that page means; the
+// linker reads them as `pageEvents`.
+function eventLinksOf(value) {
+    if (!Array.isArray(value)) return [];
+    return value.filter(link => link && ['ko', 'en'].includes(link.lang)
+        && typeof link.text === 'string' && link.text.trim().length >= 2
+        && typeof link.eventId === 'string' && /^[a-z0-9-]+$/.test(link.eventId))
+        .map(link => ({ lang: link.lang, text: link.text.trim(), eventId: link.eventId }));
+}
+
 function pageTermsFor(termLinks, lang) {
     return (termLinks || []).filter(link => link.lang === lang);
 }
 
 // Every reading unit takes its own link exceptions the same way: the linker
-// options for a record that carries noAutoLink, personLinks and termLinks
+// options for a record that carries noAutoLink, personLinks, termLinks and eventLinks
 // (event, term, person, course). A reference document's personLinks is its
 // own cast policy (doc-person-links.js), so a document gives only the other
-// two; its termLinks rows carry no lang (a document has one language).
+// three; its termLinks and eventLinks rows carry no lang (a document has one
+// language).
 function pageLinkOptions(record, lang) {
     const own = record || {};
     return {
         blockStrings: Array.isArray(own.noAutoLink) ? own.noAutoLink : [],
         pagePeople: Array.isArray(own.personLinks) ? pagePeopleFor(own.personLinks, lang) : [],
         pageTerms: (Array.isArray(own.termLinks) ? own.termLinks : []).filter(link => link && (!link.lang || link.lang === lang)),
+        pageEvents: (Array.isArray(own.eventLinks) ? own.eventLinks : []).filter(link => link && (!link.lang || link.lang === lang)),
     };
 }
 
 // Shape check for a list stored outside the registry tables (a course's
-// personLinks/termLinks, a document's termLinks). idField is termId or
-// personId; withLang false for a document.
+// personLinks/termLinks/eventLinks, a document's termLinks/eventLinks).
+// idField is termId, eventId or personId; withLang false for a document.
 function assertPageLinks(list, field, idField, { withLang = true } = {}) {
     const fail = message => { const err = new Error(`${field}: ${message}`); err.status = 400; throw err; };
     if (!Array.isArray(list)) fail('array required');
@@ -70,4 +84,4 @@ function assertPageLinks(list, field, idField, { withLang = true } = {}) {
     });
 }
 
-module.exports = { personLinksOf, pagePeopleFor, termLinksOf, pageTermsFor, pageLinkOptions, assertPageLinks };
+module.exports = { personLinksOf, pagePeopleFor, termLinksOf, eventLinksOf, pageTermsFor, pageLinkOptions, assertPageLinks };

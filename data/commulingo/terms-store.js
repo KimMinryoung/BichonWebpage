@@ -1,6 +1,6 @@
 const path = require('path');
 const { readSnapshot } = require('./read-snapshot');
-const { personLinksOf, termLinksOf } = require('./page-person-links');
+const { personLinksOf, termLinksOf, eventLinksOf } = require('./page-person-links');
 const { createDictionarySnapshotStore } = require('./snapshot-store');
 const { personLabels, nameColumns } = require('./person-name');
 const { periodFromRow, periodOrNull, formatPeriod } = require('./career-period');
@@ -35,7 +35,8 @@ async function fetchTerms() {
                     parent_id, updated_at, to_jsonb(commulingo_terms)->'link_expressions' AS link_expressions,
                     COALESCE(to_jsonb(commulingo_terms)->'no_auto_link', '[]'::jsonb) AS no_auto_link,
                     to_jsonb(commulingo_terms)->'person_links' AS person_links,
-                    to_jsonb(commulingo_terms)->'term_links' AS term_links
+                    to_jsonb(commulingo_terms)->'term_links' AS term_links,
+                    to_jsonb(commulingo_terms)->'event_links' AS event_links
              FROM commulingo_terms
              ORDER BY sort_order, id`
         ),
@@ -164,6 +165,8 @@ async function fetchTerms() {
         personLinks: personLinksOf(row.person_links),
         // Words this page's prose links to one glossary entry (migration 392).
         termLinks: termLinksOf(row.term_links),
+        // Names this page's prose links to one event (migration 394).
+        eventLinks: eventLinksOf(row.event_links),
         aliases: aliasesByTerm[row.id] || { ko: [], en: [] },
         people: peopleByTerm[row.id] || [],
         events: eventsByTerm[row.id] || [],

@@ -1,7 +1,7 @@
 const fs = require('fs');
 const path = require('path');
 const { readSnapshot } = require('./read-snapshot');
-const { personLinksOf, termLinksOf } = require('./page-person-links');
+const { personLinksOf, termLinksOf, eventLinksOf } = require('./page-person-links');
 const { createDictionarySnapshotStore } = require('./snapshot-store');
 const { personLabels, nameColumns } = require('./person-name');
 const { periodFromRow, formatPeriod } = require('./career-period');
@@ -38,7 +38,8 @@ async function fetchEvents() {
                     to_jsonb(commulingo_history_events)->'link_expressions' AS link_expressions,
                     to_jsonb(commulingo_history_events)->'sides' AS sides,
                     to_jsonb(commulingo_history_events)->'term_links' AS term_links,
-                    to_jsonb(commulingo_history_events)->'person_links' AS person_links
+                    to_jsonb(commulingo_history_events)->'person_links' AS person_links,
+                    to_jsonb(commulingo_history_events)->'event_links' AS event_links
              FROM commulingo_history_events
              WHERE COALESCE(summary_ko, '') <> ''
              ORDER BY id`
@@ -106,6 +107,8 @@ async function fetchEvents() {
         termLinks: termLinksOf(row.term_links),
         // Names this event's prose links to one person card (migration 379).
         personLinks: personLinksOf(row.person_links),
+        // Names this event's prose links to another event (migration 394).
+        eventLinks: eventLinksOf(row.event_links),
         relations: row.relations && typeof row.relations === 'object' && !Array.isArray(row.relations) ? row.relations : {},
         // Named camps for events with no single focus (migration 193); the
         // page groups people by side, then by relation kind.

@@ -55,7 +55,7 @@ function validateCourseShape(key, course) {
     if (course.noAutoLink !== undefined && !(Array.isArray(course.noAutoLink) && course.noAutoLink.every(item => typeof item === 'string' && item))) {
         throw badRequest(`${key}: noAutoLink must be a list of strings`);
     }
-    for (const [field, idField] of [['personLinks', 'personId'], ['termLinks', 'termId']]) {
+    for (const [field, idField] of [['personLinks', 'personId'], ['termLinks', 'termId'], ['eventLinks', 'eventId']]) {
         if (course[field] === undefined) continue;
         try { assertPageLinks(course[field], field, idField); } catch (err) { throw badRequest(`${key}: ${err.message}`); }
         const blocked = (course.noAutoLink || []).find(text => course[field].some(link => link.text === text));

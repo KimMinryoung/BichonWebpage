@@ -109,7 +109,7 @@ function linkSet(html) {
 const linkAuditOf = audit => ({ at: new Date().toISOString(), links: linkSet(audit.html) });
 
 // The entry fields the person-link audit reads (doc-person-links.js).
-const AUDIT_FIELDS = ['date', 'docLang', 'events', 'noAutoLink', 'people', 'personLinks', 'termLinks'];
+const AUDIT_FIELDS = ['date', 'docLang', 'events', 'noAutoLink', 'people', 'personLinks', 'termLinks', 'eventLinks'];
 
 // JSON text with object keys sorted: jsonb keeps its own key order, so the order
 // an entry comes back in says nothing about whether it changed.

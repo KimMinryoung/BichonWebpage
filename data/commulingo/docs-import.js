@@ -157,6 +157,13 @@ function canonicalEntry(entry, { defaults = true } = {}) {
         for (const link of entry.termLinks) if (blocked.has(link.text)) throw Object.assign(new Error(`termLinks: "${link.text}" is in this document's noAutoLink`), { status: 400 });
         if (entry.termLinks.length) out.termLinks = entry.termLinks;
     }
+    // The same for a name several events share: [{text, eventId, reason}].
+    if (entry.eventLinks !== undefined) {
+        require('./page-person-links').assertPageLinks(entry.eventLinks, 'eventLinks', 'eventId', { withLang: false });
+        const blocked = new Set(require('./doc-entry').noAutoLinkStrings(out.noAutoLink));
+        for (const link of entry.eventLinks) if (blocked.has(link.text)) throw Object.assign(new Error(`eventLinks: "${link.text}" is in this document's noAutoLink`), { status: 400 });
+        if (entry.eventLinks.length) out.eventLinks = entry.eventLinks;
+    }
     for (const field of ['date', 'updatedAt']) {
         if (entry[field] !== undefined) out[field] = entry[field];
     }
@@ -232,6 +239,7 @@ function mergeDocMeta(current, patch = {}, options = {}) {
         noAutoLink: patch.noAutoLink !== undefined ? patch.noAutoLink : current.noAutoLink,
         personLinks: patch.personLinks !== undefined ? patch.personLinks : current.personLinks,
         termLinks: patch.termLinks !== undefined ? patch.termLinks : current.termLinks,
+        eventLinks: patch.eventLinks !== undefined ? patch.eventLinks : current.eventLinks,
         date: patch.date !== undefined ? patch.date : current.date,
         updatedAt: patch.updatedAt !== undefined ? patch.updatedAt : current.updatedAt,
         docLang: patch.docLang !== undefined ? patch.docLang : current.docLang,

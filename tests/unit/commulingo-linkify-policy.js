@@ -303,9 +303,9 @@ assert.deepStrictEqual(pageTermsFor(termLinksOf([{ lang: 'ko', text: ' 분트 ',
 const { pageLinkOptions, assertPageLinks } = require('../../data/commulingo/page-person-links');
 const course = { noAutoLink: ['임시정부'], termLinks: [{ lang: 'ko', text: '백군', termId: 'white-movement', reason: 'x' }, { lang: 'en', text: 'Whites', termId: 'white-movement', reason: 'x' }],
     personLinks: [{ lang: 'en', text: 'Isaev', personId: 'a', reason: 'x' }] };
-assert.deepStrictEqual(pageLinkOptions(course, 'ko'), { blockStrings: ['임시정부'], pagePeople: [], pageTerms: [course.termLinks[0]] });
+assert.deepStrictEqual(pageLinkOptions(course, 'ko'), { blockStrings: ['임시정부'], pagePeople: [], pageTerms: [course.termLinks[0]], pageEvents: [] });
 assert.deepStrictEqual(pageLinkOptions({ termLinks: [{ text: '백군', termId: 'white-movement', reason: 'x' }] }, 'ko').pageTerms.length, 1);
-assert.deepStrictEqual(pageLinkOptions(undefined, 'ko'), { blockStrings: [], pagePeople: [], pageTerms: [] });
+assert.deepStrictEqual(pageLinkOptions(undefined, 'ko'), { blockStrings: [], pagePeople: [], pageTerms: [], pageEvents: [] });
 assert.match(createLinker(ko, { surface: 'learning', ...pageLinkOptions(course, 'ko') }).plain('백군이 왔다'), /terms\/white-movement"[^>]*>백군<\/a>/);
 assert.match(createLinker(ko, { surface: 'doc', pageTerms: [{ text: '백군', termId: 'white-movement' }] }).plain('백군이 왔다'), /terms\/white-movement"[^>]*>백군<\/a>/);
 assert.doesNotThrow(() => assertPageLinks(course.termLinks, 'termLinks', 'termId'));

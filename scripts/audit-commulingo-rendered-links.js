@@ -3,13 +3,15 @@
 // running server, so a change to the link engine or its data can be judged by
 // what readers see rather than by regex estimates (audit-link-fires.js).
 //
-//   node scripts/audit-commulingo-rendered-links.js [--base URL] [--kinds people,terms,events,docs]
+//   node scripts/audit-commulingo-rendered-links.js [--base URL] [--kinds people,terms,events,docs,lessons]
 //        [--lang ko|en|both] [--limit N] [--out file.json]
 //   node scripts/audit-commulingo-rendered-links.js --diff before.json after.json [--json]
 //   node scripts/audit-commulingo-rendered-links.js --suspects report.json [--json]
 //
 // The page list comes from the server's sitemap. Paged reference documents are
-// followed through ?p=. Only the engine's own anchors (class commu-*-link
+// followed through ?p=. Course lessons come from catalog.json and each
+// lesson's JSON, whose linked fields (…Html) are read as that lesson's page;
+// a decision-history book links in the browser and is not covered. Only the engine's own anchors (class commu-*-link
 // with a title) are collected; curated lists and the links a template writes
 // itself (an event's commander table) are not automatic links.
 //
@@ -19,7 +21,7 @@
 
 const fs = require('fs');
 
-const KINDS = ['people', 'terms', 'events', 'docs'];
+const KINDS = ['people', 'terms', 'events', 'docs', 'lessons'];
 const ANCHOR_RE = /<a\b([^>]*\bclass="commu-(person|term|event|doc|topic)-link"[^>]*)>([\s\S]*?)<\/a>/g;
 const CONTEXT = 40;
 
@@ -49,8 +51,8 @@ function mainHtml(html) {
     return body.replace(/<(script|style)\b[\s\S]*?<\/\1>/g, '');
 }
 
-function extractLinks(page, html) {
-    const body = mainHtml(html);
+function extractLinks(page, html, fragment) {
+    const body = fragment ? html : mainHtml(html);
     const out = [];
     for (const m of body.matchAll(ANCHOR_RE)) {
         const href = (m[1].match(/\bhref="([^"]+)"/) || [])[1] || '';
@@ -91,6 +93,30 @@ async function pageList(base, kinds, langs) {
     return [...paths].sort();
 }
 
+// Every linked string of a lesson payload, by language: the key path says
+// which (…Html.ko, conceptBrief.en[…].textHtml).
+function lessonFragments(value, lang, out) {
+    if (typeof value === 'string') {
+        if (lang && value.includes('class="commu-')) out.push({ lang, html: value });
+    } else if (Array.isArray(value)) {
+        value.forEach(item => lessonFragments(item, lang, out));
+    } else if (value && typeof value === 'object') {
+        for (const [key, item] of Object.entries(value)) lessonFragments(item, key === 'ko' || key === 'en' ? key : lang, out);
+    }
+    return out;
+}
+
+async function lessonList(base) {
+    const { text } = await fetchText(base + '/commulingo/catalog.json');
+    const ids = [];
+    try {
+        for (const collection of JSON.parse(text).collections || []) {
+            for (const chapter of collection.chapters || []) for (const lesson of chapter.lessons || []) if (lesson.id) ids.push(lesson.id);
+        }
+    } catch { /* no catalog: no lessons */ }
+    return [...new Set(ids)].sort().map(id => '/commulingo/lesson/' + encodeURIComponent(id));
+}
+
 async function crawl() {
     const base = arg('--base', 'http://127.0.0.1:3000').replace(/\/$/, '');
     const kinds = arg('--kinds', KINDS.join(',')).split(',');
@@ -100,6 +126,7 @@ async function crawl() {
     const concurrency = Number(arg('--concurrency', 4));
     const outFile = arg('--out', '');
     let paths = await pageList(base, kinds, langs);
+    if (kinds.includes('lessons')) paths = paths.concat(await lessonList(base));
     if (limit) paths = paths.slice(0, limit);
     const links = [];
     const failures = [];
@@ -107,6 +134,14 @@ async function crawl() {
     async function visit(path) {
         const first = await fetchText(base + path);
         if (first.status !== 200) { failures.push({ path, status: first.status }); return; }
+        if (path.startsWith('/commulingo/lesson/')) {
+            let payload = null;
+            try { payload = JSON.parse(first.text); } catch { failures.push({ path, status: 'not json' }); return; }
+            for (const { lang, html } of lessonFragments(payload, '', [])) {
+                if (langs.includes(lang)) links.push(...extractLinks((lang === 'en' ? '/en' : '') + path, html, true));
+            }
+            return;
+        }
         links.push(...extractLinks(path, first.text));
         // Paged documents: the pager carries ?p=N links up to the last page.
         // Only documents page; a ?p= inside another page's prose (a cited

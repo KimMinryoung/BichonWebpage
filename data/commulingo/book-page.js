@@ -106,7 +106,7 @@ function linkFactionGuide(guide, linker, lang) {
 }
 
 // `own` is the course, or a lesson payload carrying the course's noAutoLink,
-// personLinks and termLinks (shards.js).
+// personLinks, termLinks and eventLinks (shards.js).
 async function commuLingoLinkers(own = {}) {
     const byLang = {};
     for (const lang of ['ko', 'en']) {

@@ -304,6 +304,7 @@ function normalizePerson(raw, data, lang, sceneIndex, officeTitles, officeRows) 
         noAutoLink: raw.noAutoLink || [],
         personLinks: raw.personLinks || [],
         termLinks: raw.termLinks || [],
+        eventLinks: raw.eventLinks || [],
         aliases: {
             ko: raw.aliases && Array.isArray(raw.aliases.ko) ? raw.aliases.ko : [],
             en: raw.aliases && Array.isArray(raw.aliases.en) ? raw.aliases.en : [],

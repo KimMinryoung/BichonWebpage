@@ -45,6 +45,7 @@ function publicLessonPayload(collection, chapter, lesson) {
         noAutoLink: collection.noAutoLink,
         personLinks: collection.personLinks,
         termLinks: collection.termLinks,
+        eventLinks: collection.eventLinks,
         chapterNumber: chapter.chapterNumber,
         chapterTitle: chapter.title,
         title: lesson.title,

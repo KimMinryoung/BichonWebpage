@@ -310,6 +310,9 @@ function topicStrings(topic) {
 // A mapped text the glossary itself links is left to this pass: the page's
 // choice wins over the corpus-wide entry for that exact text.
 //
+// `pageEvents` ([{text, eventId}]) is the same for events (migration 394),
+// run right after the event pass.
+//
 // `pagePeople` ([{text, personId}]) is the same for people (migration 379):
 // a bare name two cards share (알렉세이 이사예프) that the page's related
 // people do not settle links on this page to the card it names. The texts
@@ -337,12 +340,19 @@ function createLinker(indexes, options = {}) {
     const passes = surface.kinds
         .map(kind => ({ kind, spec: KIND_SPECS[kind], index: indexes && indexes[kind] }))
         .filter(pass => pass.index);
-    const pagePass = pageTermPass(indexes, options.pageTerms);
-    if (pagePass) passes.splice(passes.findIndex(pass => pass.kind === 'term') + 1, 0, pagePass);
     // A text the page maps is the page's to decide: the term pass leaves that
     // exact text alone even when the glossary links it, so bare 백색테러 on a
-    // Taiwan page reaches the Taiwan entry instead of the Russian one.
-    const pageTermTexts = pagePass ? new Set(Object.keys(pagePass.index.byAlias)) : null;
+    // Taiwan page reaches the Taiwan entry instead of the Russian one. The
+    // same for events (`pageEvents`): 2월 혁명 on an 1848 page is France's.
+    const pagePasses = [];
+    const pageTexts = {};
+    for (const [kind, list, idField] of [['event', options.pageEvents, 'eventId'], ['term', options.pageTerms, 'termId']]) {
+        const pass = pageEntryPass(indexes, kind, list, idField);
+        if (!pass || !passes.some(other => other.kind === kind)) continue;
+        passes.splice(passes.findIndex(other => other.kind === kind) + 1, 0, pass);
+        pagePasses.push(pass);
+        pageTexts[kind] = new Set(Object.keys(pass.index.byAlias));
+    }
     const pinned = pagePeopleOf(indexes, options.pagePeople);
     if (pinned) {
         const personPass = passes.find(pass => pass.kind === 'person');
@@ -352,8 +362,8 @@ function createLinker(indexes, options = {}) {
     // 헝가리 혁명 노농 정부 is the glossary's, not the event 헝가리 혁명 plus
     // three loose words.
     passes.forEach((pass, i) => {
-        if (pass === pagePass || pass.pattern) return;
-        const later = passes.slice(i + 1).filter(other => other !== pagePass).map(other => other.index);
+        if (pagePasses.includes(pass) || pass.pattern) return;
+        const later = passes.slice(i + 1).filter(other => !pagePasses.includes(other)).map(other => other.index);
         const pattern = yieldingPattern(pass.index, later);
         if (pattern) pass.pattern = pattern;
     });
@@ -411,7 +421,7 @@ function createLinker(indexes, options = {}) {
                 if (WORD_CHAR.test(prev)) return match;
             }
             if (insideTitle(context.text, context.offset + offset, match.length)) return match;
-            if (pageTermTexts && kind === 'term' && pass !== pagePass && pageTermTexts.has(match)) return match;
+            if (pageTexts[kind] && !pagePasses.includes(pass) && pageTexts[kind].has(match)) return match;
             const chosen = pass.byText && Object.hasOwn(pass.byText, match) ? pass.byText[match] : null;
             // Whatever kind of expression matched — a full name, a one-word
             // name, a representative surname, a document's own mapping — it
@@ -588,21 +598,21 @@ function yieldingPattern(index, later) {
     return pattern;
 }
 
-// The pass for a reading unit's own word→term mappings: the same replacer as
-// the term pass, over an index of just those words.
-function pageTermPass(indexes, pageTerms) {
-    const terms = indexes && indexes.term;
-    if (!terms || !Array.isArray(pageTerms) || !pageTerms.length) return null;
+// The pass for a reading unit's own word→term or name→event mappings: the
+// same replacer as that kind's pass, over an index of just those words.
+function pageEntryPass(indexes, kind, links, idField) {
+    const entries = indexes && indexes[kind];
+    if (!entries || !Array.isArray(links) || !links.length) return null;
     const byAlias = Object.create(null);
     const tokens = [];
-    for (const { text, termId } of pageTerms) {
-        const entry = terms.byId[termId];
-        if (!entry || !text || Object.hasOwn(byAlias, text)) continue;
-        byAlias[text] = entry;
-        tokens.push(text);
+    for (const link of links) {
+        const entry = entries.byId[link[idField]];
+        if (!entry || !link.text || Object.hasOwn(byAlias, link.text)) continue;
+        byAlias[link.text] = entry;
+        tokens.push(link.text);
     }
     if (!tokens.length) return null;
-    return { kind: 'term', spec: KIND_SPECS.term, index: { pattern: buildAliasPattern(tokens, [], terms.en), byAlias, en: terms.en } };
+    return { kind, spec: KIND_SPECS[kind], index: { pattern: buildAliasPattern(tokens, [], entries.en), byAlias, en: entries.en } };
 }
 
 // The person pass's additions for a reading unit's own name→person mappings:

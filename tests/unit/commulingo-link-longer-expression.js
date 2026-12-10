@@ -38,4 +38,19 @@ assert.match(later, /<\/a>이 나왔다\. 브레즈네프 독트린은 1968년�
 const own = linker({ exclude: { term: 'brezhnev-doctrine' } }).plain('브레즈네프 독트린은 1968년에 나왔다.');
 assert.doesNotMatch(own, /<a |cmplain/);
 
+// pageEvents — a page's own name→event mapping (migration 394): 2월 혁명 is
+// Russia's in the corpus and France's on an 1848 page; a longer event name
+// still links first, and the page's no_auto_link wins.
+const events = buildEventLinkIndex([
+    { id: 'february-revolution', title: { ko: '2월 혁명' } },
+    { id: 'french-revolution-1848', title: { ko: '1848년 프랑스 혁명' } },
+], { lang: 'ko', legacyReview: true });
+const pageEvents = [{ text: '2월 혁명', eventId: 'french-revolution-1848' }, { text: '없는말', eventId: 'no-such-event' }];
+const page = options => createLinker({ event: events }, { surface: 'event', ...options });
+assert.match(page().plain('2월 혁명이 일어났다'), /events\/february-revolution/);
+assert.match(page({ pageEvents }).plain('2월 혁명이 일어났다'), /events\/french-revolution-1848[^>]*>2월 혁명<\/a>/);
+assert.doesNotMatch(page({ pageEvents }).plain('2월 혁명이 일어났다'), /february-revolution/);
+assert.doesNotMatch(page({ pageEvents, blockStrings: ['2월 혁명'] }).plain('2월 혁명'), /<a /);
+assert.doesNotMatch(page({ pageEvents }).plain('없는말'), /<a /);
+
 console.log('smoke-commulingo-link-longer-expression: ok');

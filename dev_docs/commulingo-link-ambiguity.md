@@ -217,3 +217,9 @@
 - 읽고 맞다고 본 항목은 `scripts/reviews/commulingo-link-suspects-reviewed.json`에 둔다(`notNames`: 이름이 아닌 앞 낱말, `preceded-by-name`·`glued-tail`: 「앞 낱말 표기 → 대상」 키). 목록에는 새 항목만 남고 첫 줄 `reviewed-hidden`이 가린 수를 센다. 틀린 것은 이 파일에 넣지 않고 차단 목록·쪽 예외로 고친다.
 - 2026-12-10 첫 검토: 차단 118건(영어 구절 61·한국어 구절 30·용어 복합어 20·사건 복합어 4·영어 `alias` 3: List·Lie·Kan)과 쪽 예외 4건(소련-폴란드 전쟁의 카메네프 → 세르게이 카메네프 등). 사양 `scripts/content/link-suspects-20261210/blocks.json`.
 - 남은 유형: 한국어에서 성 뒤에 사전에 없는 이름이 오는 일본 인명(「오카다 지사쿠」→ 오카다 게이스케). 영어와 달리 자동 후보가 없어 이번에는 영어판 대응 쪽에서 찾아 차단했다.
+
+## 사건도 쪽마다 잇는다, 차단을 지정으로 (2026-12-10)
+
+- **`event_links`**(마이그레이션 394): 사건·용어·인물 행의 `[{lang, text, eventId, reason}]`. 여러 사건이 같이 쓰는 이름(「2월 혁명」: 전역으로는 1917년 러시아, 1848년 쪽에서는 프랑스)을 그 쪽에서만 한 사건에 잇는다. `term_links`와 같은 장치다: 렌더러는 `pageEvents`로 받아 사건 패스 바로 뒤에 돌고(`linkify.js` `pageEntryPass`), 쪽에 지정한 글자 그대로의 말은 전역 사건 패스가 건너뛰며, 같은 쪽의 `no_auto_link`가 이긴다. 쓰기는 `registry_edit` `event_event_links_set`·`term_event_links_set`·`person_event_links_set`(사건 쪽은 자기 자신으로 잇지 못함), 읽기는 `registry_get` `event_link_exceptions`·`page_link_exceptions`. 참고 문헌은 entry `eventLinks [{text, eventId, reason}]`, 강좌는 강좌 문서 맨 위의 `eventLinks`.
+- **차단만 해 둔 쪽을 지정으로**: 여러 쪽이 같은 말을 `no_auto_link`로 막아 둔 것 가운데, 그 쪽이 뜻하는 항목이 사전에 따로 있는 것은 차단을 지우고 그 항목에 이었다(파리 코뮌 인물 쪽의 「공안위원회」 → 공안위원회 (파리 코뮌), 몽골 쪽의 「대숙청」 → 몽골 대숙청, 1848년 사건 쪽의 「2월 혁명」 → 프랑스 1848년 혁명 등). 뜻하는 항목이 사전에 없는 쪽(중국·동독의 국가계획위원회, 일본의 입헌민주당, 한국의 사회혁명당)은 차단 그대로다. 사양 `scripts/content/link-suspects-20261210/pins.json`.
+- 전수 감사는 강좌 수업도 읽는다(`--kinds`의 `lessons`: `catalog.json`의 수업마다 `/commulingo/lesson/<id>` JSON의 링크된 칸). 브라우저에서 링크를 거는 decision-history 책은 범위 밖이다.
