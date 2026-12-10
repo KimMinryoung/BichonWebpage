@@ -344,14 +344,16 @@ function createLinker(indexes, options = {}) {
     // exact text alone even when the glossary links it, so bare 백색테러 on a
     // Taiwan page reaches the Taiwan entry instead of the Russian one. The
     // same for events (`pageEvents`): 2월 혁명 on an 1848 page is France's.
+    // Every other pass leaves it alone too, whatever its kind: 대숙청 mapped to
+    // the Mongolian entry is not the event of that name either.
     const pagePasses = [];
-    const pageTexts = {};
+    const pageTexts = new Set();
     for (const [kind, list, idField] of [['event', options.pageEvents, 'eventId'], ['term', options.pageTerms, 'termId']]) {
         const pass = pageEntryPass(indexes, kind, list, idField);
         if (!pass || !passes.some(other => other.kind === kind)) continue;
         passes.splice(passes.findIndex(other => other.kind === kind) + 1, 0, pass);
         pagePasses.push(pass);
-        pageTexts[kind] = new Set(Object.keys(pass.index.byAlias));
+        for (const text of Object.keys(pass.index.byAlias)) pageTexts.add(text);
     }
     const pinned = pagePeopleOf(indexes, options.pagePeople);
     if (pinned) {
@@ -421,7 +423,7 @@ function createLinker(indexes, options = {}) {
                 if (WORD_CHAR.test(prev)) return match;
             }
             if (insideTitle(context.text, context.offset + offset, match.length)) return match;
-            if (pageTexts[kind] && !pagePasses.includes(pass) && pageTexts[kind].has(match)) return match;
+            if (!pagePasses.includes(pass) && pageTexts.has(match)) return match;
             const chosen = pass.byText && Object.hasOwn(pass.byText, match) ? pass.byText[match] : null;
             // Whatever kind of expression matched — a full name, a one-word
             // name, a representative surname, a document's own mapping — it

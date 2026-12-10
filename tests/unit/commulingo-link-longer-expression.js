@@ -53,4 +53,12 @@ assert.doesNotMatch(page({ pageEvents }).plain('2월 혁명이 일어났다'), /
 assert.doesNotMatch(page({ pageEvents, blockStrings: ['2월 혁명'] }).plain('2월 혁명'), /<a /);
 assert.doesNotMatch(page({ pageEvents }).plain('없는말'), /<a /);
 
+// A text the page maps to a term is not the event of that name either.
+const purge = createLinker({
+    event: buildEventLinkIndex([{ id: 'great-terror', title: { ko: '대숙청' } }], { lang: 'ko', legacyReview: true }),
+    term: buildTermLinkIndex([{ id: 'great-repression-mongolia', term: { ko: '몽골 대숙청' }, aliases: { ko: [] } }], { lang: 'ko', legacyReview: true }),
+}, { surface: 'person', pageTerms: [{ text: '대숙청', termId: 'great-repression-mongolia' }] }).plain('대숙청 때 체포되었다');
+assert.match(purge, /terms\/great-repression-mongolia[^>]*>대숙청<\/a>/);
+assert.doesNotMatch(purge, /great-terror/);
+
 console.log('smoke-commulingo-link-longer-expression: ok');
