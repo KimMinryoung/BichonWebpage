@@ -9,8 +9,12 @@
 //   node scripts/audit-commulingo-rendered-links.js --suspects report.json [--json]
 //
 // The page list comes from the server's sitemap. Paged reference documents are
-// followed through ?p=. Only the engine's own anchors (class commu-*-link)
-// are collected; curated lists and hand-written links are not automatic links.
+// followed through ?p=. Only the engine's own anchors (class commu-*-link
+// with a title) are collected; curated lists and the links a template writes
+// itself (an event's commander table) are not automatic links.
+//
+// --suspects hides what scripts/reviews/commulingo-link-suspects-reviewed.json
+// lists as read and found right, so the daily list holds only new items.
 'use strict';
 
 const fs = require('fs');
@@ -53,6 +57,8 @@ function extractLinks(page, html) {
         const target = href.replace(/^\/en(?=\/)/, '').replace(/^\/commulingo\//, '');
         const before = plain(body.slice(Math.max(0, m.index - 400), m.index)).slice(-CONTEXT);
         const after = plain(body.slice(m.index + m[0].length, m.index + m[0].length + 400)).slice(0, CONTEXT);
+        // The engine always writes a title; a template's own anchor has none.
+        if (!/\btitle="/.test(m[1])) continue;
         const title = decode((m[1].match(/\btitle="([^"]*)"/) || [])[1] || '');
         out.push({ page, kind: m[2], target, text: plain(m[3]), title, before, after });
     }
@@ -157,46 +163,87 @@ function diff(beforeFile, afterFile) {
     console.log('added:'); added.forEach(l => console.log(show(l)));
 }
 
-// Person links that read like a mislink, from a collected report: the shared
-// name rules (public/js/commulingo-name-context.js) refuse the first three on
-// every surface, so any hit there is a regression or a surface that bypasses
-// them. `preceded-by-name` is a review list, not an error: an English given
-// name the dictionary does not know (Gregory Grossman, Joan Malleson) in front
-// of a surname the dictionary links. Correct spelling variants (Lev Trotsky)
-// show up there too.
+// Links that read like a mislink, from a collected report. For people the
+// shared name rules (public/js/commulingo-name-context.js) refuse the first
+// three on every surface, so any hit there is a regression or a surface that
+// bypasses them. The other two are review lists, not errors:
+//   preceded-by-name — an English given name the dictionary does not know
+//     (Gregory Grossman, Joan Malleson) in front of a surname it links.
+//     Correct spelling variants (Lev Trotsky) show up there too.
+//   glued-tail — a Korean term, event or document name running on into more
+//     letters that are no particle (뉴레프트|리뷰, 프랑스 혁명|력). Ordinary
+//     derivations (무정부주의|자, 집단화|된) are not listed.
+// What a reviewer has read and found right is kept in REVIEWED and hidden.
+const REVIEWED = require('path').join(__dirname, 'reviews', 'commulingo-link-suspects-reviewed.json');
+// What may follow a term without changing what it names: a derivational
+// suffix (then only particles), a verb made from it, or a copula ending the
+// name rules do not list.
+const DERIVED_SUFFIX = /^(?:주의자|주의|론자|자|원|장|론|사|화|파|계|식|군|기|적|상|직|권|법|령|안)/;
+const DERIVED_VERB = /^(?:하|한|할|함|했|해|된|되|됐|돼|될|됨|시키|시킨|시켰|당하|당한|당했|받|라|임|이냐|냐|이니|이지|이거나|이어야|입니|이었는지|였지|끼리)/;
+function derivedTail(tail, koreanTail) {
+    if (DERIVED_VERB.test(tail)) return true;
+    const suffix = (tail.match(DERIVED_SUFFIX) || [''])[0];
+    return Boolean(suffix) && (tail.length === suffix.length || koreanTail(tail.slice(suffix.length)));
+}
+
+function reviewedSuspects() {
+    let stored = {};
+    try { stored = JSON.parse(fs.readFileSync(REVIEWED, 'utf8')); } catch { /* none yet */ }
+    return {
+        words: new Set(stored.notNames || []),
+        keys: new Set([...(stored['preceded-by-name'] || []), ...(stored['glued-tail'] || [])]),
+    };
+}
+
 function suspects(file) {
     const nameContext = require('../public/js/commulingo-name-context');
     const { precededByName } = require('../data/commulingo/person-page-links');
     const report = JSON.parse(fs.readFileSync(file, 'utf8'));
+    const reviewed = reviewedSuspects();
     const found = [];
+    let hidden = 0;
     for (const link of report.links) {
-        if (link.kind !== 'person') continue;
         const en = /^\/en\//.test(link.page);
-        const text = link.before + link.text + link.after;
-        const start = link.before.length, end = start + link.text.length;
-        const single = !/\s/.test(link.text.trim());
-        const fold = word => nameContext.normalize(word).normalize('NFD').replace(/\p{M}/gu, '');
-        const own = { x: new Set((link.title || '').split(':')[0].split(/\s+/).map(fold).filter(Boolean)) };
-        let kind = '';
-        if (!nameContext.boundary(text, start, end, en)) kind = 'part-of-longer-word';
-        else if (single && nameContext.namedAfter(text, end)) kind = 'named-after';
-        // The report does not know the dictionary, so a hyphenated second
-        // name (Molotov-Ribbentrop) counts as known here, as the linker
-        // keeps it when the dictionary has that person.
-        else if (!nameContext.standsAlone(text, start, end, { en, own, shortWords: { has: () => true } }, ['x'])) kind = 'followed-by-name';
-        else if (en && single) {
-            const word = (link.before.match(/(\p{Lu}[\p{L}.'’-]*)\s+$/u) || [])[1] || '';
-            if (word && !/(?:['’]s|\.)$/u.test(word) && precededByName(link.before) && !own.x.has(fold(word))) kind = 'preceded-by-name';
+        let kind = '', key = '';
+        if (link.kind !== 'person') {
+            if (en) continue;
+            const tail = (link.after.match(/^[가-힣]+/) || [''])[0];
+            if (!tail || nameContext.koreanTail(tail) || derivedTail(tail, nameContext.koreanTail)) continue;
+            kind = 'glued-tail';
+            key = link.text + '|' + tail + ' → ' + link.target;
+        } else {
+            const text = link.before + link.text + link.after;
+            const start = link.before.length, end = start + link.text.length;
+            const single = !/\s/.test(link.text.trim());
+            const fold = word => nameContext.normalize(word).normalize('NFD').replace(/\p{M}/gu, '');
+            const own = { x: new Set((link.title || '').split(':')[0].split(/\s+/).map(fold).filter(Boolean)) };
+            if (!nameContext.boundary(text, start, end, en)) kind = 'part-of-longer-word';
+            else if (single && nameContext.namedAfter(text, end)) kind = 'named-after';
+            // The report does not know the dictionary, so a hyphenated second
+            // name (Molotov-Ribbentrop) counts as known here, as the linker
+            // keeps it when the dictionary has that person.
+            else if (!nameContext.standsAlone(text, start, end, { en, own, shortWords: { has: () => true } }, ['x'])) kind = 'followed-by-name';
+            else if (en && single) {
+                const word = (link.before.match(/(\p{Lu}[\p{L}.'’-]*)\s+$/u) || [])[1] || '';
+                if (word && !/(?:['’]s|\.)$/u.test(word) && precededByName(link.before) && !own.x.has(fold(word))) {
+                    if (reviewed.words.has(word)) { hidden++; continue; }
+                    kind = 'preceded-by-name';
+                    key = word + ' ' + link.text + ' → ' + link.target;
+                }
+            }
         }
-        if (kind) found.push({ ...link, suspect: kind });
+        if (!kind) continue;
+        if (key && reviewed.keys.has(key)) { hidden++; continue; }
+        found.push({ ...link, suspect: kind, ...(key ? { key } : {}) });
     }
     if (process.argv.includes('--json')) {
         process.stdout.write(JSON.stringify(found) + '\n');
         return;
     }
-    const kinds = ['part-of-longer-word', 'named-after', 'followed-by-name', 'preceded-by-name'];
+    const kinds = ['part-of-longer-word', 'named-after', 'followed-by-name', 'preceded-by-name', 'glued-tail'];
     console.log('person links=' + report.links.filter(l => l.kind === 'person').length + ' '
-        + kinds.map(kind => kind + '=' + found.filter(f => f.suspect === kind).length).join(' '));
+        + kinds.map(kind => kind + '=' + found.filter(f => f.suspect === kind).length).join(' ')
+        + ' reviewed-hidden=' + hidden);
     for (const kind of kinds) {
         const rows = found.filter(f => f.suspect === kind);
         if (!rows.length) continue;

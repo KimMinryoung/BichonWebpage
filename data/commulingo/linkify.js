@@ -348,6 +348,38 @@ function createLinker(indexes, options = {}) {
         const personPass = passes.find(pass => pass.kind === 'person');
         if (personPass) Object.assign(personPass, pinned);
     }
+    // A longer expression a later pass links is not this pass's to cut into:
+    // 헝가리 혁명 노농 정부 is the glossary's, not the event 헝가리 혁명 plus
+    // three loose words.
+    passes.forEach((pass, i) => {
+        if (pass === pagePass || pass.pattern) return;
+        const later = passes.slice(i + 1).filter(other => other !== pagePass).map(other => other.index);
+        const pattern = yieldingPattern(pass.index, later);
+        if (pattern) pass.pattern = pattern;
+    });
+    // An entry this unit will not link here — its own page's subject, or a
+    // later mention — still owns its words: fenced like a hub, so a later
+    // pass does not link 브레즈네프 inside the second 브레즈네프 독트린.
+    // The fence splits the text a later pass reads, which would hide a
+    // blocked compound from it (칼리닌 전선군 with 전선군 fenced), so it goes
+    // up only where a later pass would otherwise link something inside.
+    const keptMemo = new Map();
+    const kept = (match, pass) => {
+        const key = pass.kind + ':' + match;
+        let fence = keptMemo.get(key);
+        if (fence === undefined) {
+            fence = passes.slice(passes.indexOf(pass) + 1).some(later => {
+                const index = later.index;
+                const shorts = index.contextData?.shorts || {};
+                for (const m of match.matchAll(later.pattern || index.pattern)) {
+                    if (m[0].length < match.length && (index.byAlias[m[0]] || shorts[m[0]] || later.byText?.[m[0]])) return true;
+                }
+                return false;
+            });
+            keptMemo.set(key, fence);
+        }
+        return fence ? '<cmplain>' + match + '</cmplain>' : match;
+    };
 
     function replacerFor(pass, context, extraContext) {
         const { kind, spec, index } = pass;
@@ -424,7 +456,7 @@ function createLinker(indexes, options = {}) {
             if (!alone) return match;
             if (!entry || expression?.policy === 'search') return match;
             if (blockStrings.has(match)) return match;
-            if (exclude[kind] && exclude[kind] === entry.id) return match;
+            if (exclude[kind] && exclude[kind] === entry.id) return kept(match, pass);
             // A hub stays plain, and fenced so a later pass cannot link a word
             // inside it (중앙위원회 in 소련공산당 중앙위원회). The fence is
             // removed once every pass has run.
@@ -438,11 +470,11 @@ function createLinker(indexes, options = {}) {
             // linked in the prose above still links in its row.
             const rowSeen = kind === 'person' && context.table !== undefined && peopleTables && peopleTables.get(context.table);
             if (rowSeen) {
-                if (rowSeen.has(key)) return match;
+                if (rowSeen.has(key)) return kept(match, pass);
                 rowSeen.add(key);
                 seen.add(key);
             } else {
-                if (seen.has(key)) return match;
+                if (seen.has(key)) return kept(match, pass);
                 seen.add(key);
             }
             return '<a class="' + spec.className + '"'
@@ -516,6 +548,44 @@ function insideTitle(text, start, length) {
     const close = text.indexOf('』', open);
     if (close < 0) return false;
     return !(start === open + 1 && start + length === close);
+}
+
+// A pass's pattern with the longer expressions of later passes added as
+// tokens it consumes and leaves plain, the way a blocked compound is: the
+// later pass then links the whole expression. Only expressions that hold one
+// of this pass's own linking tokens are added. Memoized per index, since the
+// alternations run to thousands of tokens.
+const yieldingPatterns = new WeakMap(); // index -> { later: [indexes], pattern }
+
+function linkingTokens(index) {
+    const tokens = index && index.pattern && index.pattern.linkTokens;
+    if (!Array.isArray(tokens)) return null;
+    const shorts = index.contextData?.shorts || {};
+    const namesakes = index.contextData?.namesakes || {};
+    return tokens.filter(token => index.byAlias[token] || shorts[token] || namesakes[token]);
+}
+
+function yieldingPattern(index, later) {
+    const own = index.pattern && index.pattern.linkTokens;
+    if (!Array.isArray(own) || !own.length || !later.length) return null;
+    const memo = yieldingPatterns.get(index);
+    if (memo && memo.later.length === later.length && memo.later.every((other, i) => other === later[i])) return memo.pattern;
+    const ownSet = new Set(own);
+    const longer = new Set();
+    for (const other of later) {
+        for (const token of linkingTokens(other) || []) {
+            if (ownSet.has(token) || longer.has(token)) continue;
+            for (const m of token.matchAll(index.pattern)) {
+                if (m[0].length >= token.length || !index.byAlias[m[0]]) continue;
+                if (!index.en && m.index > 0 && WORD_CHAR.test(token.charAt(m.index - 1))) continue;
+                longer.add(token);
+                break;
+            }
+        }
+    }
+    const pattern = longer.size ? buildAliasPattern(own, [...longer], index.en) : null;
+    yieldingPatterns.set(index, { later, pattern });
+    return pattern;
 }
 
 // The pass for a reading unit's own word→term mappings: the same replacer as
