@@ -142,16 +142,16 @@
 
 ### 3.4 문헌 후보 (2026-12-12 사건 세 편에서)
 
-2026-12-12에 후보 20건을 돌려 문헌 17편을 등록했다(작업 폴더 `scripts/content/refs-southern-europe-20261212/`, 문헌별 하위 폴더에 저본·번역·entry). 등록한 것: `truman-doctrine-address-1947`, `mfa-programme-1974`, `document-of-the-nine-1975`, `copcon-document-1975`, `portugal-constitution-1976`(발췌), `alvor-agreement-1975`, `lusaka-agreement-1974`, `pasok-declaration-3-september-1974`, `makarios-security-council-speech-1974`, `greek-compulsory-law-509-1947`, `seferis-statement-1969`, `athens-polytechnic-broadcasts-1973`, `greek-provisional-democratic-government-declaration-1947`, `kke-fifth-plenum-resolution-1949`(제15항만), `greek-case-commission-report-1969`(발췌), `greek-coup-proclamations-1967`, `beloyannis-court-statement-1952`.
+2026-12-12에 후보를 돌려 문헌 20편을 등록했다(작업 폴더 `scripts/content/refs-southern-europe-20261212/`, 문헌별 하위 폴더에 저본·번역·entry). 등록한 것: `truman-doctrine-address-1947`, `mfa-programme-1974`, `document-of-the-nine-1975`, `copcon-document-1975`, `portugal-constitution-1976`(발췌), `alvor-agreement-1975`, `lusaka-agreement-1974`, `pasok-declaration-3-september-1974`, `makarios-security-council-speech-1974`, `greek-compulsory-law-509-1947`, `seferis-statement-1969`, `athens-polytechnic-broadcasts-1973`, `greek-provisional-democratic-government-declaration-1947`, `kke-fifth-plenum-resolution-1949`(제15항만), `greek-case-commission-report-1969`(발췌), `greek-coup-proclamations-1967`, `beloyannis-court-statement-1952`, `panagoulis-court-statement-1968`, `pcp-programme-1965`, `cunhal-rumo-a-vitoria-1964`(서론과 6·8·10장).
 
 남은 것
 
 - [ ] 임시민주정부의 「군사 활동 일시 중지」 발표(1949-10-16): 온라인에는 발췌뿐. 전문은 그리스 공산당 공식 문서집 제7권(짐작) 또는 『Documents on International Affairs 1949–1950』 235쪽(영어). 책을 구하면.
 - [ ] 그리스 공산당 5차 총회 결의 전문: 지금은 제15항만. 문서집 제6권 325~340쪽이나 ΑΣΚΙ 고해상도 영인본이 있으면.
-- [ ] 파나굴리스의 군사법정 진술(1968): 소유자가 2026-12-12 등록을 정함, 작업 중.
+- [ ] 파나굴리스의 군사법정 진술: 등록한 판은 1997년 전기를 거친 게재본이라 줄임표 여덟 군데와 빠진 문답이 있다. 카람필리디스의 재판 기록집을 구하면 보충.
 - [ ] 제3호 결의(1946) 조문 원문: 구하지 못함.
-- [ ] 쿠냘 『승리를 향하여』(1964)와 포르투갈 공산당 강령(1965): 소유자가 2026-12-12 둘 다 싣기로 함, 작업 중(책이 길면 장 단위로 먼저 싣고 나머지 장을 이어 옮김).
-- [ ] 문헌 사이 번역어: classes trabalhadoras가 MFA 강령은 「노동계급」, 헌법은 「근로계급」. Colégio Presidencial이 알보르 협정 문헌·앙골라 사건은 「대통령 평의회」, 용어 `alvor-agreement`는 「대통령단」. Cahen이 「카엔」/「카앵」.
+- [ ] 쿠냘 『승리를 향하여』 나머지 11개 장(약 9만 낱말; 1~5, 7, 9, 11~14장). 장별 분량과 쪽 그림은 작업 폴더 `cunhal-rumo-a-vitoria/`. 저본이 글자층 없는 타자본 영인 하나뿐이라 눈으로 옮겨 적어야 하고 둘째 판 대조가 없다. 소유자가 장을 고르면 이어 옮김.
+- [ ] 문헌 사이 번역어: Colégio Presidencial이 알보르 협정 문헌·앙골라 사건은 「대통령 평의회」, 용어 `alvor-agreement`는 「대통령단」. Cahen이 「카엔」/「카앵」.
 - [ ] 문헌 작업에서 카드가 없다고 나온 사람: 세페리스, 임시민주정부 각료(야니스 이오아니디스 등), 카넬로풀로스, 알메이다 산투스, 실바 카르도주. 후보로만.
 
 ## 4. 진행
