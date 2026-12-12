@@ -60,7 +60,7 @@
 | `portraits/gotthard-heinrici-v1.webp` | 독일 연방기록원 (Ludwig Knobloch) | [File:Gotthard Heinrici.jpg](https://commons.wikimedia.org/wiki/File:Gotthard_Heinrici.jpg) | CC BY-SA 3.0 de |
 | `portraits/grigory-rechkalov-v1.webp` | 미상 | [File:Grigory Rechkalov.jpg](https://commons.wikimedia.org/wiki/File:Grigory_Rechkalov.jpg) | Public domain |
 | `portraits/heinz-guderian-v1.webp` | 미상 | [File:Heinz Guderian portrait.jpg](https://commons.wikimedia.org/wiki/File:Heinz_Guderian_portrait.jpg) | Public domain |
-| `portraits/helmuth-weidling-v1.webp` | 독일 연방기록원 | [File:Bundesarchiv Bild 146-1983-028-05, Helmuth Weidling.jpg](https://commons.wikimedia.org/wiki/File:Bundesarchiv_Bild_146-1983-028-05,_Helmuth_Weidling.jpg) | CC BY-SA 3.0 de |
+| `portraits/helmuth-weidling-v2.webp` | 독일 연방기록원 | [File:Bundesarchiv Bild 146-1983-028-05, Helmuth Weidling.jpg](https://commons.wikimedia.org/wiki/File:Bundesarchiv_Bild_146-1983-028-05,_Helmuth_Weidling.jpg) | CC BY-SA 3.0 de |
 | `portraits/hermann-hoth-v1.webp` | 미상 | [File:Photo of German Colonel General Hermann Hoth.png](https://commons.wikimedia.org/wiki/File:Photo_of_German_Colonel_General_Hermann_Hoth.png) | CC BY 2.5 |
 | `portraits/ion-antonescu-v1.webp` | 미상 | [File:Ion Antonescu 1941.jpg](https://commons.wikimedia.org/wiki/File:Ion_Antonescu_1941.jpg) | Public domain |
 | `portraits/ivan-bagramyan-v1.webp` | 러시아 국방부 (mil.ru) | [File:Портрет Баграмяна в цвете.jpg](https://commons.wikimedia.org/wiki/File:%D0%9F%D0%BE%D1%80%D1%82%D1%80%D0%B5%D1%82_%D0%91%D0%B0%D0%B3%D1%80%D0%B0%D0%BC%D1%8F%D0%BD%D0%B0_%D0%B2_%D1%86%D0%B2%D0%B5%D1%82%D0%B5.jpg) | CC BY 4.0 |
