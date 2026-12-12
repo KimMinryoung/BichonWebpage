@@ -37,7 +37,7 @@
 
 ## 초상
 
-`portraits/<인물 id>-v1.webp`. 위키미디어 공용의 사진에서 얼굴을 잘라 먹색·진영 색·종이색으로 바꾼 것이다(`scripts/war-portraits.js`, 자른 자리와 받은 사진의 기록은 `scripts/content/war-portraits/gpw/`, gitignored). 게임 화면의 「초상 사진 출처」에도 같은 목록이 나온다. CC BY-SA 사진으로 만든 초상은 같은 라이선스를 따른다. 판 8–11에 든 인물 열넷은 2026-12-03에 더했다(`scripts/content/war-portraits/gpw-20261203/`, 사진이 얼굴에 바투 잘린 것은 가장자리 화소를 늘린 사본에서 잘랐다). 라우스는 공용에 얼굴이 보이는 사진이 없어 『Unser Heer』(1943)의 소묘 초상이다. 빌헬름 몽케(공용에는 1999년의 노년 사진뿐, 2026-12-12에 다른 출처도 찾았으나 전쟁 중 사진은 저작권 근거가 없는 개인 소장품뿐)는 그린 초상이다. 알렉산드르 고로베츠는 공용에 사진이 없어 러시아어 위키백과의 1940년대 사진을 쓴다. 그 위키에서 공정 이용(비자유)으로 올린 파일이고, 소유자 결정(2026-12-12)으로 넣었다(`scripts/content/war-portraits/photos3-20261212/`).
+`portraits/<인물 id>-v1.webp`. 위키미디어 공용의 사진에서 얼굴을 잘라 먹색·진영 색·종이색으로 바꾼 것이다(`scripts/war-portraits.js`, 자른 자리와 받은 사진의 기록은 `scripts/content/war-portraits/gpw/`, gitignored). 게임 화면의 「초상 사진 출처」에도 같은 목록이 나온다. CC BY-SA 사진으로 만든 초상은 같은 라이선스를 따른다. 판 8–11에 든 인물 열넷은 2026-12-03에 더했다(`scripts/content/war-portraits/gpw-20261203/`, 사진이 얼굴에 바투 잘린 것은 가장자리 화소를 늘린 사본에서 잘랐다). 라우스는 공용에 얼굴이 보이는 사진이 없어 『Unser Heer』(1943)의 소묘 초상이다. 빌헬름 몽케는 공용에 1999년의 노년 사진뿐이라 영어 위키백과의 전쟁 중 친위대 정복 사진을 쓴다. 그 위키에서 공정 이용(비자유)으로 올린 파일이고 출처는 사진 사이트(greyfalcon.us)로만 적혀 있다. 소유자 결정(2026-12-12)으로 넣었다. 연방기록원 Bild 146-1976-143-21을 몽케와 함께 찍은 사진으로 소개하는 곳이 있으나 만토이펠 혼자다. 알렉산드르 고로베츠는 공용에 사진이 없어 러시아어 위키백과의 1940년대 사진을 쓴다. 그 위키에서 공정 이용(비자유)으로 올린 파일이고, 소유자 결정(2026-12-12)으로 넣었다(`scripts/content/war-portraits/photos3-20261212/`).
 
 | 파일 | 저작자 | 출처 | 라이선스 |
 | --- | --- | --- | --- |
@@ -96,6 +96,7 @@
 | `portraits/vasily-sokolovsky-v1.webp` | 러시아 국방부 (mil.ru) | [File:Vasily Sokolovsky 2.jpg](https://commons.wikimedia.org/wiki/File:Vasily_Sokolovsky_2.jpg) | CC BY 4.0 |
 | `portraits/voznesensky-v1.webp` | 미상 | [File:Voznesenskiy NA.jpg](https://commons.wikimedia.org/wiki/File:Voznesenskiy_NA.jpg) | Public domain |
 | `portraits/walter-model-v1.webp` | 미상 | [File:Walther Model on the front (b) (cropped).jpg](https://commons.wikimedia.org/wiki/File:Walther_Model_on_the_front_(b)_(cropped).jpg) | Public domain |
+| `portraits/wilhelm-mohnke-v1.webp` | 미상 | [File:SSWilhelmMohnke.jpg](https://en.wikipedia.org/wiki/File:SSWilhelmMohnke.jpg) (영어 위키백과) | 공정 이용 (비자유) |
 | `portraits/wilhelm-ritter-von-leeb-v1.webp` | 독일 연방기록원 | [File:Bundesarchiv Bild 146-1969-048B-01A, Wilhelm Ritter von Leeb.jpg](https://commons.wikimedia.org/wiki/File:Bundesarchiv_Bild_146-1969-048B-01A,_Wilhelm_Ritter_von_Leeb.jpg) | CC BY-SA 3.0 de |
 | `portraits/winston-churchill-v1.webp` | 미상 | [File:Sir Winston Churchill - 19086236948 (restored).jpg](https://commons.wikimedia.org/wiki/File:Sir_Winston_Churchill_-_19086236948_(restored).jpg) | Public domain |
 | `portraits/wolfram-von-richthofen-v1.webp` | 독일 연방기록원 | [File:Porträt Generalmajor Wolfram Freiherr von Richthofen, sitzend Bild 183-J1005-0502-001 (cropped).jpg](https://commons.wikimedia.org/wiki/File:Portr%C3%A4t_Generalmajor_Wolfram_Freiherr_von_Richthofen,_sitzend_Bild_183-J1005-0502-001_(cropped).jpg) | Public domain |

@@ -1973,7 +1973,7 @@
         'michael-wittmann': { side: 'axis', cap: 'peaked', dress: 'feldgrau', photo: { file: 'Wittmann Michael (2-368).jpg', by: 'Buschel', licence: 'Public domain' } },
         'paul-hausser': { side: 'axis', cap: 'peaked', grey: true, face: 'long', dress: 'feldgrau', photo: { file: 'Bundesarchiv Bild 146-1973-122-16, Paul Hausser (cropped).jpg', by: tx('portraits.paul-hausser.photo.by'), licence: 'CC BY-SA 3.0 de' } },
         'adolf-hamann': { side: 'axis', cap: 'peaked', face: 'square', brows: 'heavy', dress: 'feldgrau', photo: { file: 'Adolf Hamann.jpg', by: tx('portraits.adolf-hamann.photo.by'), licence: 'Public domain' } },
-        'wilhelm-mohnke': { side: 'axis', cap: 'stahlhelm', face: 'long', dress: 'feldgrau' },
+        'wilhelm-mohnke': { side: 'axis', cap: 'stahlhelm', face: 'long', dress: 'feldgrau', photo: { file: 'SSWilhelmMohnke.jpg', wiki: 'en', by: tx('portraits.wilhelm-mohnke.photo.by'), licence: 'Fair use' } },
         'wolfram-von-richthofen': { side: 'axis', cap: 'peaked', face: 'square', grey: true, dress: 'feldgrau', photo: { file: 'Porträt Generalmajor Wolfram Freiherr von Richthofen, sitzend Bild 183-J1005-0502-001 (cropped).jpg', by: tx('portraits.wolfram-von-richthofen.photo.by'), licence: 'Public domain' } },
         'lydia-litvyak': { side: 'red', cap: 'pilotka', dress: 'leather', photo: { file: 'Lidia Litviak.jpg', by: tx('portraits.lydia-litvyak.photo.by'), licence: 'CC0' } },
         'alexander-gorovets': { side: 'red', cap: 'pilotka', brows: 'heavy', dress: 'tunic', photo: { file: 'Александр Константинович Горовец.jpg', wiki: 'ru', by: tx('portraits.alexander-gorovets.photo.by'), licence: 'Fair use' } },
