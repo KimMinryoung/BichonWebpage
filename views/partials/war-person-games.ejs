@@ -10,7 +10,7 @@
     <% personGames.forEach(function(g) { %>
     <div class="commu-war-person-game">
         <% if (g.face) { %><span class="commu-war-face"><%- g.face %></span><% } %>
-        <span class="commu-war-person-game-name">게임 「<%= g.game %>」의 얼굴</span>
+        <span class="commu-war-person-game-name">게임 「<%= g.game %>」</span>
     </div>
     <ul class="commu-war-promo-list">
         <% g.cards.forEach(function(card) { %>
