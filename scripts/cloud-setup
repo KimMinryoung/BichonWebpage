@@ -8,6 +8,8 @@
 # install while package-lock.json is unchanged. See AGENTS.md "Cloud sessions".
 set -eu
 cd "$(dirname "$0")/.."
+# The commit hook that refuses stale generated CSS (scripts/githooks/pre-commit).
+git config core.hooksPath scripts/githooks 2>/dev/null || true
 
 STAMP=node_modules/.package-lock.sha256
 if [ -f "$STAMP" ] && sha256sum -c --status "$STAMP" 2>/dev/null; then
