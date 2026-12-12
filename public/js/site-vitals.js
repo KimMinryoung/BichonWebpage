@@ -50,9 +50,18 @@
         } catch (e) {}
     }
     observe('largest-contentful-paint', function (entry) { lcp = entry.startTime; });
+    // The on-screen keyboard resizes only the visual viewport, and a page
+    // that follows it (the chat input riding up) moves by design. The browser
+    // excuses shifts after a window resize but not these, so they are left
+    // out here: half a second from each visual viewport resize.
+    var viewportResizedAt = -Infinity;
+    if (window.visualViewport) {
+        window.visualViewport.addEventListener('resize', function () { viewportResizedAt = performance.now(); });
+    }
     // CLS: the largest burst of shifts (gaps under 1 s, at most 5 s long).
     observe('layout-shift', function (entry) {
         if (entry.hadRecentInput) return;
+        if (entry.startTime > viewportResizedAt - 50 && entry.startTime < viewportResizedAt + 500) return;
         if (windowValue && entry.startTime - windowLast < 1000 && entry.startTime - windowStart < 5000) {
             windowValue += entry.value;
         } else {

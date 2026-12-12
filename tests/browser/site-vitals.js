@@ -1,5 +1,5 @@
 // public/js/site-vitals.js in a page: one vitals beacon when the page goes
-// away (LCP, CLS and, after a click, INP), and errors from the site's own
+// away (LCP, CLS without the keyboard's move and, after a click, INP), and errors from the site's own
 // scripts but not from elsewhere. Endpoints are mocked; the chat page serves
 // as any page with the shared head.
 const assert = require('node:assert/strict');
@@ -36,6 +36,14 @@ async function main() {
         // An inline script's error is not the site's file and is not sent.
         await page.addScriptTag({ content: 'setTimeout(function () { otherThing(); }, 0);' });
         await page.click('#newChatBtn');
+        // The keyboard coming up well after the tap: the visual viewport
+        // resizes and the page follows it (chat-viewport.js sets --vh). That
+        // move is by design and is not counted as a layout shift.
+        await page.waitForTimeout(700);
+        await page.evaluate(() => {
+            window.visualViewport.dispatchEvent(new Event('resize'));
+            document.documentElement.style.setProperty('--vh', '524px');
+        });
         await page.waitForTimeout(500);
         await page.close({ runBeforeUnload: false });
         await new Promise(resolve => setTimeout(resolve, 500));
@@ -46,7 +54,7 @@ async function main() {
         assert.equal(v.body.path, '/chat');
         assert.equal(v.body.device, 'mobile');
         assert.ok(Number.isInteger(v.body.lcp) && v.body.lcp > 0, `lcp ${v.body.lcp}`);
-        assert.ok(Number.isInteger(v.body.cls) && v.body.cls >= 0);
+        assert.ok(Number.isInteger(v.body.cls) && v.body.cls >= 0 && v.body.cls < 50, `cls ${v.body.cls} (the keyboard move is left out)`);
         assert.ok(v.body.inp === undefined || Number.isInteger(v.body.inp));
         assert.equal(errors.length, 1, `only the site script's error (${JSON.stringify(errors)})`);
         assert.match(errors[0].message, /undefinedThing/);
