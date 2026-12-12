@@ -1869,7 +1869,7 @@
         'wladyslaw-sikorski': { side: 'national', cap: 'maciejowka', moustache: true, face: 'square', dress: 'epaulets', photo: { file: 'Sikorski prime minister.jpg', by: tx('portraits.wladyslaw-sikorski.photo.by'), licence: 'Public domain' } },
         'oka-gorodovikov': { side: 'red', cap: 'papakha', face: 'square', brows: 'heavy', moustache: 'great', dress: 'tunic', photo: { file: 'Oka Gorodovikov.jpg', by: tx('portraits.oka-gorodovikov.photo.by'), licence: 'Public domain' } },
         timoshenko: { side: 'red', cap: 'budenovka', face: 'long', dress: 'tunic', photo: { file: 'Semyon Timoshenko.jpg', by: tx('portraits.timoshenko.photo.by'), licence: 'CC BY 4.0' } },
-        'alexander-pavlov': { side: 'white', cap: 'peaked', face: 'long', moustache: true, beard: 'short', dress: 'epaulets', photo: { file: 'Polkovnik Pavlov A A.jpg', wiki: 'ru', by: tx('portraits.alexander-pavlov.photo.by'), licence: 'Public domain' } },
+        'alexander-pavlov': { side: 'white', cap: 'peaked', face: 'long', moustache: true, beard: 'short', dress: 'epaulets', photo: { file: 'Polkovnik Pavlov A A.jpg', wiki: 'ru', by: tx('portraits.alexander-pavlov.photo.by'), licence: 'Public domain', v: 2 } },
     };
 
     // What each speaker was at the time, shown beside the name: a title, or

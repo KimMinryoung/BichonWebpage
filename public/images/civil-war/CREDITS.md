@@ -33,7 +33,7 @@
 | --- | --- | --- | --- |
 | `portraits/alexander-kolchak-v1.webp` | 미상 | [File:Kolchak07.jpg](https://commons.wikimedia.org/wiki/File:Kolchak07.jpg) | Public domain |
 | `portraits/alexander-kutepov-v2.webp` | 미상 | [File:Alexander Kutepov.jpg](https://commons.wikimedia.org/wiki/File:Alexander_Kutepov.jpg) | Public domain |
-| `portraits/alexander-pavlov-v1.webp` | 미상 | [Файл:Polkovnik Pavlov A A.jpg](https://ru.wikipedia.org/wiki/File:Polkovnik_Pavlov_A_A.jpg) (러시아어 위키백과) | Public domain |
+| `portraits/alexander-pavlov-v2.webp` | 미상 | [Файл:Polkovnik Pavlov A A.jpg](https://ru.wikipedia.org/wiki/File:Polkovnik_Pavlov_A_A.jpg) (러시아어 위키백과) | Public domain |
 | `portraits/anton-denikin-v2.webp` | 미상 | [File:Denikin1.PNG](https://commons.wikimedia.org/wiki/File:Denikin1.PNG) | Public domain |
 | `portraits/bela-kun-v2.webp` | Gyula Jelfy | [File:Bela-kun--outlawsdiary00tormuoft.png](https://commons.wikimedia.org/wiki/File:Bela-kun--outlawsdiary00tormuoft.png) | Public domain |
 | `portraits/boris-dumenko-v1.webp` | 미상 | [File:Dumenko-Borys-Mokiyovych.jpg](https://commons.wikimedia.org/wiki/File:Dumenko-Borys-Mokiyovych.jpg) | Public domain |
