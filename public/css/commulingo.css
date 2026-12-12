@@ -5718,6 +5718,12 @@ ul.commu-link-rows a:hover span { color: var(--text-muted); }
 .commu-war-promo-text strong { font-size: var(--text-md); }
 .commu-war-promo-text span { line-height: 1.55; }
 .commu-war-promo-text em { font-style: normal; font-weight: 700; }
+/* Person page: the face a war game draws, above its battles (partials/war-person-games.ejs). */
+.commu-war-person-game { display: flex; align-items: center; gap: .75rem; margin: 0 0 .6rem; }
+.commu-war-person-game + .commu-war-promo-list + .commu-war-person-game, .commu-war-promo-list + .commu-war-person-game { margin-top: 1.2rem; }
+.commu-war-face svg { display: block; width: 4rem; height: 4rem; }
+.commu-war-person-game-name { color: var(--text-muted); font-weight: 700; }
+.commu-war-promo-card:not(:has(img)) { grid-template-columns: minmax(0, 1fr); }
 .commu-war-promo-card:hover :is(small, em) { color: color-mix(in srgb, var(--clr-cream) 80%, var(--accent)); }
 @media (max-width: 560px) {
     .commu-war-promo-card { grid-template-columns: 5.5rem minmax(0, 1fr); gap: .7rem; }
