@@ -42,6 +42,6 @@
     data-words="<%= JSON.stringify(warText.pageWordsUnder('games.js.')) %>"
     <% if (showUnfinishedGames) { %>data-strike="/js/strike-engine.js?v=<%= assetVersion %>"<% } %>
     data-war="<%= ['war/cond', 'war/battle', 'war/engine'].map(name => `/js/${name}.js?v=${assetVersion}`).join(' ') %>"
-    data-war-scenario="/games/war-text/{id}.js /js/war/scenarios/{id}.js?v=<%= assetVersion %>"></script>
+    data-war-scenario="/games/war-text/{id}.js /games/war-names/{id}.js /js/war/scenarios/{id}.js?v=<%= assetVersion %>"></script>
 </body>
 </html>

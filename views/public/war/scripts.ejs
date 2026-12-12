@@ -2,12 +2,14 @@
     ui true for the play screen (the art and the screen itself); warGate
     (the page's, services/war-frozen.js) for the version gate before them;
     warText (res.locals, routes/redirects.js) names the scenario's and the
-    screen's words by their hash (services/war-text.js). %>
+    screen's words by their hash (services/war-text.js), warNamesVersion the
+    names of its people (services/war-people.js). %>
 <% if (locals.warGate) { %>
   <script src="/js/war-gate.js?v=<%= assetVersion %>" data-gate="<%= JSON.stringify(warGate) %>"<% if (locals.devPreview) { %> data-dev="1"<% } %>></script>
 <% } %>
   <script src="/js/war/words.js?v=<%= assetVersion %>"></script>
   <script src="/games/war-text/<%= id %>.js?v=<%= warText.scenarioVersion(id) %>"></script>
+  <script src="/games/war-names/<%= id %>.js?v=<%= warNamesVersion(id) %>"></script>
   <script src="/js/war/scenarios/<%= id %>.js?v=<%= assetVersion %>"></script>
   <script src="/js/war/cond.js?v=<%= assetVersion %>"></script>
   <script src="/js/war/battle.js?v=<%= assetVersion %>"></script>

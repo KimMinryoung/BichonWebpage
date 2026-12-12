@@ -48,7 +48,7 @@ for (const t of D.turns) {
     assert.equal(G.act(s, 'commissar', 'south', 'zhukov'), false, 'his is the season\'s one seat');
     G.act(s, 'alloc', 'caucasus', 0);
     assert.equal(s.plan.commissar.caucasus, 'lev-mekhlis', 'stays when the last army leaves');
-    assert.equal(bonus(s, 'caucasus', '레프 메흘리스'), 1.5);
+    assert.equal(bonus(s, 'caucasus', '⟨lev-mekhlis⟩'), 1.5);
 
     const g = at('general');
     assert.ok(!('caucasus' in g.plan.commissar), 'no Crimean front this season');
@@ -78,16 +78,16 @@ for (const t of D.turns) {
     const s = at('typhoon');
     for (const f of G.activeFronts(s)) seat(s, f, 2);
     assert.ok(G.act(s, 'commissar', 'west', 'zhukov'));
-    assert.equal(bonus(s, 'west', '게오르기 주코프'), 3);
+    assert.equal(bonus(s, 'west', '⟨zhukov⟩'), 3);
     assert.ok(G.act(s, 'commissar', 'north', 'voroshilov'), 'the one seat moves to whoever is sent');
     assert.equal(G.seatOf(s, 'zhukov'), null);
-    assert.equal(bonus(s, 'north', '클리멘트 보로실로프'), 2);
+    assert.equal(bonus(s, 'north', '⟨voroshilov⟩'), 2);
     assert.ok(G.act(s, 'commissar', 'south', 'voroshilov'));
-    assert.equal(bonus(s, 'south', '클리멘트 보로실로프'), 0.5);
+    assert.equal(bonus(s, 'south', '⟨voroshilov⟩'), 0.5);
     assert.ok(G.act(s, 'commissar', 'west', 'zhukov'));
     G.act(s, 'settle');
     while (s.phase === 'battle') G.act(s, 'assume');
-    assert.ok(s.records[s.records.length - 1].ledger.items.some(i => i.label === '게오르기 주코프' && i.d.manpower === -2));
+    assert.ok(s.records[s.records.length - 1].ledger.items.some(i => i.label === '⟨zhukov⟩' && i.d.manpower === -2));
 }
 
 // ── Vasilevsky takes the enemy commander's rule off his front ──
@@ -136,9 +136,9 @@ for (const t of D.turns) {
     const n = at('kursk');
     seat(n, 'southwest');
     assert.ok(G.act(n, 'commissar', 'southwest', 'alexander-novikov'));
-    assert.equal(bonus(n, 'southwest', '알렉산드르 노비코프'), 1);
+    assert.equal(bonus(n, 'southwest', '⟨alexander-novikov⟩'), 1);
     assert.ok(G.act(n, 'play', 'airarmy', 'southwest'));
-    assert.equal(bonus(n, 'southwest', '알렉산드르 노비코프'), 3);
+    assert.equal(bonus(n, 'southwest', '⟨alexander-novikov⟩'), 3);
 }
 
 // ── A save of 판 13 replays its leaders ──

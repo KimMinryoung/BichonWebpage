@@ -1,11 +1,12 @@
 <%# The photographs the portraits were made from (scenario.portraits[id].photo; war/art.js draws them, scripts/war-portraits.js
-    makes them). Names are read from the scenario's own [name, id] pairs. Nothing is shown when no portrait has a photograph. %>
+    makes them). Names are the people dictionary's (names), else the scenario's own [name, id] pairs. Nothing is shown when no portrait has a photograph. %>
 <%
   const photos = Object.entries(sc.portraits).filter(([, p]) => p.photo);
-  const names = {};
+  // The people dictionary's names (names: war.names, services/war-people.js), else the scenario's own [name, id] pairs (one without a card).
+  const names = Object.assign({}, locals.names || {});
   (function walk(v) {
     if (Array.isArray(v)) {
-      if (v.length === 2 && typeof v[0] === 'string' && typeof v[1] === 'string' && sc.portraits[v[1]] && !names[v[1]]) names[v[1]] = v[0];
+      if (v.length === 2 && typeof v[0] === 'string' && typeof v[1] === 'string' && sc.portraits[v[1]] && !names[v[1]] && !v[0].startsWith('⟨')) names[v[1]] = v[0];
       v.forEach(walk);
     } else if (v && typeof v === 'object') Object.values(v).forEach(walk);
   })([sc.turns, sc.battles, sc.cards, sc.map, sc.roles]);

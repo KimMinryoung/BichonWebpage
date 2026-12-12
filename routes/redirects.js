@@ -44,7 +44,10 @@ router.get('/nonogram/index.html', (req, res) => {
 const { warMap, SCENARIOS } = require('../services/war-map');
 const { battlesOf, battlePage, gamePage, dayOf: warDay } = require('../services/war-promos');
 const { gateOf, frozenPage } = require('../services/war-frozen');
-const { missingPeople } = require('../services/war-people');
+const warPeople = require('../services/war-people');
+const { missingPeople } = warPeople;
+// The names are looked up once the server starts, so the first page has them.
+for (const id of Object.keys(SCENARIOS)) warPeople.ready(id, SCENARIOS[id]);
 const warText = require('../services/war-text');
 // The words of the war games' screen (data/war/text.json, read live): the
 // pages name this script by the text's hash, so it may be kept for good.
@@ -63,15 +66,30 @@ router.get('/games/war-text/:id.js', (req, res, next) => {
     res.setHeader('Cache-Control', req.query.v === warText.scenarioVersion(req.params.id) ? 'public, max-age=31536000, immutable' : 'no-cache');
     res.send(script);
 });
+// The names of the people a scenario names, as the people dictionary has
+// them (services/war-people.js), loaded before the scenario's script. Read
+// live, outside the kept versions, so a spelling fixed in the dictionary is
+// the game's at once.
+router.get('/games/war-names/:id.js', async (req, res, next) => {
+    const scenario = SCENARIOS[req.params.id];
+    if (!scenario) return next();
+    await warPeople.ready(req.params.id, scenario);
+    const made = warPeople.namesScript(req.params.id, scenario);
+    res.type('application/javascript');
+    res.setHeader('Cache-Control', made && req.query.v === made.version ? 'public, max-age=31536000, immutable' : 'no-cache');
+    res.send(made ? made.script : '');
+});
 // The pages' templates name the words' scripts by their hash (views/public/war/scripts.ejs, games.ejs)
 // and ask for their own words with wt (data/war/pages.json).
 // warDay: the day a battle was fought, from its date's text (the help's list of battles, war/page.ejs).
-router.use((req, res, next) => { res.locals.warText = warText; res.locals.wt = warText.pageText; res.locals.warDay = warDay; next(); });
+// warNames: the names script's version for a scenario (views/public/war/scripts.ejs).
+const warNamesVersion = id => { const made = SCENARIOS[id] ? warPeople.namesScript(id, SCENARIOS[id]) : null; return made ? made.version : ''; };
+router.use((req, res, next) => { res.locals.warText = warText; res.locals.wt = warText.pageText; res.locals.warDay = warDay; res.locals.warNamesVersion = warNamesVersion; next(); });
 const warLocals = (id, battle = null) => () => {
     const page = battle ? battlePage(id, battle) : gamePage(id);
     return {
         // noCard: the people it names without a card on the site (their names are not links).
-        war: { id, map: warMap(id), scenario: SCENARIOS[id], battle, battles: battlesOf(id), noCard: missingPeople(id, SCENARIOS[id]) },
+        war: { id, map: warMap(id), scenario: SCENARIOS[id], battle, battles: battlesOf(id), noCard: missingPeople(id, SCENARIOS[id]), names: warPeople.peopleNames(id, SCENARIOS[id]) },
         warPage: page,
         pageImage: page ? page.image : null,
         // The whole war keeps a save: the gate sends it to the version that plays it.

@@ -23,8 +23,10 @@ function rng(seed) {
 // The stable shape: keys sorted, numbers rounded, and no words. The games'
 // words are data (data/war/, live as soon as saved) and no rule: a string
 // in Korean is left out wherever it stands, so a recording outlives every
-// change of wording. Ids are Latin and stay.
-const WORDS = /[ᄀ-ᇿ㄰-㆏가-힣]/;
+// change of wording. Ids are Latin and stay. A person's name is the people
+// dictionary's, which the server does not have when a scenario is built: it
+// stands there as ⟨id⟩ (scenarios/<id>.js nameOf), a word all the same.
+const WORDS = /[ᄀ-ᇿ㄰-㆏가-힣⟨]/;
 const worded = v => typeof v === 'string' && WORDS.test(v);
 const r3 = v => (typeof v === 'number' ? Math.round(v * 1000) / 1000 : v);
 function stable(v) {

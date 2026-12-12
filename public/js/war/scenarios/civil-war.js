@@ -23,6 +23,14 @@
         ? require('../../../../services/war-text').scenarioWords('civil-war', __dirname)
         : (root.WarScenarioText || {})['civil-war'] || {});
 
+    // A person the people dictionary has is named by id: nameOf(id) is the
+    // dictionary's name (services/war-people.js; /games/war-names/civil-war.js,
+    // loaded before this file). The server builds the scenario without them:
+    // there a name stands as ⟨id⟩ (the pages take theirs from the dictionary,
+    // war/portrait-credits.ejs), and so in a browser that did not get them.
+    const NAMES = node ? {} : (root.WarPeopleNames || {})['civil-war'] || {};
+    const nameOf = id => NAMES[id] || `⟨${id}⟩`;
+    const who = id => [nameOf(id), id];
     const P = id => '/commulingo/people/' + id;
     const T = id => '/commulingo/terms/' + id;
     const E = id => '/commulingo/events/' + id;
@@ -272,63 +280,63 @@
     // settlement. turns: indices in which the card is offered.
     const cards = {
         train: {
-            title: tx('cards.train.title'), short: tx('cards.train.short'), onRail: true, advisor: [tx('cards.train.advisor.0'), 'trotsky'], cost: 1, target: 'front', bonus: 3,
+            title: tx('cards.train.title'), short: tx('cards.train.short'), onRail: true, advisor: who('trotsky'), cost: 1, target: 'front', bonus: 3,
             turns: [0, 1, 2, 3, 4, 5, 6, 7],
             text: tx('cards.train.text'),
             note: tx('cards.train.note'),
             link: [tx('cards.train.link.0'), T('trotsky-train')],
         },
         requisition: {
-            title: tx('cards.requisition.title'), advisor: [tx('cards.requisition.advisor.0'), 'lenin'], cost: 1, food: 5, peasants: -4,
+            title: tx('cards.requisition.title'), advisor: who('lenin'), cost: 1, food: 5, peasants: -4,
             turns: [0, 1, 2, 3, 4, 5, 6, 7],
             text: tx('cards.requisition.text'),
             link: [tx('cards.requisition.link.0'), T('food-dictatorship')],
         },
         kombedy: {
-            title: tx('cards.kombedy.title'), advisor: [tx('cards.kombedy.advisor.0'), 'sverdlov'], cost: 1, food: 3, peasants: -4, workers: 3,
+            title: tx('cards.kombedy.title'), advisor: who('sverdlov'), cost: 1, food: 3, peasants: -4, workers: 3,
             turns: [0, 1, 2],
             text: tx('cards.kombedy.text'),
             link: [tx('cards.kombedy.link.0'), T('kombedy-committees-of-the-poor')],
         },
         cheka: {
-            title: tx('cards.cheka.title'), advisor: [tx('cards.cheka.advisor.0'), 'dzerzhinsky'], cost: 1, needs: 'unrest', idle: tx('cards.cheka.idle'), peasants: -3, cohesion: -3,
+            title: tx('cards.cheka.title'), advisor: who('dzerzhinsky'), cost: 1, needs: 'unrest', idle: tx('cards.cheka.idle'), peasants: -3, cohesion: -3,
             turns: [1, 2, 3, 4, 5, 6, 7],
             text: tx('cards.cheka.text'),
             link: [tx('cards.cheka.link.0'), T('red-terror')],
         },
         amnesty: {
-            title: tx('cards.amnesty.title'), advisor: [tx('cards.amnesty.advisor.0'), 'trotsky'], cost: 1, divisions: 2, cohesion: -3, escalates: true,
+            title: tx('cards.amnesty.title'), advisor: who('trotsky'), cost: 1, divisions: 2, cohesion: -3, escalates: true,
             turns: [3, 4, 5, 6],
             text: tx('cards.amnesty.text'),
             link: [tx('cards.amnesty.link.0'), T('desertion-commission-1918')],
         },
         propaganda: {
-            title: tx('cards.propaganda.title'), advisor: [tx('cards.propaganda.advisor.0'), 'lenin'], cost: 1, calm: { fronts: ['north', 'south'], by: 2 },
+            title: tx('cards.propaganda.title'), advisor: who('lenin'), cost: 1, calm: { fronts: ['north', 'south'], by: 2 },
             turns: [3, 4],
             text: tx('cards.propaganda.text'),
         },
         // Grain spent on the villages: while the requisition stands, the
         // only way the peasants' trust rises before the tax in kind.
         relief: {
-            title: tx('cards.relief.title'), advisor: [tx('cards.relief.advisor.0'), 'kalinin'], cost: 1, food: -6, peasants: 4,
+            title: tx('cards.relief.title'), advisor: who('kalinin'), cost: 1, food: -6, peasants: 4,
             when: { flag: 'razverstka', noFlag: 'tax' },
             turns: [4, 5, 6, 7],
             text: tx('cards.relief.text'),
             link: [tx('cards.relief.link.0'), T('prodrazvyorstka')],
         },
         partyWeek: {
-            title: tx('cards.partyWeek.title'), advisor: [tx('cards.partyWeek.advisor.0'), 'lenin'], cost: 1, divisions: 3, workers: 4, cohesion: 3,
+            title: tx('cards.partyWeek.title'), advisor: who('lenin'), cost: 1, divisions: 3, workers: 4, cohesion: 3,
             turns: [5],
             text: tx('cards.partyWeek.text'),
         },
         cavalry: {
-            title: tx('cards.cavalry.title'), advisor: [tx('cards.cavalry.advisor.0'), 'semyon-budyonny'], cost: 1, flag: 'cavalry', divisions: -2, effect: tx('cards.cavalry.effect'),
+            title: tx('cards.cavalry.title'), advisor: who('semyon-budyonny'), cost: 1, flag: 'cavalry', divisions: -2, effect: tx('cards.cavalry.effect'),
             turns: [6],
             text: tx('cards.cavalry.text'),
             note: tx('cards.cavalry.note'),
         },
         mironov: {
-            title: tx('cards.mironov.title'), short: tx('cards.mironov.short'), advisor: [tx('cards.mironov.advisor.0'), 'filipp-mironov'], cost: 1, target: 'front', glyph: 'cavalry', fronts: ['crimea'], requires: 'mironov', bonus: 3,
+            title: tx('cards.mironov.title'), short: tx('cards.mironov.short'), advisor: who('filipp-mironov'), cost: 1, target: 'front', glyph: 'cavalry', fronts: ['crimea'], requires: 'mironov', bonus: 3,
             turns: [8],
             text: tx('cards.mironov.text'),
             note: tx('cards.mironov.note'),
@@ -338,13 +346,13 @@
         // commander-in-chief ordered and the South-Western Front did not.
         // It is one army, on one front a season (no command).
         konarmia: {
-            title: tx('cards.konarmia.title'), short: tx('cards.konarmia.short'), advisor: [tx('cards.konarmia.advisor.0'), 'sergey-kamenev'], cost: 0, target: 'front', fronts: ['south', 'southwest', 'crimea', 'west'], requires: 'cavalry', bonus: 4, glyph: 'cavalry',
+            title: tx('cards.konarmia.title'), short: tx('cards.konarmia.short'), advisor: who('sergey-kamenev'), cost: 0, target: 'front', fronts: ['south', 'southwest', 'crimea', 'west'], requires: 'cavalry', bonus: 4, glyph: 'cavalry',
             turns: [7, 8], historyAt: { poland: 'southwest', perekop: 'crimea' },
             effect: tx('cards.konarmia.effect'),
             text: tx('cards.konarmia.text'),
             note: tx('cards.konarmia.note'),
             link: [tx('cards.konarmia.link.0'), T('first-cavalry-army')],
-            witness: { who: [tx('cards.konarmia.witness.who.0'), 'babel'], text: tx('cards.konarmia.witness.text'), src: [tx('cards.konarmia.witness.src.0'), D_('babel-cavalry-diary-1920') + '#entry-10'] },
+            witness: { who: who('babel'), text: tx('cards.konarmia.witness.text'), src: [tx('cards.konarmia.witness.src.0'), D_('babel-cavalry-diary-1920') + '#entry-10'] },
         },
     };
 
@@ -365,25 +373,25 @@
             ],
             voices: [
                 { by: 'czech', at: 'east', text: tx('turns.czech.voices.0.text'), src: [tx('turns.czech.voices.0.src.0'), RU('Восстание_Чехословацкого_корпуса')] },
-                { who: [tx('turns.czech.voices.1.who.0'), 'trotsky'], at: 'moscow', text: tx('turns.czech.voices.1.text'), src: [tx('turns.czech.voices.1.src.0'), RU('Восстание_Чехословацкого_корпуса')] },
+                { who: who('trotsky'), at: 'moscow', text: tx('turns.czech.voices.1.text'), src: [tx('turns.czech.voices.1.src.0'), RU('Восстание_Чехословацкого_корпуса')] },
                 { by: 'komuch', at: 'east', text: tx('turns.czech.voices.2.text') },
                 { by: 'allies', at: 'north', text: tx('turns.czech.voices.3.text') },
-                { who: [tx('turns.czech.voices.4.who.0'), 'stalin'], at: 'volga', text: tx('turns.czech.voices.4.text'), src: [tx('turns.czech.voices.4.src.0'), ST('letter_lenin1')] },
+                { who: who('stalin'), at: 'volga', text: tx('turns.czech.voices.4.text'), src: [tx('turns.czech.voices.4.src.0'), ST('letter_lenin1')] },
             ],
             threats: {
-                east: { pressure: 6, foes: ['czech', 'komuch'], text: tx('turns.czech.threats.east.text'), who: [tx('turns.czech.threats.east.who.0'), 'vladimir-kappel'] },
-                volga: { pressure: 2, foes: ['don'], text: tx('turns.czech.threats.volga.text'), who: [tx('turns.czech.threats.volga.who.0'), 'pyotr-krasnov'] },
+                east: { pressure: 6, foes: ['czech', 'komuch'], text: tx('turns.czech.threats.east.text'), who: who('vladimir-kappel') },
+                volga: { pressure: 2, foes: ['don'], text: tx('turns.czech.threats.volga.text'), who: who('pyotr-krasnov') },
                 north: { pressure: 1, foes: ['allies'], text: tx('turns.czech.threats.north.text') },
             },
             cards: ['train', 'requisition', 'kombedy'],
             // Tukhachevsky's August attack on Simbirsk.
             battle: 'simbirsk',
             incident: {
-                id: 'leftsr', title: tx('turns.czech.incident.title'), who: [tx('turns.czech.incident.who.0'), 'maria-spiridonova'],
+                id: 'leftsr', title: tx('turns.czech.incident.title'), who: who('maria-spiridonova'),
                 text: tx('turns.czech.incident.text'),
                 talk: [
-                    { who: [tx('turns.czech.incident.talk.0.who.0'), 'maria-spiridonova'], text: tx('turns.czech.incident.talk.0.text') },
-                    { who: [tx('turns.czech.incident.talk.1.who.0'), 'lenin'], text: tx('turns.czech.incident.talk.1.text') },
+                    { who: who('maria-spiridonova'), text: tx('turns.czech.incident.talk.0.text') },
+                    { who: who('lenin'), text: tx('turns.czech.incident.talk.1.text') },
                     { as: tx('turns.czech.incident.talk.2.as'), text: tx('turns.czech.incident.talk.2.text') },
                 ],
                 options: [
@@ -392,15 +400,15 @@
                 ],
                 history: 'purge',
                 after: tx('turns.czech.incident.after'),
-                links: [[tx('turns.czech.incident.links.0.0'), T('left-sr-uprising-1918')], [tx('turns.czech.incident.links.1.0'), P('mikhail-muravyov')]],
+                links: [[tx('turns.czech.incident.links.0.0'), T('left-sr-uprising-1918')], [nameOf('mikhail-muravyov'), P('mikhail-muravyov')]],
             },
             choice: {
-                title: tx('turns.czech.choice.title'), who: [tx('turns.czech.choice.who.0'), 'trotsky'],
+                title: tx('turns.czech.choice.title'), who: who('trotsky'),
                 text: tx('turns.czech.choice.text'),
                 talk: [
-                    { who: [tx('turns.czech.choice.talk.0.who.0'), 'trotsky'], text: tx('turns.czech.choice.talk.0.text') },
+                    { who: who('trotsky'), text: tx('turns.czech.choice.talk.0.text') },
                     { as: tx('turns.czech.choice.talk.1.as'), text: tx('turns.czech.choice.talk.1.text') },
-                    { who: [tx('turns.czech.choice.talk.2.who.0'), 'lenin'], text: tx('turns.czech.choice.talk.2.text') },
+                    { who: who('lenin'), text: tx('turns.czech.choice.talk.2.text') },
                 ],
                 options: [
                     { id: 'experts', label: tx('turns.czech.choice.options.experts.label'), flag: 'experts', cohesion: -6, effect: tx('turns.czech.choice.options.experts.effect') },
@@ -426,22 +434,22 @@
                 tx('turns.kazan.brief.1'),
             ],
             voices: [
-                { who: [tx('turns.kazan.voices.0.who.0'), 'trotsky'], at: 'east', text: tx('turns.kazan.voices.0.text'), src: [tx('turns.kazan.voices.0.src.0'), TR(710)] },
+                { who: who('trotsky'), at: 'east', text: tx('turns.kazan.voices.0.text'), src: [tx('turns.kazan.voices.0.src.0'), TR(710)] },
                 { by: 'komuch', at: 'east', text: tx('turns.kazan.voices.1.text') },
-                { who: [tx('turns.kazan.voices.2.who.0'), 'stalin'], at: 'volga', text: tx('turns.kazan.voices.2.text'), src: [tx('turns.kazan.voices.2.src.0'), ST('telegram_sverdlov')] },
-                { by: 'don', who: [tx('turns.kazan.voices.3.who.0'), 'pyotr-krasnov'], at: 'volga', text: tx('turns.kazan.voices.3.text') },
+                { who: who('stalin'), at: 'volga', text: tx('turns.kazan.voices.2.text'), src: [tx('turns.kazan.voices.2.src.0'), ST('telegram_sverdlov')] },
+                { by: 'don', who: who('pyotr-krasnov'), at: 'volga', text: tx('turns.kazan.voices.3.text') },
             ],
             threats: {
-                east: { pressure: 5, foes: ['komuch', 'czech'], text: tx('turns.kazan.threats.east.text'), who: [tx('turns.kazan.threats.east.who.0'), 'vladimir-kappel'] },
-                volga: { pressure: 2, foes: ['don'], text: tx('turns.kazan.threats.volga.text'), who: [tx('turns.kazan.threats.volga.who.0'), 'pyotr-krasnov'] },
+                east: { pressure: 5, foes: ['komuch', 'czech'], text: tx('turns.kazan.threats.east.text'), who: who('vladimir-kappel') },
+                volga: { pressure: 2, foes: ['don'], text: tx('turns.kazan.threats.volga.text'), who: who('pyotr-krasnov') },
             },
             cards: ['train', 'requisition', 'kombedy', 'cheka'],
             choice: {
-                title: tx('turns.kazan.choice.title'), who: [tx('turns.kazan.choice.who.0'), 'dzerzhinsky'],
+                title: tx('turns.kazan.choice.title'), who: who('dzerzhinsky'),
                 text: tx('turns.kazan.choice.text'),
                 talk: [
-                    { who: [tx('turns.kazan.choice.talk.0.who.0'), 'dzerzhinsky'], text: tx('turns.kazan.choice.talk.0.text') },
-                    { who: [tx('turns.kazan.choice.talk.1.who.0'), 'sverdlov'], text: tx('turns.kazan.choice.talk.1.text') },
+                    { who: who('dzerzhinsky'), text: tx('turns.kazan.choice.talk.0.text') },
+                    { who: who('sverdlov'), text: tx('turns.kazan.choice.talk.1.text') },
                     { as: tx('turns.kazan.choice.talk.2.as'), text: tx('turns.kazan.choice.talk.2.text') },
                 ],
                 options: [
@@ -450,10 +458,10 @@
                 ],
                 history: 'terror',
                 after: tx('turns.kazan.choice.after'),
-                links: [[tx('turns.kazan.choice.links.0.0'), T('red-terror')], [tx('turns.kazan.choice.links.1.0'), T('cheka')], [tx('turns.kazan.choice.links.2.0'), P('dzerzhinsky')]],
+                links: [[tx('turns.kazan.choice.links.0.0'), T('red-terror')], [tx('turns.kazan.choice.links.1.0'), T('cheka')], [nameOf('dzerzhinsky'), P('dzerzhinsky')]],
             },
             after: tx('turns.kazan.after'),
-            links: [[tx('turns.kazan.links.0.0'), T('battle-of-sviyazhsk-1918')], [tx('turns.kazan.links.1.0'), T('kazan-operation-1918')], [tx('turns.kazan.links.2.0'), T('volga-military-flotilla')], [tx('turns.kazan.links.3.0'), T('revvoensovet')], [tx('turns.kazan.links.4.0'), P('ioakim-vatsetis')]],
+            links: [[tx('turns.kazan.links.0.0'), T('battle-of-sviyazhsk-1918')], [tx('turns.kazan.links.1.0'), T('kazan-operation-1918')], [tx('turns.kazan.links.2.0'), T('volga-military-flotilla')], [tx('turns.kazan.links.3.0'), T('revvoensovet')], [nameOf('ioakim-vatsetis'), P('ioakim-vatsetis')]],
         },
         {
             id: 'tsaritsyn', date: tx('turns.tsaritsyn.date'), end: [1918, 12], title: tx('turns.tsaritsyn.title'),
@@ -467,23 +475,23 @@
                 tx('turns.tsaritsyn.brief.1'),
             ],
             voices: [
-                { by: 'don', who: [tx('turns.tsaritsyn.voices.0.who.0'), 'pyotr-krasnov'], at: 'volga', text: tx('turns.tsaritsyn.voices.0.text') },
-                { who: [tx('turns.tsaritsyn.voices.1.who.0'), 'trotsky'], at: 'moscow', text: tx('turns.tsaritsyn.voices.1.text'), src: [tx('turns.tsaritsyn.voices.1.src.0'), TRS('1931/stalin_school/10')] },
+                { by: 'don', who: who('pyotr-krasnov'), at: 'volga', text: tx('turns.tsaritsyn.voices.0.text') },
+                { who: who('trotsky'), at: 'moscow', text: tx('turns.tsaritsyn.voices.1.text'), src: [tx('turns.tsaritsyn.voices.1.src.0'), TRS('1931/stalin_school/10')] },
                 { by: 'komuch', at: 'east', text: tx('turns.tsaritsyn.voices.2.text') },
-                { by: 'kolchak', who: [tx('turns.tsaritsyn.voices.3.who.0'), 'alexander-kolchak'], at: 'east', text: tx('turns.tsaritsyn.voices.3.text') },
+                { by: 'kolchak', who: who('alexander-kolchak'), at: 'east', text: tx('turns.tsaritsyn.voices.3.text') },
             ],
             threats: {
-                east: { pressure: 7, foes: ['komuch', 'kolchak'], text: tx('turns.tsaritsyn.threats.east.text'), who: [tx('turns.tsaritsyn.threats.east.who.0'), 'alexander-kolchak'] },
-                volga: { pressure: 5, foes: ['don'], text: tx('turns.tsaritsyn.threats.volga.text'), who: [tx('turns.tsaritsyn.threats.volga.who.0'), 'pyotr-krasnov'] },
+                east: { pressure: 7, foes: ['komuch', 'kolchak'], text: tx('turns.tsaritsyn.threats.east.text'), who: who('alexander-kolchak') },
+                volga: { pressure: 5, foes: ['don'], text: tx('turns.tsaritsyn.threats.volga.text'), who: who('pyotr-krasnov') },
             },
             cards: ['train', 'requisition', 'kombedy', 'cheka'],
             incident: {
-                id: 'sytin', title: tx('turns.tsaritsyn.incident.title'), who: [tx('turns.tsaritsyn.incident.who.0'), 'stalin'],
+                id: 'sytin', title: tx('turns.tsaritsyn.incident.title'), who: who('stalin'),
                 text: tx('turns.tsaritsyn.incident.text'),
                 talk: [
-                    { who: [tx('turns.tsaritsyn.incident.talk.0.who.0'), 'stalin'], text: tx('turns.tsaritsyn.incident.talk.0.text') },
-                    { who: [tx('turns.tsaritsyn.incident.talk.1.who.0'), 'trotsky'], text: tx('turns.tsaritsyn.incident.talk.1.text') },
-                    { who: [tx('turns.tsaritsyn.incident.talk.2.who.0'), 'sverdlov'], text: tx('turns.tsaritsyn.incident.talk.2.text') },
+                    { who: who('stalin'), text: tx('turns.tsaritsyn.incident.talk.0.text') },
+                    { who: who('trotsky'), text: tx('turns.tsaritsyn.incident.talk.1.text') },
+                    { who: who('sverdlov'), text: tx('turns.tsaritsyn.incident.talk.2.text') },
                 ],
                 options: [
                     { id: 'recall', label: tx('turns.tsaritsyn.incident.options.recall.label'), effect: tx('turns.tsaritsyn.incident.options.recall.effect') },
@@ -491,13 +499,13 @@
                 ],
                 history: 'recall',
                 after: tx('turns.tsaritsyn.incident.after'),
-                links: [[tx('turns.tsaritsyn.incident.links.0.0'), T('defence-of-tsaritsyn')], [tx('turns.tsaritsyn.incident.links.1.0'), P('voroshilov')], [tx('turns.tsaritsyn.incident.links.2.0'), P('pavel-sytin')], [tx('turns.tsaritsyn.incident.links.3.0'), D_('geller-stalinist-commissar-1989')]],
+                links: [[tx('turns.tsaritsyn.incident.links.0.0'), T('defence-of-tsaritsyn')], [nameOf('voroshilov'), P('voroshilov')], [nameOf('pavel-sytin'), P('pavel-sytin')], [tx('turns.tsaritsyn.incident.links.3.0'), D_('geller-stalinist-commissar-1989')]],
             },
             choice: {
-                title: tx('turns.tsaritsyn.choice.title'), who: [tx('turns.tsaritsyn.choice.who.0'), 'lenin'], picture: 'requisition',
+                title: tx('turns.tsaritsyn.choice.title'), who: who('lenin'), picture: 'requisition',
                 text: tx('turns.tsaritsyn.choice.text'),
                 talk: [
-                    { who: [tx('turns.tsaritsyn.choice.talk.0.who.0'), 'lenin'], text: tx('turns.tsaritsyn.choice.talk.0.text') },
+                    { who: who('lenin'), text: tx('turns.tsaritsyn.choice.talk.0.text') },
                     { as: tx('turns.tsaritsyn.choice.talk.1.as'), text: tx('turns.tsaritsyn.choice.talk.1.text') },
                 ],
                 options: [
@@ -509,7 +517,7 @@
                 links: [[tx('turns.tsaritsyn.choice.links.0.0'), T('prodrazvyorstka')], [tx('turns.tsaritsyn.choice.links.1.0'), T('war-communism')]],
             },
             after: tx('turns.tsaritsyn.after'),
-            links: [[tx('turns.tsaritsyn.links.0.0'), T('defence-of-tsaritsyn')], [tx('turns.tsaritsyn.links.1.0'), T('omsk-coup-1918')], [tx('turns.tsaritsyn.links.2.0'), T('perm-operation-1918')], [tx('turns.tsaritsyn.links.3.0'), P('grigory-kulik')], [tx('turns.tsaritsyn.links.4.0'), T('red-terror')]],
+            links: [[tx('turns.tsaritsyn.links.0.0'), T('defence-of-tsaritsyn')], [tx('turns.tsaritsyn.links.1.0'), T('omsk-coup-1918')], [tx('turns.tsaritsyn.links.2.0'), T('perm-operation-1918')], [nameOf('grigory-kulik'), P('grigory-kulik')], [tx('turns.tsaritsyn.links.4.0'), T('red-terror')]],
         },
         {
             id: 'kolchak', date: tx('turns.kolchak.date'), end: [1919, 4], title: tx('turns.kolchak.title'),
@@ -524,25 +532,25 @@
                 tx('turns.kolchak.brief.1'),
             ],
             voices: [
-                { by: 'kolchak', who: [tx('turns.kolchak.voices.0.who.0'), 'alexander-kolchak'], at: 'east', text: tx('turns.kolchak.voices.0.text') },
-                { who: [tx('turns.kolchak.voices.1.who.0'), 'lenin'], at: 'moscow', text: tx('turns.kolchak.voices.1.text'), src: [tx('turns.kolchak.voices.1.src.0'), WS('Тезисы_ЦК_РКП(б)_в_связи_с_положением_Восточного_фронта_(Ленин)')] },
+                { by: 'kolchak', who: who('alexander-kolchak'), at: 'east', text: tx('turns.kolchak.voices.0.text') },
+                { who: who('lenin'), at: 'moscow', text: tx('turns.kolchak.voices.1.text'), src: [tx('turns.kolchak.voices.1.src.0'), WS('Тезисы_ЦК_РКП(б)_в_связи_с_положением_Восточного_фронта_(Ленин)')] },
                 { by: 'don', at: 'south', text: tx('turns.kolchak.voices.2.text') },
-                { who: [tx('turns.kolchak.voices.3.who.0'), 'frunze'], at: 'east', text: tx('turns.kolchak.voices.3.text') },
-                { who: [tx('turns.kolchak.voices.4.who.0'), 'stalin'], at: 'moscow', text: tx('turns.kolchak.voices.4.text'), src: [tx('turns.kolchak.voices.4.src.0'), ST('military_question')] },
+                { who: who('frunze'), at: 'east', text: tx('turns.kolchak.voices.3.text') },
+                { who: who('stalin'), at: 'moscow', text: tx('turns.kolchak.voices.4.text'), src: [tx('turns.kolchak.voices.4.src.0'), ST('military_question')] },
             ],
             threats: {
-                east: { pressure: 10, foes: ['kolchak'], text: tx('turns.kolchak.threats.east.text'), who: [tx('turns.kolchak.threats.east.who.0'), 'mikhail-hanzhin'] },
-                south: { pressure: 6, foes: ['don', 'denikin'], text: tx('turns.kolchak.threats.south.text'), who: [tx('turns.kolchak.threats.south.who.0'), 'anton-denikin'] },
+                east: { pressure: 10, foes: ['kolchak'], text: tx('turns.kolchak.threats.east.text'), who: who('mikhail-hanzhin') },
+                south: { pressure: 6, foes: ['don', 'denikin'], text: tx('turns.kolchak.threats.south.text'), who: who('anton-denikin') },
                 volga: { pressure: 4, foes: ['don'], text: tx('turns.kolchak.threats.volga.text') },
             },
             cards: ['train', 'requisition', 'cheka', 'propaganda', 'amnesty'],
             incident: [{
-                id: 'decossack', title: tx('turns.kolchak.incident.decossack.title'), who: [tx('turns.kolchak.incident.decossack.who.0'), 'sverdlov'],
+                id: 'decossack', title: tx('turns.kolchak.incident.decossack.title'), who: who('sverdlov'),
                 text: tx('turns.kolchak.incident.decossack.text'),
                 talk: [
-                    { who: [tx('turns.kolchak.incident.decossack.talk.0.who.0'), 'sverdlov'], text: tx('turns.kolchak.incident.decossack.talk.0.text') },
-                    { who: [tx('turns.kolchak.incident.decossack.talk.1.who.0'), 'filipp-mironov'], text: tx('turns.kolchak.incident.decossack.talk.1.text') },
-                    { who: [tx('turns.kolchak.incident.decossack.talk.2.who.0'), 'sokolnikov'], text: tx('turns.kolchak.incident.decossack.talk.2.text') },
+                    { who: who('sverdlov'), text: tx('turns.kolchak.incident.decossack.talk.0.text') },
+                    { who: who('filipp-mironov'), text: tx('turns.kolchak.incident.decossack.talk.1.text') },
+                    { who: who('sokolnikov'), text: tx('turns.kolchak.incident.decossack.talk.2.text') },
                 ],
                 options: [
                     { id: 'enforce', label: tx('turns.kolchak.incident.decossack.options.enforce.label'), effect: tx('turns.kolchak.incident.decossack.options.enforce.effect') },
@@ -552,13 +560,13 @@
                 after: tx('turns.kolchak.incident.decossack.after'),
                 links: [[tx('turns.kolchak.incident.decossack.links.0.0'), T('decossackization')], [tx('turns.kolchak.incident.decossack.links.1.0'), T('vyoshenskaya-uprising')]],
             }, {
-                id: 'congress8', title: tx('turns.kolchak.incident.congress8.title'), who: [tx('turns.kolchak.incident.congress8.who.0'), 'vladimir-smirnov'],
+                id: 'congress8', title: tx('turns.kolchak.incident.congress8.title'), who: who('vladimir-smirnov'),
                 text: tx('turns.kolchak.incident.congress8.text'),
                 talk: [
-                    { who: [tx('turns.kolchak.incident.congress8.talk.0.who.0'), 'vladimir-smirnov'], text: tx('turns.kolchak.incident.congress8.talk.0.text') },
-                    { who: [tx('turns.kolchak.incident.congress8.talk.1.who.0'), 'voroshilov'], text: tx('turns.kolchak.incident.congress8.talk.1.text') },
-                    { who: [tx('turns.kolchak.incident.congress8.talk.2.who.0'), 'lenin'], text: tx('turns.kolchak.incident.congress8.talk.2.text') },
-                    { who: [tx('turns.kolchak.incident.congress8.talk.3.who.0'), 'stalin'], text: tx('turns.kolchak.incident.congress8.talk.3.text') },
+                    { who: who('vladimir-smirnov'), text: tx('turns.kolchak.incident.congress8.talk.0.text') },
+                    { who: who('voroshilov'), text: tx('turns.kolchak.incident.congress8.talk.1.text') },
+                    { who: who('lenin'), text: tx('turns.kolchak.incident.congress8.talk.2.text') },
+                    { who: who('stalin'), text: tx('turns.kolchak.incident.congress8.talk.3.text') },
                 ],
                 options: [
                     { id: 'compromise', label: tx('turns.kolchak.incident.congress8.options.compromise.label'), effect: tx('turns.kolchak.incident.congress8.options.compromise.effect') },
@@ -566,15 +574,15 @@
                 ],
                 history: 'compromise',
                 after: tx('turns.kolchak.incident.congress8.after'),
-                links: [[tx('turns.kolchak.incident.congress8.links.0.0'), T('military-opposition')], [tx('turns.kolchak.incident.congress8.links.1.0'), P('vladimir-smirnov')], [tx('turns.kolchak.incident.congress8.links.2.0'), T('political-commissar')]],
+                links: [[tx('turns.kolchak.incident.congress8.links.0.0'), T('military-opposition')], [nameOf('vladimir-smirnov'), P('vladimir-smirnov')], [tx('turns.kolchak.incident.congress8.links.2.0'), T('political-commissar')]],
             }],
             choice: {
-                title: tx('turns.kolchak.choice.title'), who: [tx('turns.kolchak.choice.who.0'), 'frunze'],
+                title: tx('turns.kolchak.choice.title'), who: who('frunze'),
                 text: tx('turns.kolchak.choice.text'),
                 talk: [
-                    { who: [tx('turns.kolchak.choice.talk.0.who.0'), 'frunze'], text: tx('turns.kolchak.choice.talk.0.text') },
+                    { who: who('frunze'), text: tx('turns.kolchak.choice.talk.0.text') },
                     { as: tx('turns.kolchak.choice.talk.1.as'), text: tx('turns.kolchak.choice.talk.1.text') },
-                    { who: [tx('turns.kolchak.choice.talk.2.who.0'), 'sergey-kamenev'], text: tx('turns.kolchak.choice.talk.2.text') },
+                    { who: who('sergey-kamenev'), text: tx('turns.kolchak.choice.talk.2.text') },
                 ],
                 options: [
                     { id: 'flank', label: tx('turns.kolchak.choice.options.flank.label'), flag: 'flank', effect: tx('turns.kolchak.choice.options.flank.effect') },
@@ -582,17 +590,17 @@
                 ],
                 history: 'flank',
                 after: tx('turns.kolchak.choice.after'),
-                links: [[tx('turns.kolchak.choice.links.0.0'), P('frunze')], [tx('turns.kolchak.choice.links.1.0'), P('vasily-chapayev')]],
+                links: [[nameOf('frunze'), P('frunze')], [nameOf('vasily-chapayev'), P('vasily-chapayev')]],
             },
             after: tx('turns.kolchak.after'),
-            links: [[tx('turns.kolchak.links.0.0'), T('kolchak-spring-offensive-1919')], [tx('turns.kolchak.links.1.0'), T('eastern-front-counteroffensive-1919')], [tx('turns.kolchak.links.2.0'), P('alexander-kolchak')], [tx('turns.kolchak.links.3.0'), T('green-armies')]],
+            links: [[tx('turns.kolchak.links.0.0'), T('kolchak-spring-offensive-1919')], [tx('turns.kolchak.links.1.0'), T('eastern-front-counteroffensive-1919')], [nameOf('alexander-kolchak'), P('alexander-kolchak')], [tx('turns.kolchak.links.3.0'), T('green-armies')]],
         },
         {
             id: 'directive', date: tx('turns.directive.date'), end: [1919, 7], title: tx('turns.directive.title'),
             scene: {
                 picture: 'directive', poster: 'directive-poster',
                 lead: tx('turns.directive.scene.lead'),
-                witness: { who: [tx('turns.directive.scene.witness.who.0'), 'lenin'], text: tx('turns.directive.scene.witness.text'), src: [tx('turns.directive.scene.witness.src.0'), D_('civil-war-emergency-decrees-1918-1919')] },
+                witness: { who: who('lenin'), text: tx('turns.directive.scene.witness.text'), src: [tx('turns.directive.scene.witness.src.0'), D_('civil-war-emergency-decrees-1918-1919')] },
             },
             mobilize: 15, commissars: 3, army: [['conscripts', 12], ['latvian', 1], ['cavalry', 2]], phase: 2, battle: 'ufa',
             brief: [
@@ -600,24 +608,24 @@
                 tx('turns.directive.brief.1'),
             ],
             voices: [
-                { by: 'denikin', who: [tx('turns.directive.voices.0.who.0'), 'anton-denikin'], at: 'south', text: tx('turns.directive.voices.0.text'), src: [tx('turns.directive.voices.0.src.0'), RU('Московская_директива')] },
-                { who: [tx('turns.directive.voices.1.who.0'), 'lenin'], at: 'moscow', text: tx('turns.directive.voices.1.text'), src: [tx('turns.directive.voices.1.src.0'), WS('Все_на_борьбу_с_Деникиным!_(Ленин)')] },
+                { by: 'denikin', who: who('anton-denikin'), at: 'south', text: tx('turns.directive.voices.0.text'), src: [tx('turns.directive.voices.0.src.0'), RU('Московская_директива')] },
+                { who: who('lenin'), at: 'moscow', text: tx('turns.directive.voices.1.text'), src: [tx('turns.directive.voices.1.src.0'), WS('Все_на_борьбу_с_Деникиным!_(Ленин)')] },
                 { by: 'yudenich', at: 'northwest', text: tx('turns.directive.voices.2.text') },
                 { by: 'kolchak', at: 'east', text: tx('turns.directive.voices.3.text') },
             ],
             threats: {
                 east: { pressure: 5, foes: ['kolchak'], text: tx('turns.directive.threats.east.text') },
-                south: { pressure: 9, foes: ['denikin'], traits: { denikin: { name: tx('turns.directive.threats.south.traits.denikin.name'), motion: 'charge', when: { stat: ['cohesion', '<', 50] }, by: 2, rule: tx('turns.directive.threats.south.traits.denikin.rule'), text: tx('turns.directive.threats.south.traits.denikin.text') } }, text: tx('turns.directive.threats.south.text'), who: [tx('turns.directive.threats.south.who.0'), 'anton-denikin'] },
-                volga: { pressure: 3, foes: ['denikin'], as: { denikin: tx('turns.directive.threats.volga.as.denikin') }, traits: { denikin: { name: tx('turns.directive.threats.volga.traits.denikin.name'), motion: 'charge', when: { alloc: ['<', 2] }, by: 2, rule: tx('turns.directive.threats.volga.traits.denikin.rule'), text: tx('turns.directive.threats.volga.traits.denikin.text') } }, text: tx('turns.directive.threats.volga.text'), who: [tx('turns.directive.threats.volga.who.0'), 'pyotr-wrangel'] },
-                northwest: { pressure: 4, foes: ['yudenich'], text: tx('turns.directive.threats.northwest.text'), who: [tx('turns.directive.threats.northwest.who.0'), 'nikolai-yudenich'] },
+                south: { pressure: 9, foes: ['denikin'], traits: { denikin: { name: tx('turns.directive.threats.south.traits.denikin.name'), motion: 'charge', when: { stat: ['cohesion', '<', 50] }, by: 2, rule: tx('turns.directive.threats.south.traits.denikin.rule'), text: tx('turns.directive.threats.south.traits.denikin.text') } }, text: tx('turns.directive.threats.south.text'), who: who('anton-denikin') },
+                volga: { pressure: 3, foes: ['denikin'], as: { denikin: tx('turns.directive.threats.volga.as.denikin') }, traits: { denikin: { name: tx('turns.directive.threats.volga.traits.denikin.name'), motion: 'charge', when: { alloc: ['<', 2] }, by: 2, rule: tx('turns.directive.threats.volga.traits.denikin.rule'), text: tx('turns.directive.threats.volga.traits.denikin.text') } }, text: tx('turns.directive.threats.volga.text'), who: who('pyotr-wrangel') },
+                northwest: { pressure: 4, foes: ['yudenich'], text: tx('turns.directive.threats.northwest.text'), who: who('nikolai-yudenich') },
             },
             cards: ['train', 'requisition', 'relief', 'cheka', 'amnesty', 'propaganda'],
             incident: {
-                id: 'hungary', title: tx('turns.directive.incident.title'), who: [tx('turns.directive.incident.who.0'), 'nykyfor-hryhoriv'],
+                id: 'hungary', title: tx('turns.directive.incident.title'), who: who('nykyfor-hryhoriv'),
                 text: tx('turns.directive.incident.text'),
                 talk: [
-                    { who: [tx('turns.directive.incident.talk.0.who.0'), 'nykyfor-hryhoriv'], text: tx('turns.directive.incident.talk.0.text') },
-                    { who: [tx('turns.directive.incident.talk.1.who.0'), 'bela-kun'], text: tx('turns.directive.incident.talk.1.text') },
+                    { who: who('nykyfor-hryhoriv'), text: tx('turns.directive.incident.talk.0.text') },
+                    { who: who('bela-kun'), text: tx('turns.directive.incident.talk.1.text') },
                     { as: tx('turns.directive.incident.talk.2.as'), text: tx('turns.directive.incident.talk.2.text') },
                 ],
                 options: [
@@ -626,16 +634,16 @@
                 ],
                 history: 'crush',
                 after: tx('turns.directive.incident.after'),
-                links: [[tx('turns.directive.incident.links.0.0'), P('nykyfor-hryhoriv')], [tx('turns.directive.incident.links.1.0'), E('hungarian-soviet-republic-1919')]],
+                links: [[nameOf('nykyfor-hryhoriv'), P('nykyfor-hryhoriv')], [tx('turns.directive.incident.links.1.0'), E('hungarian-soviet-republic-1919')]],
             },
             choice: {
-                title: tx('turns.directive.choice.title'), who: [tx('turns.directive.choice.who.0'), 'sergey-kamenev'],
+                title: tx('turns.directive.choice.title'), who: who('sergey-kamenev'),
                 text: tx('turns.directive.choice.text'),
                 talk: [
-                    { who: [tx('turns.directive.choice.talk.0.who.0'), 'ioakim-vatsetis'], text: tx('turns.directive.choice.talk.0.text') },
-                    { who: [tx('turns.directive.choice.talk.1.who.0'), 'trotsky'], text: tx('turns.directive.choice.talk.1.text') },
-                    { who: [tx('turns.directive.choice.talk.2.who.0'), 'sergey-kamenev'], text: tx('turns.directive.choice.talk.2.text') },
-                    { who: [tx('turns.directive.choice.talk.3.who.0'), 'lenin'], text: tx('turns.directive.choice.talk.3.text') },
+                    { who: who('ioakim-vatsetis'), text: tx('turns.directive.choice.talk.0.text') },
+                    { who: who('trotsky'), text: tx('turns.directive.choice.talk.1.text') },
+                    { who: who('sergey-kamenev'), text: tx('turns.directive.choice.talk.2.text') },
+                    { who: who('lenin'), text: tx('turns.directive.choice.talk.3.text') },
                 ],
                 options: [
                     { id: 'pursue', label: tx('turns.directive.choice.options.pursue.label'), flag: 'pursue', effect: tx('turns.directive.choice.options.pursue.effect') },
@@ -643,10 +651,10 @@
                 ],
                 history: 'pursue',
                 after: tx('turns.directive.choice.after'),
-                links: [[tx('turns.directive.choice.links.0.0'), P('sergey-kamenev')], [tx('turns.directive.choice.links.1.0'), P('ioakim-vatsetis')]],
+                links: [[nameOf('sergey-kamenev'), P('sergey-kamenev')], [nameOf('ioakim-vatsetis'), P('ioakim-vatsetis')]],
             },
             after: tx('turns.directive.after'),
-            links: [[tx('turns.directive.links.0.0'), T('moscow-directive')], [tx('turns.directive.links.1.0'), T('ufa-operation-1919')], [tx('turns.directive.links.2.0'), T('chelyabinsk-operation-1919')], [tx('turns.directive.links.3.0'), T('krasnaya-gorka-mutiny')], [tx('turns.directive.links.4.0'), P('anton-denikin')], [tx('turns.directive.links.5.0'), P('nikolai-yudenich')]],
+            links: [[tx('turns.directive.links.0.0'), T('moscow-directive')], [tx('turns.directive.links.1.0'), T('ufa-operation-1919')], [tx('turns.directive.links.2.0'), T('chelyabinsk-operation-1919')], [tx('turns.directive.links.3.0'), T('krasnaya-gorka-mutiny')], [nameOf('anton-denikin'), P('anton-denikin')], [nameOf('nikolai-yudenich'), P('nikolai-yudenich')]],
         },
         {
             id: 'orel', date: tx('turns.orel.date'), end: [1919, 10], title: tx('turns.orel.title'),
@@ -660,26 +668,26 @@
                 tx('turns.orel.brief.1'),
             ],
             voices: [
-                { by: 'denikin', who: [tx('turns.orel.voices.0.who.0'), 'alexander-kutepov'], at: 'south', text: tx('turns.orel.voices.0.text') },
+                { by: 'denikin', who: who('alexander-kutepov'), at: 'south', text: tx('turns.orel.voices.0.text') },
                 { by: 'yudenich', at: 'northwest', text: tx('turns.orel.voices.1.text') },
-                { who: [tx('turns.orel.voices.2.who.0'), 'trotsky'], at: 'northwest', text: tx('turns.orel.voices.2.text'), src: [tx('turns.orel.voices.2.src.0'), TR(760)] },
-                { by: 'poland', who: [tx('turns.orel.voices.3.who.0'), 'jozef-pilsudski'], at: 'west', text: tx('turns.orel.voices.3.text') },
-                { who: [tx('turns.orel.voices.4.who.0'), 'stalin'], at: 'south', text: tx('turns.orel.voices.4.text'), src: [tx('turns.orel.voices.4.src.0'), ST('letter_southern_front')] },
+                { who: who('trotsky'), at: 'northwest', text: tx('turns.orel.voices.2.text'), src: [tx('turns.orel.voices.2.src.0'), TR(760)] },
+                { by: 'poland', who: who('jozef-pilsudski'), at: 'west', text: tx('turns.orel.voices.3.text') },
+                { who: who('stalin'), at: 'south', text: tx('turns.orel.voices.4.text'), src: [tx('turns.orel.voices.4.src.0'), ST('letter_southern_front')] },
             ],
             threats: {
-                south: { pressure: 14, foes: ['denikin'], as: { denikin: tx('turns.orel.threats.south.as.denikin') }, text: tx('turns.orel.threats.south.text'), who: [tx('turns.orel.threats.south.who.0'), 'alexander-kutepov'] },
-                northwest: { pressure: 6, foes: ['yudenich'], text: tx('turns.orel.threats.northwest.text'), who: [tx('turns.orel.threats.northwest.who.0'), 'nikolai-yudenich'] },
-                volga: { pressure: 3, foes: ['denikin'], as: { denikin: tx('turns.orel.threats.volga.as.denikin') }, traits: { denikin: { name: tx('turns.orel.threats.volga.traits.denikin.name'), motion: 'charge', when: { alloc: ['<', 2] }, by: 2, rule: tx('turns.orel.threats.volga.traits.denikin.rule'), text: tx('turns.orel.threats.volga.traits.denikin.text') } }, text: tx('turns.orel.threats.volga.text'), who: [tx('turns.orel.threats.volga.who.0'), 'pyotr-wrangel'] },
-                west: { pressure: 3, foes: ['poland'], text: tx('turns.orel.threats.west.text'), who: [tx('turns.orel.threats.west.who.0'), 'jozef-pilsudski'] },
+                south: { pressure: 14, foes: ['denikin'], as: { denikin: tx('turns.orel.threats.south.as.denikin') }, text: tx('turns.orel.threats.south.text'), who: who('alexander-kutepov') },
+                northwest: { pressure: 6, foes: ['yudenich'], text: tx('turns.orel.threats.northwest.text'), who: who('nikolai-yudenich') },
+                volga: { pressure: 3, foes: ['denikin'], as: { denikin: tx('turns.orel.threats.volga.as.denikin') }, traits: { denikin: { name: tx('turns.orel.threats.volga.traits.denikin.name'), motion: 'charge', when: { alloc: ['<', 2] }, by: 2, rule: tx('turns.orel.threats.volga.traits.denikin.rule'), text: tx('turns.orel.threats.volga.traits.denikin.text') } }, text: tx('turns.orel.threats.volga.text'), who: who('pyotr-wrangel') },
+                west: { pressure: 3, foes: ['poland'], text: tx('turns.orel.threats.west.text'), who: who('jozef-pilsudski') },
             },
             cards: ['train', 'requisition', 'relief', 'cheka', 'amnesty', 'partyWeek'],
             incident: [{
-                id: 'mironov', title: tx('turns.orel.incident.mironov.title'), who: [tx('turns.orel.incident.mironov.who.0'), 'filipp-mironov'],
+                id: 'mironov', title: tx('turns.orel.incident.mironov.title'), who: who('filipp-mironov'),
                 text: tx('turns.orel.incident.mironov.text'),
                 talk: [
-                    { who: [tx('turns.orel.incident.mironov.talk.0.who.0'), 'filipp-mironov'], text: tx('turns.orel.incident.mironov.talk.0.text') },
+                    { who: who('filipp-mironov'), text: tx('turns.orel.incident.mironov.talk.0.text') },
                     { as: tx('turns.orel.incident.mironov.talk.1.as'), text: tx('turns.orel.incident.mironov.talk.1.text') },
-                    { who: [tx('turns.orel.incident.mironov.talk.2.who.0'), 'trotsky'], text: tx('turns.orel.incident.mironov.talk.2.text') },
+                    { who: who('trotsky'), text: tx('turns.orel.incident.mironov.talk.2.text') },
                 ],
                 options: [
                     { id: 'pardon', label: tx('turns.orel.incident.mironov.options.pardon.label'), flag: 'mironov', effect: tx('turns.orel.incident.mironov.options.pardon.effect') },
@@ -687,15 +695,15 @@
                 ],
                 history: 'pardon',
                 after: tx('turns.orel.incident.mironov.after'),
-                links: [[tx('turns.orel.incident.mironov.links.0.0'), P('filipp-mironov')], [tx('turns.orel.incident.mironov.links.1.0'), T('first-cavalry-army')]],
+                links: [[nameOf('filipp-mironov'), P('filipp-mironov')], [tx('turns.orel.incident.mironov.links.1.0'), T('first-cavalry-army')]],
             }, {
-                id: 'axis', title: tx('turns.orel.incident.axis.title'), who: [tx('turns.orel.incident.axis.who.0'), 'sergey-kamenev'],
+                id: 'axis', title: tx('turns.orel.incident.axis.title'), who: who('sergey-kamenev'),
                 text: tx('turns.orel.incident.axis.text'),
                 talk: [
-                    { who: [tx('turns.orel.incident.axis.talk.0.who.0'), 'sergey-kamenev'], text: tx('turns.orel.incident.axis.talk.0.text') },
-                    { who: [tx('turns.orel.incident.axis.talk.1.who.0'), 'trotsky'], text: tx('turns.orel.incident.axis.talk.1.text') },
-                    { who: [tx('turns.orel.incident.axis.talk.2.who.0'), 'lenin'], text: tx('turns.orel.incident.axis.talk.2.text') },
-                    { who: [tx('turns.orel.incident.axis.talk.3.who.0'), 'stalin'], text: tx('turns.orel.incident.axis.talk.3.text') },
+                    { who: who('sergey-kamenev'), text: tx('turns.orel.incident.axis.talk.0.text') },
+                    { who: who('trotsky'), text: tx('turns.orel.incident.axis.talk.1.text') },
+                    { who: who('lenin'), text: tx('turns.orel.incident.axis.talk.2.text') },
+                    { who: who('stalin'), text: tx('turns.orel.incident.axis.talk.3.text') },
                 ],
                 options: [
                     { id: 'shift', label: tx('turns.orel.incident.axis.options.shift.label'), cohesion: -3, effect: tx('turns.orel.incident.axis.options.shift.effect') },
@@ -706,11 +714,11 @@
                 links: [[tx('turns.orel.incident.axis.links.0.0'), T('mamontov-raid')], [tx('turns.orel.incident.axis.links.1.0'), T('orel-kromy-operation')], [tx('turns.orel.incident.axis.links.2.0'), D_('short-course-1938')]],
             }],
             choice: {
-                title: tx('turns.orel.choice.title'), who: [tx('turns.orel.choice.who.0'), 'trotsky'],
+                title: tx('turns.orel.choice.title'), who: who('trotsky'),
                 text: tx('turns.orel.choice.text'),
                 talk: [
-                    { who: [tx('turns.orel.choice.talk.0.who.0'), 'lenin'], text: tx('turns.orel.choice.talk.0.text') },
-                    { who: [tx('turns.orel.choice.talk.1.who.0'), 'trotsky'], text: tx('turns.orel.choice.talk.1.text') },
+                    { who: who('lenin'), text: tx('turns.orel.choice.talk.0.text') },
+                    { who: who('trotsky'), text: tx('turns.orel.choice.talk.1.text') },
                 ],
                 options: [
                     { id: 'hold', label: tx('turns.orel.choice.options.hold.label'), flag: 'heldPetrograd', effect: tx('turns.orel.choice.options.hold.effect') },
@@ -718,10 +726,10 @@
                 ],
                 history: 'hold',
                 after: tx('turns.orel.choice.after'),
-                links: [[tx('turns.orel.choice.links.0.0'), T('seventh-army-red-army')], [tx('turns.orel.choice.links.1.0'), P('trotsky')]],
+                links: [[tx('turns.orel.choice.links.0.0'), T('seventh-army-red-army')], [nameOf('trotsky'), P('trotsky')]],
             },
             after: tx('turns.orel.after'),
-            links: [[tx('turns.orel.links.0.0'), T('orel-kromy-operation')], [tx('turns.orel.links.1.0'), T('defence-of-petrograd-1919')], [tx('turns.orel.links.2.0'), T('mamontov-raid')], [tx('turns.orel.links.3.0'), T('makhnovshchina')], [tx('turns.orel.links.4.0'), P('semyon-budyonny')]],
+            links: [[tx('turns.orel.links.0.0'), T('orel-kromy-operation')], [tx('turns.orel.links.1.0'), T('defence-of-petrograd-1919')], [tx('turns.orel.links.2.0'), T('mamontov-raid')], [tx('turns.orel.links.3.0'), T('makhnovshchina')], [nameOf('semyon-budyonny'), P('semyon-budyonny')]],
         },
         {
             id: 'counter', date: tx('turns.counter.date'), end: [1920, 3], title: tx('turns.counter.title'),
@@ -735,7 +743,7 @@
                 tx('turns.counter.brief.1'),
             ],
             voices: [
-                { who: [tx('turns.counter.voices.0.who.0'), 'semyon-budyonny'], at: 'south', text: tx('turns.counter.voices.0.text') },
+                { who: who('semyon-budyonny'), at: 'south', text: tx('turns.counter.voices.0.text') },
                 { by: 'denikin', at: 'south', text: tx('turns.counter.voices.1.text') },
                 { by: 'north', at: 'north', text: tx('turns.counter.voices.2.text') },
             ],
@@ -747,10 +755,10 @@
             },
             cards: ['train', 'requisition', 'relief', 'cheka', 'amnesty', 'cavalry'],
             choice: {
-                title: tx('turns.counter.choice.title'), who: [tx('turns.counter.choice.who.0'), 'trotsky'],
+                title: tx('turns.counter.choice.title'), who: who('trotsky'),
                 text: tx('turns.counter.choice.text'),
                 talk: [
-                    { who: [tx('turns.counter.choice.talk.0.who.0'), 'trotsky'], text: tx('turns.counter.choice.talk.0.text') },
+                    { who: who('trotsky'), text: tx('turns.counter.choice.talk.0.text') },
                     { as: tx('turns.counter.choice.talk.1.as'), text: tx('turns.counter.choice.talk.1.text') },
                 ],
                 options: [
@@ -762,7 +770,7 @@
                 links: [[tx('turns.counter.choice.links.0.0'), T('nep')], [tx('turns.counter.choice.links.1.0'), T('antonovshchina')]],
             },
             after: tx('turns.counter.after'),
-            links: [[tx('turns.counter.links.0.0'), T('kharkov-operation-1919')], [tx('turns.counter.links.1.0'), T('rostov-novocherkassk-operation-1920')], [tx('turns.counter.links.2.0'), T('kuban-novorossiysk-operation-1920')], [tx('turns.counter.links.3.0'), T('great-siberian-ice-march')], [tx('turns.counter.links.4.0'), T('novorossiysk-evacuation-1920')], [tx('turns.counter.links.5.0'), T('first-cavalry-army')], [tx('turns.counter.links.6.0'), P('alexander-kolchak')]],
+            links: [[tx('turns.counter.links.0.0'), T('kharkov-operation-1919')], [tx('turns.counter.links.1.0'), T('rostov-novocherkassk-operation-1920')], [tx('turns.counter.links.2.0'), T('kuban-novorossiysk-operation-1920')], [tx('turns.counter.links.3.0'), T('great-siberian-ice-march')], [tx('turns.counter.links.4.0'), T('novorossiysk-evacuation-1920')], [tx('turns.counter.links.5.0'), T('first-cavalry-army')], [nameOf('alexander-kolchak'), P('alexander-kolchak')]],
             battle: 'yegorlyk',
         },
         {
@@ -770,7 +778,7 @@
             scene: {
                 picture: 'poland', poster: 'poland-poster',
                 lead: tx('turns.poland.scene.lead'),
-                witness: { who: [tx('turns.poland.scene.witness.who.0'), 'babel'], text: tx('turns.poland.scene.witness.text'), src: [tx('turns.poland.scene.witness.src.0'), D_('babel-cavalry-diary-1920') + '#entry-08'] },
+                witness: { who: who('babel'), text: tx('turns.poland.scene.witness.text'), src: [tx('turns.poland.scene.witness.src.0'), D_('babel-cavalry-diary-1920') + '#entry-08'] },
             },
             mobilize: 19, commissars: 3, army: [['conscripts', 15], ['latvian', 1], ['cavalry', 3]], phase: 5, battle: 'warsaw',
             brief: [
@@ -778,26 +786,26 @@
                 tx('turns.poland.brief.1'),
             ],
             voices: [
-                { by: 'poland', who: [tx('turns.poland.voices.0.who.0'), 'jozef-pilsudski'], at: 'west', text: tx('turns.poland.voices.0.text') },
-                { by: 'wrangel', who: [tx('turns.poland.voices.1.who.0'), 'pyotr-wrangel'], at: 'crimea', text: tx('turns.poland.voices.1.text') },
-                { who: [tx('turns.poland.voices.2.who.0'), 'trotsky'], at: 'west', text: tx('turns.poland.voices.2.text'), src: [tx('turns.poland.voices.2.src.0'), TR(798)] },
+                { by: 'poland', who: who('jozef-pilsudski'), at: 'west', text: tx('turns.poland.voices.0.text') },
+                { by: 'wrangel', who: who('pyotr-wrangel'), at: 'crimea', text: tx('turns.poland.voices.1.text') },
+                { who: who('trotsky'), at: 'west', text: tx('turns.poland.voices.2.text'), src: [tx('turns.poland.voices.2.src.0'), TR(798)] },
             ],
             threats: {
-                west: { pressure: 10, foes: ['poland'], text: tx('turns.poland.threats.west.text'), who: [tx('turns.poland.threats.west.who.0'), 'jozef-pilsudski'] },
+                west: { pressure: 10, foes: ['poland'], text: tx('turns.poland.threats.west.text'), who: who('jozef-pilsudski') },
                 southwest: { pressure: 8, foes: ['poland', 'unr'], text: tx('turns.poland.threats.southwest.text') },
                 // The 1st Cavalry Army was on the South-Western Front this
                 // summer, so Crimea's pressure does not count its +4.
-                crimea: { pressure: 4, foes: ['wrangel'], text: tx('turns.poland.threats.crimea.text'), who: [tx('turns.poland.threats.crimea.who.0'), 'pyotr-wrangel'] },
+                crimea: { pressure: 4, foes: ['wrangel'], text: tx('turns.poland.threats.crimea.text'), who: who('pyotr-wrangel') },
             },
             cards: ['train', 'konarmia', 'requisition', 'relief', 'cheka', 'amnesty'],
             choice: {
-                title: tx('turns.poland.choice.title'), who: [tx('turns.poland.choice.who.0'), 'tukhachevsky'],
+                title: tx('turns.poland.choice.title'), who: who('tukhachevsky'),
                 text: tx('turns.poland.choice.text'),
                 talk: [
-                    { who: [tx('turns.poland.choice.talk.0.who.0'), 'tukhachevsky'], text: tx('turns.poland.choice.talk.0.text') },
-                    { who: [tx('turns.poland.choice.talk.1.who.0'), 'lenin'], text: tx('turns.poland.choice.talk.1.text') },
-                    { who: [tx('turns.poland.choice.talk.2.who.0'), 'radek'], text: tx('turns.poland.choice.talk.2.text') },
-                    { who: [tx('turns.poland.choice.talk.3.who.0'), 'stalin'], text: tx('turns.poland.choice.talk.3.text') },
+                    { who: who('tukhachevsky'), text: tx('turns.poland.choice.talk.0.text') },
+                    { who: who('lenin'), text: tx('turns.poland.choice.talk.1.text') },
+                    { who: who('radek'), text: tx('turns.poland.choice.talk.2.text') },
+                    { who: who('stalin'), text: tx('turns.poland.choice.talk.3.text') },
                 ],
                 options: [
                     { id: 'warsaw', label: tx('turns.poland.choice.options.warsaw.label'), flag: 'warsaw', effect: tx('turns.poland.choice.options.warsaw.effect') },
@@ -808,14 +816,14 @@
                 links: [[tx('turns.poland.choice.links.0.0'), T('curzon-line')], [tx('turns.poland.choice.links.1.0'), T('battle-of-warsaw-1920')], [tx('turns.poland.choice.links.2.0'), E('soviet-polish-war')]],
             },
             after: tx('turns.poland.after'),
-            links: [[tx('turns.poland.links.0.0'), T('kiev-offensive-1920')], [tx('turns.poland.links.1.0'), T('battle-of-warsaw-1920')], [tx('turns.poland.links.2.0'), P('tukhachevsky')], [tx('turns.poland.links.3.0'), P('jozef-pilsudski')]],
+            links: [[tx('turns.poland.links.0.0'), T('kiev-offensive-1920')], [tx('turns.poland.links.1.0'), T('battle-of-warsaw-1920')], [nameOf('tukhachevsky'), P('tukhachevsky')], [nameOf('jozef-pilsudski'), P('jozef-pilsudski')]],
         },
         {
             id: 'perekop', date: tx('turns.perekop.date'), end: [1920, 11], title: tx('turns.perekop.title'),
             scene: {
                 picture: 'perekop',
                 lead: tx('turns.perekop.scene.lead'),
-                witness: { who: [tx('turns.perekop.scene.witness.who.0'), 'babel'], text: tx('turns.perekop.scene.witness.text'), src: [tx('turns.perekop.scene.witness.src.0'), D_('babel-cavalry-diary-1920') + '#entry-63'] },
+                witness: { who: who('babel'), text: tx('turns.perekop.scene.witness.text'), src: [tx('turns.perekop.scene.witness.src.0'), D_('babel-cavalry-diary-1920') + '#entry-63'] },
             },
             mobilize: 18, commissars: 3, army: [['conscripts', 14], ['latvian', 1], ['cavalry', 3]], phase: 6, battle: 'perekop',
             brief: [
@@ -823,20 +831,20 @@
                 tx('turns.perekop.brief.1'),
             ],
             voices: [
-                { who: [tx('turns.perekop.voices.0.who.0'), 'trotsky'], at: 'moscow', text: tx('turns.perekop.voices.0.text'), src: [tx('turns.perekop.voices.0.src.0'), TR(819)] },
-                { by: 'wrangel', who: [tx('turns.perekop.voices.1.who.0'), 'pyotr-wrangel'], at: 'crimea', text: tx('turns.perekop.voices.1.text') },
-                { who: [tx('turns.perekop.voices.2.who.0'), 'frunze'], at: 'crimea', text: tx('turns.perekop.voices.2.text'), src: [tx('turns.perekop.voices.2.src.0'), 'https://aif.ru/society/history/molchanie-barona-pochemu-vrangel-vinovat-v-krasnom-terrore-v-krymu'] },
+                { who: who('trotsky'), at: 'moscow', text: tx('turns.perekop.voices.0.text'), src: [tx('turns.perekop.voices.0.src.0'), TR(819)] },
+                { by: 'wrangel', who: who('pyotr-wrangel'), at: 'crimea', text: tx('turns.perekop.voices.1.text') },
+                { who: who('frunze'), at: 'crimea', text: tx('turns.perekop.voices.2.text'), src: [tx('turns.perekop.voices.2.src.0'), 'https://aif.ru/society/history/molchanie-barona-pochemu-vrangel-vinovat-v-krasnom-terrore-v-krymu'] },
             ],
             threats: {
-                crimea: { pressure: 12, foes: ['wrangel'], text: tx('turns.perekop.threats.crimea.text'), who: [tx('turns.perekop.threats.crimea.who.0'), 'pyotr-wrangel'] },
+                crimea: { pressure: 12, foes: ['wrangel'], text: tx('turns.perekop.threats.crimea.text'), who: who('pyotr-wrangel') },
             },
             cards: ['train', 'konarmia', 'mironov', 'requisition', 'relief', 'cheka'],
             choice: {
-                title: tx('turns.perekop.choice.title'), who: [tx('turns.perekop.choice.who.0'), 'nestor-makhno'],
+                title: tx('turns.perekop.choice.title'), who: who('nestor-makhno'),
                 text: tx('turns.perekop.choice.text'),
                 talk: [
-                    { who: [tx('turns.perekop.choice.talk.0.who.0'), 'nestor-makhno'], text: tx('turns.perekop.choice.talk.0.text') },
-                    { who: [tx('turns.perekop.choice.talk.1.who.0'), 'frunze'], text: tx('turns.perekop.choice.talk.1.text') },
+                    { who: who('nestor-makhno'), text: tx('turns.perekop.choice.talk.0.text') },
+                    { who: who('frunze'), text: tx('turns.perekop.choice.talk.1.text') },
                     { as: tx('turns.perekop.choice.talk.2.as'), text: tx('turns.perekop.choice.talk.2.text') },
                 ],
                 options: [
@@ -845,10 +853,10 @@
                 ],
                 history: 'makhno',
                 after: tx('turns.perekop.choice.after'),
-                links: [[tx('turns.perekop.choice.links.0.0'), T('starobilsk-agreement')], [tx('turns.perekop.choice.links.1.0'), P('semyon-karetnik')], [tx('turns.perekop.choice.links.2.0'), P('nestor-makhno')]],
+                links: [[tx('turns.perekop.choice.links.0.0'), T('starobilsk-agreement')], [nameOf('semyon-karetnik'), P('semyon-karetnik')], [nameOf('nestor-makhno'), P('nestor-makhno')]],
             },
             after: tx('turns.perekop.after'),
-            links: [[tx('turns.perekop.links.0.0'), T('northern-taurida-operation-1920')], [tx('turns.perekop.links.1.0'), T('kakhovka-bridgehead')], [tx('turns.perekop.links.2.0'), T('perekop-chongar-operation')], [tx('turns.perekop.links.3.0'), T('crimean-evacuation-1920')], [tx('turns.perekop.links.4.0'), T('peace-of-riga-1921')], [tx('turns.perekop.links.5.0'), P('frunze')], [tx('turns.perekop.links.6.0'), P('pyotr-wrangel')]],
+            links: [[tx('turns.perekop.links.0.0'), T('northern-taurida-operation-1920')], [tx('turns.perekop.links.1.0'), T('kakhovka-bridgehead')], [tx('turns.perekop.links.2.0'), T('perekop-chongar-operation')], [tx('turns.perekop.links.3.0'), T('crimean-evacuation-1920')], [tx('turns.perekop.links.4.0'), T('peace-of-riga-1921')], [nameOf('frunze'), P('frunze')], [nameOf('pyotr-wrangel'), P('pyotr-wrangel')]],
         },
     ];
 
@@ -874,7 +882,7 @@
     // aces」): each a man who was at that battle, doing that. No chance in
     // it: a gift works always, or on its stated turn, or once when its
     // condition holds.
-    const KAPPEL = [tx('KAPPEL.0'), 'vladimir-kappel'], KUTEPOV = [tx('KUTEPOV.0'), 'alexander-kutepov'];
+    const KAPPEL = who('vladimir-kappel'), KUTEPOV = who('alexander-kutepov');
     const OFFICERS = { id: 'officers', name: tx('OFFICERS.name'), kind: 'unshaken', who: KUTEPOV,
         text: tx('OFFICERS.text'),
         history: tx('OFFICERS.history') };
@@ -919,25 +927,25 @@
         // turn:N); unit, the speakers in order of preference; by / who /
         // face, the picture. src as for a season's voices; without it 각색.
         voices: [
-            { when: 'feat:into-crimea', unit: 'r2c', who: [tx('perekop.voices.feat_into-crimea.who.0'), 'filipp-mironov'], text: tx('perekop.voices.feat_into-crimea.text') },
-            { when: 'feat:konarmia-pursuit', unit: 'r1c', who: [tx('perekop.voices.feat_konarmia-pursuit.who.0'), 'semyon-budyonny'], text: tx('perekop.voices.feat_konarmia-pursuit.text') },
-            { when: 'feat:tachanka-wall', unit: 'rmk', who: [tx('perekop.voices.feat_tachanka-wall.who.0'), 'semyon-karetnik'], text: tx('perekop.voices.feat_tachanka-wall.text') },
+            { when: 'feat:into-crimea', unit: 'r2c', who: who('filipp-mironov'), text: tx('perekop.voices.feat_into-crimea.text') },
+            { when: 'feat:konarmia-pursuit', unit: 'r1c', who: who('semyon-budyonny'), text: tx('perekop.voices.feat_konarmia-pursuit.text') },
+            { when: 'feat:tachanka-wall', unit: 'rmk', who: who('semyon-karetnik'), text: tx('perekop.voices.feat_tachanka-wall.text') },
             { when: 'start', unit: ['r15', 'r52'], face: 'red-soldier', text: tx('perekop.voices.start.text') },
             { when: 'start', unit: ['w1', 'w2'], by: 'wrangel', text: tx('perekop.voices.start.text#2') },
-            { when: 'start', unit: ['r51a', 'r51g'], who: [tx('perekop.voices.start.who.0'), 'vasily-blyukher'], text: tx('perekop.voices.start.text#3') },
-            { when: 'start', unit: 'rmk', who: [tx('perekop.voices.start.who.0#2'), 'semyon-karetnik'], text: tx('perekop.voices.start.text#4') },
-            { when: 'reserve', unit: 'w4', who: [tx('perekop.voices.reserve.who.0'), 'ivan-barbovich'], by: 'wrangel', text: tx('perekop.voices.reserve.text') },
+            { when: 'start', unit: ['r51a', 'r51g'], who: who('vasily-blyukher'), text: tx('perekop.voices.start.text#3') },
+            { when: 'start', unit: 'rmk', who: who('semyon-karetnik'), text: tx('perekop.voices.start.text#4') },
+            { when: 'reserve', unit: 'w4', who: who('ivan-barbovich'), by: 'wrangel', text: tx('perekop.voices.reserve.text') },
             { when: 'flood', unit: ['r15', 'r52', 'rmk'], face: 'red-soldier', text: tx('perekop.voices.flood.text') },
             { when: 'turned:wall', unit: ['w1', 'w2', 'w2b', 'w5'], by: 'wrangel', text: tx('perekop.voices.turned_wall.text') },
             { when: 'turned:chongar', unit: ['wc1', 'wc2', 'wcg'], by: 'wrangel', text: tx('perekop.voices.turned_chongar.text') },
             { when: 'turn:10', unit: ['r1c', 'r15', 'r51a', 'r30'], face: 'red-soldier', text: tx('perekop.voices.turn_10.text') },
-            { when: 'feat:third-assault', unit: ['r51a', 'r51b'], who: [tx('perekop.voices.feat_third-assault.who.0'), 'vasily-blyukher'], text: tx('perekop.voices.feat_third-assault.text') },
+            { when: 'feat:third-assault', unit: ['r51a', 'r51b'], who: who('vasily-blyukher'), text: tx('perekop.voices.feat_third-assault.text') },
             { when: 'surrender', unit: ['r15', 'r52', 'r51a', 'r30', 'r1c'], face: 'red-soldier', text: tx('perekop.voices.surrender.text') },
             // The cavalry armies where the sources put them: the 1st by Salkovo on the Chongar road (its road down the Arabat
             // spit was shut by the fleet's guns); the 2nd in by Perekop on turn 7 (about 10 November) to meet Barbovich before
             // Yushun (RU-WP; civil-war-game.md 4.8.4).
-            { when: 'arrive', unit: 'r2c', who: [tx('perekop.voices.arrive.who.0'), 'filipp-mironov'], text: tx('perekop.voices.arrive.text') },
-            { when: 'start', unit: 'r1c', who: [tx('perekop.voices.start.who.0#3'), 'semyon-budyonny'], text: tx('perekop.voices.start.text#5') },
+            { when: 'arrive', unit: 'r2c', who: who('filipp-mironov'), text: tx('perekop.voices.arrive.text') },
+            { when: 'start', unit: 'r1c', who: who('semyon-budyonny'), text: tx('perekop.voices.start.text#5') },
         ],
         goals: [{ at: [9, 3], name: tx('perekop.goals.0.name') }, { at: [10, 10], name: tx('perekop.goals.1.name') }],
         // The Salkovo–Dzhankoy railway over the Chongar strait: the train's road.
@@ -974,19 +982,19 @@
             t: { name: tx('perekop.terrain.t.name'), cost: 1, def: 1, cls: 'town' },
         },
         units: [
-            { id: 'r51a', tag: '51', side: 'red', name: tx('perekop.units.r51a.name'), sub: tx('perekop.units.r51a.sub'), kind: 'inf', at: [0, 1], hp: 10, atk: 5, def: 3, person: [tx('perekop.units.r51a.person.0'), 'vasily-blyukher'], feat: THIRD_ASSAULT },
+            { id: 'r51a', tag: '51', side: 'red', name: tx('perekop.units.r51a.name'), sub: tx('perekop.units.r51a.sub'), kind: 'inf', at: [0, 1], hp: 10, atk: 5, def: 3, person: who('vasily-blyukher'), feat: THIRD_ASSAULT },
             { id: 'r51b', tag: tx('perekop.units.r51b.tag'), side: 'red', name: tx('perekop.units.r51b.name'), sub: tx('perekop.units.r51b.sub'), kind: 'inf', at: [0, 3], hp: 10, atk: 5, def: 3, need: 5, feat: THIRD_ASSAULT },
             { id: 'r51g', tag: tx('perekop.units.r51g.tag'), side: 'red', name: tx('perekop.units.r51g.name'), kind: 'art', at: [1, 2], hp: 7, atk: 5, def: 1 },
             { id: 'r6g', tag: tx('perekop.units.r6g.tag'), side: 'red', name: tx('perekop.units.r6g.name'), kind: 'art', at: [1, 1], hp: 7, atk: 5, def: 1, need: 3 },
             { id: 'rcz', tag: tx('perekop.units.rcz.tag'), side: 'red', name: tx('perekop.units.rcz.name'), sub: tx('perekop.units.rcz.sub'), kind: 'inf', at: [0, 2], hp: 10, atk: 4, def: 3, flag: 'curzon' },
             { id: 'rwz', tag: tx('perekop.units.rwz.tag'), side: 'red', name: tx('perekop.units.rwz.name'), sub: tx('perekop.units.rwz.sub'), kind: 'inf', at: [0, 4], hp: 10, atk: 5, def: 3, flag: 'warsawTaken' },
             { id: 'r15', tag: '15', side: 'red', name: tx('perekop.units.r15.name'), sub: tx('perekop.units.r15.sub'), kind: 'inf', at: [1, 5], hp: 10, atk: 4, def: 3, lead: true },
-            { id: 'rmk', tag: tx('perekop.units.rmk.tag'), look: 'tachanka', side: 'red', name: tx('perekop.units.rmk.name'), sub: tx('perekop.units.rmk.sub'), kind: 'cav', at: [1, 6], hp: 8, atk: 5, def: 2, flag: 'makhno', person: [tx('perekop.units.rmk.person.0'), 'semyon-karetnik'], skirmish: true,
+            { id: 'rmk', tag: tx('perekop.units.rmk.tag'), look: 'tachanka', side: 'red', name: tx('perekop.units.rmk.name'), sub: tx('perekop.units.rmk.sub'), kind: 'cav', at: [1, 6], hp: 8, atk: 5, def: 2, flag: 'makhno', person: who('semyon-karetnik'), skirmish: true,
                 feat: { id: 'tachanka-wall', name: tx('perekop.units.rmk.feat.name'), kind: 'brace', def: 3, text: tx('perekop.units.rmk.feat.text'), history: tx('perekop.units.rmk.feat.history') } },
             { id: 'r52', tag: '52', side: 'red', name: tx('perekop.units.r52.name'), sub: tx('perekop.units.r52.sub'), kind: 'inf', at: [1, 7], hp: 10, atk: 4, def: 3 },
-            { id: 'r1c', tag: tx('perekop.units.r1c.tag'), side: 'red', name: tx('perekop.units.r1c.name'), sub: tx('perekop.units.r1c.sub'), kind: 'cav', at: [0, 12], hp: 12, atk: 6, def: 2, need: 0, person: [tx('perekop.units.r1c.person.0'), 'semyon-budyonny'],
+            { id: 'r1c', tag: tx('perekop.units.r1c.tag'), side: 'red', name: tx('perekop.units.r1c.name'), sub: tx('perekop.units.r1c.sub'), kind: 'cav', at: [0, 12], hp: 12, atk: 6, def: 2, need: 0, person: who('semyon-budyonny'),
                 feat: { id: 'konarmia-pursuit', name: tx('perekop.units.r1c.feat.name'), kind: 'charge', plus: 4, text: tx('perekop.units.r1c.feat.text'), history: tx('perekop.units.r1c.feat.history') } },
-            { id: 'r2c', tag: tx('perekop.units.r2c.tag'), look: 'cossack', side: 'red', name: tx('perekop.units.r2c.name'), sub: tx('perekop.units.r2c.sub'), kind: 'cav', at: [0, 1], hp: 10, atk: 5, def: 2, card: 'mironov', person: [tx('perekop.units.r2c.person.0'), 'filipp-mironov'], arrive: 7,
+            { id: 'r2c', tag: tx('perekop.units.r2c.tag'), look: 'cossack', side: 'red', name: tx('perekop.units.r2c.name'), sub: tx('perekop.units.r2c.sub'), kind: 'cav', at: [0, 1], hp: 10, atk: 5, def: 2, card: 'mironov', person: who('filipp-mironov'), arrive: 7,
                 feat: { id: 'into-crimea', name: tx('perekop.units.r2c.feat.name'), kind: 'regroup', mv: 2, keeps: true, text: tx('perekop.units.r2c.feat.text'), history: tx('perekop.units.r2c.feat.history') } },
             { id: 'r30', tag: '30', side: 'red', name: tx('perekop.units.r30.name'), sub: tx('perekop.units.r30.sub'), kind: 'inf', at: [1, 11], hp: 10, atk: 4, def: 3 },
             { id: 'r30b', tag: tx('perekop.units.r30b.tag'), side: 'red', name: tx('perekop.units.r30b.name'), sub: tx('perekop.units.r30b.sub'), kind: 'inf', at: [1, 12], hp: 10, atk: 4, def: 3, need: 3 },
@@ -999,7 +1007,7 @@
             { id: 'w3', tag: tx('perekop.units.w3.tag'), look: 'cossack', side: 'white', name: tx('perekop.units.w3.name'), sub: tx('perekop.units.w3.sub'), kind: 'inf', at: [5, 7], hp: 11, atk: 3, def: 2, role: 'field', reach: 2 },
             // The guns on the Litovsky peninsula that cover the ford (the fog of the first two turns hides the crossing from them).
             { id: 'wlg', tag: tx('perekop.units.wlg.tag'), side: 'white', name: tx('perekop.units.wlg.name'), sub: tx('perekop.units.wlg.sub'), kind: 'heavyart', at: [5, 6], hp: 8, atk: 4, def: 1, role: 'field', reach: 0 },
-            { id: 'w4', tag: tx('perekop.units.w4.tag'), side: 'white', name: tx('perekop.units.w4.name'), sub: tx('perekop.units.w4.sub'), kind: 'cav', at: [9, 6], hp: 13, atk: 6, def: 2, role: 'strike', person: [tx('perekop.units.w4.person.0'), 'ivan-barbovich'], gift: { id: 'barbovich', name: tx('perekop.units.w4.gift.name'), kind: 'pounce', rows: [5, 7], cols: [4, 9], plus: 3, who: [tx('perekop.units.w4.gift.who.0'), 'ivan-barbovich'],
+            { id: 'w4', tag: tx('perekop.units.w4.tag'), side: 'white', name: tx('perekop.units.w4.name'), sub: tx('perekop.units.w4.sub'), kind: 'cav', at: [9, 6], hp: 13, atk: 6, def: 2, role: 'strike', person: who('ivan-barbovich'), gift: { id: 'barbovich', name: tx('perekop.units.w4.gift.name'), kind: 'pounce', rows: [5, 7], cols: [4, 9], plus: 3, who: who('ivan-barbovich'),
             text: tx('perekop.units.w4.gift.text'),
             history: tx('perekop.units.w4.gift.history') } },
             { id: 'w5', tag: tx('perekop.units.w5.tag'), look: 'officer', side: 'white', name: tx('perekop.units.w5.name'), sub: tx('perekop.units.w5.sub'), kind: 'inf', at: [8, 2], hp: 13, atk: 4, def: 3, role: 'field', reach: 2 },
@@ -1078,15 +1086,15 @@
             'f.....s..f.~',
         ],
         voices: [
-            { when: 'start', unit: 'sgai', who: [tx('simbirsk.voices.start.who.0'), 'hayk-bzhishkyan'], text: tx('simbirsk.voices.start.text') },
-            { when: 'start', unit: 'shq', who: [tx('simbirsk.voices.start.who.0#2'), 'tukhachevsky'], text: tx('simbirsk.voices.start.text#2') },
+            { when: 'start', unit: 'sgai', who: who('hayk-bzhishkyan'), text: tx('simbirsk.voices.start.text') },
+            { when: 'start', unit: 'shq', who: who('tukhachevsky'), text: tx('simbirsk.voices.start.text#2') },
             { when: 'start', unit: 'wgeo', by: 'komuch', text: tx('simbirsk.voices.start.text#3') },
-            { when: 'turn:2', unit: ['wkp', 'wkc'], who: [tx('simbirsk.voices.turn_2.who.0'), 'vladimir-kappel'], by: 'komuch', text: tx('simbirsk.voices.turn_2.text') },
-            { when: 'feat:order', unit: 'shq', who: [tx('simbirsk.voices.feat_order.who.0'), 'tukhachevsky'], text: tx('simbirsk.voices.feat_order.text') },
+            { when: 'turn:2', unit: ['wkp', 'wkc'], who: who('vladimir-kappel'), by: 'komuch', text: tx('simbirsk.voices.turn_2.text') },
+            { when: 'feat:order', unit: 'shq', who: who('tukhachevsky'), text: tx('simbirsk.voices.feat_order.text') },
             { when: 'feat:sabres', unit: 'ssmb', face: 'red-soldier', text: tx('simbirsk.voices.feat_sabres.text') },
             { when: 'goal', unit: ['sgai', 's2r', 'slat', 'sinz', 'spen'], face: 'red-soldier', text: tx('simbirsk.voices.goal.text') },
             { when: 'surrender', unit: ['sgai', 's2r', 'slat', 'sinz', 'spen'], face: 'red-soldier', text: tx('simbirsk.voices.surrender.text') },
-            { when: 'feat:iron-division', unit: 'sgai', who: [tx('simbirsk.voices.feat_iron-division.who.0'), 'hayk-bzhishkyan'], text: tx('simbirsk.voices.feat_iron-division.text') },
+            { when: 'feat:iron-division', unit: 'sgai', who: who('hayk-bzhishkyan'), text: tx('simbirsk.voices.feat_iron-division.text') },
         ],
         goals: [{ at: [5, 8], name: tx('simbirsk.goals.0.name') }],
         // The Inza line: Okhotnichya, the Sviyaga bridge, the city's station.
@@ -1113,7 +1121,7 @@
         units: [
             // Tukhachevsky's field headquarters: no fighting unit, his
             // order is its worth.
-            { id: 'shq', tag: tx('simbirsk.units.shq.tag'), pic: 'hq', side: 'red', name: tx('simbirsk.units.shq.name'), sub: tx('simbirsk.units.shq.sub'), kind: 'inf', at: [5, 0], hp: 6, atk: 2, def: 2, person: [tx('simbirsk.units.shq.person.0'), 'tukhachevsky'],
+            { id: 'shq', tag: tx('simbirsk.units.shq.tag'), pic: 'hq', side: 'red', name: tx('simbirsk.units.shq.name'), sub: tx('simbirsk.units.shq.sub'), kind: 'inf', at: [5, 0], hp: 6, atk: 2, def: 2, person: who('tukhachevsky'),
                 feat: {
                     id: 'order', name: tx('simbirsk.units.shq.feat.name'), kind: 'order', plus: 2,
                     text: tx('simbirsk.units.shq.feat.text'),
@@ -1121,7 +1129,7 @@
                 } },
             // Gai's Simbirsk division: volunteers from the Volga towns,
             // eager and green (attack 5, defence 2).
-            { id: 'sgai', tag: tx('simbirsk.units.sgai.tag'), side: 'red', name: tx('simbirsk.units.sgai.name'), sub: tx('simbirsk.units.sgai.sub'), kind: 'inf', at: [3, 0], hp: 11, atk: 5, def: 2, lead: true, person: [tx('simbirsk.units.sgai.person.0'), 'hayk-bzhishkyan'],
+            { id: 'sgai', tag: tx('simbirsk.units.sgai.tag'), side: 'red', name: tx('simbirsk.units.sgai.name'), sub: tx('simbirsk.units.sgai.sub'), kind: 'inf', at: [3, 0], hp: 11, atk: 5, def: 2, lead: true, person: who('hayk-bzhishkyan'),
                 feat: {
                     id: 'iron-division', name: tx('simbirsk.units.sgai.feat.name'), kind: 'again',
                     text: tx('simbirsk.units.sgai.feat.text'),
@@ -1152,7 +1160,7 @@
             { id: 'wgar', tag: tx('simbirsk.units.wgar.tag'), side: 'white', name: tx('simbirsk.units.wgar.name'), sub: tx('simbirsk.units.wgar.sub'), kind: 'inf', at: [4, 8], hp: 6, atk: 3, def: 2, role: 'field', reach: 2 },
             // Kappel's brigade, back from Kazan by steamer on the 14th: it
             // hunts the unit left alone and strikes it 2 harder.
-            { id: 'wkp', tag: tx('simbirsk.units.wkp.tag'), side: 'white', name: tx('simbirsk.units.wkp.name'), sub: tx('simbirsk.units.wkp.sub'), kind: 'shock', at: [0, 9], hp: 11, atk: 6, def: 3, role: 'field', wake: 2, flank: 2, person: [tx('simbirsk.units.wkp.person.0'), 'vladimir-kappel'], reach: 9, gift: { id: 'kappel-march', name: tx('simbirsk.units.wkp.gift.name'), kind: 'march', turn: 3, mv: 2, who: KAPPEL,
+            { id: 'wkp', tag: tx('simbirsk.units.wkp.tag'), side: 'white', name: tx('simbirsk.units.wkp.name'), sub: tx('simbirsk.units.wkp.sub'), kind: 'shock', at: [0, 9], hp: 11, atk: 6, def: 3, role: 'field', wake: 2, flank: 2, person: who('vladimir-kappel'), reach: 9, gift: { id: 'kappel-march', name: tx('simbirsk.units.wkp.gift.name'), kind: 'march', turn: 3, mv: 2, who: KAPPEL,
             text: tx('simbirsk.units.wkp.gift.text'),
             history: tx('simbirsk.units.wkp.gift.history') } },
             { id: 'wkc', tag: tx('simbirsk.units.wkc.tag'), side: 'white', name: tx('simbirsk.units.wkc.name'), sub: tx('simbirsk.units.wkc.sub'), kind: 'cav', at: [0, 10], hp: 6, atk: 5, def: 2, role: 'field', wake: 2, flank: 2, reach: 9 },
@@ -1208,16 +1216,16 @@
             '............',
         ],
         voices: [
-            { when: 'feat:arsk-storm', unit: 'k2a', who: [tx('kazan.voices.feat_arsk-storm.who.0'), 'vladimir-azin'], text: tx('kazan.voices.feat_arsk-storm.text') },
-            { when: 'start', unit: ['ktr', 'k5l'], who: [tx('kazan.voices.start.who.0'), 'trotsky'], text: tx('kazan.voices.start.text'), src: [tx('kazan.voices.start.src.0'), TR(710)] },
-            { when: 'start', unit: 'kfl', who: [tx('kazan.voices.start.who.0#2'), 'fyodor-raskolnikov'], text: tx('kazan.voices.start.text#2') },
-            { when: 'start', unit: 'wkp', who: [tx('kazan.voices.start.who.0#3'), 'vladimir-kappel'], by: 'komuch', text: tx('kazan.voices.start.text#3') },
+            { when: 'feat:arsk-storm', unit: 'k2a', who: who('vladimir-azin'), text: tx('kazan.voices.feat_arsk-storm.text') },
+            { when: 'start', unit: ['ktr', 'k5l'], who: who('trotsky'), text: tx('kazan.voices.start.text'), src: [tx('kazan.voices.start.src.0'), TR(710)] },
+            { when: 'start', unit: 'kfl', who: who('fyodor-raskolnikov'), text: tx('kazan.voices.start.text#2') },
+            { when: 'start', unit: 'wkp', who: who('vladimir-kappel'), by: 'komuch', text: tx('kazan.voices.start.text#3') },
             { when: 'start', unit: 'wk2', by: 'czech', text: tx('kazan.voices.start.text#4') },
             { when: 'goal', unit: ['k5l', 'k2a', 'k5c', 'ksl'], face: 'red-soldier', text: tx('kazan.voices.goal.text') },
             { when: 'turn:6', unit: ['wk1', 'wk3', 'wk2'], by: 'komuch', text: tx('kazan.voices.turn_6.text') },
-            { when: 'feat:night-raid', unit: 'kfl', who: [tx('kazan.voices.feat_night-raid.who.0'), 'fyodor-raskolnikov'], text: tx('kazan.voices.feat_night-raid.text') },
+            { when: 'feat:night-raid', unit: 'kfl', who: who('fyodor-raskolnikov'), text: tx('kazan.voices.feat_night-raid.text') },
             { when: 'surrender', unit: ['k5l', 'k5c', 'ksl', 'k2a'], face: 'red-soldier', text: tx('kazan.voices.surrender.text') },
-            { when: 'feat:sviyazhsk', unit: 'ktr', who: [tx('kazan.voices.feat_sviyazhsk.who.0'), 'trotsky'], text: tx('kazan.voices.feat_sviyazhsk.text') },
+            { when: 'feat:sviyazhsk', unit: 'ktr', who: who('trotsky'), text: tx('kazan.voices.feat_sviyazhsk.text') },
         ],
         goals: [{ at: [2, 7], name: tx('kazan.goals.0.name') }],
         // The Moscow–Kazan line: Sviyazhsk, its bridge over the Volga, Kazan.
@@ -1243,13 +1251,13 @@
             { id: 'k5l', tag: tx('kazan.units.k5l.tag'), side: 'red', name: tx('kazan.units.k5l.name'), sub: tx('kazan.units.k5l.sub'), kind: 'inf', at: [5, 3], hp: 10, atk: 5, def: 3, lead: true },
             { id: 'k5c', tag: tx('kazan.units.k5c.tag'), side: 'red', name: tx('kazan.units.k5c.name'), sub: tx('kazan.units.k5c.sub'), kind: 'inf', at: [3, 2], hp: 10, atk: 4, def: 3 },
             { id: 'k5g', tag: tx('kazan.units.k5g.tag'), side: 'red', name: tx('kazan.units.k5g.name'), kind: 'art', at: [6, 1], hp: 7, atk: 5, def: 1 },
-            { id: 'kfl', tag: tx('kazan.units.kfl.tag'), side: 'red', name: tx('kazan.units.kfl.name'), sub: tx('kazan.units.kfl.sub'), kind: 'flotilla', at: [4, 3], hp: 8, atk: 4, def: 2, person: [tx('kazan.units.kfl.person.0'), 'fyodor-raskolnikov'],
+            { id: 'kfl', tag: tx('kazan.units.kfl.tag'), side: 'red', name: tx('kazan.units.kfl.name'), sub: tx('kazan.units.kfl.sub'), kind: 'flotilla', at: [4, 3], hp: 8, atk: 4, def: 2, person: who('fyodor-raskolnikov'),
                 feat: { id: 'night-raid', name: tx('kazan.units.kfl.feat.name'), kind: 'strike', plus: 3, text: tx('kazan.units.kfl.feat.text'), history: tx('kazan.units.kfl.feat.history') } },
             { id: 'ksl', tag: tx('kazan.units.ksl.tag'), look: 'sailor', side: 'red', name: tx('kazan.units.ksl.name'), sub: tx('kazan.units.ksl.sub'), kind: 'inf', at: [7, 3], hp: 9, atk: 5, def: 2, need: 0 },
-            { id: 'k2a', tag: tx('kazan.units.k2a.tag'), side: 'red', name: tx('kazan.units.k2a.name'), sub: tx('kazan.units.k2a.sub'), kind: 'inf', at: [1, 11], hp: 10, atk: 5, def: 3, need: 3, person: [tx('kazan.units.k2a.person.0'), 'vladimir-azin'],
+            { id: 'k2a', tag: tx('kazan.units.k2a.tag'), side: 'red', name: tx('kazan.units.k2a.name'), sub: tx('kazan.units.k2a.sub'), kind: 'inf', at: [1, 11], hp: 10, atk: 5, def: 3, need: 3, person: who('vladimir-azin'),
                 feat: { id: 'arsk-storm', name: tx('kazan.units.k2a.feat.name'), kind: 'close', plus: 2, text: tx('kazan.units.k2a.feat.text'), history: tx('kazan.units.k2a.feat.history') } },
             { id: 'kcp', tag: tx('kazan.units.kcp.tag'), look: 'worker', side: 'red', name: tx('kazan.units.kcp.name'), sub: tx('kazan.units.kcp.sub'), kind: 'inf', at: [7, 1], hp: 8, atk: 4, def: 3, need: 6 },
-            { id: 'ktr', tag: tx('kazan.units.ktr.tag'), side: 'red', name: tx('kazan.units.ktr.name'), sub: tx('kazan.units.ktr.sub'), kind: 'art', rail: true, at: [5, 1], hp: 6, atk: 4, def: 2, railMv: 6, card: 'train', person: [tx('kazan.units.ktr.person.0'), 'trotsky'],
+            { id: 'ktr', tag: tx('kazan.units.ktr.tag'), side: 'red', name: tx('kazan.units.ktr.name'), sub: tx('kazan.units.ktr.sub'), kind: 'art', rail: true, at: [5, 1], hp: 6, atk: 4, def: 2, railMv: 6, card: 'train', person: who('trotsky'),
                 feat: {
                     id: 'sviyazhsk', name: tx('kazan.units.ktr.feat.name'), kind: 'rally', heal: 2, reach: 2,
                     text: tx('kazan.units.ktr.feat.text'),
@@ -1261,7 +1269,7 @@
             { id: 'wk4', tag: tx('kazan.units.wk4.tag'), side: 'white', name: tx('kazan.units.wk4.name'), kind: 'art', at: [3, 7], hp: 8, atk: 4, def: 1, role: 'field', reach: 1 },
             // The right bank across from Kazan, taken on 9 September.
             { id: 'wku', tag: tx('kazan.units.wku.tag'), side: 'white', name: tx('kazan.units.wku.name'), sub: tx('kazan.units.wku.sub'), kind: 'inf', at: [5, 7], hp: 8, atk: 4, def: 2, role: 'field', reach: 1 },
-            { id: 'wkp', tag: tx('kazan.units.wkp.tag'), side: 'white', name: tx('kazan.units.wkp.name'), sub: tx('kazan.units.wkp.sub'), kind: 'cav', at: [7, 7], hp: 13, atk: 7, def: 2, role: 'raid', person: [tx('kazan.units.wkp.person.0'), 'vladimir-kappel'], gift: { id: 'sviyazhsk-raid', name: tx('kazan.units.wkp.gift.name'), kind: 'march', turn: 2, mv: 2, who: KAPPEL,
+            { id: 'wkp', tag: tx('kazan.units.wkp.tag'), side: 'white', name: tx('kazan.units.wkp.name'), sub: tx('kazan.units.wkp.sub'), kind: 'cav', at: [7, 7], hp: 13, atk: 7, def: 2, role: 'raid', person: who('vladimir-kappel'), gift: { id: 'sviyazhsk-raid', name: tx('kazan.units.wkp.gift.name'), kind: 'march', turn: 2, mv: 2, who: KAPPEL,
             text: tx('kazan.units.wkp.gift.text'),
             history: tx('kazan.units.wkp.gift.history') } },
         ],
@@ -1317,17 +1325,17 @@
             '.......t..~~',
         ],
         voices: [
-            { when: 'feat:drive-off', unit: 'tdm', who: [tx('tsaritsyn.voices.feat_drive-off.who.0'), 'boris-dumenko'], text: tx('tsaritsyn.voices.feat_drive-off.text') },
-            { when: 'start', unit: ['tvr', 'tkh'], who: [tx('tsaritsyn.voices.start.who.0'), 'stalin'], text: tx('tsaritsyn.voices.start.text'), src: [tx('tsaritsyn.voices.start.src.0'), ST('telegram_voroshilov')] },
-            { when: 'start', unit: 'wd1', who: [tx('tsaritsyn.voices.start.who.0#2'), 'konstantin-mamontov'], by: 'don', text: tx('tsaritsyn.voices.start.text#2') },
+            { when: 'feat:drive-off', unit: 'tdm', who: who('boris-dumenko'), text: tx('tsaritsyn.voices.feat_drive-off.text') },
+            { when: 'start', unit: ['tvr', 'tkh'], who: who('stalin'), text: tx('tsaritsyn.voices.start.text'), src: [tx('tsaritsyn.voices.start.src.0'), ST('telegram_voroshilov')] },
+            { when: 'start', unit: 'wd1', who: who('konstantin-mamontov'), by: 'don', text: tx('tsaritsyn.voices.start.text#2') },
             { when: 'start', unit: 'wmm', by: 'don', text: tx('tsaritsyn.voices.start.text#3') },
-            { when: 'start', unit: 'tzh', who: [tx('tsaritsyn.voices.start.who.0#3'), 'dmitry-zhloba'], text: tx('tsaritsyn.voices.start.text#4') },
+            { when: 'start', unit: 'tzh', who: who('dmitry-zhloba'), text: tx('tsaritsyn.voices.start.text#4') },
             { when: 'turn:3', unit: ['wd1', 'wd2'], by: 'don', text: tx('tsaritsyn.voices.turn_3.text') },
             { when: 'goal', unit: ['tzh', 'tdm', 'tlr', 'tkp'], face: 'red-soldier', text: tx('tsaritsyn.voices.goal.text') },
-            { when: 'feat:massed-guns', unit: 'tku', who: [tx('tsaritsyn.voices.feat_massed-guns.who.0'), 'grigory-kulik'], text: tx('tsaritsyn.voices.feat_massed-guns.text') },
-            { when: 'feat:long-march', unit: 'tzh', who: [tx('tsaritsyn.voices.feat_long-march.who.0'), 'dmitry-zhloba'], text: tx('tsaritsyn.voices.feat_long-march.text') },
+            { when: 'feat:massed-guns', unit: 'tku', who: who('grigory-kulik'), text: tx('tsaritsyn.voices.feat_massed-guns.text') },
+            { when: 'feat:long-march', unit: 'tzh', who: who('dmitry-zhloba'), text: tx('tsaritsyn.voices.feat_long-march.text') },
             { when: 'feat:landing', unit: ['tlr', 'tfl'], face: 'red-soldier', text: tx('tsaritsyn.voices.feat_landing.text') },
-            { when: 'feat:luhansk', unit: ['tlw', 'tvr'], who: [tx('tsaritsyn.voices.feat_luhansk.who.0'), 'voroshilov'], text: tx('tsaritsyn.voices.feat_luhansk.text') },
+            { when: 'feat:luhansk', unit: ['tlw', 'tvr'], who: who('voroshilov'), text: tx('tsaritsyn.voices.feat_luhansk.text') },
             { when: 'surrender', unit: ['tzh', 'tvr', 'tkh', 'tkp'], face: 'red-soldier', text: tx('tsaritsyn.voices.surrender.text') },
         ],
         goals: [{ at: [8, 9], name: tx('tsaritsyn.goals.0.name') }],
@@ -1354,7 +1362,7 @@
             '~': { name: tx('tsaritsyn.terrain.wave.name'), cost: 99, def: 0, water: true, cls: 'river' },
         },
         units: [
-            { id: 'tvr', tag: tx('tsaritsyn.units.tvr.tag'), side: 'red', name: tx('tsaritsyn.units.tvr.name'), sub: tx('tsaritsyn.units.tvr.sub'), kind: 'inf', at: [3, 8], hp: 10, atk: 4, def: 3, lead: true, person: [tx('tsaritsyn.units.tvr.person.0'), 'voroshilov'],
+            { id: 'tvr', tag: tx('tsaritsyn.units.tvr.tag'), side: 'red', name: tx('tsaritsyn.units.tvr.name'), sub: tx('tsaritsyn.units.tvr.sub'), kind: 'inf', at: [3, 8], hp: 10, atk: 4, def: 3, lead: true, person: who('voroshilov'),
                 feat: {
                     id: 'luhansk', name: tx('tsaritsyn.units.tvr.feat.name'), kind: 'muster',
                     unit: { id: 'tlw', tag: tx('tsaritsyn.units.tvr.feat.unit.tag'), name: tx('tsaritsyn.units.tvr.feat.unit.name'), sub: tx('tsaritsyn.units.tvr.feat.unit.sub'), kind: 'inf', hp: 6, atk: 4, def: 3, mv: 3 },
@@ -1363,10 +1371,10 @@
                 } },
             { id: 'tkh', tag: tx('tsaritsyn.units.tkh.tag'), look: 'worker', side: 'red', name: tx('tsaritsyn.units.tkh.name'), sub: tx('tsaritsyn.units.tkh.sub'), kind: 'inf', at: [4, 9], hp: 9, atk: 4, def: 3 },
             { id: 'tkp', tag: tx('tsaritsyn.units.tkp.tag'), side: 'red', name: tx('tsaritsyn.units.tkp.name'), sub: tx('tsaritsyn.units.tkp.sub'), kind: 'inf', at: [5, 7], hp: 9, atk: 4, def: 3 },
-            { id: 'tku', tag: tx('tsaritsyn.units.tku.tag'), side: 'red', name: tx('tsaritsyn.units.tku.name'), sub: tx('tsaritsyn.units.tku.sub'), kind: 'art', at: [4, 7], hp: 8, atk: 5, def: 1, person: [tx('tsaritsyn.units.tku.person.0'), 'grigory-kulik'],
+            { id: 'tku', tag: tx('tsaritsyn.units.tku.tag'), side: 'red', name: tx('tsaritsyn.units.tku.name'), sub: tx('tsaritsyn.units.tku.sub'), kind: 'art', at: [4, 7], hp: 8, atk: 5, def: 1, person: who('grigory-kulik'),
                 feat: { id: 'massed-guns', name: tx('tsaritsyn.units.tku.feat.name'), kind: 'barrage', plus: 3, text: tx('tsaritsyn.units.tku.feat.text'), history: tx('tsaritsyn.units.tku.feat.history') } },
             { id: 'tar', tag: tx('tsaritsyn.units.tar.tag'), side: 'red', name: tx('tsaritsyn.units.tar.name'), sub: tx('tsaritsyn.units.tar.sub'), kind: 'art', rail: true, at: [5, 6], hp: 7, atk: 4, def: 2, railMv: 6 },
-            { id: 'tzh', tag: tx('tsaritsyn.units.tzh.tag'), side: 'red', name: tx('tsaritsyn.units.tzh.name'), sub: tx('tsaritsyn.units.tzh.sub'), kind: 'inf', at: [9, 2], hp: 12, atk: 6, def: 3, person: [tx('tsaritsyn.units.tzh.person.0'), 'dmitry-zhloba'],
+            { id: 'tzh', tag: tx('tsaritsyn.units.tzh.tag'), side: 'red', name: tx('tsaritsyn.units.tzh.name'), sub: tx('tsaritsyn.units.tzh.sub'), kind: 'inf', at: [9, 2], hp: 12, atk: 6, def: 3, person: who('dmitry-zhloba'),
                 feat: { id: 'long-march', name: tx('tsaritsyn.units.tzh.feat.name'), kind: 'ride', mv: 3, text: tx('tsaritsyn.units.tzh.feat.text'), history: tx('tsaritsyn.units.tzh.feat.history') } },
             { id: 'tfl', tag: tx('tsaritsyn.units.tfl.tag'), side: 'red', name: tx('tsaritsyn.units.tfl.name'), sub: tx('tsaritsyn.units.tfl.sub'), kind: 'flotilla', at: [5, 10], hp: 7, atk: 4, def: 2, need: 0,
                 feat: {
@@ -1375,10 +1383,10 @@
                     text: tx('tsaritsyn.units.tfl.feat.text'),
                     history: tx('tsaritsyn.units.tfl.feat.history'),
                 } },
-            { id: 'tdm', tag: tx('tsaritsyn.units.tdm.tag'), look: 'cossack', side: 'red', name: tx('tsaritsyn.units.tdm.name'), sub: tx('tsaritsyn.units.tdm.sub'), kind: 'cav', at: [2, 7], hp: 8, atk: 5, def: 2, need: 3, person: [tx('tsaritsyn.units.tdm.person.0'), 'boris-dumenko'],
+            { id: 'tdm', tag: tx('tsaritsyn.units.tdm.tag'), look: 'cossack', side: 'red', name: tx('tsaritsyn.units.tdm.name'), sub: tx('tsaritsyn.units.tdm.sub'), kind: 'cav', at: [2, 7], hp: 8, atk: 5, def: 2, need: 3, person: who('boris-dumenko'),
                 feat: { id: 'drive-off', name: tx('tsaritsyn.units.tdm.feat.name'), kind: 'rout', plus: 2, text: tx('tsaritsyn.units.tdm.feat.text'), history: tx('tsaritsyn.units.tdm.feat.history') } },
             { id: 'twk', tag: tx('tsaritsyn.units.twk.tag'), look: 'worker', side: 'red', name: tx('tsaritsyn.units.twk.name'), kind: 'inf', at: [1, 9], hp: 7, atk: 3, def: 3, need: 6 },
-            { id: 'wmm', tag: tx('tsaritsyn.units.wmm.tag'), look: 'cossack', side: 'white', name: tx('tsaritsyn.units.wmm.name'), sub: tx('tsaritsyn.units.wmm.sub'), kind: 'cossack', at: [0, 3], hp: 12, atk: 6, def: 3, role: 'raid', person: [tx('tsaritsyn.units.wmm.person.0'), 'konstantin-mamontov'], gift: { id: 'mamontov', name: tx('tsaritsyn.units.wmm.gift.name'), kind: 'raider', vs: ['art'], plus: 2, who: [tx('tsaritsyn.units.wmm.gift.who.0'), 'konstantin-mamontov'],
+            { id: 'wmm', tag: tx('tsaritsyn.units.wmm.tag'), look: 'cossack', side: 'white', name: tx('tsaritsyn.units.wmm.name'), sub: tx('tsaritsyn.units.wmm.sub'), kind: 'cossack', at: [0, 3], hp: 12, atk: 6, def: 3, role: 'raid', person: who('konstantin-mamontov'), gift: { id: 'mamontov', name: tx('tsaritsyn.units.wmm.gift.name'), kind: 'raider', vs: ['art'], plus: 2, who: who('konstantin-mamontov'),
             text: tx('tsaritsyn.units.wmm.gift.text'),
             history: tx('tsaritsyn.units.wmm.gift.history') } },
             { id: 'wd1', tag: tx('tsaritsyn.units.wd1.tag'), look: 'cossack', side: 'white', name: tx('tsaritsyn.units.wd1.name'), sub: tx('tsaritsyn.units.wd1.sub'), kind: 'inf', at: [5, 5], hp: 12, atk: 6, def: 3, role: 'push', wake: 3 },
@@ -1442,14 +1450,14 @@
             '...f......ff',
         ],
         voices: [
-            { when: 'feat:train-reserve', unit: 'otr', who: [tx('orel.voices.feat_train-reserve.who.0'), 'trotsky'], text: tx('orel.voices.feat_train-reserve.text') },
+            { when: 'feat:train-reserve', unit: 'otr', who: who('trotsky'), text: tx('orel.voices.feat_train-reserve.text') },
             { when: 'start', unit: ['wo1', 'wo2'], by: 'denikin', text: tx('orel.voices.start.text') },
             { when: 'start', unit: 'ol1', face: 'red-soldier', text: tx('orel.voices.start.text#2') },
-            { when: 'start', unit: 'opr', who: [tx('orel.voices.start.who.0'), 'vitaly-primakov'], text: tx('orel.voices.start.text#3') },
+            { when: 'start', unit: 'opr', who: who('vitaly-primakov'), text: tx('orel.voices.start.text#3') },
             { when: 'start', unit: 'wok', by: 'denikin', text: tx('orel.voices.start.text#4') },
             { when: 'turned:orel', unit: ['wo1', 'wo2', 'wob', 'wd1'], by: 'denikin', text: tx('orel.voices.turned_orel.text') },
             { when: 'goal', unit: ['ol1', 'opv', 'o13a', 'oes'], face: 'red-soldier', text: tx('orel.voices.goal.text') },
-            { when: 'feat:deep-raid', unit: 'opr', who: [tx('orel.voices.feat_deep-raid.who.0'), 'vitaly-primakov'], text: tx('orel.voices.feat_deep-raid.text') },
+            { when: 'feat:deep-raid', unit: 'opr', who: who('vitaly-primakov'), text: tx('orel.voices.feat_deep-raid.text') },
             { when: 'surrender', unit: ['ol1', 'oes', 'o13a', 'opv'], face: 'red-soldier', text: tx('orel.voices.surrender.text') },
         ],
         goals: [{ at: [4, 6], name: tx('orel.goals.0.name') }],
@@ -1479,14 +1487,14 @@
             // (war-oob/orel.md) The shock group gathered north-west of Kromy, not west of the city.
             { id: 'ol1', tag: tx('orel.units.ol1.tag'), side: 'red', name: tx('orel.units.ol1.name'), sub: tx('orel.units.ol1.sub'), kind: 'inf', at: [4, 1], hp: 10, atk: 5, def: 3, lead: true },
             { id: 'oes', tag: tx('orel.units.oes.tag'), side: 'red', name: tx('orel.units.oes.name'), sub: tx('orel.units.oes.sub'), kind: 'inf', at: [5, 1], hp: 9, atk: 5, def: 3 },
-            { id: 'opr', tag: tx('orel.units.opr.tag'), look: 'cossack', side: 'red', name: tx('orel.units.opr.name'), sub: tx('orel.units.opr.sub'), kind: 'cav', at: [5, 0], hp: 8, atk: 5, def: 2, person: [tx('orel.units.opr.person.0'), 'vitaly-primakov'],
+            { id: 'opr', tag: tx('orel.units.opr.tag'), look: 'cossack', side: 'red', name: tx('orel.units.opr.name'), sub: tx('orel.units.opr.sub'), kind: 'cav', at: [5, 0], hp: 8, atk: 5, def: 2, person: who('vitaly-primakov'),
                 feat: { id: 'deep-raid', name: tx('orel.units.opr.feat.name'), kind: 'raid', mv: 3, text: tx('orel.units.opr.feat.text'), history: tx('orel.units.opr.feat.history'), flank: 3 } },
             { id: 'o13a', tag: tx('orel.units.o13a.tag'), side: 'red', name: tx('orel.units.o13a.name'), sub: tx('orel.units.o13a.sub'), kind: 'inf', at: [1, 6], hp: 10, atk: 4, def: 3 },
             { id: 'o13b', tag: tx('orel.units.o13b.tag'), side: 'red', name: tx('orel.units.o13b.name'), sub: tx('orel.units.o13b.sub'), kind: 'inf', at: [0, 10], hp: 9, atk: 4, def: 3 },
             { id: 'o13g', tag: tx('orel.units.o13g.tag'), side: 'red', name: tx('orel.units.o13g.name'), kind: 'art', at: [1, 7], hp: 7, atk: 5, def: 1 },
             { id: 'opv', tag: tx('orel.units.opv.tag'), side: 'red', name: tx('orel.units.opv.name'), sub: tx('orel.units.opv.sub'), kind: 'inf', at: [2, 5], hp: 9, atk: 4, def: 3, need: 3 },
             { id: 'otw', tag: tx('orel.units.otw.tag'), look: 'worker', side: 'red', name: tx('orel.units.otw.name'), sub: tx('orel.units.otw.sub'), kind: 'inf', at: [0, 7], hp: 8, atk: 4, def: 3, need: 6 },
-            { id: 'otr', tag: tx('orel.units.otr.tag'), side: 'red', name: tx('orel.units.otr.name'), sub: tx('orel.units.otr.sub'), kind: 'art', rail: true, at: [2, 4], hp: 6, atk: 4, def: 2, railMv: 6, card: 'train', person: [tx('orel.units.otr.person.0'), 'trotsky'],
+            { id: 'otr', tag: tx('orel.units.otr.tag'), side: 'red', name: tx('orel.units.otr.name'), sub: tx('orel.units.otr.sub'), kind: 'art', rail: true, at: [2, 4], hp: 6, atk: 4, def: 2, railMv: 6, card: 'train', person: who('trotsky'),
                 feat: { id: 'train-reserve', name: tx('orel.units.otr.feat.name'), kind: 'rally', heal: 2, reach: 2, text: tx('orel.units.otr.feat.text'), history: tx('orel.units.otr.feat.history') } },
             { id: 'wo1', tag: tx('orel.units.wo1.tag'), look: 'officer', side: 'white', name: tx('orel.units.wo1.name'), sub: tx('orel.units.wo1.sub'), kind: 'inf', at: [3, 6], hp: 9, atk: 4, def: 3, role: 'field', reach: 2, gift: OFFICERS },
             { id: 'wo2', tag: tx('orel.units.wo2.tag'), look: 'officer', side: 'white', name: tx('orel.units.wo2.name'), sub: tx('orel.units.wo2.sub'), kind: 'inf', at: [4, 6], hp: 9, atk: 4, def: 3, role: 'field', reach: 0, gift: OFFICERS },
@@ -1551,15 +1559,15 @@
         // The planes over the bridgehead on 8 June (the end of the second White turn).
         air: { turn: 2, units: ['u25', 'u73'], atk: 3 },
         voices: [
-            { when: 'feat:chapayev-leads', unit: 'u25', who: [tx('ufa.voices.feat_chapayev-leads.who.0'), 'vasily-chapayev'], text: tx('ufa.voices.feat_chapayev-leads.text') },
-            { when: 'start', unit: 'u25', who: [tx('ufa.voices.start.who.0'), 'vasily-chapayev'], text: tx('ufa.voices.start.text') },
-            { when: 'start', unit: 'u73', who: [tx('ufa.voices.start.who.0#2'), 'ivan-kutyakov'], text: tx('ufa.voices.start.text#2') },
+            { when: 'feat:chapayev-leads', unit: 'u25', who: who('vasily-chapayev'), text: tx('ufa.voices.feat_chapayev-leads.text') },
+            { when: 'start', unit: 'u25', who: who('vasily-chapayev'), text: tx('ufa.voices.start.text') },
+            { when: 'start', unit: 'u73', who: who('ivan-kutyakov'), text: tx('ufa.voices.start.text#2') },
             { when: 'start', unit: ['wf1', 'wf2'], by: 'kolchak', text: tx('ufa.voices.start.text#3') },
-            { when: 'air', unit: 'u25', who: [tx('ufa.voices.air.who.0'), 'frunze'], text: tx('ufa.voices.air.text') },
-            { when: 'air', unit: 'u25', who: [tx('ufa.voices.air.who.0#2'), 'vasily-chapayev'], text: tx('ufa.voices.air.text#2') },
+            { when: 'air', unit: 'u25', who: who('frunze'), text: tx('ufa.voices.air.text') },
+            { when: 'air', unit: 'u25', who: who('vasily-chapayev'), text: tx('ufa.voices.air.text#2') },
             { when: 'turn:4', unit: ['wstu', 'w8b'], by: 'kolchak', text: tx('ufa.voices.turn_4.text') },
             { when: 'turn:4', unit: ['u220', 'u217', 'u25'], face: 'red-soldier', text: tx('ufa.voices.turn_4.text#2') },
-            { when: 'feat:steamers', unit: 'u73', who: [tx('ufa.voices.feat_steamers.who.0'), 'ivan-kutyakov'], text: tx('ufa.voices.feat_steamers.text') },
+            { when: 'feat:steamers', unit: 'u73', who: who('ivan-kutyakov'), text: tx('ufa.voices.feat_steamers.text') },
             { when: 'feat:volley', unit: 'u220', face: 'red-soldier', text: tx('ufa.voices.feat_volley.text') },
             { when: 'goal', unit: ['u217', 'u220', 'u73', 'u25', 'u31'], face: 'red-soldier', text: tx('ufa.voices.goal.text') },
             { when: 'surrender', unit: ['u217', 'u220', 'u73', 'u31'], face: 'red-soldier', text: tx('ufa.voices.surrender.text') },
@@ -1585,7 +1593,7 @@
             U: { name: tx('ufa.terrain.U.name'), cost: 1, def: 1, cls: 'city' },
         },
         units: [
-            { id: 'u73', tag: tx('ufa.units.u73.tag'), side: 'red', name: tx('ufa.units.u73.name'), sub: tx('ufa.units.u73.sub'), kind: 'inf', at: [2, 2], hp: 10, atk: 5, def: 3, person: [tx('ufa.units.u73.person.0'), 'ivan-kutyakov'],
+            { id: 'u73', tag: tx('ufa.units.u73.tag'), side: 'red', name: tx('ufa.units.u73.name'), sub: tx('ufa.units.u73.sub'), kind: 'inf', at: [2, 2], hp: 10, atk: 5, def: 3, person: who('ivan-kutyakov'),
                 feat: {
                     id: 'steamers', name: tx('ufa.units.u73.feat.name'), kind: 'ferry', mv: 2,
                     text: tx('ufa.units.u73.feat.text'),
@@ -1598,7 +1606,7 @@
                     text: tx('ufa.units.u220.feat.text'),
                     history: tx('ufa.units.u220.feat.history'),
                 } },
-            { id: 'u25', tag: tx('ufa.units.u25.tag'), look: 'cossack', side: 'red', name: tx('ufa.units.u25.name'), sub: tx('ufa.units.u25.sub'), kind: 'cav', at: [3, 0], hp: 8, atk: 5, def: 2, lead: true, person: [tx('ufa.units.u25.person.0'), 'vasily-chapayev'],
+            { id: 'u25', tag: tx('ufa.units.u25.tag'), look: 'cossack', side: 'red', name: tx('ufa.units.u25.name'), sub: tx('ufa.units.u25.sub'), kind: 'cav', at: [3, 0], hp: 8, atk: 5, def: 2, lead: true, person: who('vasily-chapayev'),
                 feat: { id: 'chapayev-leads', name: tx('ufa.units.u25.feat.name'), kind: 'drive', cost: 1, keeps: true, text: tx('ufa.units.u25.feat.text'), history: tx('ufa.units.u25.feat.history') } },
             { id: 'u25g', tag: tx('ufa.units.u25g.tag'), side: 'red', name: tx('ufa.units.u25g.name'), kind: 'art', at: [3, 2], hp: 7, atk: 5, def: 1 },
             { id: 'u31', tag: '31', side: 'red', name: tx('ufa.units.u31.name'), sub: tx('ufa.units.u31.sub'), kind: 'inf', at: [2, 1], hp: 10, atk: 4, def: 3, need: 3 },
@@ -1607,7 +1615,7 @@
             { id: 'wpost', tag: tx('ufa.units.wpost.tag'), side: 'white', name: tx('ufa.units.wpost.name'), sub: tx('ufa.units.wpost.sub'), kind: 'inf', at: [1, 6], hp: 4, atk: 3, def: 2, role: 'field', reach: 2 },
             { id: 'wf1', tag: tx('ufa.units.wf1.tag'), side: 'white', name: tx('ufa.units.wf1.name'), sub: tx('ufa.units.wf1.sub'), kind: 'inf', at: [5, 5], hp: 9, atk: 4, def: 3, role: 'field', reach: 2 },
             { id: 'wf2', tag: tx('ufa.units.wf2.tag'), side: 'white', name: tx('ufa.units.wf2.name'), sub: tx('ufa.units.wf2.sub'), kind: 'inf', at: [7, 5], hp: 8, atk: 4, def: 3, role: 'field', reach: 2 },
-            { id: 'wbat', tag: tx('ufa.units.wbat.tag'), side: 'white', name: tx('ufa.units.wbat.name'), kind: 'art', at: [5, 8], hp: 5, atk: 4, def: 1, role: 'field', reach: 1, gift: { id: 'ufa-guns', name: tx('ufa.units.wbat.gift.name'), kind: 'snipe', range: 3, from: 5, plus: 2, who: [tx('ufa.units.wbat.gift.who.0'), 'sergei-voitsekhovsky'],
+            { id: 'wbat', tag: tx('ufa.units.wbat.tag'), side: 'white', name: tx('ufa.units.wbat.name'), kind: 'art', at: [5, 8], hp: 5, atk: 4, def: 1, role: 'field', reach: 1, gift: { id: 'ufa-guns', name: tx('ufa.units.wbat.gift.name'), kind: 'snipe', range: 3, from: 5, plus: 2, who: who('sergei-voitsekhovsky'),
             text: tx('ufa.units.wbat.gift.text'),
             history: tx('ufa.units.wbat.gift.history') } },
             { id: 'wcity', tag: tx('ufa.units.wcity.tag'), side: 'white', name: tx('ufa.units.wcity.name'), sub: tx('ufa.units.wcity.sub'), kind: 'inf', at: [6, 9], hp: 8, atk: 4, def: 3, role: 'field', reach: 0 },
@@ -1651,7 +1659,7 @@
     // front can bring (need) by turn 5.
     const warsaw = {
         id: 'warsaw', sides: SIDES, kinds: ARMS, ground: 'summer', front: 'west', final: false,
-        scene: { picture: 'battle-warsaw', witness: { who: [tx('warsaw.scene.witness.who.0'), 'babel'], text: tx('warsaw.scene.witness.text'), src: [tx('warsaw.scene.witness.src.0'), D_('babel-cavalry-diary-1920') + '#entry-43'] } },
+        scene: { picture: 'battle-warsaw', witness: { who: who('babel'), text: tx('warsaw.scene.witness.text'), src: [tx('warsaw.scene.witness.src.0'), D_('babel-cavalry-diary-1920') + '#entry-43'] } },
         when: { choice: 'warsaw' },
         title: tx('warsaw.title'), date: tx('warsaw.date'),
         settle: tx('warsaw.settle'), board: tx('warsaw.board'), enemyName: tx('warsaw.enemyName'),
@@ -1675,14 +1683,14 @@
         ],
         voices: [
             // Tukhachevsky led the Western Front from Minsk, some 500 km away; the Mozyr Group could not even tell his staff of the Polish blow.
-            { when: 'start', unit: 'r27', who: [tx('warsaw.voices.start.who.0'), 'tukhachevsky'], via: tx('warsaw.voices.start.via'), text: tx('warsaw.voices.start.text') },
+            { when: 'start', unit: 'r27', who: who('tukhachevsky'), via: tx('warsaw.voices.start.via'), text: tx('warsaw.voices.start.text') },
             { when: 'start', unit: 'r27', face: 'red-soldier', text: tx('warsaw.voices.start.text#2') },
             { when: 'start', unit: ['wp2', 'wp1'], by: 'poland', text: tx('warsaw.voices.start.text#3') },
             { when: 'start', unit: 'r57', face: 'red-soldier', text: tx('warsaw.voices.start.text#4') },
-            { when: 'start', unit: 'r1c', who: [tx('warsaw.voices.start.who.0#2'), 'semyon-budyonny'], text: tx('warsaw.voices.start.text#5') },
-            { when: 'turn:3', unit: ['wl1', 'wl3', 'wcv'], who: [tx('warsaw.voices.turn_3.who.0'), 'jozef-pilsudski'], by: 'poland', text: tx('warsaw.voices.turn_3.text') },
+            { when: 'start', unit: 'r1c', who: who('semyon-budyonny'), text: tx('warsaw.voices.start.text#5') },
+            { when: 'turn:3', unit: ['wl1', 'wl3', 'wcv'], who: who('jozef-pilsudski'), by: 'poland', text: tx('warsaw.voices.turn_3.text') },
             { when: 'turn:5', unit: ['r27', 'r21', 'r2', 'r10'], face: 'red-soldier', text: tx('warsaw.voices.turn_5.text') },
-            { when: 'feat:konarmia-charge', unit: 'r1c', who: [tx('warsaw.voices.feat_konarmia-charge.who.0'), 'semyon-budyonny'], text: tx('warsaw.voices.feat_konarmia-charge.text') },
+            { when: 'feat:konarmia-charge', unit: 'r1c', who: who('semyon-budyonny'), text: tx('warsaw.voices.feat_konarmia-charge.text') },
             { when: 'goal', unit: ['r27', 'r21', 'r2', 'r10', 'r8'], face: 'red-soldier', text: tx('warsaw.voices.goal.text') },
             { when: 'surrender', unit: ['r27', 'r21', 'r2', 'r10', 'r1c'], face: 'red-soldier', text: tx('warsaw.voices.surrender.text') },
         ],
@@ -1717,7 +1725,7 @@
             { id: 'r8', tag: '8', side: 'red', name: tx('warsaw.units.r8.name'), sub: tx('warsaw.units.r8.sub'), kind: 'inf', at: [3, 8], hp: 10, atk: 4, def: 3, need: 6 },
             { id: 'rtr', tag: tx('warsaw.units.rtr.tag'), side: 'red', name: tx('warsaw.units.rtr.name'), sub: tx('warsaw.units.rtr.sub'), kind: 'art', rail: true, at: [4, 8], hp: 6, atk: 4, def: 2, railMv: 6, card: 'train' },
             { id: 'r57', tag: tx('warsaw.units.r57.tag'), side: 'red', name: tx('warsaw.units.r57.name'), sub: tx('warsaw.units.r57.sub'), kind: 'inf', at: [9, 5], hp: 4, atk: 3, def: 2 },
-            { id: 'r1c', tag: tx('warsaw.units.r1c.tag'), side: 'red', name: tx('warsaw.units.r1c.name'), sub: tx('warsaw.units.r1c.sub'), kind: 'cav', at: [8, 12], hp: 16, atk: 7, def: 3, card: 'konarmia', person: [tx('warsaw.units.r1c.person.0'), 'semyon-budyonny'],
+            { id: 'r1c', tag: tx('warsaw.units.r1c.tag'), side: 'red', name: tx('warsaw.units.r1c.name'), sub: tx('warsaw.units.r1c.sub'), kind: 'cav', at: [8, 12], hp: 16, atk: 7, def: 3, card: 'konarmia', person: who('semyon-budyonny'),
                 feat: {
                     id: 'konarmia-charge', name: tx('warsaw.units.r1c.feat.name'), kind: 'charge', plus: 4,
                     text: tx('warsaw.units.r1c.feat.text'),
@@ -1728,7 +1736,7 @@
             { id: 'wp2', tag: tx('warsaw.units.wp2.tag'), side: 'white', name: tx('warsaw.units.wp2.name'), sub: tx('warsaw.units.wp2.sub'), kind: 'inf', at: [4, 3], hp: 10, atk: 4, def: 3, role: 'hold' },
             { id: 'wwa', tag: tx('warsaw.units.wwa.tag'), side: 'white', name: tx('warsaw.units.wwa.name'), sub: tx('warsaw.units.wwa.sub'), kind: 'inf', at: [4, 1], hp: 10, atk: 3, def: 2, role: 'hold' },
             { id: 'wart', tag: tx('warsaw.units.wart.tag'), side: 'white', name: tx('warsaw.units.wart.name'), kind: 'art', at: [3, 1], hp: 6, atk: 3, def: 2, role: 'hold' },
-            { id: 'w5', tag: tx('warsaw.units.w5.tag'), side: 'white', name: tx('warsaw.units.w5.name'), sub: tx('warsaw.units.w5.sub'), kind: 'inf', at: [0, 3], hp: 10, atk: 5, def: 3, role: 'hold', person: [tx('warsaw.units.w5.person.0'), 'wladyslaw-sikorski'], gift: { id: 'wkra', name: tx('warsaw.units.w5.gift.name'), kind: 'twice', turns: [3], who: [tx('warsaw.units.w5.gift.who.0'), 'wladyslaw-sikorski'],
+            { id: 'w5', tag: tx('warsaw.units.w5.tag'), side: 'white', name: tx('warsaw.units.w5.name'), sub: tx('warsaw.units.w5.sub'), kind: 'inf', at: [0, 3], hp: 10, atk: 5, def: 3, role: 'hold', person: who('wladyslaw-sikorski'), gift: { id: 'wkra', name: tx('warsaw.units.w5.gift.name'), kind: 'twice', turns: [3], who: who('wladyslaw-sikorski'),
             text: tx('warsaw.units.w5.gift.text'),
             history: tx('warsaw.units.w5.gift.history') } },
             { id: 'wl1', tag: tx('warsaw.units.wl1.tag'), side: 'white', name: tx('warsaw.units.wl1.name'), sub: tx('warsaw.units.wl1.sub'), kind: 'inf', at: [10, 3], hp: 10, atk: 5, def: 3, role: 'push', wake: 2 },
@@ -1984,7 +1992,7 @@
         // the step's last arrowhead.
         operations: {
             frunze: {
-                title: tx('map.operations.frunze.title'), who: [tx('map.operations.frunze.who.0'), 'frunze'], turn: 'directive', phase: 'plan', flag: 'flank',
+                title: tx('map.operations.frunze.title'), who: who('frunze'), turn: 'directive', phase: 'plan', flag: 'flank',
                 steps: [
                     {
                         date: tx('map.operations.frunze.steps.0.date'), text: tx('map.operations.frunze.steps.0.text'),
@@ -2010,7 +2018,7 @@
                 ],
             },
             mironov: {
-                title: tx('map.operations.mironov.title'), who: [tx('map.operations.mironov.who.0'), 'filipp-mironov'], turn: 'perekop', phase: 'review', card: 'mironov',
+                title: tx('map.operations.mironov.title'), who: who('filipp-mironov'), turn: 'perekop', phase: 'review', card: 'mironov',
                 steps: [
                     {
                         date: tx('map.operations.mironov.steps.0.date'), text: tx('map.operations.mironov.steps.0.text'),
@@ -2240,42 +2248,42 @@
         // fits stays a nameless commissar (civil-war-game.md 판 10).
         people: {
             stalin: {
-                who: [tx('leaders.people.stalin.who.0'), 'stalin'], turns: ['tsaritsyn', 'kolchak', 'directive', 'orel', 'counter', 'poland'],
+                who: who('stalin'), turns: ['tsaritsyn', 'kolchak', 'directive', 'orel', 'counter', 'poland'],
                 strength: 2, stats: { cohesion: -1 }, brief: tx('leaders.people.stalin.brief'),
                 text: tx('leaders.people.stalin.text'),
             },
             ordzhonikidze: {
-                who: [tx('leaders.people.ordzhonikidze.who.0'), 'ordzhonikidze'], turns: ['tsaritsyn', 'orel', 'counter'],
+                who: who('ordzhonikidze'), turns: ['tsaritsyn', 'orel', 'counter'],
                 strength: 1, at: { south: 2 }, brief: tx('leaders.people.ordzhonikidze.brief'),
                 text: tx('leaders.people.ordzhonikidze.text'),
             },
             kirov: {
-                who: [tx('leaders.people.kirov.who.0'), 'kirov'], turns: ['kolchak', 'directive', 'orel'],
+                who: who('kirov'), turns: ['kolchak', 'directive', 'orel'],
                 strength: 1, cushion: 1, brief: tx('leaders.people.kirov.brief'),
                 text: tx('leaders.people.kirov.text'),
             },
             smilga: {
-                who: [tx('leaders.people.smilga.who.0'), 'smilga'], turns: ['kazan', 'kolchak', 'orel', 'counter', 'poland', 'perekop'],
+                who: who('smilga'), turns: ['kazan', 'kolchak', 'orel', 'counter', 'poland', 'perekop'],
                 strength: 1, steady: 1, brief: tx('leaders.people.smilga.brief'),
                 text: tx('leaders.people.smilga.text'),
             },
             'sergei-gusev': {
-                who: [tx('leaders.people.sergei-gusev.who.0'), 'sergei-gusev'], turns: ['kolchak', 'directive', 'perekop'],
+                who: who('sergei-gusev'), turns: ['kolchak', 'directive', 'perekop'],
                 strength: 1, unlead: true, brief: tx('leaders.people.sergei-gusev.brief'),
                 text: tx('leaders.people.sergei-gusev.text'),
             },
             kuibyshev: {
-                who: [tx('leaders.people.kuibyshev.who.0'), 'kuibyshev'], turns: ['kolchak', 'directive'],
+                who: who('kuibyshev'), turns: ['kolchak', 'directive'],
                 strength: 0.5, at: { east: 2 }, brief: tx('leaders.people.kuibyshev.brief'),
                 text: tx('leaders.people.kuibyshev.text'),
             },
             dzerzhinsky: {
-                who: [tx('leaders.people.dzerzhinsky.who.0'), 'dzerzhinsky'], turns: ['kolchak', 'poland'],
+                who: who('dzerzhinsky'), turns: ['kolchak', 'poland'],
                 strength: 1, stats: { cohesion: 2 }, brief: tx('leaders.people.dzerzhinsky.brief'),
                 text: tx('leaders.people.dzerzhinsky.text'),
             },
             'mikhail-lashevich': {
-                who: [tx('leaders.people.mikhail-lashevich.who.0'), 'mikhail-lashevich'], turns: ['directive', 'orel'],
+                who: who('mikhail-lashevich'), turns: ['directive', 'orel'],
                 strength: 0.5, at: { northwest: 2 }, brief: tx('leaders.people.mikhail-lashevich.brief'),
                 text: tx('leaders.people.mikhail-lashevich.text'),
             },
@@ -2338,7 +2346,7 @@
     // Kolchak regrouping beyond the Urals for two seasons when the pursuit
     // stopped there.
     const extraThreats = [
-        { when: { flag: 'turned' }, front: 'east', pressure: { orel: 7, counter: 4 }, foes: ['kolchak'], text: tx('extraThreats.0.text'), who: [tx('extraThreats.0.who.0'), 'alexander-kolchak'] },
+        { when: { flag: 'turned' }, front: 'east', pressure: { orel: 7, counter: 4 }, foes: ['kolchak'], text: tx('extraThreats.0.text'), who: who('alexander-kolchak') },
     ];
     // Stars after Perekop: the battle won; the lines at least as far as
     // history, season by season; the countryside not driven to revolt.
@@ -2390,43 +2398,43 @@
     // (`lead`), his rule stands in for his army's trait. Each works another
     // way (engine.js leadOf).
     const commanders = {
-        kappel: { who: [tx('commanders.kappel.who.0'), 'vladimir-kappel'], faction: 'komuch', trait: { name: tx('commanders.kappel.trait.name'), motion: 'march', kind: 'elastic',
+        kappel: { who: who('vladimir-kappel'), faction: 'komuch', trait: { name: tx('commanders.kappel.trait.name'), motion: 'march', kind: 'elastic',
             rule: tx('commanders.kappel.trait.rule'),
             text: tx('commanders.kappel.trait.text') } },
-        kolchak: { who: [tx('commanders.kolchak.who.0'), 'alexander-kolchak'], faction: 'kolchak', trait: { name: tx('commanders.kolchak.trait.name'), motion: 'march', kind: 'overreach', by: 2,
+        kolchak: { who: who('alexander-kolchak'), faction: 'kolchak', trait: { name: tx('commanders.kolchak.trait.name'), motion: 'march', kind: 'overreach', by: 2,
             rule: tx('commanders.kolchak.trait.rule'),
             text: tx('commanders.kolchak.trait.text') } },
-        denikin: { who: [tx('commanders.denikin.who.0'), 'anton-denikin'], faction: 'denikin', trait: { name: tx('commanders.denikin.trait.name'), motion: 'charge', kind: 'snowball', up: 2, down: 4,
+        denikin: { who: who('anton-denikin'), faction: 'denikin', trait: { name: tx('commanders.denikin.trait.name'), motion: 'charge', kind: 'snowball', up: 2, down: 4,
             rule: tx('commanders.denikin.trait.rule'),
             text: tx('commanders.denikin.trait.text') } },
-        wrangel: { who: [tx('commanders.wrangel.who.0'), 'pyotr-wrangel'], trait: { name: tx('commanders.wrangel.trait.name'), motion: 'rail', when: { card: 'train' }, by: -3,
+        wrangel: { who: who('pyotr-wrangel'), trait: { name: tx('commanders.wrangel.trait.name'), motion: 'rail', when: { card: 'train' }, by: -3,
             rule: tx('commanders.wrangel.trait.rule'),
             text: tx('commanders.wrangel.trait.text') } },
-        yudenich: { who: [tx('commanders.yudenich.who.0'), 'nikolai-yudenich'], faction: 'yudenich', trait: { name: tx('commanders.yudenich.trait.name'), motion: 'charge', kind: 'rout', extra: 1, when: { alloc: ['==', 0] },
+        yudenich: { who: who('nikolai-yudenich'), faction: 'yudenich', trait: { name: tx('commanders.yudenich.trait.name'), motion: 'charge', kind: 'rout', extra: 1, when: { alloc: ['==', 0] },
             rule: tx('commanders.yudenich.trait.rule'),
             text: tx('commanders.yudenich.trait.text') } },
-        pilsudski: { who: [tx('commanders.pilsudski.who.0'), 'jozef-pilsudski'], faction: 'poland', trait: { name: tx('commanders.pilsudski.trait.name'), motion: 'march', kind: 'riposte', by: 4,
+        pilsudski: { who: who('jozef-pilsudski'), faction: 'poland', trait: { name: tx('commanders.pilsudski.trait.name'), motion: 'march', kind: 'riposte', by: 4,
             rule: tx('commanders.pilsudski.trait.rule'),
             text: tx('commanders.pilsudski.trait.text') } },
-        krasnov: { who: [tx('commanders.krasnov.who.0'), 'pyotr-krasnov'], faction: 'don', trait: { name: tx('commanders.krasnov.trait.name'), motion: 'charge', kind: 'wane', from: 'tsaritsyn', by: 1,
+        krasnov: { who: who('pyotr-krasnov'), faction: 'don', trait: { name: tx('commanders.krasnov.trait.name'), motion: 'charge', kind: 'wane', from: 'tsaritsyn', by: 1,
             rule: tx('commanders.krasnov.trait.rule'),
             text: tx('commanders.krasnov.trait.text') } },
-        kutepov: { who: [tx('commanders.kutepov.who.0'), 'alexander-kutepov'], faction: 'denikin', trait: { name: tx('commanders.kutepov.trait.name'), motion: 'charge', kind: 'reel',
+        kutepov: { who: who('alexander-kutepov'), faction: 'denikin', trait: { name: tx('commanders.kutepov.trait.name'), motion: 'charge', kind: 'reel',
             rule: tx('commanders.kutepov.trait.rule'),
             text: tx('commanders.kutepov.trait.text') } },
-        poole: { who: [tx('commanders.poole.who.0'), 'frederick-poole'], faction: 'allies', trait: { name: tx('commanders.poole.trait.name'), motion: 'sail', kind: 'weary', by: 2,
+        poole: { who: who('frederick-poole'), faction: 'allies', trait: { name: tx('commanders.poole.trait.name'), motion: 'sail', kind: 'weary', by: 2,
             rule: tx('commanders.poole.trait.rule'),
             text: tx('commanders.poole.trait.text') } },
-        miller: { who: [tx('commanders.miller.who.0'), 'yevgeny-miller'], faction: 'north', trait: { name: tx('commanders.miller.trait.name'), motion: 'march', kind: 'defect', by: 1,
+        miller: { who: who('yevgeny-miller'), faction: 'north', trait: { name: tx('commanders.miller.trait.name'), motion: 'march', kind: 'defect', by: 1,
             rule: tx('commanders.miller.trait.rule'),
             text: tx('commanders.miller.trait.text') } },
-        maimaevsky: { who: [tx('commanders.maimaevsky.who.0'), 'vladimir-may-mayevsky'], faction: 'denikin', trait: { name: tx('commanders.maimaevsky.trait.name'), motion: 'rail', kind: 'stubborn',
+        maimaevsky: { who: who('vladimir-may-mayevsky'), faction: 'denikin', trait: { name: tx('commanders.maimaevsky.trait.name'), motion: 'rail', kind: 'stubborn',
             rule: tx('commanders.maimaevsky.trait.rule'),
             text: tx('commanders.maimaevsky.trait.text') } },
-        gajda: { who: [tx('commanders.gajda.who.0'), 'radola-gajda'], faction: 'kolchak', trait: { name: tx('commanders.gajda.trait.name'), motion: 'march', kind: 'brittle', by: 2,
+        gajda: { who: who('radola-gajda'), faction: 'kolchak', trait: { name: tx('commanders.gajda.trait.name'), motion: 'march', kind: 'brittle', by: 2,
             rule: tx('commanders.gajda.trait.rule'),
             text: tx('commanders.gajda.trait.text') } },
-        petliura: { who: [tx('commanders.petliura.who.0'), 'symon-petliura'], faction: 'unr', trait: { name: tx('commanders.petliura.trait.name'), motion: 'march', kind: 'drain', stat: 'peasants', by: -4,
+        petliura: { who: who('symon-petliura'), faction: 'unr', trait: { name: tx('commanders.petliura.trait.name'), motion: 'march', kind: 'drain', stat: 'peasants', by: -4,
             rule: tx('commanders.petliura.trait.rule'),
             text: tx('commanders.petliura.trait.text') } },
     };
@@ -2477,15 +2485,15 @@
             '............',
         ],
         voices: [
-            { when: 'feat:gai-again', unit: 'rgai', who: [tx('yegorlyk.voices.feat_gai-again.who.0'), 'hayk-bzhishkyan'], text: tx('yegorlyk.voices.feat_gai-again.text') },
-            { when: 'feat:out-of-the-gully', unit: 'r6c', who: [tx('yegorlyk.voices.feat_out-of-the-gully.who.0'), 'timoshenko'], text: tx('yegorlyk.voices.feat_out-of-the-gully.text') },
-            { when: 'start', unit: ['r4c', 'r6c'], who: [tx('yegorlyk.voices.start.who.0'), 'semyon-budyonny'], text: tx('yegorlyk.voices.start.text') },
-            { when: 'start', unit: ['w4d', 'w2d'], by: 'denikin', who: [tx('yegorlyk.voices.start.who.0#2'), 'alexander-pavlov'], text: tx('yegorlyk.voices.start.text#2'), src: [tx('yegorlyk.voices.start.src.0'), 'https://militera.lib.ru/memo/russian/budenny_sm/1_14.html'] },
-            { when: 'start', unit: 'r6c', who: [tx('yegorlyk.voices.start.who.0#3'), 'timoshenko'], text: tx('yegorlyk.voices.start.text#3') },
+            { when: 'feat:gai-again', unit: 'rgai', who: who('hayk-bzhishkyan'), text: tx('yegorlyk.voices.feat_gai-again.text') },
+            { when: 'feat:out-of-the-gully', unit: 'r6c', who: who('timoshenko'), text: tx('yegorlyk.voices.feat_out-of-the-gully.text') },
+            { when: 'start', unit: ['r4c', 'r6c'], who: who('semyon-budyonny'), text: tx('yegorlyk.voices.start.text') },
+            { when: 'start', unit: ['w4d', 'w2d'], by: 'denikin', who: who('alexander-pavlov'), text: tx('yegorlyk.voices.start.text#2'), src: [tx('yegorlyk.voices.start.src.0'), 'https://militera.lib.ru/memo/russian/budenny_sm/1_14.html'] },
+            { when: 'start', unit: 'r6c', who: who('timoshenko'), text: tx('yegorlyk.voices.start.text#3') },
             { when: 'weather', unit: ['r20', 'r50', 'rha'], face: 'red-soldier', text: tx('yegorlyk.voices.weather.text') },
             { when: 'turn:4', unit: ['wtk', 'wpl'], by: 'denikin', text: tx('yegorlyk.voices.turn_4.text') },
-            { when: 'feat:tachanka', unit: 'r4c', who: [tx('yegorlyk.voices.feat_tachanka.who.0'), 'oka-gorodovikov'], text: tx('yegorlyk.voices.feat_tachanka.text') },
-            { when: 'arrive', unit: ['rgai', 'rbl'], who: [tx('yegorlyk.voices.arrive.who.0'), 'hayk-bzhishkyan'], text: tx('yegorlyk.voices.arrive.text') },
+            { when: 'feat:tachanka', unit: 'r4c', who: who('oka-gorodovikov'), text: tx('yegorlyk.voices.feat_tachanka.text') },
+            { when: 'arrive', unit: ['rgai', 'rbl'], who: who('hayk-bzhishkyan'), text: tx('yegorlyk.voices.arrive.text') },
             { when: 'goal', unit: ['r20', 'r50', 'r4c', 'r6c', 'r11c', 'rgai'], face: 'red-soldier', text: tx('yegorlyk.voices.goal.text') },
             { when: 'surrender', unit: ['r20', 'r50', 'r4c', 'r6c'], face: 'red-soldier', text: tx('yegorlyk.voices.surrender.text') },
         ],
@@ -2509,9 +2517,9 @@
             I: { name: tx('yegorlyk.terrain.I.name'), cost: 1, def: 1, cls: 'town' },
         },
         units: [
-            { id: 'r6c', tag: tx('yegorlyk.units.r6c.tag'), side: 'red', name: tx('yegorlyk.units.r6c.name'), sub: tx('yegorlyk.units.r6c.sub'), kind: 'cav', at: [7, 1], hp: 10, atk: 5, def: 2, person: [tx('yegorlyk.units.r6c.person.0'), 'timoshenko'],
+            { id: 'r6c', tag: tx('yegorlyk.units.r6c.tag'), side: 'red', name: tx('yegorlyk.units.r6c.name'), sub: tx('yegorlyk.units.r6c.sub'), kind: 'cav', at: [7, 1], hp: 10, atk: 5, def: 2, person: who('timoshenko'),
                 feat: { id: 'out-of-the-gully', name: tx('yegorlyk.units.r6c.feat.name'), kind: 'twin', plus: 3, blows: 2, keeps: true, text: tx('yegorlyk.units.r6c.feat.text'), history: tx('yegorlyk.units.r6c.feat.history') } },
-            { id: 'r4c', tag: tx('yegorlyk.units.r4c.tag'), side: 'red', name: tx('yegorlyk.units.r4c.name'), sub: tx('yegorlyk.units.r4c.sub'), kind: 'cav', at: [9, 4], hp: 10, atk: 5, def: 2, lead: true, person: [tx('yegorlyk.units.r4c.person.0'), 'oka-gorodovikov'],
+            { id: 'r4c', tag: tx('yegorlyk.units.r4c.tag'), side: 'red', name: tx('yegorlyk.units.r4c.name'), sub: tx('yegorlyk.units.r4c.sub'), kind: 'cav', at: [9, 4], hp: 10, atk: 5, def: 2, lead: true, person: who('oka-gorodovikov'),
                 feat: { id: 'tachanka', name: tx('yegorlyk.units.r4c.feat.name'), kind: 'ambush', plus: 3,
                     text: tx('yegorlyk.units.r4c.feat.text'),
                     history: tx('yegorlyk.units.r4c.feat.history') } },
@@ -2519,7 +2527,7 @@
             { id: 'r20', tag: '20', side: 'red', name: tx('yegorlyk.units.r20.name'), sub: tx('yegorlyk.units.r20.sub'), kind: 'inf', at: [8, 8], hp: 10, atk: 4, def: 3 },
             { id: 'r11c', tag: tx('yegorlyk.units.r11c.tag'), side: 'red', name: tx('yegorlyk.units.r11c.name'), sub: tx('yegorlyk.units.r11c.sub'), kind: 'cav', at: [8, 10], hp: 9, atk: 5, def: 2, card: 'cavalry' },
             { id: 'r50', tag: '50', side: 'red', name: tx('yegorlyk.units.r50.name'), sub: tx('yegorlyk.units.r50.sub'), kind: 'inf', at: [10, 8], hp: 9, atk: 4, def: 3, need: 3 },
-            { id: 'rgai', tag: tx('yegorlyk.units.rgai.tag'), side: 'red', name: tx('yegorlyk.units.rgai.name'), sub: tx('yegorlyk.units.rgai.sub'), kind: 'cav', at: [3, 8], hp: 8, atk: 5, def: 2, arrive: 4, person: [tx('yegorlyk.units.rgai.person.0'), 'hayk-bzhishkyan'],
+            { id: 'rgai', tag: tx('yegorlyk.units.rgai.tag'), side: 'red', name: tx('yegorlyk.units.rgai.name'), sub: tx('yegorlyk.units.rgai.sub'), kind: 'cav', at: [3, 8], hp: 8, atk: 5, def: 2, arrive: 4, person: who('hayk-bzhishkyan'),
                 feat: { id: 'gai-again', name: tx('yegorlyk.units.rgai.feat.name'), kind: 'again',
                     text: tx('yegorlyk.units.rgai.feat.text'),
                     history: tx('yegorlyk.units.rgai.feat.history') } },
