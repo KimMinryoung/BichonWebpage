@@ -1443,6 +1443,7 @@
         pendingCheck = null;
         if (isActivity(question)) renderActivity(question);
         else renderChoices(question);
+        if (window.CommuLingoMeasurement) window.CommuLingoMeasurement.reach();
     }
 
     function nextLabel() {

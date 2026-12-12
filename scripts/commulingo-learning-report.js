@@ -8,6 +8,7 @@ if (!Number.isInteger(days) || days < 1 || days > 30) {
 (async () => {
     const { rows } = await db.query(`SELECT kind, content_id, lang, mode,
         count(*) FILTER (WHERE event = 'started')::int AS starts,
+        count(DISTINCT run_id) FILTER (WHERE event = 'reached')::int AS reaching_runs,
         count(DISTINCT run_id) FILTER (WHERE event = 'answered')::int AS answering_runs,
         count(*) FILTER (WHERE event = 'answered')::int AS answers,
         count(*) FILTER (WHERE event = 'answered' AND correct)::int AS correct_answers,

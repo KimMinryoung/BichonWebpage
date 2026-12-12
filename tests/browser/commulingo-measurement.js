@@ -27,6 +27,9 @@ const assert = require('node:assert/strict');
         await page.waitForFunction(() => document.querySelector('#commuNextBtn').hasAttribute('data-finished'));
         await page.waitForTimeout(500);
         assert.equal(events.filter(e => e.event === 'started').length, 1);
+        // The first question coming up is one event, between the start and the first answer.
+        assert.deepEqual(events.slice(0, 3).map(e => e.event), ['started', 'reached', 'answered']);
+        assert.equal(events.filter(e => e.event === 'reached').length, 1);
         assert.equal(events.filter(e => e.event === 'answered').length, 5);
         assert.equal(events.filter(e => e.event === 'completed').length, 1);
         assert.equal(new Set(events.map(e => e.runId)).size, 1);

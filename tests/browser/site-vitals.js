@@ -2,6 +2,7 @@
 // away (LCP, CLS without the keyboard's move and, after a click, INP), and errors from the site's own
 // scripts but not from elsewhere. Endpoints are mocked; the chat page serves
 // as any page with the shared head.
+/* global window, document, Event */
 const assert = require('node:assert/strict');
 const { launchChromium } = require('../lib/browser');
 const { createGameTestServer } = require('../lib/game-test-server');

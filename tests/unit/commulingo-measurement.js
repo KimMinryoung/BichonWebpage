@@ -21,5 +21,8 @@ const id = '12345678-1234-4234-8234-123456789abc';
 const event = { runId: id, eventId: id, kind: 'lesson', contentId: 'capital-v1-ch01-basic', version: 'v1', lang: 'ko', mode: 'lesson', event: 'answered', step: 1, correct: false };
 assert.ok(normalize(event));
 for (const patch of [{ runId: '../etc' }, { step: -1 }, { step: 0 }, { step: 501 }, { correct: 'yes' }, { kind: 'unknown' }, { contentId: '../../x' }, { event: 'pageview' }, { version: 'x'.repeat(101) }]) assert.equal(normalize({ ...event, ...patch }), null);
+const reached = { ...event, event: 'reached', step: 0, correct: undefined };
+assert.equal(normalize(reached).event, 'reached');
+for (const patch of [{ step: 1 }, { kind: 'drill', mode: 'quiz' }]) assert.equal(normalize({ ...reached, ...patch }), null);
 assert.equal(normalize({ ...event, email: 'private@example.com' }).email, undefined);
 console.log('measurement exclusion, origin, validation passed');

@@ -72,6 +72,14 @@
                 lang: document.documentElement.lang === 'en' ? 'en' : 'ko', mode: mode, step: 0, started: false };
             start();
         },
+        // The run's first question is on screen (after any scene cards and
+        // concept brief): once a run.
+        reach: function() {
+            if (!context || context.reached || !touched || disabled()) return;
+            start();
+            context.reached = true;
+            emit('reached');
+        },
         answer: function(correct) {
             if (!context || !touched || disabled()) return;
             start();
