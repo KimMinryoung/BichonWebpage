@@ -73,7 +73,7 @@
 | [war/ui/game.js](../public/js/war/ui/game.js) 외 `war/ui/*` | 화면: HUD와 붉은 군대 구성, 지도 위 게임 층, 전선 명령과 전투 편성 줄, 카드, 갈림길, 결산, 전투 격자, 결과와 회고 |
 | [war.css](../public/css/war.css) | 화면 배치, 지도 층과 기본 지도 색(사건 지도 `.emap-*` 규칙 일부를 이 화면 범위로 복제), 전투 격자 |
 | [civil-war.ejs](../views/public/civil-war.ejs) | 시작 화면, 규칙, 플레이 골격(`war/play.ejs`)과 스크립트(`war/scripts.ejs`) |
-| [war-promos.js](../services/war-promos.js) | 시나리오의 `promo`로 전투 페이지·전투 목록·커뮤링고 카드를 만든다. 공유 그림은 `scripts/war-og-images.py` → `public/images/civil-war/og-*.jpg` |
+| [war-promos.js](../services/war-promos.js) | 시나리오의 `promo`로 전투 페이지·전투 목록·커뮤링고 카드를 만든다. 공유 그림은 `scripts/war-og-images.py` → `public/images/civil-war/og-*.jpg`. 인물 사전의 인물 페이지에는 `gamesOf`가 게임마다 그 게임의 얼굴(`war/art.js`)과 그 인물이 나오는 전투를 모두 준다(지휘관·대사·에이스 등 전투가 id로 부르는 사람). 전투에 나오지 않고 시기에만 나오는 인물은 게임 전체를 잇는다(소유자 2026-12-12, `partials/war-person-games.ejs`) |
 | [war-map.js](../services/war-map.js) | 서버 지도: `renderRegionMapSvg`(event-map-svg.js)로 시나리오의 `map.box`(유럽 러시아, 동경 19–66°, 북위 42–66°) 틀에 해안선·강·세력 범위를 굽고, 도시 화면 좌표를 계산한다. 세력 범위 문서가 바뀔 때만 다시 만든다 |
 | [tests/unit/civil-war.js](../tests/unit/civil-war.js) | 역사 재현·정책 비용·모스크바 함락·명령 검증·저장 재생·전투 (`npm test` 포함). 데이터 검사는 공통 검사기, 엔진 동작은 골든 마스터(`tests/unit/war-golden.js`)도 지킨다 |
 

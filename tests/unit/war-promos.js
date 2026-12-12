@@ -65,6 +65,14 @@ const index = P.buildIndex({
     },
 });
 assert.equal(index.people.get('someone')[0].id, 'b');
+// A person's page: each game with its face and battles; one only in the seasons gets the whole war.
+const zhukov = P.gamesOf('zhukov', 'ko');
+assert.ok(zhukov.length === 1 && zhukov[0].scenario === 'great-patriotic-war' && /<svg/.test(zhukov[0].face));
+assert.ok(zhukov[0].cards.length >= 2 && zhukov[0].cards.every(c => c.id), 'his battles');
+const lenin = P.gamesOf('lenin', 'ko');
+assert.ok(lenin.length === 1 && lenin[0].cards.length === 1 && lenin[0].cards[0].id === null, 'only in the seasons: the whole war');
+assert.ok(P.gamesOf('alexander-gorovets', 'ko')[0].cards.some(c => c.id === 'kursk'), 'an ace is in his battle');
+assert.deepEqual(P.gamesOf('zhukov', 'en'), [], 'the games are Korean only');
 assert.equal(index.terms.get('t')[0].turns, 3);
 assert.equal(index.events.get('e')[0].id, null);
 

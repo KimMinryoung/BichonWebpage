@@ -1,0 +1,30 @@
+<%# Person page → the war games the person is in (services/war-promos.js gamesOf):
+    for each game the face it draws and the battles the person is in, the
+    whole war for one who is only in its seasons (the owner, 2026-12-12).
+    Korean pages only. The row is the link (war-promo.ejs's cards). %>
+<% var personGames = typeof games !== 'undefined' && games ? games : []; %>
+<% if (personGames.length) { %>
+<% var allBattles = personGames.every(function(g) { return g.cards.some(function(c) { return c.id; }); }); %>
+<section class="commu-person-detail-section commu-section-wide commu-war-promo" aria-labelledby="war-promo">
+    <h2 id="war-promo"><%= allBattles ? '이 인물이 나오는 전투' : '이 인물이 나오는 게임' %></h2>
+    <% personGames.forEach(function(g) { %>
+    <div class="commu-war-person-game">
+        <% if (g.face) { %><span class="commu-war-face"><%- g.face %></span><% } %>
+        <span class="commu-war-person-game-name">게임 「<%= g.game %>」의 얼굴</span>
+    </div>
+    <ul class="commu-war-promo-list">
+        <% g.cards.forEach(function(card) { %>
+        <li><a class="commu-war-promo-card" href="<%= card.url %>">
+            <% if (card.picture) { %><img src="<%= card.picture.src %>" alt="" width="<%= card.picture.w %>" height="<%= card.picture.h %>" loading="lazy" decoding="async"><% } %>
+            <span class="commu-war-promo-text">
+                <small>게임 「<%= card.game %>」<% if (card.id) { %> · 전투 하나<% if (card.turns) { %> · <%= card.turns %>턴<% } %><% } else { %> · 전쟁 전체<% } %></small>
+                <strong><%= card.id ? card.title : card.title + ' — 전쟁 전체를 지휘하기' %></strong>
+                <span><%= card.pitch %></span>
+                <em><%= card.id ? '이 전투 지휘하기 →' : '게임 시작하기 →' %></em>
+            </span>
+        </a></li>
+        <% }) %>
+    </ul>
+    <% }) %>
+</section>
+<% } %>

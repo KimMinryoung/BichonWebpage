@@ -4,6 +4,7 @@
 // of battles to play one at a time, and each battle's own page and share
 // image. Built once from the published scenarios (services/war-map.js).
 const { SCENARIOS, wordsVersion } = require('./war-map');
+const Art = require('../public/js/war/art');
 
 const MAX_CARDS = 2;
 
@@ -39,9 +40,27 @@ function wholeOf(D) {
     };
 }
 
+// The people a part of a scenario names by id (scenarios/<id>.js who and
+// nameOf: on the server a name stands as ⟨id⟩), and the commanders on a
+// battle's board (unit.person).
+function peopleIn(part) {
+    const ids = new Set();
+    (function walk(v) {
+        if (Array.isArray(v)) {
+            if (v.length === 2 && typeof v[1] === 'string' && v[0] === `⟨${v[1]}⟩`) ids.add(v[1]);
+            v.forEach(walk);
+        } else if (v && typeof v === 'object') Object.values(v).forEach(walk);
+    })(part);
+    return ids;
+}
+
 // kind ('events', 'terms', 'people') → id → cards, in the scenario's order.
+// people: a person's battles (anyone a battle names: its commanders, voices,
+// aces), or the whole war for one who is only in its seasons (the owner,
+// 2026-12-12); games: person id → [{ scenario, game, url, face, cards }],
+// each game the person is in with the face it draws (war/art.js).
 function buildIndex(scenarios) {
-    const index = { events: new Map(), terms: new Map(), people: new Map() };
+    const index = { events: new Map(), terms: new Map(), people: new Map(), games: new Map() };
     const add = (kind, id, card) => {
         if (!index[kind].has(id)) index[kind].set(id, []);
         const list = index[kind].get(id);
@@ -55,7 +74,22 @@ function buildIndex(scenarios) {
             const promo = D.promo.battles[bid];
             for (const id of promo.terms || []) add('terms', id, card);
             for (const id of promo.events || []) add('events', id, card);
-            for (const u of D.battles[bid].units) if (u.person) add('people', u.person[1], card);
+        }
+        const inBattles = new Map();   // person id → battle cards
+        for (const bid of battleIds(D)) {
+            const named = peopleIn(D.battles[bid]);
+            for (const u of D.battles[bid].units) if (u.person) named.add(u.person[1]);
+            for (const id of named) {
+                if (!inBattles.has(id)) inBattles.set(id, []);
+                inBattles.get(id).push(battleOf(D, bid));
+            }
+        }
+        const art = Art.create(D);
+        for (const id of new Set([...peopleIn(D), ...inBattles.keys()])) {
+            const cards = inBattles.get(id) || [wholeOf(D)];
+            for (const card of cards) add('people', id, card);
+            if (!index.games.has(id)) index.games.set(id, []);
+            index.games.get(id).push({ scenario: D.id, game: D.title, url: gameUrl(D), face: D.portraits && D.portraits[id] ? art.portrait(id) : null, cards });
         }
     }
     return index;
@@ -73,8 +107,15 @@ function index() {
 // most two, the games being Korean only.
 function promosFor(kind, id, lang) {
     const all = index();
-    if (lang === 'en' || !all[kind]) return [];
+    if (lang === 'en' || !all[kind] || kind === 'games') return [];
     return (all[kind].get(id) || []).slice(0, MAX_CARDS);
+}
+
+// A person's page: each game the person is in, with the face it draws and
+// every battle the person is in (the whole war when none). Korean only.
+function gamesOf(personId, lang) {
+    if (lang === 'en') return [];
+    return index().games.get(personId) || [];
 }
 
 // The cards for a page that shows more than one entry (an event with its
@@ -121,4 +162,4 @@ function gamePage(scenarioId) {
 // The same of a scenario's data in hand (an older version kept by scripts/war-freeze.js).
 const pagesOf = D => ({ battles: D.promo ? battleIds(D).map(id => battleOf(D, id)) : [], warPage: D.promo ? wholeOf(D) : null });
 
-module.exports = { dayOf, pagesOf, promosFor, promosForAll, battlesOf, battlePage, gamePage, buildIndex, MAX_CARDS };
+module.exports = { dayOf, pagesOf, promosFor, promosForAll, gamesOf, battlesOf, battlePage, gamePage, buildIndex, MAX_CARDS };

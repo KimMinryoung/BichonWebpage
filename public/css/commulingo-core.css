@@ -2952,3 +2952,9 @@ a.commu-person-affiliation:focus-visible {
 .commu-person-markdown > blockquote {
     max-width: 44rem;
 }
+/* Person page: the face a war game draws, above its battles (partials/war-person-games.ejs). */
+.commu-war-person-game { display: flex; align-items: center; gap: .75rem; margin: 0 0 .6rem; }
+.commu-war-person-game + .commu-war-promo-list + .commu-war-person-game, .commu-war-promo-list + .commu-war-person-game { margin-top: 1.2rem; }
+.commu-war-face svg { display: block; width: 4rem; height: 4rem; }
+.commu-war-person-game-name { color: var(--text-muted); font-weight: 700; }
+.commu-war-promo-card:not(:has(img)) { grid-template-columns: minmax(0, 1fr); }
