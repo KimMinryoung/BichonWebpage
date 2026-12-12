@@ -200,7 +200,8 @@ async function crawl() {
         while (next < paths.length) {
             const path = paths[next++];
             await visit(path);
-            if (++done % 500 === 0) process.stderr.write(`${done}/${paths.length}\n`);
+            // Progress only on a terminal: the daily timer's journal keeps the totals line.
+            if (++done % 500 === 0 && process.stderr.isTTY) process.stderr.write(`${done}/${paths.length}\n`);
         }
     }
     await Promise.all(Array.from({ length: concurrency }, worker));
@@ -325,7 +326,7 @@ function reviewedSuspects() {
     try { stored = JSON.parse(fs.readFileSync(REVIEWED, 'utf8')); } catch { /* none yet */ }
     return {
         words: new Set(stored.notNames || []),
-        keys: new Set([...(stored['preceded-by-name'] || []), ...(stored['glued-tail'] || [])]),
+        keys: new Set(['preceded-by-name', 'followed-by-name', 'glued-tail'].flatMap(kind => stored[kind] || [])),
     };
 }
 
@@ -367,7 +368,12 @@ function suspects(file) {
             // The report does not know the dictionary, so a hyphenated second
             // name (Molotov-Ribbentrop) counts as known here, as the linker
             // keeps it when the dictionary has that person.
-            else if (!nameContext.standsAlone(text, start, end, { en, own, shortWords: { has: () => true } }, ['x'])) kind = 'followed-by-name';
+            else if (!nameContext.standsAlone(text, start, end, { en, own, shortWords: { has: () => true } }, ['x'])) {
+                // A page pin or an identity expression links on purpose; once
+                // read, the link and the word after it go in the reviewed list.
+                kind = 'followed-by-name';
+                key = link.text + ' ' + ((link.after.match(/^\s*([\p{L}'’-]+)/u) || [])[1] || '') + ' → ' + link.target;
+            }
             else if (en && single) {
                 const word = (link.before.match(/(\p{Lu}[\p{L}.'’-]*)\s+$/u) || [])[1] || '';
                 if (word && !/(?:['’]s|\.|['’”"])$/u.test(word) && precededByName(link.before) && !own.x.has(fold(word))) {

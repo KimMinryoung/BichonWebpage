@@ -114,7 +114,7 @@
 - 검토 누락으로 검색 전용에 머물던 표현 697개를 실제 렌더러 표본으로 판정했다(자동 539·검색 전용 158, `scripts/reviews/commulingo-links-20261009-pending.json`). 일반어·하위 개념·다른 대상과 겹치는 이름(「영주권」, 「콘트라」, 「로마 공화국」, 「1948년 헌법」, Montagnards, States-General 등)은 검색 전용이다.
 - 사용자 결정 「용어와 문헌이 같은 표현이면 문헌」에 어긋난 9개 표현을 문헌 쪽 자동 연결로 바꿨다(`commulingo-links-20261009-doc-over-term.json`: 혁명력 3년·8년 헌법, 주르당 법, 소련 국영기업법, 티토-슈바시치 협정, 1955년 유럽 집단안보 조약안). 「Pospelov commission」은 문헌이 아니라 위원회를 가리키므로 용어에 남겼다.
 - 후속: 새로 승인한 「삼부회 제3신분」이 「삼부회 제3신분 대표」에서 삼부회 링크를 가로채 검색 전용으로 돌렸다. 「East German uprising of 1953」은 용어를 대표로 명시 검토했다. 적용 후 `audit-commulingo-link-ambiguity.js`: 표현 13,187개, 미검토 0, 검토 후보 0.
-- 운영 전수 감사(적용 전 85,280 → 적용 후 85,462 링크): 순수 제거 256(대부분 시대 검사로 걸러진 성 단독 오연결), 순수 추가 434(새로 승인한 용어 별칭 240, 사건·용어의 공유 성 해소 151 등). 기록은 `temp_dev/commulingo-rendered-links/`.
+- 운영 전수 감사(적용 전 85,280 → 적용 후 85,462 링크): 순수 제거 256(대부분 시대 검사로 걸러진 성 단독 오연결), 순수 추가 434(새로 승인한 용어 별칭 240, 사건·용어의 공유 성 해소 151 등). 그때의 수집 파일은 2026-12-12에 지웠다.
 
 ## 2026-10-10 표시명 구분어로 가른 동명이인
 
@@ -122,7 +122,7 @@
 
 ### 전수 렌더링 감사
 
-`scripts/audit-commulingo-rendered-links.js`는 실행 중인 서버의 사이트맵에서 인물·용어·사건·문헌 페이지(한영, 문헌은 `?p=` 전 페이지)를 받아 엔진이 단 링크(`commu-*-link`)와 앞뒤 40자를 모은다. `--diff a b`는 추가·제거 링크를 비교한다. 순서가 밀린 같은 링크는 제거+추가 한 쌍으로 보일 수 있다. 일일 감사(`scripts/audit-commulingo-links-daily`, 40분 제한)는 이것도 실행해 `temp_dev/commulingo-rendered-links/{latest,previous}.json`과 `daily-diff.txt`를 남긴다. 코드 변경 검증은 운영과 dev-preview를 함께 수집해 비교한다.
+`scripts/audit-commulingo-rendered-links.js`는 실행 중인 서버의 사이트맵에서 인물·용어·사건·문헌 페이지(한영, 문헌은 `?p=` 전 페이지)를 받아 엔진이 단 링크(`commu-*-link`)와 앞뒤 40자를 모은다. `--diff a b`는 추가·제거 링크를 비교한다. 순서가 밀린 같은 링크는 제거+추가 한 쌍으로 보일 수 있다. 일일 감사(`scripts/audit-commulingo-links-daily`, 40분 제한)는 이것도 실행해 `temp_dev/commulingo-rendered-links/{latest,previous}.json`과 `daily-diff.txt`를 남긴다. 실행이 끝나면 `scripts/audit-commulingo-links-summary.js`가 한 화면 요약 `temp_dev/commulingo-link-audit-summary.txt`를 쓴다: 모호 후보(승인 안 된 새 표현과 충돌·위험을 나눠), 화면 링크·실패, 어제와의 차이, 의심 인물 링크, 효과 없는 예외의 수와, 0이 아닌 것만 첫 줄들. 요약은 실행 첫머리에 지우므로 중간에 멈춘 실행은 요약을 남기지 않는다. 쪽 진행 표시는 터미널에서만 찍는다. 코드 변경 검증은 운영과 dev-preview를 함께 수집해 비교한다.
 
 ### 2026-11-15 페이지별 인물 링크 지정 (`person_links`)
 
@@ -156,7 +156,7 @@
 
 ### 감사
 
-`scripts/audit-commulingo-rendered-links.js --suspects report.json`이 수집한 인물 링크를 같은 규칙으로 다시 읽어 `part-of-longer-word`, `named-after`, `followed-by-name`(배포 후 0이어야 함, 남으면 규칙을 거치지 않는 경로)과 검토 목록 `preceded-by-name`(영어, 사전에 없는 이름 + 성 후보 — 맞는 표기 변형도 섞인다)을 낸다. 일일 감사가 `temp_dev/commulingo-rendered-links/suspects.txt`로 남긴다. 링크의 `title`(표시 이름)도 수집한다.
+`scripts/audit-commulingo-rendered-links.js --suspects report.json`이 수집한 인물 링크를 같은 규칙으로 다시 읽어 `part-of-longer-word`, `named-after`, `followed-by-name`(규칙을 거치지 않는 경로: 쪽 지정·identity 표현. 읽고 맞으면 `「텍스트 뒷낱말 → 대상」` 키를 검토 목록 `followed-by-name`에 넣는다)과 검토 목록 `preceded-by-name`(영어, 사전에 없는 이름 + 성 후보 — 맞는 표기 변형도 섞인다)을 낸다. 일일 감사가 `temp_dev/commulingo-rendered-links/suspects.txt`로 남긴다. 링크의 `title`(표시 이름)도 수집한다.
 
 ### 남은 일
 

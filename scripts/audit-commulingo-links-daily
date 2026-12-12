@@ -2,10 +2,24 @@
 set -euo pipefail
 cd "$(dirname "$0")/.."
 mkdir -p temp_dev
+# One short file to read after a run: temp_dev/commulingo-link-audit-summary.txt.
+# It is removed first, so a run that stops half way leaves no stale summary.
+summary=temp_dev/commulingo-link-audit-summary.txt
+rm -f "$summary"
 report_tmp=$(mktemp temp_dev/commulingo-link-audit.XXXXXX)
 trap 'rm -f "$report_tmp"' EXIT
 docker exec --user "$(id -u):$(id -g)" leninbot-frontend node /app/scripts/audit-commulingo-link-ambiguity.js --json > "$report_tmp"
-node -e 'const rows=JSON.parse(require("fs").readFileSync(process.argv[1],"utf8")); if(!Array.isArray(rows))process.exit(1);console.log("Link ambiguity audit: "+rows.length+" review candidates")' "$report_tmp"
+# Candidates split by why they are there: an expression nobody has reviewed
+# yet that collides with nothing (a new title or alias; approve it) against a
+# real collision or risk that needs a judgement.
+node -e '
+const rows = JSON.parse(require("fs").readFileSync(process.argv[1], "utf8"));
+if (!Array.isArray(rows)) process.exit(1);
+const plain = r => !r.reviewed && !(r.risks || []).length && !(r.collisions || []).length;
+const fresh = rows.filter(plain), hard = rows.filter(r => !plain(r));
+const owners = new Set(fresh.map(r => r.kind + ":" + r.id));
+console.log(`Link ambiguity audit: ${rows.length} review candidates (unreviewed new ${fresh.length} in ${owners.size} entries, collisions/risks ${hard.length})`);
+' "$report_tmp"
 mv "$report_tmp" temp_dev/commulingo-link-audit.json
 
 # What readers actually see: every dictionary page's automatic links, kept
@@ -26,7 +40,12 @@ node scripts/audit-commulingo-rendered-links.js --suspects "$rendered/latest.jso
 head -1 "$rendered/suspects.txt"
 node scripts/audit-commulingo-rendered-links.js --dead "$rendered/latest.json" > "$rendered/dead-exceptions.txt"
 head -1 "$rendered/dead-exceptions.txt"
+rm -f "$rendered/daily-diff.txt"
 if [[ -f "$rendered/previous.json" ]]; then
     node scripts/audit-commulingo-rendered-links.js --diff "$rendered/previous.json" "$rendered/latest.json" > "$rendered/daily-diff.txt"
     head -1 "$rendered/daily-diff.txt"
 fi
+
+node scripts/audit-commulingo-links-summary.js > "$summary.tmp"
+mv "$summary.tmp" "$summary"
+cat "$summary"
