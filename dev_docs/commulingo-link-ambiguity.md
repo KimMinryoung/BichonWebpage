@@ -122,7 +122,7 @@
 
 ### 전수 렌더링 감사
 
-`scripts/audit-commulingo-rendered-links.js`는 실행 중인 서버의 사이트맵에서 인물·용어·사건·문헌 페이지(한영, 문헌은 `?p=` 전 페이지)를 받아 엔진이 단 링크(`commu-*-link`)와 앞뒤 40자를 모은다. `--diff a b`는 추가·제거 링크를 비교한다. 순서가 밀린 같은 링크는 제거+추가 한 쌍으로 보일 수 있다. 일일 감사(`scripts/audit-commulingo-links-daily`, 40분 제한)는 이것도 실행해 `temp_dev/commulingo-rendered-links/{latest,previous}.json`과 `daily-diff.txt`를 남긴다. 실행이 끝나면 `scripts/audit-commulingo-links-summary.js`가 한 화면 요약 `temp_dev/commulingo-link-audit-summary.txt`를 쓴다: 모호 후보(승인 안 된 새 표현과 충돌·위험을 나눠), 화면 링크·실패, 어제와의 차이, 의심 인물 링크, 효과 없는 예외의 수와, 0이 아닌 것만 첫 줄들. 요약은 실행 첫머리에 지우므로 중간에 멈춘 실행은 요약을 남기지 않는다. 쪽 진행 표시는 터미널에서만 찍는다. 코드 변경 검증은 운영과 dev-preview를 함께 수집해 비교한다.
+`scripts/audit-commulingo-rendered-links.js`는 실행 중인 서버의 사이트맵에서 인물·용어·사건·문헌 페이지(한영, 문헌은 `?p=` 전 페이지)를 받아 엔진이 단 링크(`commu-*-link`)와 앞뒤 40자를 모은다. `--diff a b`는 추가·제거 링크를 비교한다. 순서가 밀린 같은 링크는 제거+추가 한 쌍으로 보일 수 있다. 일일 감사(`scripts/audit-commulingo-links-daily`, 90분 제한)는 이것도 실행해 `temp_dev/commulingo-rendered-links/{latest,previous}.json`과 `daily-diff.txt`를 남긴다. 실행이 끝나면 `scripts/audit-commulingo-links-summary.js`가 한 화면 요약 `temp_dev/commulingo-link-audit-summary.txt`를 쓴다: 모호 후보(승인 안 된 새 표현과 충돌·위험을 나눠), 화면 링크·실패, 어제와의 차이, 의심 인물 링크, 효과 없는 예외의 수와, 0이 아닌 것만 첫 줄들. 요약은 실행 첫머리에 지우므로 중간에 멈춘 실행은 요약을 남기지 않는다. 쪽 진행 표시는 터미널에서만 찍는다. 사이트를 덜 쓰도록 일일 수집은 한 쪽씩, 그 쪽 응답 시간만큼(최소 30ms) 쉬고 다음 쪽을 연다(`--concurrency 1 --pace 1 --min-pause 30`, `nice`). 수집이 서버 시간의 절반 넘게 쓰지 않는 대신 약 30분 걸린다(2026-12-12, 전에는 동시 4쪽에 4분이었고 큰 문헌이 5초 넘게 걸린 적이 있다). 코드 변경 검증은 운영과 dev-preview를 함께 수집해 비교한다.
 
 ### 2026-11-15 페이지별 인물 링크 지정 (`person_links`)
 

@@ -5,6 +5,10 @@
 //
 //   node scripts/audit-commulingo-rendered-links.js [--base URL] [--kinds people,terms,events,docs,lessons,books,reports]
 //        [--lang ko|en|both] [--limit N] [--out file.json] [--exceptions file.json]
+//        [--concurrency N] [--pace R] [--min-pause MS]
+//   --pace R waits R times each response's own time (at least --min-pause ms)
+//   before the next request, so the crawl takes at most 1/(1+R) of the
+//   server's time and a slow cold page buys the readers a longer gap.
 //   node scripts/audit-commulingo-rendered-links.js --diff before.json after.json [--json]
 //   node scripts/audit-commulingo-rendered-links.js --suspects report.json [--json]
 //   node scripts/audit-commulingo-rendered-links.js --dead report.json
@@ -78,12 +82,22 @@ function extractLinks(page, html, fragment) {
     return out;
 }
 
+const pacing = { ratio: 0, minPause: 0 };
+const sleep = ms => new Promise(r => setTimeout(r, ms));
+async function paced(started) {
+    const wait = Math.max(pacing.minPause, pacing.ratio * (Date.now() - started));
+    if (wait > 0) await sleep(wait);
+}
+
 async function fetchText(url) {
     for (let attempt = 0; attempt < 3; attempt++) {
+        const started = Date.now();
         try {
             const res = await fetch(url, { redirect: 'manual' });
-            if (res.status !== 200) return { status: res.status, text: '' };
-            return { status: 200, text: await res.text() };
+            if (res.status !== 200) { await paced(started); return { status: res.status, text: '' }; }
+            const text = await res.text();
+            await paced(started);
+            return { status: 200, text };
         } catch (err) {
             if (attempt === 2) return { status: 0, text: '', error: err.message };
             await new Promise(r => setTimeout(r, 500));
@@ -146,6 +160,8 @@ async function crawl() {
     const langs = langArg === 'both' ? ['ko', 'en'] : [langArg];
     const limit = Number(arg('--limit', 0));
     const concurrency = Number(arg('--concurrency', 4));
+    pacing.ratio = Number(arg('--pace', 0));
+    pacing.minPause = Number(arg('--min-pause', 0));
     const outFile = arg('--out', '');
     let paths = await pageList(base, kinds, langs);
     if (kinds.includes('lessons') || kinds.includes('books')) paths = paths.concat(await lessonList(base, kinds));
