@@ -16,6 +16,7 @@
     'use strict';
     if (!window.fetch || !window.Map || !window.URL) return;
     var DELAY = 180;
+    var MISS_AFTER = 2500;
 
     // Answers by address, shared by every box on the page, so going back over
     // what one typed or reopening the dialog asks nothing. A few dozen at
@@ -65,6 +66,8 @@
         if (!input || !results) return null;
         var action = new URL(form.getAttribute('action'), location.href).pathname;
         var timer = null;
+        var missTimer = null;
+        var reported = {};
         var slow = null;
         var controller = null;
         // The query the results now show; the search page arrives with its own.
@@ -136,9 +139,32 @@
             });
         }
 
+        // A search that found nothing and was left standing is reported once
+        // a page (POST /metrics/search-miss): what readers look for and the
+        // site lacks. Not while typing on: only the query still in the box
+        // after MISS_AFTER.
+        function miss(query) {
+            clearTimeout(missTimer);
+            if (!query || query.length < 2 || reported[query]) return;
+            missTimer = setTimeout(function () {
+                if (input.value.trim() !== query || reported[query]) return;
+                reported[query] = true;
+                try {
+                    fetch('/metrics/search-miss', {
+                        method: 'POST', credentials: 'same-origin', keepalive: true,
+                        headers: { 'Content-Type': 'application/json', 'x-commulingo-measurement': '1' },
+                        body: JSON.stringify({ q: query, scope: /\/commulingo\/search$/.test(action) ? 'commulingo' : 'all',
+                            lang: document.documentElement.lang === 'en' ? 'en' : 'ko' })
+                    }).catch(function () {});
+                } catch (e) {}
+            }, MISS_AFTER);
+        }
+
         function render(query, data) {
             setBusy(false);
             shown = query;
+            if (query && data && !data.failed && !data.count) miss(query);
+            else clearTimeout(missTimer);
             if (!query) {
                 results.replaceChildren();
                 if (mode === 'page') results.appendChild(message(results.getAttribute('data-prompt')));
@@ -278,6 +304,8 @@
         }
 
         if (mode === 'page') {
+            // The page arrived with a search that found nothing.
+            if (shown && results.querySelector('.site-search-empty')) miss(shown);
             window.addEventListener('popstate', function () {
                 settled = true;
                 var url = new URL(location.href);

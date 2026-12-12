@@ -60,8 +60,8 @@ module.exports = [
         name: 'site_activity',
         description: 'Recent site activity over the last `days` Korean days (default 7): views per menu (site_menu_views, both '
             + 'languages and per language), the most viewed paths (site_page_views), browser errors from the site\'s own scripts '
-            + '(site_client_errors, by source and message) and the MCP edit calls that were rejected or failed (commulingo_mcp_audit, '
-            + 'by tool and message). Use it instead of hand SQL for "what broke lately / what do readers open".',
+            + '(site_client_errors, by source and message), the searches that found nothing (site_search_misses, by query, language and scope) and the MCP edit calls that were rejected or failed (commulingo_mcp_audit, '
+            + 'by tool and message). Use it instead of hand SQL for "what broke lately / what do readers open / what did they look for and not find".',
         inputSchema: object({
             days: int('Korean days to cover, today included (default 7)', 1, 90),
             top: int('Rows per list (default 20)', 1, 200),
@@ -69,7 +69,7 @@ module.exports = [
         async handler({ days = 7, top = 20 }) {
             const db = require('../../config/database');
             const since = `(now() AT TIME ZONE 'Asia/Seoul')::date - ($1::int - 1)`;
-            const [menus, paths, errors, rejected] = await Promise.all([
+            const [menus, paths, errors, rejected, misses] = await Promise.all([
                 db.query(`SELECT menu, SUM(views)::int AS views,
                                  SUM(views) FILTER (WHERE lang = 'ko')::int AS ko, SUM(views) FILTER (WHERE lang = 'en')::int AS en
                             FROM site_menu_views WHERE day >= ${since} GROUP BY menu ORDER BY views DESC`, [days]),
@@ -81,8 +81,11 @@ module.exports = [
                             FROM commulingo_mcp_audit
                            WHERE outcome <> 'ok' AND (created_at AT TIME ZONE 'Asia/Seoul')::date >= ${since}
                            GROUP BY tool, outcome, left(error, 300) ORDER BY calls DESC LIMIT $2`, [days, top]),
+                db.query(`SELECT query, lang, scope, SUM(hits)::int AS hits, COUNT(*)::int AS days, MAX(day)::text AS last_day
+                            FROM site_search_misses WHERE day >= ${since} GROUP BY query, lang, scope
+                           ORDER BY hits DESC, last_day DESC LIMIT $2`, [days, top]),
             ]);
-            return { days, menuViews: menus.rows, topPaths: paths.rows, clientErrors: errors.rows, mcpRejections: rejected.rows };
+            return { days, menuViews: menus.rows, topPaths: paths.rows, clientErrors: errors.rows, mcpRejections: rejected.rows, searchMisses: misses.rows };
         },
     },
     {

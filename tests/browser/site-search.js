@@ -19,6 +19,7 @@ const { highlightTerms, searchTerms } = require('../../utils/text-search');
 /* global document, location */
 
 const asked = [];
+const misses = [];
 const rows = q => `<section class="site-search-group" aria-label="x"><ul class="site-search-list">
     <li><a class="site-search-row" href="/a">${q} 하나</a></li>
     <li><a class="site-search-row" href="/b">${q} 둘</a></li></ul></section>`;
@@ -34,8 +35,11 @@ function routes(app) {
     }));
     app.get('/search/suggest', (req, res) => {
         asked.push(req.query.q);
+        if (String(req.query.q).startsWith('없는')) return res.json({ query: req.query.q, count: 0, html: '<p class="site-search-empty">없음</p>' });
         res.json({ query: req.query.q, count: 2, html: rows(req.query.q) });
     });
+    app.use(require('express').json());
+    app.post('/metrics/search-miss', (req, res) => { misses.push({ ...req.body, header: req.headers['x-commulingo-measurement'] }); res.status(204).end(); });
     app.get('/search', (req, res) => {
         const q = typeof req.query.q === 'string' ? req.query.q.trim() : '';
         const result = { query: q, terms: searchTerms(q), failed: [], sections: q ? [{ key: 'reports', total: 1, moreHref: '',
@@ -167,8 +171,22 @@ async function main() {
         await page.waitForSelector('#site-search-results a[href="/a"]');
         assert.equal(await page.isVisible('#site-search-results a[href="/expanded"]'), false, 'the same words outside the section show the box results');
 
+        // A search that finds nothing is reported once it is left standing:
+        // not the one typed past, not one that found something, not twice.
+        assert.deepEqual(misses, [], 'searches that found something report nothing');
+        const box = '.site-search-form--page [data-search-input]';
+        await page.fill(box, '없는말');
+        await page.waitForSelector('#site-search-results .site-search-empty');
+        await page.fill(box, '없는말씀');
+        await page.waitForTimeout(3200);
+        await page.fill(box, '레닌');
+        await page.waitForSelector('#site-search-results a[href="/a"]');
+        await page.fill(box, '없는말씀');
+        await page.waitForTimeout(3200);
+        assert.deepEqual(misses, [{ q: '없는말씀', scope: 'all', lang: 'ko', header: '1' }]);
+
         assert.deepEqual(errors, []);
-        console.log('Site search: dialog, home dropdown and live search page passed (shortcuts, debounce, arrows, memory, address).');
+        console.log('Site search: dialog, home dropdown and live search page passed (shortcuts, debounce, arrows, memory, address, misses).');
     } finally {
         if (browser) await browser.close();
         server.close();

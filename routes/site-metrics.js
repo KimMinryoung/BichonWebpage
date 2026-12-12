@@ -4,6 +4,10 @@
 // the menu-view beacon, with the same exclusions and same-origin check
 // (services/measurement-exclusion.js). Stored as daily counts only
 // (services/web-vitals.js, migration 375).
+// POST /metrics/search-miss { q, scope, lang }, from
+// public/js/site-search-suggest.js: a search that found nothing, kept only
+// when the same search finds nothing here too (services/search-misses.js,
+// migration 396).
 const express = require('express');
 const rateLimit = require('express-rate-limit');
 const { clientKey } = require('../middleware/rate-limit');
@@ -11,6 +15,7 @@ const db = require('../config/database');
 const { excluded, sameOrigin } = require('../services/measurement-exclusion');
 const { menuForPath } = require('../services/menu-views');
 const { bucketFor, normalizeError } = require('../services/web-vitals');
+const { SCOPES, DAILY_QUERIES, normalizeMiss } = require('../services/search-misses');
 
 const router = express.Router();
 const limit = () => rateLimit({ windowMs: 60000, limit: 60, standardHeaders: true, legacyHeaders: false, keyGenerator: clientKey });
@@ -62,5 +67,35 @@ router.post('/client-error', limit(), async (req, res) => {
         res.status(503).end();
     }
 });
+
+router.post('/search-miss', limit(), async (req, res) => {
+    if (!gate(req, res)) return;
+    const miss = normalizeMiss(req.body);
+    if (!miss) return res.status(204).end();
+    try {
+        // Required here, not at the top: the search loads the dictionaries.
+        const { siteSearch } = require('../services/site-search');
+        const result = await siteSearch({ query: miss.query, lang: miss.lang, scope: miss.scope, selfPath: SCOPES[miss.scope] });
+        if (result.sections.length || result.failed.length) return res.status(204).end();
+        await db.query(`INSERT INTO site_search_misses (day, query, lang, scope, hits)
+                        SELECT ${TODAY}, $1, $2, $3, 1
+                         WHERE (SELECT count(*) FROM site_search_misses WHERE day = ${TODAY}) < $4
+                            OR EXISTS (SELECT 1 FROM site_search_misses WHERE day = ${TODAY} AND query = $1 AND lang = $2 AND scope = $3)
+                        ON CONFLICT (day, query, lang, scope) DO UPDATE SET hits = site_search_misses.hits + 1`,
+        [miss.query, miss.lang, miss.scope, DAILY_QUERIES]);
+        res.status(204).end();
+    } catch (err) {
+        console.error('[search misses]', err.code || err.message || 'unavailable');
+        res.status(503).end();
+    }
+});
+
+// Retention runs independently of traffic; development must not purge production.
+if (process.env.NODE_ENV === 'production' && process.env.DEV_MODE !== '1') {
+    const purge = () => db.query("DELETE FROM site_search_misses WHERE day < (now() AT TIME ZONE 'Asia/Seoul')::date - 90")
+        .catch(err => console.error('[search misses retention]', err.code || 'unavailable'));
+    purge();
+    setInterval(purge, 24 * 60 * 60 * 1000).unref();
+}
 
 module.exports = router;
