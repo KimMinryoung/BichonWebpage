@@ -856,7 +856,7 @@ for (const id of Object.keys(A.people)) assert.match(A.portrait(id, id), /role="
         assert.ok(fs.existsSync(path.join(__dirname, '..', '..', 'public', 'images', 'civil-war', file)), file);
         assert.ok(A.portrait(id, id).includes(`<image href="/images/civil-war/${file}"`));
     }
-    for (const id of ['red-soldier', 'nykyfor-hryhoriv']) assert.ok(!A.portrait(id).includes('<image'), `${id} stays drawn`);
+    assert.ok(!A.portrait('red-soldier').includes('<image'), 'red-soldier stays drawn');
 }
 // The screen's medal and merits: words for each, and a par inside the turn
 // limit of a battle without a quick reward.

@@ -27,12 +27,13 @@
 
 ## 초상
 
-`portraits/<인물 id>-v<판>.webp`(얼굴 자리를 다시 잡은 것은 v2). 위키미디어 공용의 사진에서 얼굴을 잘라 먹색·진영 색·종이색으로 바꾼 것이다(`scripts/war-portraits.js`, 자른 자리와 받은 사진의 기록은 `scripts/content/war-portraits/cw/`, gitignored). 게임 화면의 「초상 사진 출처」에도 같은 목록이 나온다. 스탈린·보로실로프·부됸니·즐로바는 위키데이터의 대표 사진이 뒷날의 것이거나 단체 사진이라 내전 무렵의 사진을 골랐다. 니키포르 그리고리예프는 공용의 분류(Category:Nikifor Grigoriev)에 흐린 사진과 풍자화, 신문 인쇄뿐이라 그린 초상이다(2026-12-03에 다시 본 전신 사진 「Ataman Nikifor Grigoriev 1919.jpg」도 얼굴이 뭉개져 있다). 2026-12-03에 보이체홉스키(1919년 사진)·시코르스키(1922년 무렵)·고로도비코프·티모셴코를 더했다(`scripts/content/war-portraits/cw-20261203/`). 티모셴코는 공용의 분류에 내전 무렵의 사진이 없어(가장 이른 것이 1935년 단체 사진과 1938년 사진) 「조국 전선」과 같은 1940년대 사진이다. 알렉산드르 파블로프(백군 기병 군단장)는 공용에 사진이 없고, 러시아어 위키백과의 사진들은 그 위키에만 올라 있어 그린 초상이다.
+`portraits/<인물 id>-v<판>.webp`(얼굴 자리를 다시 잡은 것은 v2). 위키미디어 공용의 사진에서 얼굴을 잘라 먹색·진영 색·종이색으로 바꾼 것이다(`scripts/war-portraits.js`, 자른 자리와 받은 사진의 기록은 `scripts/content/war-portraits/cw/`, gitignored). 게임 화면의 「초상 사진 출처」에도 같은 목록이 나온다. 스탈린·보로실로프·부됸니·즐로바는 위키데이터의 대표 사진이 뒷날의 것이거나 단체 사진이라 내전 무렵의 사진을 골랐다. 니키포르 그리고리예프는 공용의 분류(Category:Nikifor Grigoriev)에 흐린 사진과 풍자화, 신문 인쇄뿐이라 2026-12-12 소유자 결정으로 오데사의 붉은 신문에 실린 1919년 5월 풍자화(「Конец авантюры」)의 얼굴을 쓴다. 2026-12-03에 보이체홉스키(1919년 사진)·시코르스키(1922년 무렵)·고로도비코프·티모셴코를 더했다(`scripts/content/war-portraits/cw-20261203/`). 티모셴코는 공용의 분류에 내전 무렵의 사진이 없어(가장 이른 것이 1935년 단체 사진과 1938년 사진) 「조국 전선」과 같은 1940년대 사진이다. 알렉산드르 파블로프(백군 기병 군단장)는 공용에 사진이 없어 러시아어 위키백과에만 올라 있는 공유 저작물 사진(1903년 이후 연대장 시절)을 쓴다(2026-12-12, `scripts/content/war-portraits/photos3-20261212/`). 이처럼 한 언어 위키백과에만 있는 파일은 초상의 `photo.wiki`에 그 언어를 적어 출처 목록이 그 위키로 잇는다.
 
 | 파일 | 저작자 | 출처 | 라이선스 |
 | --- | --- | --- | --- |
 | `portraits/alexander-kolchak-v1.webp` | 미상 | [File:Kolchak07.jpg](https://commons.wikimedia.org/wiki/File:Kolchak07.jpg) | Public domain |
 | `portraits/alexander-kutepov-v2.webp` | 미상 | [File:Alexander Kutepov.jpg](https://commons.wikimedia.org/wiki/File:Alexander_Kutepov.jpg) | Public domain |
+| `portraits/alexander-pavlov-v1.webp` | 미상 | [Файл:Polkovnik Pavlov A A.jpg](https://ru.wikipedia.org/wiki/File:Polkovnik_Pavlov_A_A.jpg) (러시아어 위키백과) | Public domain |
 | `portraits/anton-denikin-v2.webp` | 미상 | [File:Denikin1.PNG](https://commons.wikimedia.org/wiki/File:Denikin1.PNG) | Public domain |
 | `portraits/bela-kun-v2.webp` | Gyula Jelfy | [File:Bela-kun--outlawsdiary00tormuoft.png](https://commons.wikimedia.org/wiki/File:Bela-kun--outlawsdiary00tormuoft.png) | Public domain |
 | `portraits/boris-dumenko-v1.webp` | 미상 | [File:Dumenko-Borys-Mokiyovych.jpg](https://commons.wikimedia.org/wiki/File:Dumenko-Borys-Mokiyovych.jpg) | Public domain |
@@ -54,6 +55,7 @@
 | `portraits/mikhail-hanzhin-v1.webp` | 미상 | [File:MV Khanzhin.jpg](https://commons.wikimedia.org/wiki/File:MV_Khanzhin.jpg) | Public domain |
 | `portraits/nestor-makhno-v2.webp` | 미상 | [File:1921. Нестор Махно в лагере для перемещенных лиц в Румынии.jpg](https://commons.wikimedia.org/wiki/File:1921._%D0%9D%D0%B5%D1%81%D1%82%D0%BE%D1%80_%D0%9C%D0%B0%D1%85%D0%BD%D0%BE_%D0%B2_%D0%BB%D0%B0%D0%B3%D0%B5%D1%80%D0%B5_%D0%B4%D0%BB%D1%8F_%D0%BF%D0%B5%D1%80%D0%B5%D0%BC%D0%B5%D1%89%D0%B5%D0%BD%D0%BD%D1%8B%D1%85_%D0%BB%D0%B8%D1%86_%D0%B2_%D0%A0%D1%83%D0%BC%D1%8B%D0%BD%D0%B8%D0%B8.jpg) | Public domain |
 | `portraits/nikolai-yudenich-v1.webp` | 미상 | [File:Nikolai N. Yudenich.jpg](https://commons.wikimedia.org/wiki/File:Nikolai_N._Yudenich.jpg) | Public domain |
+| `portraits/nykyfor-hryhoriv-v1.webp` | 미상 (오데사 신문, 1919) | [File:Caricature of ataman Grigoryev.jpg](https://commons.wikimedia.org/wiki/File:Caricature_of_ataman_Grigoryev.jpg) | Public domain |
 | `portraits/oka-gorodovikov-v1.webp` | 미상 | [File:Oka Gorodovikov.jpg](https://commons.wikimedia.org/wiki/File:Oka_Gorodovikov.jpg) | Public domain |
 | `portraits/pyotr-krasnov-v1.webp` | 미상 | [File:KomandovanieDobrarmii-2.jpg](https://commons.wikimedia.org/wiki/File:KomandovanieDobrarmii-2.jpg) | Public domain |
 | `portraits/pyotr-wrangel-v1.webp` | 미상 | [File:Pyotr Wrangel 1920, painting.jpg](https://commons.wikimedia.org/wiki/File:Pyotr_Wrangel_1920,_painting.jpg) | Public domain |

@@ -13,7 +13,7 @@
  "play.cwSettle.button": "이 시기를 보낸다 →",
  "credits.page.say": "퍼블릭 도메인",
  "credits.page.summary": "초상 사진 출처",
- "credits.page.p": "초상은 위키미디어 공용의 사진에서 얼굴을 잘라 먹색·진영 색·종이색으로 바꾼 것이다.",
+ "credits.page.p": "초상은 위키미디어 공용과 러시아어 위키백과의 사진·그림에서 얼굴을 잘라 먹색·진영 색·종이색으로 바꾼 것이다.",
  "credits.page.p#2": "CC BY-SA 사진으로 만든 초상은 같은 라이선스로 쓸 수 있다.",
  "credits.page.a": "위키미디어 공용",
  "great-patriotic-war:page.say": " 대조국전쟁의 이 전투를 칸 위에서 직접 지휘한다(",
@@ -218,5 +218,7 @@
  "games.js.strikeProgress": "{0:title} · 이 브라우저에 저장됨",
  "games.js.warResume": "{0}/{1} 시기 이어하기 →",
  "games.js.warProgress": "{0:date} {1:title} · 이 브라우저에 저장됨",
- "games.js.nonogramProgress": "{0}개 완료 · {1}개 진행 중"
+ "games.js.nonogramProgress": "{0}개 완료 · {1}개 진행 중",
+ "credits.page.say#2": "공정 이용",
+ "credits.page.a#2": "러시아어 위키백과"
 }

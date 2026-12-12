@@ -1848,7 +1848,7 @@
         'maria-spiridonova': { side: 'black', hair: 'bun', glasses: 'pince', dress: 'blouse', photo: { file: 'MarijaSpiridonova.jpg', by: tx('portraits.maria-spiridonova.photo.by'), licence: 'Public domain' } },
         'nestor-makhno': { side: 'black', hair: 'long', cap: 'papakha', dress: 'shirt', photo: { file: '1921. Нестор Махно в лагере для перемещенных лиц в Румынии.jpg', by: tx('portraits.nestor-makhno.photo.by'), licence: 'Public domain', v: 2 } },
         'semyon-karetnik': { side: 'black', hair: 'swept', moustache: true, dress: 'shirt', photo: { file: 'Simon Karetnik.jpg', by: tx('portraits.semyon-karetnik.photo.by'), licence: 'Public domain' } },
-        'nykyfor-hryhoriv': { side: 'national', cap: 'papakha', moustache: 'great', dress: 'greatcoat' },
+        'nykyfor-hryhoriv': { side: 'national', cap: 'papakha', moustache: 'great', dress: 'greatcoat', photo: { file: 'Caricature of ataman Grigoryev.jpg', by: tx('portraits.nykyfor-hryhoriv.photo.by'), licence: 'Public domain' } },
         'symon-petliura': { side: 'national', cap: 'peaked', face: 'long', dress: 'greatcoat', photo: { file: 'Symon Petlura – 1919.jpg', by: tx('portraits.symon-petliura.photo.by'), licence: 'Public domain' } },
         'jozef-pilsudski': { side: 'national', cap: 'maciejowka', brows: 'heavy', moustache: 'great', dress: 'field', photo: { file: 'Józefpiłsudski.jpg', by: 'Witold Pikiel', licence: 'Public domain' } },
         'alexander-kolchak': { side: 'white', cap: 'naval', face: 'long', brows: 'heavy', dress: 'naval', photo: { file: 'Kolchak07.jpg', by: tx('portraits.alexander-kolchak.photo.by'), licence: 'Public domain' } },
@@ -1869,7 +1869,7 @@
         'wladyslaw-sikorski': { side: 'national', cap: 'maciejowka', moustache: true, face: 'square', dress: 'epaulets', photo: { file: 'Sikorski prime minister.jpg', by: tx('portraits.wladyslaw-sikorski.photo.by'), licence: 'Public domain' } },
         'oka-gorodovikov': { side: 'red', cap: 'papakha', face: 'square', brows: 'heavy', moustache: 'great', dress: 'tunic', photo: { file: 'Oka Gorodovikov.jpg', by: tx('portraits.oka-gorodovikov.photo.by'), licence: 'Public domain' } },
         timoshenko: { side: 'red', cap: 'budenovka', face: 'long', dress: 'tunic', photo: { file: 'Semyon Timoshenko.jpg', by: tx('portraits.timoshenko.photo.by'), licence: 'CC BY 4.0' } },
-        'alexander-pavlov': { side: 'white', cap: 'peaked', face: 'long', moustache: true, beard: 'short', dress: 'epaulets' },
+        'alexander-pavlov': { side: 'white', cap: 'peaked', face: 'long', moustache: true, beard: 'short', dress: 'epaulets', photo: { file: 'Polkovnik Pavlov A A.jpg', wiki: 'ru', by: tx('portraits.alexander-pavlov.photo.by'), licence: 'Public domain' } },
     };
 
     // What each speaker was at the time, shown beside the name: a title, or

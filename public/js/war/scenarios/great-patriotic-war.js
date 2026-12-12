@@ -1976,7 +1976,7 @@
         'wilhelm-mohnke': { side: 'axis', cap: 'stahlhelm', face: 'long', dress: 'feldgrau' },
         'wolfram-von-richthofen': { side: 'axis', cap: 'peaked', face: 'square', grey: true, dress: 'feldgrau', photo: { file: 'Porträt Generalmajor Wolfram Freiherr von Richthofen, sitzend Bild 183-J1005-0502-001 (cropped).jpg', by: tx('portraits.wolfram-von-richthofen.photo.by'), licence: 'Public domain' } },
         'lydia-litvyak': { side: 'red', cap: 'pilotka', dress: 'leather', photo: { file: 'Lidia Litviak.jpg', by: tx('portraits.lydia-litvyak.photo.by'), licence: 'CC0' } },
-        'alexander-gorovets': { side: 'red', cap: 'pilotka', brows: 'heavy', dress: 'tunic' },
+        'alexander-gorovets': { side: 'red', cap: 'pilotka', brows: 'heavy', dress: 'tunic', photo: { file: 'Александр Константинович Горовец.jpg', wiki: 'ru', by: tx('portraits.alexander-gorovets.photo.by'), licence: 'Fair use' } },
         'ivan-kozhedub': { side: 'red', hair: 'swept', face: 'square', dress: 'tunic', photo: { file: 'Иван Никитович Кожедуб, август 1945 г.jpg', by: 'Boris Ilyich Velyashev', licence: 'Public domain' } },
         'alexander-pokryshkin': { side: 'red', cap: 'peaked', brows: 'heavy', dress: 'tunic', photo: { file: 'Alexander Pokryshkin 1.jpg', by: tx('portraits.alexander-pokryshkin.photo.by'), licence: 'CC BY 4.0' } },
         'yevdokiya-bershanskaya': { side: 'red', cap: 'pilotka', face: 'square', dress: 'leather', photo: { file: 'Евдокия Давыдовна Бершанская.jpg', by: tx('portraits.yevdokiya-bershanskaya.photo.by'), licence: 'Public domain' } },

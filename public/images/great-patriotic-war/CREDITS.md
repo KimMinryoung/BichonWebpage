@@ -37,13 +37,14 @@
 
 ## 초상
 
-`portraits/<인물 id>-v1.webp`. 위키미디어 공용의 사진에서 얼굴을 잘라 먹색·진영 색·종이색으로 바꾼 것이다(`scripts/war-portraits.js`, 자른 자리와 받은 사진의 기록은 `scripts/content/war-portraits/gpw/`, gitignored). 게임 화면의 「초상 사진 출처」에도 같은 목록이 나온다. CC BY-SA 사진으로 만든 초상은 같은 라이선스를 따른다. 판 8–11에 든 인물 열넷은 2026-12-03에 더했다(`scripts/content/war-portraits/gpw-20261203/`, 사진이 얼굴에 바투 잘린 것은 가장자리 화소를 늘린 사본에서 잘랐다). 라우스는 공용에 얼굴이 보이는 사진이 없어 『Unser Heer』(1943)의 소묘 초상이다. 빌헬름 몽케(공용에는 1999년의 노년 사진뿐)와 알렉산드르 고로베츠(공용에 사진이 없고, 러시아어 위키백과의 사진은 비자유)는 그린 초상이다.
+`portraits/<인물 id>-v1.webp`. 위키미디어 공용의 사진에서 얼굴을 잘라 먹색·진영 색·종이색으로 바꾼 것이다(`scripts/war-portraits.js`, 자른 자리와 받은 사진의 기록은 `scripts/content/war-portraits/gpw/`, gitignored). 게임 화면의 「초상 사진 출처」에도 같은 목록이 나온다. CC BY-SA 사진으로 만든 초상은 같은 라이선스를 따른다. 판 8–11에 든 인물 열넷은 2026-12-03에 더했다(`scripts/content/war-portraits/gpw-20261203/`, 사진이 얼굴에 바투 잘린 것은 가장자리 화소를 늘린 사본에서 잘랐다). 라우스는 공용에 얼굴이 보이는 사진이 없어 『Unser Heer』(1943)의 소묘 초상이다. 빌헬름 몽케(공용에는 1999년의 노년 사진뿐, 2026-12-12에 다른 출처도 찾았으나 전쟁 중 사진은 저작권 근거가 없는 개인 소장품뿐)는 그린 초상이다. 알렉산드르 고로베츠는 공용에 사진이 없어 러시아어 위키백과의 1940년대 사진을 쓴다. 그 위키에서 공정 이용(비자유)으로 올린 파일이고, 소유자 결정(2026-12-12)으로 넣었다(`scripts/content/war-portraits/photos3-20261212/`).
 
 | 파일 | 저작자 | 출처 | 라이선스 |
 | --- | --- | --- | --- |
 | `portraits/adolf-hamann-v1.webp` | 미상 | [File:Adolf Hamann.jpg](https://commons.wikimedia.org/wiki/File:Adolf_Hamann.jpg) | Public domain |
 | `portraits/adolf-hitler-v1.webp` | 독일 연방기록원 | [File:Adolf Hitler cropped restored 3x4.jpg](https://commons.wikimedia.org/wiki/File:Adolf_Hitler_cropped_restored_3x4.jpg) | CC BY-SA 3.0 de |
 | `portraits/aleksei-antonov-v1.webp` | 러시아 국방부 (mil.ru) | [File:Aleksei Antonov 3.jpg](https://commons.wikimedia.org/wiki/File:Aleksei_Antonov_3.jpg) | CC BY 4.0 |
+| `portraits/alexander-gorovets-v1.webp` | 미상 | [Файл:Александр Константинович Горовец.jpg](https://ru.wikipedia.org/wiki/File:Александр_Константинович_Горовец.jpg) (러시아어 위키백과) | 공정 이용 (비자유) |
 | `portraits/alexander-novikov-v1.webp` | 미상 | [File:Alexander Novikov, 1943.jpg](https://commons.wikimedia.org/wiki/File:Alexander_Novikov,_1943.jpg) | Public domain |
 | `portraits/alexander-pokryshkin-v1.webp` | 러시아 국방부 (mil.ru) | [File:Alexander Pokryshkin 1.jpg](https://commons.wikimedia.org/wiki/File:Alexander_Pokryshkin_1.jpg) | CC BY 4.0 |
 | `portraits/alexander-rodimtsev-v1.webp` | 러시아 국방부 (mil.ru) | [File:Coronel General Aleksandr Rodímtsev.jpg](https://commons.wikimedia.org/wiki/File:Coronel_General_Aleksandr_Rod%C3%ADmtsev.jpg) | CC BY 4.0 |
