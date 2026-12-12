@@ -437,6 +437,9 @@ DB에 넣는다(새 문헌이면 import). 따라서
 옵션은 파일 상단 주석 참조). API·CLI import는 본문을 `data/commulingo/doc-sanitize.js`
 허용 목록으로 정화한다(이벤트 속성·`javascript:` 주소·iframe/form/svg 등 제거,
 `<img>`의 data: 이미지는 허용). 새 태그·속성이 필요하면 허용 목록에 먼저 추가한다.
+그림은 본문에 data: 이미지로 넣지 않고 `public/images/commulingo-docs/<문헌 id>/<내용 해시>.webp`(스캔처럼 webp가 더 크면 원래 형식)로 두고
+`src="/images/commulingo-docs/…"`로 건다(커밋·배포 필요). 본문에 넣은 그림은 쪽 크기를 메가바이트로 키우고 링크 처리도 느리게 한다
+(2026-12-12 문헌 4편에서 꺼냄, `scripts/content/doc-images-20261212/extract.py`).
 `tests/unit/commulingo-doc-sanitize.js`가 저장된 모든 문헌이 정화로 바뀌지 않는지
 검사한다. 아래는 수동으로 만들 때의 규칙(자동 변환 출력도 같은 형식이어야 한다).
 export한 작업 디렉터리에서 만들고 `put`으로 넣는다.
