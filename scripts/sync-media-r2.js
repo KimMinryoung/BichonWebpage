@@ -40,8 +40,19 @@ async function main() {
     const dryRun = args.includes('--dry-run');
     const files = fs.existsSync(DIR) ? fs.readdirSync(DIR).filter(name => NAME.test(name)).sort() : [];
     if (!files.length) { console.log('no pictures staged'); return; }
-    const r2 = require('../services/r2').createR2Client();
-    const remote = await r2.list(MEDIA_PREFIX);
+    const { createR2Client, r2Config } = require('../services/r2');
+    const r2 = createR2Client();
+    let remote;
+    try { remote = await r2.list(MEDIA_PREFIX); } catch (err) {
+        // Say what the key can do, so a refusal can be told apart: scope, permission or endpoint.
+        const cfg = r2Config();
+        const tryIt = async (label, fn) => { try { await fn(); console.error(`diag ${label}: ok`); } catch (e) { console.error(`diag ${label}: ${e.message.slice(0, 120)}`); } };
+        console.error(`diag key ${cfg.accessKeyId.slice(0, 4)}… account ${cfg.accountId.slice(0, 4)}… bucket ${cfg.bucket}`);
+        await tryIt('get favicon.ico', async () => { if (!await r2.get('favicon.ico')) throw new Error('404'); });
+        await tryIt('list whole bucket', () => r2.list(''));
+        for (const jurisdiction of ['eu', 'fedramp']) await tryIt(`list on ${jurisdiction} endpoint`, () => createR2Client({ ...cfg, jurisdiction }).list(MEDIA_PREFIX));
+        throw err;
+    }
     let uploaded = 0;
     for (const name of files) {
         if (remote.has(MEDIA_PREFIX + name)) continue;

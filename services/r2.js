@@ -25,6 +25,7 @@ function r2Config(env = process.env) {
         accessKeyId: readCredential(env, 'r2_s3_access_key_id'),
         secretAccessKey: readCredential(env, 'r2_s3_secret_access_key'),
         bucket: env.R2_BUCKET || '',
+        jurisdiction: env.R2_JURISDICTION || '',
     };
     const missing = [['R2_ACCOUNT_ID', cfg.accountId], ['credential r2_s3_access_key_id', cfg.accessKeyId],
         ['credential r2_s3_secret_access_key', cfg.secretAccessKey], ['R2_BUCKET', cfg.bucket]]
@@ -48,7 +49,8 @@ function objectPath(bucket, key) {
 }
 
 function signedRequest(cfg, { method, key = '', query = {}, headers = {}, body = '' }) {
-    const host = `${cfg.accountId}.r2.cloudflarestorage.com`;
+    // A bucket in a jurisdiction (eu, fedramp) answers only on that jurisdiction's endpoint.
+    const host = `${cfg.accountId}.${cfg.jurisdiction ? cfg.jurisdiction + '.' : ''}r2.cloudflarestorage.com`;
     const amzDate = new Date().toISOString().replace(/[:-]|\.\d{3}/g, '');
     const date = amzDate.slice(0, 8);
     const payloadHash = sha256Hex(body);
