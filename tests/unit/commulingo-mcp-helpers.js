@@ -185,6 +185,7 @@ const { readSpecJson } = require('../../mcp/spec');
     assert.ok(REGISTRY_OPS.includes('collection_member_add'));
     assert.ok(REGISTRY_OPS.includes('person_no_political_position_set'));
     assert.ok(REGISTRY_OPS.includes('term_category_assign'));
+    assert.ok(REGISTRY_OPS.includes('term_work_set'));
     await assert.rejects(applyRegistryEdits([], { actor: 'x' }), /1–500 edits/);
     await assert.rejects(applyRegistryEdits([{ op: 'x' }]), /needs an actor/);
 

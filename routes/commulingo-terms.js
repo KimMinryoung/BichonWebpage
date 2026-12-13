@@ -56,11 +56,15 @@ router.get('/search', dictionarySearchRoute({
         const sort = req.query.sort === 'chrono' ? 'chrono' : 'name';
         // The region chips are a second facet beside the kind chips (?kind=).
         const region = typeof req.query.region === 'string' ? req.query.region.slice(0, 100) : '';
+        // The 작품 filter (?work=): 'any' for every work, or one kind of work.
+        const work = typeof req.query.work === 'string' ? req.query.work.slice(0, 40) : '';
         const data = await termListData(lang, sort);
+        const accepts = term => (!region || term.region === region)
+            && (!work || (term.work && (work === 'any' || term.work.kind === work)));
         return {
             items: data.terms,
-            accepts: region ? term => term.region === region : undefined,
-            params: region ? { sort, region } : { sort },
+            accepts: region || work ? accepts : undefined,
+            params: { sort, ...(region ? { region } : {}), ...(work ? { work } : {}) },
         };
     },
 }));
@@ -84,6 +88,7 @@ router.get('/', async (req, res) => {
                 : '',
             categories: data.categories,
             regions: data.regions,
+            workKinds: data.workKinds,
             sort,
             pageTitle: en ? 'Glossary — CommuLingo' : '용어 사전 — 공산링고',
             pageDescription: en

@@ -13,6 +13,7 @@ const { genealogyLinksForEntry } = require('./genealogy-links');
 const { localize } = require('./localize');
 const { expandIndicators, indicatorsRef } = require('./indicators');
 const { composeTermText } = require('./term-blurb');
+const { presentWork, workKindsWithCounts } = require('./term-works');
 
 function presentTerm(raw, lang) {
     // {{indicator:…}} tokens become the figure in force (indicators.js).
@@ -50,6 +51,7 @@ function presentTerm(raw, lang) {
             term: localize(entry.term, lang),
             period: localize(entry.period, lang),
         })),
+        work: presentWork(raw.work, lang),
     };
 }
 
@@ -244,6 +246,7 @@ async function termListData(lang, sort) {
             groups: groupTerms(terms, sort, lang),
             categories: termCategoriesWithCounts(terms, lang),
             regions: termRegionsWithCounts(terms, lang),
+            workKinds: workKindsWithCounts(terms, lang),
             categoriesRef,
             figuresRef,
         };

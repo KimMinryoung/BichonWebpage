@@ -619,6 +619,10 @@ const tools = [
             + 'each replaces the whole list: read it with registry_get event_link_exceptions / page_link_exceptions first); id_redirect_add {entityType: person|office|role-category|term, fromId, toId, note} (a term toId may be event:<id> or person:<id>; a term redirect is normally set by the term delete); '
             + 'term_category_upsert {id, label {ko,en}, sortOrder} (glossary kind chips; a new one needs both, reorder by upserting each moved row; '
             + 'current rows: dataset_rows term_categories); term_category_assign {category, termIds[]} (moves terms into an existing category; only the category column changes). '
+            + 'term_work_set {termId, work: {kind: film|literature|stage|art|photo|music, creators [{role: author|director|screenwriter|composer|lyricist|artist|photographer|choreographer|performer, '
+            + 'personId} or {role, name {ko,en}}], parts [{title {ko,en}, original?, year?, links[]}], links [{provider: "youtube", id, channel, official, checked: "YYYY-MM-DD"} or '
+            + '{provider: "url", url, channel, official, checked}]}} (makes a glossary entry a work and replaces its whole record: read it with term_get work first; a person with a card is credited by personId, '
+            + 'channel is who published the copy and official whether that is the rights holder) / term_work_remove {termId} (the entry stays an ordinary term). '
             + 'Each change leaves a revision row. Pass ops inline or specPath to a file with {ops: [...]} or the list. dryRun defaults to true.',
         inputSchema: object({
             ops: arr('Registry edits', 500),

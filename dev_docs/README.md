@@ -45,6 +45,7 @@
 | 용어 편집·파이프라인 | [근거·revision·검토와 private RPC](commulingo-term-editorial.md) |
 | 자동 링크 중의성 | [링크 검토·인물 판정 규칙·차단](commulingo-link-ambiguity.md) |
 | 세계지도·국가 허브·사건 지도 세력 범위·전쟁 사건 화면(전투 개요, 서술/지도 탭) | [지도·국가·사건 연결](commulingo-world-map.md) |
+| 작품(영화·문학·공연·미술·사진·음악) | [작품 칸·쓰기 도구·화면·남은 일](commulingo-works.md) |
 | 참고 문헌 안 검색 | [구조·정규화 계약](commulingo-doc-search.md) |
 | 참고 문헌 서지 구조화 | [칸 정의·단계·번역 기록·저작권 상태](commulingo-doc-bibliography.md) |
 | 설치형 앱(PWA)·오프라인 | [매니페스트·서비스 워커·캐시 규칙](commulingo-pwa.md) |

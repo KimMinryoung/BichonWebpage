@@ -10,7 +10,7 @@
 <a class="commu-event-card commu-term-row" href="/commulingo/terms/<%= term.id %>">
     <span class="commu-term-row-head"><h3><%= term.term %></h3><% if (term.period) { %><span class="commu-event-period"><%= term.period %></span><% } %></span>
     <p><%= term.blurb || term.definition %></p>
-    <% var termRowMeta = [term.categoryLabel, term.regionLabel, term.original].filter(Boolean); %>
+    <% var termRowMeta = [term.work ? term.work.kindLabel : term.categoryLabel, term.regionLabel, term.original].filter(Boolean); %>
     <% if (termRowMeta.length) { %><span class="commu-term-row-meta"><%= termRowMeta.join(' · ') %></span><% } %>
 </a>
 <% }) %>

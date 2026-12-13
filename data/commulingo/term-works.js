@@ -1,0 +1,180 @@
+// Works (작품): glossary entries that are a film, a book, a play, a picture or
+// a piece of music, with the facts of the work kept as fields (migration 398,
+// commulingo_works) instead of only in the prose. One module holds the kinds,
+// the credit roles, the check a stored row must pass and the shape a page
+// prints, so the editing tool and the screen cannot disagree.
+
+const WORK_KINDS = {
+    film: { ko: '영화', en: 'Film' },
+    literature: { ko: '문학', en: 'Literature' },
+    stage: { ko: '공연', en: 'Stage work' },
+    art: { ko: '미술', en: 'Visual art' },
+    photo: { ko: '사진', en: 'Photograph' },
+    music: { ko: '음악', en: 'Music' },
+};
+
+const WORK_ROLES = {
+    author: { ko: '지은이', en: 'Author' },
+    director: { ko: '감독', en: 'Director' },
+    screenwriter: { ko: '각본', en: 'Screenplay' },
+    composer: { ko: '작곡', en: 'Composer' },
+    lyricist: { ko: '작사', en: 'Lyrics' },
+    artist: { ko: '작가', en: 'Artist' },
+    photographer: { ko: '촬영', en: 'Photographer' },
+    choreographer: { ko: '안무', en: 'Choreography' },
+    performer: { ko: '출연', en: 'Performer' },
+};
+
+const PERSON_ID = /^[a-z0-9][a-z0-9-]{0,199}$/;
+const YOUTUBE_ID = /^[A-Za-z0-9_-]{11}$/;
+const DAY = /^\d{4}-\d{2}-\d{2}$/;
+
+function bad(message) {
+    return Object.assign(new Error(message), { status: 400 });
+}
+
+function only(value, keys, what) {
+    if (!value || typeof value !== 'object' || Array.isArray(value)) throw bad(`${what} must be an object`);
+    const extra = Object.keys(value).filter(key => !keys.includes(key));
+    if (extra.length) throw bad(`${what} has unknown field ${extra.join(', ')}`);
+}
+
+function line(value, what, max) {
+    if (typeof value !== 'string' || !value.trim() || value.length > max || /[\r\n]/.test(value)) throw bad(`${what} must be one line of 1–${max} characters`);
+    return value.trim();
+}
+
+function pair(value, what, max) {
+    only(value, ['ko', 'en'], what);
+    return { ko: line(value.ko, `${what}.ko`, max), en: line(value.en, `${what}.en`, max) };
+}
+
+function list(value, what, max) {
+    if (value === undefined) return [];
+    if (!Array.isArray(value) || value.length > max) throw bad(`${what} must be a list of at most ${max}`);
+    return value;
+}
+
+// A person with a card is named by id, so the card's name and its link are
+// never copied here; anyone else is written out in both languages.
+function checkCreator(value, what) {
+    only(value, ['role', 'personId', 'name'], what);
+    if (!Object.hasOwn(WORK_ROLES, value.role)) throw bad(`${what}.role must be one of ${Object.keys(WORK_ROLES).join(', ')}`);
+    if ((value.personId === undefined) === (value.name === undefined)) throw bad(`${what} takes personId or name, one of them`);
+    if (value.personId !== undefined) {
+        if (typeof value.personId !== 'string' || !PERSON_ID.test(value.personId)) throw bad(`${what}.personId must be a person id`);
+        return { role: value.role, personId: value.personId };
+    }
+    return { role: value.role, name: pair(value.name, `${what}.name`, 120) };
+}
+
+// Where the work can be watched, heard or seen. A YouTube video is its id, not
+// a pasted address; `channel` is who put it up, `official` whether that is the
+// rights holder (a studio's own channel, an archive), `checked` the day the
+// link was last seen working.
+function checkLink(value, what) {
+    only(value, ['provider', 'id', 'url', 'channel', 'official', 'checked'], what);
+    const out = { provider: value.provider };
+    if (value.provider === 'youtube') {
+        if (typeof value.id !== 'string' || !YOUTUBE_ID.test(value.id)) throw bad(`${what}.id must be an 11-character YouTube video id`);
+        if (value.url !== undefined) throw bad(`${what}: a youtube link takes id, not url`);
+        out.id = value.id;
+    } else if (value.provider === 'url') {
+        let parsed = null;
+        try { parsed = new URL(value.url); } catch { /* refused below */ }
+        if (typeof value.url !== 'string' || value.url.length > 500 || !parsed || parsed.protocol !== 'https:') throw bad(`${what}.url must be an https address`);
+        if (/(^|\.)(youtube\.com|youtu\.be)$/.test(parsed.hostname)) throw bad(`${what}: write a YouTube video as provider youtube with its id`);
+        if (value.id !== undefined) throw bad(`${what}: a url link takes url, not id`);
+        out.url = value.url;
+    } else {
+        throw bad(`${what}.provider must be youtube or url`);
+    }
+    out.channel = line(value.channel, `${what}.channel`, 80);
+    if (typeof value.official !== 'boolean') throw bad(`${what}.official must be true or false`);
+    out.official = value.official;
+    if (typeof value.checked !== 'string' || !DAY.test(value.checked) || Number.isNaN(Date.parse(value.checked))) throw bad(`${what}.checked must be a date, YYYY-MM-DD`);
+    out.checked = value.checked;
+    return out;
+}
+
+function checkPart(value, what) {
+    only(value, ['title', 'original', 'year', 'links'], what);
+    const out = { title: pair(value.title, `${what}.title`, 200) };
+    if (value.original !== undefined) out.original = line(value.original, `${what}.original`, 200);
+    if (value.year !== undefined) {
+        if (!Number.isInteger(value.year) || value.year < 1 || value.year > 2100) throw bad(`${what}.year must be a year`);
+        out.year = value.year;
+    }
+    out.links = list(value.links, `${what}.links`, 10).map((link, i) => checkLink(link, `${what}.links[${i}]`));
+    return out;
+}
+
+// The stored form of a work, or an error that says which field is wrong.
+function checkWork(value) {
+    only(value, ['kind', 'creators', 'parts', 'links'], 'work');
+    if (!Object.hasOwn(WORK_KINDS, value.kind)) throw bad(`work.kind must be one of ${Object.keys(WORK_KINDS).join(', ')}`);
+    return {
+        kind: value.kind,
+        creators: list(value.creators, 'work.creators', 40).map((creator, i) => checkCreator(creator, `work.creators[${i}]`)),
+        parts: list(value.parts, 'work.parts', 60).map((part, i) => checkPart(part, `work.parts[${i}]`)),
+        links: list(value.links, 'work.links', 10).map((link, i) => checkLink(link, `work.links[${i}]`)),
+    };
+}
+
+function pick(value, lang) {
+    return value ? (lang === 'en' ? value.en : value.ko) || '' : '';
+}
+
+function presentLink(link, lang) {
+    const en = lang === 'en';
+    const youtube = link.provider === 'youtube';
+    let host = '';
+    if (!youtube) {
+        try { host = new URL(link.url).hostname.replace(/^www\./, ''); } catch { host = ''; }
+    }
+    return {
+        href: youtube ? `https://www.youtube.com/watch?v=${link.id}` : link.url,
+        site: youtube ? (en ? 'YouTube' : '유튜브') : host,
+        channel: link.official ? (en ? `${link.channel} (official)` : `${link.channel} 공식`) : link.channel,
+    };
+}
+
+// The work as one language's page prints it: `raw` is the store's shape, whose
+// creators already carry the card name for a personId (terms-store.js).
+function presentWork(raw, lang) {
+    if (!raw || !WORK_KINDS[raw.kind]) return null;
+    // Credits grouped by role in the order the roles first appear.
+    const credits = [];
+    (raw.creators || []).forEach(creator => {
+        const role = WORK_ROLES[creator.role];
+        if (!role) return;
+        let group = credits.find(item => item.role === creator.role);
+        if (!group) {
+            group = { role: creator.role, label: pick(role, lang), people: [] };
+            credits.push(group);
+        }
+        group.people.push({ id: creator.personId || '', name: pick(creator.name, lang) });
+    });
+    return {
+        kind: raw.kind,
+        kindLabel: pick(WORK_KINDS[raw.kind], lang),
+        credits,
+        parts: (raw.parts || []).map(part => ({
+            title: pick(part.title, lang),
+            original: part.original || '',
+            year: part.year || null,
+            links: (part.links || []).map(link => presentLink(link, lang)),
+        })),
+        links: (raw.links || []).map(link => presentLink(link, lang)),
+    };
+}
+
+// The 작품 filter of the glossary list: every work, then each kind that has one.
+function workKindsWithCounts(terms, lang) {
+    const counts = {};
+    (terms || []).forEach(term => { if (term.work) counts[term.work.kind] = (counts[term.work.kind] || 0) + 1; });
+    return Object.keys(WORK_KINDS).filter(kind => counts[kind])
+        .map(kind => ({ id: kind, label: pick(WORK_KINDS[kind], lang), count: counts[kind] }));
+}
+
+module.exports = { WORK_KINDS, WORK_ROLES, checkWork, presentWork, workKindsWithCounts };

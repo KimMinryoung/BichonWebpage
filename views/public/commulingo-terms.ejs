@@ -42,6 +42,15 @@
                     return { value: region.id, label: region.label, count: region.count };
                 }) }) %>
             <% } %>
+            <% if (workKinds.length) { %>
+            <%- include('../partials/commulingo-dict-facet', {
+                title: termCopy.works, ariaLabel: termCopy.filterByWork,
+                target: '#commu-term-list', param: 'work', allLabel: termCopy.all,
+                options: [{ value: 'any', label: termCopy.allWorks,
+                    count: workKinds.reduce(function(sum, kind) { return sum + kind.count; }, 0) }].concat(workKinds.map(function(kind) {
+                    return { value: kind.id, label: kind.label, count: kind.count };
+                })) }) %>
+            <% } %>
         </div>
         <% if (groups.length > 1) { %>
         <nav class="commu-dict-index is-pinned" data-dict-index aria-label="<%= strings.commuLingoViews.terms.jumpToGroup %>">

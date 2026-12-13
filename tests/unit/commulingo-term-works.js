@@ -1,0 +1,39 @@
+// A work's stored record is checked field by field, and the page gets it in
+// one language with credits grouped by role.
+const assert = require('node:assert/strict');
+const { checkWork, presentWork, workKindsWithCounts } = require('../../data/commulingo/term-works');
+
+const link = { provider: 'youtube', id: 'abcdefghijk', channel: 'Studio', official: true, checked: '2026-12-13' };
+const work = checkWork({
+    kind: 'film',
+    creators: [{ role: 'director', personId: 'some-director' }, { role: 'screenwriter', name: { ko: '각본가', en: 'Writer' } }],
+    parts: [{ title: { ko: '첫째 부', en: 'Part one' }, year: 1970, links: [link] }],
+});
+assert.deepEqual(work.links, []);
+assert.equal(work.parts[0].links[0].id, 'abcdefghijk');
+
+assert.throws(() => checkWork({ kind: 'game' }), /work\.kind/);
+assert.throws(() => checkWork({ kind: 'film', studio: 'x' }), /unknown field studio/);
+assert.throws(() => checkWork({ kind: 'film', creators: [{ role: 'director' }] }), /personId or name/);
+assert.throws(() => checkWork({ kind: 'film', creators: [{ role: 'director', personId: 'a', name: { ko: '가', en: 'A' } }] }), /personId or name/);
+assert.throws(() => checkWork({ kind: 'film', creators: [{ role: 'producer', personId: 'a' }] }), /role/);
+assert.throws(() => checkWork({ kind: 'film', links: [{ ...link, id: 'https://youtu.be/abcdefghijk' }] }), /YouTube video id/);
+assert.throws(() => checkWork({ kind: 'film', links: [{ ...link, provider: 'url', id: undefined, url: 'https://www.youtube.com/watch?v=abcdefghijk' }] }), /provider youtube/);
+assert.throws(() => checkWork({ kind: 'music', links: [{ provider: 'url', url: 'http://example.org/a', channel: 'x', official: false, checked: '2026-12-13' }] }), /https/);
+assert.throws(() => checkWork({ kind: 'film', links: [{ ...link, checked: 'today' }] }), /checked/);
+assert.throws(() => checkWork({ kind: 'film', links: [{ ...link, official: 'yes' }] }), /official/);
+
+// The store has put the card name on the credit by id.
+const stored = { ...work, creators: [{ role: 'director', personId: 'some-director', name: { ko: '감독 이름', en: 'Director Name' } }, work.creators[1]] };
+const ko = presentWork(stored, 'ko');
+assert.equal(ko.kindLabel, '영화');
+assert.deepEqual(ko.credits.map(credit => [credit.label, credit.people.map(person => person.name)]), [['감독', ['감독 이름']], ['각본', ['각본가']]]);
+assert.equal(ko.credits[0].people[0].id, 'some-director');
+assert.equal(ko.parts[0].links[0].href, 'https://www.youtube.com/watch?v=abcdefghijk');
+assert.equal(ko.parts[0].links[0].channel, 'Studio 공식');
+assert.equal(presentWork(stored, 'en').parts[0].links[0].channel, 'Studio (official)');
+assert.equal(presentWork(null, 'ko'), null);
+
+assert.deepEqual(workKindsWithCounts([{ work: { kind: 'film' } }, { work: null }, { work: { kind: 'film' } }, { work: { kind: 'music' } }], 'ko'),
+    [{ id: 'film', label: '영화', count: 2 }, { id: 'music', label: '음악', count: 1 }]);
+console.log('commulingo term works ok');

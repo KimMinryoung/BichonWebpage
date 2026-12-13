@@ -2,7 +2,7 @@
 // collections (정치적 입장 모음) and their members, the auto-link blocklist,
 // the generic-alias guard list, per-event link exceptions (no_auto_link,
 // term_links), per-page person links on events, terms and people
-// (person_links), retired-id redirects, the glossary category registry and term category moves. Data batches used to write these with
+// (person_links), retired-id redirects, the glossary category registry, term category moves and the facts of a work (commulingo_works). Data batches used to write these with
 // hand SQL under scripts/migrations/data/; this applies the same rows in one
 // transaction with existence checks and a revision row per change, so the
 // MCP tool (registry_edit) and any script share one path. The stores pick the
@@ -372,6 +372,29 @@ const OPS = {
         }
         return { entityType: 'term_category', entityId: categoryId, note: `assign ${moved.length} terms`,
             snapshot: { before: Object.fromEntries(moved.map(row => [row.id, row.category])), after: categoryId }, changed: moved.length > 0 };
+    },
+    // The facts of a work — film, book, play, picture, music (migration 398,
+    // term-works.js). The whole record is replaced; the term's own revision
+    // and enrichment state do not move.
+    async term_work_set(client, op) {
+        const termId = id(op.termId, 'termId');
+        await mustExist(client, 'commulingo_terms', termId, 'term');
+        const work = require('./term-works').checkWork(op.work);
+        for (const creator of work.creators) if (creator.personId) await mustExist(client, 'commulingo_people', creator.personId, 'person');
+        const current = (await client.query('SELECT kind, creators, parts, links FROM commulingo_works WHERE term_id = $1 FOR UPDATE', [termId])).rows[0] || null;
+        await client.query(`INSERT INTO commulingo_works (term_id, kind, creators, parts, links) VALUES ($1, $2, $3, $4, $5)
+            ON CONFLICT (term_id) DO UPDATE SET kind = EXCLUDED.kind, creators = EXCLUDED.creators, parts = EXCLUDED.parts,
+                links = EXCLUDED.links, updated_at = now()`,
+        [termId, work.kind, JSON.stringify(work.creators), JSON.stringify(work.parts), JSON.stringify(work.links)]);
+        const stored = (await client.query('SELECT kind, creators, parts, links FROM commulingo_works WHERE term_id = $1', [termId])).rows[0];
+        return { entityType: 'term_work', entityId: termId, note: current ? 'update work' : 'create work',
+            snapshot: { before: current, after: stored }, changed: JSON.stringify(current) !== JSON.stringify(stored) };
+    },
+    // The entry stays in the glossary as an ordinary term.
+    async term_work_remove(client, op) {
+        const termId = id(op.termId, 'termId');
+        const removed = (await client.query('DELETE FROM commulingo_works WHERE term_id = $1 RETURNING kind, creators, parts, links', [termId])).rows[0] || null;
+        return { entityType: 'term_work', entityId: termId, note: 'remove work', snapshot: { before: removed, after: null }, changed: Boolean(removed) };
     },
     async id_redirect_add(client, op) {
         if (!REDIRECT_TYPES.includes(op.entityType)) throw badRequest(`entityType must be one of ${REDIRECT_TYPES.join(', ')}`);

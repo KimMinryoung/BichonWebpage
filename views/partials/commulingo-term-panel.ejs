@@ -6,7 +6,7 @@
         <header class="commu-event-head">
             <h1><%= p.term.term %></h1>
             <%# The original and the years are a quiet line under the name, not a bold one over it. %>
-            <% var termSub = [p.term.original, p.term.period && p.term.period !== '개념' ? p.term.period : ''].filter(Boolean); %>
+            <% var termSub = [p.term.work ? p.term.work.kindLabel : '', p.term.original, p.term.period && p.term.period !== '개념' ? p.term.period : ''].filter(Boolean); %>
             <% if (termSub.length) { %><span class="commu-term-sub"><%= termSub.join(' · ') %></span><% } %>
             <% if (p.term.termOther) { %><p class="commu-event-question"><%= p.term.termOther %></p><% } %>
             <% if (p.term.parent) { %>
@@ -33,6 +33,41 @@
            var leads = function(e) { return e.anchor === '*' || e.anchor === 'toc' || e.lead === true; };
            var wholeDocs = excerpts.filter(leads);
            var partialExcerpts = excerpts.filter(function(e) { return !leads(e); }); %>
+        <%# A work's facts: who made it, then where it can be watched or heard —
+            the whole work first, then each part of a series. %>
+        <% var work = p.term.work; %>
+        <% if (work && work.credits.length) { %>
+        <section class="commu-person-detail-section" aria-labelledby="term-work-credits">
+            <h2 id="term-work-credits"><%= strings.commuLingoViews.termPanel.workCredits %></h2>
+            <ul class="commu-person-event-links commu-link-rows">
+                <% work.credits.forEach(function(credit) { credit.people.forEach(function(person) { %>
+                <% if (person.id) { %>
+                <li><a href="/commulingo/people/<%= encodeURIComponent(person.id) %>"><span><%= credit.label %></span><strong><%= person.name %></strong></a></li>
+                <% } else { %>
+                <li><a><span><%= credit.label %></span><strong><%= person.name %></strong></a></li>
+                <% } %>
+                <% }); }) %>
+            </ul>
+        </section>
+        <% } %>
+        <% var workRows = work ? work.links.map(function(link) { return { meta: link.site, title: link.channel, href: link.href }; }) : [];
+           if (work) work.parts.forEach(function(part, i) {
+               var partMeta = [strings.commuLingoViews.termPanel.workPart(i + 1), part.year].filter(Boolean).join(' · ');
+               if (!part.links.length) workRows.push({ meta: partMeta, title: part.title, href: '' });
+               part.links.forEach(function(link) {
+                   workRows.push({ meta: partMeta, title: part.title + ' — ' + link.site + ' (' + link.channel + ')', href: link.href });
+               });
+           }); %>
+        <% if (workRows.some(function(row) { return row.href; })) { %>
+        <section class="commu-person-detail-section" aria-labelledby="term-work-watch">
+            <h2 id="term-work-watch"><%= strings.commuLingoViews.termPanel.workWatch %></h2>
+            <ul class="commu-person-event-links commu-link-rows">
+                <% workRows.forEach(function(row) { %>
+                <li><a<% if (row.href) { %> href="<%= row.href %>" target="_blank" rel="noopener noreferrer"<% } %>><span><%= row.meta %></span><strong><%= row.title %></strong></a></li>
+                <% }) %>
+            </ul>
+        </section>
+        <% } %>
         <%- include('commulingo-doc-excerpts', { excerpts: wholeDocs, idPrefix: 'term-document' }) %>
         <% if (p.bodyHtml) { %>
         <section class="commu-person-detail-section" aria-labelledby="term-body">

@@ -28,7 +28,7 @@ function termPeriodText(row) {
 }
 
 async function fetchTerms() {
-    const [terms, aliases, people, events, relations] = await readSnapshot(client => Promise.all([
+    const [terms, aliases, people, events, relations, works, workPeople] = await readSnapshot(client => Promise.all([
         client.query(
             `SELECT id, term_ko, term_en, original, start_year, start_month, start_day, end_year, end_month, end_day, start_qual, end_qual, ongoing, period_label_ko, period_label_en, category, region,
                     blurb_ko, blurb_en, definition_ko, definition_en, body_ko, body_en, sources,
@@ -63,7 +63,29 @@ async function fetchTerms() {
              FROM commulingo_term_relations
              ORDER BY term_id, sort_order, related_id`
         ),
+        // Works (migration 398) and the cards of the people they credit by id.
+        client.query('SELECT term_id, kind, creators, parts, links FROM commulingo_works'),
+        client.query(
+            `SELECT p.id, ${nameColumns('p')}
+             FROM commulingo_people p
+             WHERE p.id IN (SELECT creator->>'personId' FROM commulingo_works w, jsonb_array_elements(w.creators) creator)`
+        ),
     ]));
+    // A credit by id takes the card's name; one whose card is gone is dropped
+    // rather than printed as a bare id.
+    const workPersonNames = {};
+    workPeople.rows.forEach(row => { workPersonNames[row.id] = personLabels(row); });
+    const workByTerm = {};
+    works.rows.forEach(row => {
+        workByTerm[row.term_id] = {
+            kind: row.kind,
+            creators: (Array.isArray(row.creators) ? row.creators : [])
+                .map(creator => (creator.personId ? { ...creator, name: workPersonNames[creator.personId] } : creator))
+                .filter(creator => creator.name),
+            parts: Array.isArray(row.parts) ? row.parts : [],
+            links: Array.isArray(row.links) ? row.links : [],
+        };
+    });
     const aliasesByTerm = {};
     aliases.rows.forEach(row => {
         const entry = aliasesByTerm[row.term_id] || (aliasesByTerm[row.term_id] = { ko: [], en: [] });
@@ -177,6 +199,8 @@ async function fetchTerms() {
             ? termLabels[row.parent_id]
             : null,
         children: childrenByTerm[row.id] || [],
+        // The facts of a film, book, play, picture or piece of music (term-works.js).
+        work: workByTerm[row.id] || null,
     }));
 }
 
@@ -186,7 +210,7 @@ const store = createDictionarySnapshotStore({
     snapshotPath: process.env.COMMULINGO_TERMS_SNAPSHOT
         || path.join(__dirname, 'terms-snapshot.json'),
     fetchData: fetchTerms,
-    signatureTables: ['commulingo_history_events', 'commulingo_people', 'commulingo_term_aliases', 'commulingo_term_events', 'commulingo_term_people', 'commulingo_term_relations', 'commulingo_terms'],
+    signatureTables: ['commulingo_history_events', 'commulingo_people', 'commulingo_term_aliases', 'commulingo_term_events', 'commulingo_term_people', 'commulingo_term_relations', 'commulingo_terms', 'commulingo_works'],
     isEmpty: data => !data.length,
     emptyErrorMessage: 'commulingo_terms has no rows',
     emptyErrorCode: 'COMMULINGO_TERMS_EMPTY',
