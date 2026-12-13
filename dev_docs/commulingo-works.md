@@ -53,9 +53,12 @@
 
 타이머 설치(소유자, 한 번): `sudo ops/systemd/install-commulingo-media-sync`. credstore의 R2 키가 `cyber-lenin-assets`에 쓸 수 있어야 한다.
 
+## 그림 버킷 키
+
+`cyber-lenin-assets` 전용 R2 키는 백업 키와 따로 둔다(`/etc/credstore.encrypted/r2_assets_*.cred`). 바꿀 때는 `sudo ops/systemd/set-commulingo-media-key`(두 값을 묻고 타이머를 다시 설치해 한 번 돌림). 토큰에 IP 필터를 걸면 서버의 공인 IP여야 한다(tailnet 주소는 403). 버킷이 거부하면 스크립트가 `diag` 줄로 키가 할 수 있는 일을 적는다(`journalctl -u commulingo-media-sync.service`).
+
 ## 남은 일
 
-- 첫 그림 여섯 장 등록(2026-12-13): 파일은 `scripts/content/media/files/`에 올려 두었고 등록 명세는 `scripts/content/works-art-20261213/ops-media.json`(`registry_edit` `specPath`). 백업용 R2 키는 `cyber-lenin-assets`에서 403을 받아, 이 버킷 전용 키를 따로 둔다(`/etc/credstore.encrypted/r2_assets_access_key_id.cred`·`r2_assets_secret_access_key.cred`, 암호화할 때 이름은 `--name=r2_s3_access_key_id`·`r2_s3_secret_access_key`). 소유자가 키를 넣고 `sudo ops/systemd/install-commulingo-media-sync`를 다시 돌리면 타이머가 올리고, 그 뒤 명세를 적용한다.
 - 사건·인물 화면에도 그림(`entity_type` 확장).
 - 죽은 링크 주기 검사(`checked` 갱신).
 - 공식·공개본을 못 찾은 작품: 영화 〈대지〉·〈참회〉·중국 영화 5편, 문학은 저작권이 남은 작품과 불가코프·플라토노프·바벨(믿을 만한 전문 공개본 미확인), 솔제니친 공식 사이트(자동 조회 거부로 미확인).
