@@ -1,0 +1,9 @@
+<%# Pictures of a page (glossary entry, event, person): the picture, what it
+    shows, who made it and under what terms it is shown, with the page it came
+    from. Locals: pictures (presentMedia rows). %>
+<% (pictures || []).forEach(function(picture) { %>
+        <figure class="commu-media">
+            <img src="<%= picture.src %>" width="<%= picture.width %>" height="<%= picture.height %>" alt="<%= picture.caption %>" loading="lazy" decoding="async">
+            <figcaption><strong><%= picture.caption %></strong><span><%= picture.credit %> · <a href="<%= picture.sourceUrl %>" target="_blank" rel="noopener noreferrer"><%= picture.license %></a></span></figcaption>
+        </figure>
+<% }) %>

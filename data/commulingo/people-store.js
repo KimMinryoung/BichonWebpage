@@ -51,6 +51,7 @@ async function fetchRows() {
         redirects,
         collections,
         collectionMembers,
+        media,
     ] = await readSnapshot(client => Promise.all([
         client.query(
             `SELECT id, shelf, range_label, title_ko, title_en, blurb_ko, blurb_en, updated_at
@@ -129,6 +130,14 @@ async function fetchRows() {
              FROM commulingo_person_collection_members
              ORDER BY collection_id, person_id`
         ),
+        // Pictures put on the page (migration 399), in page order.
+        client.query(
+            `SELECT u.entity_id, m.id, m.file, m.width, m.height, m.caption_ko, m.caption_en, m.credit, m.source_url, m.license
+             FROM commulingo_media_uses u
+             JOIN commulingo_media m ON m.id = u.media_id
+             WHERE u.entity_type = 'person'
+             ORDER BY u.entity_id, u.sort_order, m.id`
+        ),
     ]));
 
     return {
@@ -144,6 +153,7 @@ async function fetchRows() {
         redirects: redirects.rows,
         collections: collections.rows,
         collectionMembers: collectionMembers.rows,
+        media: media.rows,
     };
 }
 
@@ -350,7 +360,7 @@ const store = createDictionarySnapshotStore({
     snapshotPath: process.env.COMMULINGO_PEOPLE_SNAPSHOT
         || path.join(__dirname, 'people-snapshot.json'),
     fetchData: async () => rowsToPeopleData(await fetchRows()),
-    signatureTables: ['commulingo_id_redirects', 'commulingo_office_rows', 'commulingo_offices', 'commulingo_people', 'commulingo_people_groups', 'commulingo_person_aliases', 'commulingo_person_collection_members', 'commulingo_person_collections', 'commulingo_person_career_entries', 'commulingo_person_patronymics', 'commulingo_person_scenes', 'commulingo_person_sections'],
+    signatureTables: ['commulingo_id_redirects', 'commulingo_media', 'commulingo_media_uses', 'commulingo_office_rows', 'commulingo_offices', 'commulingo_people', 'commulingo_people_groups', 'commulingo_person_aliases', 'commulingo_person_collection_members', 'commulingo_person_collections', 'commulingo_person_career_entries', 'commulingo_person_patronymics', 'commulingo_person_scenes', 'commulingo_person_sections'],
     isEmpty: data => !data.people.length,
     emptyErrorMessage: 'commulingo_people has no rows',
     emptyErrorCode: 'COMMULINGO_PEOPLE_EMPTY',

@@ -104,6 +104,7 @@ const KIND_LABELS = {
     unclassified: { ko: '관련 · 미분류', en: 'Involved · unclassified' },
 };
 
+const { presentMedia } = require('./media');
 function groupEventPeople(people, lang) {
     const buckets = {};
     people.forEach(person => {
@@ -164,6 +165,7 @@ function presentEvent(raw, lang) {
         })),
         countryFilter: countryFilter(raw.timeline, lang),
         people,
+        media: (raw.media || []).map(row => presentMedia(row, lang)),
         peopleGroups: groupEventPeople(people, lang),
         peopleBySide: groupEventPeopleBySide(people, raw.sides, lang),
     };

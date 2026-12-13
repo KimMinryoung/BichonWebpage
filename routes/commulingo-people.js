@@ -337,6 +337,8 @@ router.get('/people/:personId', async (req, res) => {
         setShortPublicCache(res);
         res.render('public/commulingo-person', {
             person,
+            // Pictures under the bio (media.js).
+            media: (loaded.data.media || []).filter(row => row.entity_id === personId).map(row => require('../data/commulingo/media').presentMedia(row, lang)),
             activities: activitiesModel.chronologicalActivities(person.activities),
             otherNames: otherNames(person, lang),
             epithetHtml,

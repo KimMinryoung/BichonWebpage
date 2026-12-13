@@ -423,18 +423,20 @@ const OPS = {
     },
     // The pictures of one page, in order; replaces the whole list.
     async media_use_set(client, op) {
-        if (op.entityType !== 'term') throw badRequest('entityType must be term');
+        const tables = { term: 'commulingo_terms', event: 'commulingo_history_events', person: 'commulingo_people' };
+        const entityType = op.entityType;
+        if (!Object.hasOwn(tables, entityType)) throw badRequest('entityType must be term, event or person');
         const entityId = id(op.entityId, 'entityId');
-        await mustExist(client, 'commulingo_terms', entityId, 'term');
+        await mustExist(client, tables[entityType], entityId, entityType);
         if (!Array.isArray(op.mediaIds) || op.mediaIds.length > 40) throw badRequest('mediaIds must list at most 40 pictures');
         const mediaIds = [...new Set(op.mediaIds.map(mediaId => id(mediaId, 'mediaIds[]')))];
         for (const mediaId of mediaIds) await mustExist(client, 'commulingo_media', mediaId, 'picture');
-        const before = (await client.query(`SELECT media_id FROM commulingo_media_uses WHERE entity_type = 'term' AND entity_id = $1 ORDER BY sort_order, media_id`, [entityId])).rows.map(row => row.media_id);
-        await client.query(`DELETE FROM commulingo_media_uses WHERE entity_type = 'term' AND entity_id = $1`, [entityId]);
+        const before = (await client.query(`SELECT media_id FROM commulingo_media_uses WHERE entity_type = $2 AND entity_id = $1 ORDER BY sort_order, media_id`, [entityId, entityType])).rows.map(row => row.media_id);
+        await client.query(`DELETE FROM commulingo_media_uses WHERE entity_type = $2 AND entity_id = $1`, [entityId, entityType]);
         for (const [i, mediaId] of mediaIds.entries()) {
-            await client.query(`INSERT INTO commulingo_media_uses (entity_type, entity_id, media_id, sort_order) VALUES ('term', $1, $2, $3)`, [entityId, mediaId, i]);
+            await client.query(`INSERT INTO commulingo_media_uses (entity_type, entity_id, media_id, sort_order) VALUES ($4, $1, $2, $3)`, [entityId, mediaId, i, entityType]);
         }
-        return { entityType: 'media_use', entityId: `term:${entityId}`, note: `set ${mediaIds.length} pictures`, snapshot: { before, after: mediaIds },
+        return { entityType: 'media_use', entityId: `${entityType}:${entityId}`, note: `set ${mediaIds.length} pictures`, snapshot: { before, after: mediaIds },
             changed: JSON.stringify(before) !== JSON.stringify(mediaIds) };
     },
     async id_redirect_add(client, op) {

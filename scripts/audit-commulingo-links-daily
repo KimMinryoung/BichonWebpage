@@ -49,6 +49,16 @@ if [[ -f "$rendered/previous.json" ]]; then
     head -1 "$rendered/daily-diff.txt"
 fi
 
+# The works' watch/read links and the picture files: which are gone
+# (scripts/audit-work-links.js). A failure here does not stop the audit.
+if docker exec --user "$(id -u):$(id -g)" leninbot-frontend nice -n 15 node /app/scripts/audit-work-links.js > temp_dev/commulingo-work-links.tmp 2>/dev/null; then
+    mv temp_dev/commulingo-work-links.tmp temp_dev/commulingo-work-links.txt
+    head -1 temp_dev/commulingo-work-links.txt
+else
+    rm -f temp_dev/commulingo-work-links.tmp temp_dev/commulingo-work-links.txt
+    echo "Work links: check failed"
+fi
+
 node scripts/audit-commulingo-links-summary.js > "$summary.tmp"
 mv "$summary.tmp" "$summary"
 cat "$summary"

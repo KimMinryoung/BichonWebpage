@@ -53,12 +53,15 @@
 
 타이머 설치(소유자, 한 번): `sudo ops/systemd/install-commulingo-media-sync`. credstore의 R2 키가 `cyber-lenin-assets`에 쓸 수 있어야 한다.
 
+## 사건·인물 화면의 그림, 링크 검사 (2026-12-13)
+
+- 그림은 용어·사건·인물 페이지에 붙는다(마이그레이션 400, `media_use_set` `entityType: term|event|person`). 사건은 요약 아래, 인물은 약력 아래에 나오고 세 화면이 `views/partials/commulingo-media.ejs` 하나를 쓴다.
+- `scripts/audit-work-links.js`가 작품 링크와 그림 파일이 살아 있는지 본다(읽기 전용, 유튜브는 oEmbed, 404·410·이름 조회 실패만 「끊김」, 403·429·시간 초과는 「판단 못 함」). 일일 링크 감사(`scripts/audit-commulingo-links-daily`)가 함께 돌리고 요약에 한 줄, 끊긴 것은 `temp_dev/commulingo-work-links.txt`. `checked` 날짜는 사람이 확인한 날이라 자동으로 고치지 않는다.
+
 ## 그림 버킷 키
 
 `cyber-lenin-assets` 전용 R2 키는 백업 키와 따로 둔다(`/etc/credstore.encrypted/r2_assets_*.cred`). 바꿀 때는 `sudo ops/systemd/set-commulingo-media-key`(두 값을 묻고 타이머를 다시 설치해 한 번 돌림). 토큰에 IP 필터를 걸면 서버의 공인 IP여야 한다(tailnet 주소는 403). 버킷이 거부하면 스크립트가 `diag` 줄로 키가 할 수 있는 일을 적는다(`journalctl -u commulingo-media-sync.service`).
 
 ## 남은 일
 
-- 사건·인물 화면에도 그림(`entity_type` 확장).
-- 죽은 링크 주기 검사(`checked` 갱신).
 - 공식·공개본을 못 찾은 작품: 영화 〈대지〉·〈참회〉·중국 영화 5편, 문학은 저작권이 남은 작품과 불가코프·플라토노프·바벨(믿을 만한 전문 공개본 미확인), 솔제니친 공식 사이트(자동 조회 거부로 미확인).

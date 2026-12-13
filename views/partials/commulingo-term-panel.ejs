@@ -33,14 +33,7 @@
            var leads = function(e) { return e.anchor === '*' || e.anchor === 'toc' || e.lead === true; };
            var wholeDocs = excerpts.filter(leads);
            var partialExcerpts = excerpts.filter(function(e) { return !leads(e); }); %>
-        <%# Pictures of the entry: the picture, what it shows, who made it and
-            under what terms it is shown, with the page it came from. %>
-        <% (p.term.media || []).forEach(function(picture) { %>
-        <figure class="commu-term-media">
-            <img src="<%= picture.src %>" width="<%= picture.width %>" height="<%= picture.height %>" alt="<%= picture.caption %>" loading="lazy" decoding="async">
-            <figcaption><strong><%= picture.caption %></strong><span><%= picture.credit %> · <a href="<%= picture.sourceUrl %>" target="_blank" rel="noopener noreferrer"><%= picture.license %></a></span></figcaption>
-        </figure>
-        <% }) %>
+        <%- include('commulingo-media', { pictures: p.term.media }) %>
         <%# A work's facts: who made it, then where it can be watched or heard —
             the whole work first, then each part of a series. %>
         <% var work = p.term.work; %>

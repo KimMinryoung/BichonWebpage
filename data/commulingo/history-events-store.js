@@ -27,7 +27,7 @@ function t(ko, en) {
 }
 
 async function fetchEvents() {
-    const [events, people] = await readSnapshot(client => Promise.all([
+    const [events, people, media] = await readSnapshot(client => Promise.all([
         client.query(
             `SELECT id, start_year, start_month, start_day, end_year, end_month, end_day,
                     title_ko, title_en, question_ko, question_en, blurb_ko, blurb_en,
@@ -52,7 +52,17 @@ async function fetchEvents() {
              JOIN commulingo_people p ON p.id = ep.person_id
              ORDER BY ep.event_id, ep.sort_order, ep.person_id`
         ),
+        // Pictures put on the page (migration 399), in page order.
+        client.query(
+            `SELECT u.entity_id, m.id, m.file, m.width, m.height, m.caption_ko, m.caption_en, m.credit, m.source_url, m.license
+             FROM commulingo_media_uses u
+             JOIN commulingo_media m ON m.id = u.media_id
+             WHERE u.entity_type = 'event'
+             ORDER BY u.entity_id, u.sort_order, m.id`
+        ),
     ]));
+    const mediaByEvent = {};
+    media.rows.forEach(({ entity_id: eventId, ...row }) => { (mediaByEvent[eventId] || (mediaByEvent[eventId] = [])).push(row); });
     const peopleByEvent = {};
     people.rows.forEach(row => {
         if (!peopleByEvent[row.event_id]) peopleByEvent[row.event_id] = [];
@@ -114,6 +124,8 @@ async function fetchEvents() {
         // page groups people by side, then by relation kind.
         sides: Array.isArray(row.sides) ? row.sides : [],
         people: peopleByEvent[row.id] || [],
+        // Pictures shown under the summary (media.js).
+        media: mediaByEvent[row.id] || [],
         updatedAt: row.updated_at ? new Date(row.updated_at).toISOString() : null,
     })));
 }
@@ -124,7 +136,7 @@ const store = createDictionarySnapshotStore({
     snapshotPath: process.env.COMMULINGO_HISTORY_EVENTS_SNAPSHOT
         || path.join(__dirname, 'history-events-snapshot.json'),
     fetchData: fetchEvents,
-    signatureTables: ['commulingo_history_event_people', 'commulingo_history_events', 'commulingo_people'],
+    signatureTables: ['commulingo_history_event_people', 'commulingo_history_events', 'commulingo_media', 'commulingo_media_uses', 'commulingo_people'],
     isEmpty: data => !data.length,
     emptyErrorMessage: 'commulingo_history_events has no rows',
     emptyErrorCode: 'COMMULINGO_EVENTS_EMPTY',

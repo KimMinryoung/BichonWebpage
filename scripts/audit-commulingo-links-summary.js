@@ -93,6 +93,18 @@ if (deadText) {
     if (n) finding(`효과 없는 예외 ${n}`, detail(deadText), deadFile);
 }
 
+// The works' outside links and the picture files (scripts/audit-work-links.js).
+const workFile = path.join(root, 'commulingo-work-links.txt');
+const workText = read(workFile);
+if (workText) {
+    const m = workText.split('\n')[0].match(/(\d+) checked, (\d+) gone, (\d+) unsure/) || [];
+    lines.push(`작품 링크·그림      ${m[1] || '?'}  (끊김 ${m[2] || '?'}, 판단 못 함 ${m[3] || '?'})`);
+    const gone = detail(workText).filter(l => l.startsWith('gone'));
+    if (gone.length) finding(`끊긴 작품 링크 ${gone.length}`, gone, workFile);
+} else {
+    lines.push('작품 링크·그림      검사 결과 없음');
+}
+
 lines.push('');
 lines.push(findings.length ? `확인할 것 ${findings.length}가지` : '확인할 것 없음');
 for (const f of findings) lines.push('', ...f);

@@ -9,6 +9,7 @@
             <% if (p.event.blurb) { %><p class="commu-event-question"><%= p.event.blurb %></p><% } %>
             <p><%- p.event.summaryHtml %></p>
         </header>
+        <%- include('commulingo-media', { pictures: p.event.media }) %>
 <%
 /* Reading order depends on whether the event has a body yet. With one, the
    article leads and the timeline becomes the reference table it is; without
