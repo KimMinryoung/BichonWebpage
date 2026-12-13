@@ -246,16 +246,22 @@ async function courseChaptersFor(keys, lang) {
     return out;
 }
 
-// Course chapters built on a reference document: those whose sourceUrl is the
-// document page (any anchor), so a reader of the text can go and study it.
+// Course chapters built on a reference document or reading it: those whose
+// sourceUrl is the document page (any anchor) or whose readings name it
+// (readings[].doc), so a reader of the text can go and study it.
 function courseChaptersForDoc(docId, lang) {
     const prefix = '/commulingo/docs/' + docId;
     const out = [];
+    const seen = new Set();
     for (const collection of (loadCommuLingoCatalog() || {}).collections || []) {
         for (const chapter of collection.chapters || []) {
             const url = String(chapter.sourceUrl || '');
             const lesson = (chapter.lessons || [])[0];
-            if (!lesson || (url !== prefix && !url.startsWith(prefix + '#'))) continue;
+            if (!lesson || seen.has(lesson.id)) continue;
+            const built = url === prefix || url.startsWith(prefix + '#');
+            const read = (chapter.readings || []).some(reading => reading && reading.doc === docId);
+            if (!built && !read) continue;
+            seen.add(lesson.id);
             out.push({
                 bookId: collection.id,
                 bookTitle: localize(collection.title, lang),
