@@ -623,6 +623,9 @@ const tools = [
             + 'personId} or {role, name {ko,en}}], parts [{title {ko,en}, original?, year?, links[]}], links [{provider: "youtube", id, channel, official, checked: "YYYY-MM-DD"} or '
             + '{provider: "url", url, channel, official, checked}; either takes lang?: ko|en|ru|zh|de|fr|ja|ka|uk|silent, the language of that copy]}} (makes a glossary entry a work and replaces its whole record: read it with term_get work first; a person with a card is credited by personId, '
             + 'channel is who published the copy and official whether that is the rights holder) / term_work_remove {termId} (the entry stays an ordinary term). '
+            + 'media_upsert {media: {id, file: "<32 hex of sha256>.<jpg|png|webp>", width, height, caption {ko,en}, credit, sourceUrl, license: public-domain|cc0|cc-by|cc-by-sa}} '
+            + '(a picture; the file must already be public under https://assets.cyber-lenin.com/commulingo/media/ — put it in scripts/content/media/files/ and scripts/sync-media-r2 uploads it) / '
+            + 'media_remove {id} / media_use_set {entityType: "term", entityId, mediaIds[]} (the pictures of one glossary page in order; replaces the whole list). '
             + 'Each change leaves a revision row. Pass ops inline or specPath to a file with {ops: [...]} or the list. dryRun defaults to true.',
         inputSchema: object({
             ops: arr('Registry edits', 500),

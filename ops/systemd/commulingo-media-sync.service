@@ -1,0 +1,14 @@
+[Unit]
+Description=Upload staged CommuLingo pictures (scripts/content/media/files) to the public R2 bucket
+After=network-online.target
+
+[Service]
+Type=oneshot
+User=grass
+WorkingDirectory=/home/grass/frontend
+EnvironmentFile=/home/grass/leninbot/.env
+Environment=R2_BUCKET=cyber-lenin-assets
+LoadCredentialEncrypted=r2_s3_access_key_id:/etc/credstore.encrypted/r2_s3_access_key_id.cred
+LoadCredentialEncrypted=r2_s3_secret_access_key:/etc/credstore.encrypted/r2_s3_secret_access_key.cred
+ExecStart=/usr/bin/node scripts/sync-media-r2.js
+TimeoutStartSec=10min

@@ -34,7 +34,28 @@
 - 용어 목록: 세 번째 필터 「작품」(`?work=any` 또는 종류). 작품 카드의 분류 자리에는 종류(영화 등)가 나온다.
 - 항목 화면: 제목 아래 줄 맨 앞에 종류, 「만든 사람」 줄 목록(카드가 있으면 카드로 감), 「감상」 줄 목록(새 탭으로 바깥 링크). 플레이어를 화면에 심지 않는다.
 
+## 그림·사진 (마이그레이션 399)
+
+파일은 R2 공개 버킷 `cyber-lenin-assets`의 `commulingo/media/<sha256 앞 32자리>.<jpg|png|webp>`에 있고 `https://assets.cyber-lenin.com/commulingo/media/…`로 서빙된다(CSP `img-src`에 이미 있는 호스트). 이름이 내용이라 덮어쓰기·삭제가 없다.
+
+| 표 | 내용 |
+| --- | --- |
+| `commulingo_media` | 그림 하나: `id`, `file`, `width`·`height`, `caption`(ko·en, 무엇을 담았나), `credit`(누가 언제, 한 줄), `source_url`(가져온 페이지), `license`(public-domain·cc0·cc-by·cc-by-sa) |
+| `commulingo_media_uses` | 어느 화면에 몇 번째로 나오나(`entity_type`은 지금 `term`만). 한 장을 여러 화면에 쓸 수 있다 |
+
+올리는 순서:
+
+1. `node scripts/sync-media-r2.js --stage <파일>` — `scripts/content/media/files/`에 내용 이름으로 복사하고 그 이름을 찍는다.
+2. `commulingo-media-sync.timer`(5분마다, `scripts/sync-media-r2`와 같은 일)가 버킷에 올린다. 에이전트 세션은 sudo가 없어 직접 올리지 못한다.
+3. MCP `registry_edit` `media_upsert {media}` — 공개 주소가 실제로 열려야 통과한다(깨진 그림이 화면에 나오지 않게). 이어서 `media_use_set {entityType: "term", entityId, mediaIds[]}`.
+
+화면: 용어·작품 항목의 머리 아래에 그림, 캡션, 만든 사람·권리(출처 링크). 검사와 화면용 모양은 `data/commulingo/media.js`.
+
+타이머 설치(소유자, 한 번): `sudo ops/systemd/install-commulingo-media-sync`. credstore의 R2 키가 `cyber-lenin-assets`에 쓸 수 있어야 한다.
+
 ## 남은 일
 
-- 이미지 자료 층: 파일(R2 `commulingo/` 접두어, 내용 해시 이름), 출처·권리·캡션을 가진 자료 표와 올리기 도구, CSP `img-src`에 `assets.cyber-lenin.com`. 그림·사진·포스터 작품과 사건·인물 삽화가 함께 쓴다.
+- 그림 타이머 설치와 첫 그림 등록(어떤 그림·사진·포스터를 올릴지 소유자가 고름).
+- 사건·인물 화면에도 그림(`entity_type` 확장).
 - 죽은 링크 주기 검사(`checked` 갱신).
+- 공식·공개본을 못 찾은 작품: 영화 〈대지〉·〈참회〉·중국 영화 5편, 문학은 저작권이 남은 작품과 불가코프·플라토노프·바벨(믿을 만한 전문 공개본 미확인), 솔제니친 공식 사이트(자동 조회 거부로 미확인).

@@ -396,6 +396,47 @@ const OPS = {
         const removed = (await client.query('DELETE FROM commulingo_works WHERE term_id = $1 RETURNING kind, creators, parts, links', [termId])).rows[0] || null;
         return { entityType: 'term_work', entityId: termId, note: 'remove work', snapshot: { before: removed, after: null }, changed: Boolean(removed) };
     },
+    // A picture (migration 399, media.js). The file must already be public at
+    // its address — scripts/sync-media-r2 uploads it — so a page never shows a
+    // broken image.
+    async media_upsert(client, op) {
+        const { checkMedia, mediaUrl } = require('./media');
+        const media = checkMedia(op.media);
+        const live = await fetch(mediaUrl(media.file), { method: 'HEAD' }).catch(() => null);
+        if (!live || !live.ok || !/^image\//.test(live.headers.get('content-type') || '')) throw badRequest(`${mediaUrl(media.file)} is not public yet: upload the file first (scripts/sync-media-r2)`);
+        const current = (await client.query('SELECT * FROM commulingo_media WHERE id = $1 FOR UPDATE', [media.id])).rows[0] || null;
+        await client.query(`INSERT INTO commulingo_media (id, file, width, height, caption_ko, caption_en, credit, source_url, license)
+            VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9)
+            ON CONFLICT (id) DO UPDATE SET file = EXCLUDED.file, width = EXCLUDED.width, height = EXCLUDED.height, caption_ko = EXCLUDED.caption_ko,
+                caption_en = EXCLUDED.caption_en, credit = EXCLUDED.credit, source_url = EXCLUDED.source_url, license = EXCLUDED.license, updated_at = now()`,
+        [media.id, media.file, media.width, media.height, media.caption.ko, media.caption.en, media.credit, media.sourceUrl, media.license]);
+        const before = current && { ...current, updated_at: undefined };
+        const same = current && ['file', 'width', 'height', 'credit', 'license'].every(key => current[key] === media[key])
+            && current.caption_ko === media.caption.ko && current.caption_en === media.caption.en && current.source_url === media.sourceUrl;
+        return { entityType: 'media', entityId: media.id, note: current ? 'update picture' : 'create picture', snapshot: { before, after: media }, changed: !same };
+    },
+    // Takes the picture off every page too; the file stays in the bucket.
+    async media_remove(client, op) {
+        const mediaId = id(op.id, 'id');
+        const removed = (await client.query('DELETE FROM commulingo_media WHERE id = $1 RETURNING *', [mediaId])).rows[0] || null;
+        return { entityType: 'media', entityId: mediaId, note: 'remove picture', snapshot: { before: removed, after: null }, changed: Boolean(removed) };
+    },
+    // The pictures of one page, in order; replaces the whole list.
+    async media_use_set(client, op) {
+        if (op.entityType !== 'term') throw badRequest('entityType must be term');
+        const entityId = id(op.entityId, 'entityId');
+        await mustExist(client, 'commulingo_terms', entityId, 'term');
+        if (!Array.isArray(op.mediaIds) || op.mediaIds.length > 40) throw badRequest('mediaIds must list at most 40 pictures');
+        const mediaIds = [...new Set(op.mediaIds.map(mediaId => id(mediaId, 'mediaIds[]')))];
+        for (const mediaId of mediaIds) await mustExist(client, 'commulingo_media', mediaId, 'picture');
+        const before = (await client.query(`SELECT media_id FROM commulingo_media_uses WHERE entity_type = 'term' AND entity_id = $1 ORDER BY sort_order, media_id`, [entityId])).rows.map(row => row.media_id);
+        await client.query(`DELETE FROM commulingo_media_uses WHERE entity_type = 'term' AND entity_id = $1`, [entityId]);
+        for (const [i, mediaId] of mediaIds.entries()) {
+            await client.query(`INSERT INTO commulingo_media_uses (entity_type, entity_id, media_id, sort_order) VALUES ('term', $1, $2, $3)`, [entityId, mediaId, i]);
+        }
+        return { entityType: 'media_use', entityId: `term:${entityId}`, note: `set ${mediaIds.length} pictures`, snapshot: { before, after: mediaIds },
+            changed: JSON.stringify(before) !== JSON.stringify(mediaIds) };
+    },
     async id_redirect_add(client, op) {
         if (!REDIRECT_TYPES.includes(op.entityType)) throw badRequest(`entityType must be one of ${REDIRECT_TYPES.join(', ')}`);
         const fromId = id(op.fromId, 'fromId');

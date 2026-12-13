@@ -28,7 +28,7 @@ function termPeriodText(row) {
 }
 
 async function fetchTerms() {
-    const [terms, aliases, people, events, relations, works, workPeople] = await readSnapshot(client => Promise.all([
+    const [terms, aliases, people, events, relations, works, workPeople, media] = await readSnapshot(client => Promise.all([
         client.query(
             `SELECT id, term_ko, term_en, original, start_year, start_month, start_day, end_year, end_month, end_day, start_qual, end_qual, ongoing, period_label_ko, period_label_en, category, region,
                     blurb_ko, blurb_en, definition_ko, definition_en, body_ko, body_en, sources,
@@ -70,11 +70,21 @@ async function fetchTerms() {
              FROM commulingo_people p
              WHERE p.id IN (SELECT creator->>'personId' FROM commulingo_works w, jsonb_array_elements(w.creators) creator)`
         ),
+        // Pictures put on a glossary page (migration 399), in page order.
+        client.query(
+            `SELECT u.entity_id, m.id, m.file, m.width, m.height, m.caption_ko, m.caption_en, m.credit, m.source_url, m.license
+             FROM commulingo_media_uses u
+             JOIN commulingo_media m ON m.id = u.media_id
+             WHERE u.entity_type = 'term'
+             ORDER BY u.entity_id, u.sort_order, m.id`
+        ),
     ]));
     // A credit by id takes the card's name; one whose card is gone is dropped
     // rather than printed as a bare id.
     const workPersonNames = {};
     workPeople.rows.forEach(row => { workPersonNames[row.id] = personLabels(row); });
+    const mediaByTerm = {};
+    media.rows.forEach(({ entity_id: termId, ...row }) => { (mediaByTerm[termId] || (mediaByTerm[termId] = [])).push(row); });
     const workByTerm = {};
     works.rows.forEach(row => {
         workByTerm[row.term_id] = {
@@ -201,6 +211,8 @@ async function fetchTerms() {
         children: childrenByTerm[row.id] || [],
         // The facts of a film, book, play, picture or piece of music (term-works.js).
         work: workByTerm[row.id] || null,
+        // Pictures shown on the page (media.js).
+        media: mediaByTerm[row.id] || [],
     }));
 }
 
@@ -210,7 +222,7 @@ const store = createDictionarySnapshotStore({
     snapshotPath: process.env.COMMULINGO_TERMS_SNAPSHOT
         || path.join(__dirname, 'terms-snapshot.json'),
     fetchData: fetchTerms,
-    signatureTables: ['commulingo_history_events', 'commulingo_people', 'commulingo_term_aliases', 'commulingo_term_events', 'commulingo_term_people', 'commulingo_term_relations', 'commulingo_terms', 'commulingo_works'],
+    signatureTables: ['commulingo_history_events', 'commulingo_people', 'commulingo_term_aliases', 'commulingo_term_events', 'commulingo_term_people', 'commulingo_term_relations', 'commulingo_terms', 'commulingo_works', 'commulingo_media', 'commulingo_media_uses'],
     isEmpty: data => !data.length,
     emptyErrorMessage: 'commulingo_terms has no rows',
     emptyErrorCode: 'COMMULINGO_TERMS_EMPTY',

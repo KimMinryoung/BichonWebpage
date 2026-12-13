@@ -4683,6 +4683,11 @@ a.commu-person-role-tag:hover {
 .commu-event-head { padding: 14px var(--content-inset) 16px; margin: 8px 0 0; border: 1px solid var(--border); background: var(--card-bg); }
 .commu-event-head > p:last-child { margin-bottom: 0; }
 .commu-event-head h1 { margin: .25rem 0; }
+.commu-term-media { margin: 1rem 0 0; border: 1px solid var(--border); background: var(--bg-surface); }
+.commu-term-media img { display: block; width: 100%; height: auto; max-height: 80vh; object-fit: contain; }
+.commu-term-media figcaption { padding: .6rem .8rem .7rem; border-top: 1px solid var(--border); font-size: var(--text-sm); line-height: var(--leading-snug); }
+.commu-term-media figcaption strong { display: block; }
+.commu-term-media figcaption span { display: block; margin-top: .2rem; color: var(--text-muted); }
 .commu-term-sub { display: block; margin: -.1rem 0 .35rem; color: var(--text-muted); font-size: var(--text-sm); line-height: var(--leading-snug); }
 .commu-event-question { font-weight: 700; font-size: var(--text-lg); }
 /* The head paragraphs are the 개요, read as prose rather than card text, so

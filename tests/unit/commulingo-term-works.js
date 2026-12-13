@@ -39,3 +39,14 @@ assert.deepEqual(workKindsWithCounts([{ work: { kind: 'film' } }, { work: null }
 console.log('commulingo term works ok');
 assert.throws(() => checkWork({ kind: 'film', links: [{ ...link, lang: 'xx' }] }), /lang/);
 assert.equal(presentWork(checkWork({ kind: 'film', links: [{ ...link, lang: 'ru' }] }), 'ko').links[0].lang, '러시아어');
+
+// Pictures: the stored row is checked, the page gets the public address.
+const { checkMedia, presentMedia } = require('../../data/commulingo/media');
+const picture = { id: 'some-poster', file: `${'0a'.repeat(16)}.jpg`, width: 800, height: 600, caption: { ko: '포스터', en: 'A poster' },
+    credit: 'Someone, 1920', sourceUrl: 'https://commons.wikimedia.org/wiki/File:X.jpg', license: 'public-domain' };
+assert.equal(checkMedia(picture).file, picture.file);
+assert.throws(() => checkMedia({ ...picture, file: 'poster.jpg' }), /sha256/);
+assert.throws(() => checkMedia({ ...picture, license: 'fair-use' }), /license/);
+assert.throws(() => checkMedia({ ...picture, sourceUrl: 'http://x.org/a' }), /https/);
+assert.equal(presentMedia({ ...picture, caption_ko: '포스터', caption_en: 'A poster', source_url: picture.sourceUrl }, 'ko').src,
+    `https://assets.cyber-lenin.com/commulingo/media/${picture.file}`);

@@ -14,6 +14,7 @@ const { localize } = require('./localize');
 const { expandIndicators, indicatorsRef } = require('./indicators');
 const { composeTermText } = require('./term-blurb');
 const { presentWork, workKindsWithCounts } = require('./term-works');
+const { presentMedia } = require('./media');
 
 function presentTerm(raw, lang) {
     // {{indicator:…}} tokens become the figure in force (indicators.js).
@@ -52,6 +53,7 @@ function presentTerm(raw, lang) {
             period: localize(entry.period, lang),
         })),
         work: presentWork(raw.work, lang),
+        media: (raw.media || []).map(row => presentMedia(row, lang)),
     };
 }
 

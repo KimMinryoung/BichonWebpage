@@ -1,0 +1,28 @@
+#!/usr/bin/env bash
+# sync-media-r2 — run scripts/sync-media-r2.js with the R2 key pair from the
+# systemd credstore (the same encrypted credentials as scripts/archive-work-r2)
+# against the public bucket cyber-lenin-assets.
+#
+#   scripts/sync-media-r2 [--dry-run]
+#
+# Decrypting the credentials needs the system manager, hence sudo. Without a
+# terminal and without cached sudo (agent sessions) it does nothing and exits
+# 0: commulingo-media-sync.timer uploads the staged files within five minutes.
+set -euo pipefail
+cd "$(dirname "$0")/.."
+SUDO=()
+if [ "$(id -u)" -ne 0 ]; then
+    if [ -t 0 ]; then SUDO=(sudo); else SUDO=(sudo -n); fi
+    if [ ! -t 0 ] && ! sudo -n true 2>/dev/null; then
+        echo "sync-media-r2: no sudo here; skipped — commulingo-media-sync.timer uploads it"; exit 0
+    fi
+fi
+CRED=/etc/credstore.encrypted
+exec "${SUDO[@]}" systemd-run --quiet --wait --pipe --collect \
+    --uid=grass --gid=grass \
+    -p WorkingDirectory="$PWD" \
+    -p EnvironmentFile=/home/grass/leninbot/.env \
+    -p Environment=R2_BUCKET=cyber-lenin-assets \
+    -p LoadCredentialEncrypted=r2_s3_access_key_id:$CRED/r2_s3_access_key_id.cred \
+    -p LoadCredentialEncrypted=r2_s3_secret_access_key:$CRED/r2_s3_secret_access_key.cred \
+    /usr/bin/node scripts/sync-media-r2.js "$@"
