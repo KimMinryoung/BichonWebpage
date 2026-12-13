@@ -2,7 +2,8 @@
 // POST /metrics/client-error { source, line, column, message }, from
 // public/js/site-vitals.js. Mounted before the session-token CSRF gate like
 // the menu-view beacon, with the same exclusions and same-origin check
-// (services/measurement-exclusion.js). Stored as daily counts only
+// (services/measurement-exclusion.js); web vitals only from a browser that
+// was here before this page (services/measurement-seen.js). Stored as daily counts only
 // (services/web-vitals.js, migration 375).
 // POST /metrics/search-miss { q, scope, lang }, from
 // public/js/site-search-suggest.js: a search that found nothing, kept only
@@ -14,6 +15,7 @@ const { clientKey } = require('../middleware/rate-limit');
 const db = require('../config/database');
 const { excluded, sameOrigin } = require('../services/measurement-exclusion');
 const { menuForPath } = require('../services/menu-views');
+const { returning } = require('../services/measurement-seen');
 const { bucketFor, normalizeError } = require('../services/web-vitals');
 const { SCOPES, DAILY_QUERIES, normalizeMiss } = require('../services/search-misses');
 
@@ -34,6 +36,9 @@ router.post('/vitals', limit(), async (req, res) => {
     const hit = menuForPath(body.path);
     const device = body.device === 'mobile' ? 'mobile' : body.device === 'desktop' ? 'desktop' : null;
     if (!hit || !device) return res.status(204).end();
+    // Fresh cookie-less browsers (scrapers) are not readers: their samples
+    // outnumbered the desktop views (services/measurement-seen.js).
+    if (!returning(req.cookies)) return res.status(204).end();
     const rows = ['lcp', 'inp', 'cls']
         .map(metric => [metric, bucketFor(metric, body[metric])])
         .filter(([, bucket]) => bucket !== null);

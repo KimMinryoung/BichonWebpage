@@ -30,14 +30,16 @@
 })();
 
 // One page view for the site menu this page belongs to (routes/menu-views.js
-// maps the path; edge-cached pages never reach the server otherwise).
+// maps the path; edge-cached pages never reach the server otherwise), with
+// the referring page, of which the server keeps only its host
+// (services/referrers.js).
 (function() {
     if (!window.fetch) return;
     try {
         fetch('/metrics/menu-view', {
             method: 'POST', credentials: 'same-origin', keepalive: true,
             headers: { 'Content-Type': 'application/json', 'x-commulingo-measurement': '1' },
-            body: JSON.stringify({ path: location.pathname })
+            body: JSON.stringify({ path: location.pathname, referrer: document.referrer || '' })
         }).catch(function() {});
     } catch (e) {}
 })();

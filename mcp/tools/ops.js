@@ -60,7 +60,7 @@ module.exports = [
         name: 'site_activity',
         description: 'Recent site activity over the last `days` Korean days (default 7): views per menu (site_menu_views, both '
             + 'languages and per language), the most viewed paths (site_page_views), browser errors from the site\'s own scripts '
-            + '(site_client_errors, by source and message), the searches that found nothing (site_search_misses, by query, language and scope) and the MCP edit calls that were rejected or failed (commulingo_mcp_audit, '
+            + '(site_client_errors, by source and message), the searches that found nothing (site_search_misses, by query, language and scope), the sites readers came from (site_referrers, by host with the menus they landed on) and the MCP edit calls that were rejected or failed (commulingo_mcp_audit, '
             + 'by tool and message). Use it instead of hand SQL for "what broke lately / what do readers open / what did they look for and not find".',
         inputSchema: object({
             days: int('Korean days to cover, today included (default 7)', 1, 90),
@@ -69,7 +69,7 @@ module.exports = [
         async handler({ days = 7, top = 20 }) {
             const db = require('../../config/database');
             const since = `(now() AT TIME ZONE 'Asia/Seoul')::date - ($1::int - 1)`;
-            const [menus, paths, errors, rejected, misses] = await Promise.all([
+            const [menus, paths, errors, rejected, misses, referrers] = await Promise.all([
                 db.query(`SELECT menu, SUM(views)::int AS views,
                                  SUM(views) FILTER (WHERE lang = 'ko')::int AS ko, SUM(views) FILTER (WHERE lang = 'en')::int AS en
                             FROM site_menu_views WHERE day >= ${since} GROUP BY menu ORDER BY views DESC`, [days]),
@@ -84,8 +84,14 @@ module.exports = [
                 db.query(`SELECT query, lang, scope, SUM(hits)::int AS hits, COUNT(*)::int AS days, MAX(day)::text AS last_day
                             FROM site_search_misses WHERE day >= ${since} GROUP BY query, lang, scope
                            ORDER BY hits DESC, last_day DESC LIMIT $2`, [days, top]),
+                db.query(`SELECT host, SUM(views)::int AS views, SUM(ko)::int AS ko, SUM(en)::int AS en,
+                                 json_object_agg(menu, views ORDER BY views DESC) AS menus
+                            FROM (SELECT host, menu, SUM(views)::int AS views,
+                                         SUM(views) FILTER (WHERE lang = 'ko') AS ko, SUM(views) FILTER (WHERE lang = 'en') AS en
+                                    FROM site_referrers WHERE day >= ${since} GROUP BY host, menu) r
+                           GROUP BY host ORDER BY views DESC LIMIT $2`, [days, top]),
             ]);
-            return { days, menuViews: menus.rows, topPaths: paths.rows, clientErrors: errors.rows, mcpRejections: rejected.rows, searchMisses: misses.rows };
+            return { days, menuViews: menus.rows, topPaths: paths.rows, clientErrors: errors.rows, mcpRejections: rejected.rows, searchMisses: misses.rows, referrers: referrers.rows };
         },
     },
     {
