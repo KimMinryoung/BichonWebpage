@@ -25,6 +25,20 @@ const WORK_ROLES = {
     performer: { ko: '출연', en: 'Performer' },
 };
 
+// The language of a copy a link leads to (a text's, or a film's speech).
+const LINK_LANGS = {
+    ko: { ko: '한국어', en: 'Korean' },
+    en: { ko: '영어', en: 'English' },
+    ru: { ko: '러시아어', en: 'Russian' },
+    zh: { ko: '중국어', en: 'Chinese' },
+    de: { ko: '독일어', en: 'German' },
+    fr: { ko: '프랑스어', en: 'French' },
+    ja: { ko: '일본어', en: 'Japanese' },
+    ka: { ko: '조지아어', en: 'Georgian' },
+    uk: { ko: '우크라이나어', en: 'Ukrainian' },
+    silent: { ko: '무성', en: 'Silent' },
+};
+
 const PERSON_ID = /^[a-z0-9][a-z0-9-]{0,199}$/;
 const YOUTUBE_ID = /^[A-Za-z0-9_-]{11}$/;
 const DAY = /^\d{4}-\d{2}-\d{2}$/;
@@ -71,9 +85,9 @@ function checkCreator(value, what) {
 // Where the work can be watched, heard or seen. A YouTube video is its id, not
 // a pasted address; `channel` is who put it up, `official` whether that is the
 // rights holder (a studio's own channel, an archive), `checked` the day the
-// link was last seen working.
+// link was last seen working, `lang` (optional) the language of that copy.
 function checkLink(value, what) {
-    only(value, ['provider', 'id', 'url', 'channel', 'official', 'checked'], what);
+    only(value, ['provider', 'id', 'url', 'channel', 'official', 'checked', 'lang'], what);
     const out = { provider: value.provider };
     if (value.provider === 'youtube') {
         if (typeof value.id !== 'string' || !YOUTUBE_ID.test(value.id)) throw bad(`${what}.id must be an 11-character YouTube video id`);
@@ -94,6 +108,10 @@ function checkLink(value, what) {
     out.official = value.official;
     if (typeof value.checked !== 'string' || !DAY.test(value.checked) || Number.isNaN(Date.parse(value.checked))) throw bad(`${what}.checked must be a date, YYYY-MM-DD`);
     out.checked = value.checked;
+    if (value.lang !== undefined) {
+        if (!Object.hasOwn(LINK_LANGS, value.lang)) throw bad(`${what}.lang must be one of ${Object.keys(LINK_LANGS).join(', ')}`);
+        out.lang = value.lang;
+    }
     return out;
 }
 
@@ -136,6 +154,7 @@ function presentLink(link, lang) {
         href: youtube ? `https://www.youtube.com/watch?v=${link.id}` : link.url,
         site: youtube ? (en ? 'YouTube' : '유튜브') : host,
         channel: link.official ? (en ? `${link.channel} (official)` : `${link.channel} 공식`) : link.channel,
+        lang: pick(LINK_LANGS[link.lang], lang),
     };
 }
 

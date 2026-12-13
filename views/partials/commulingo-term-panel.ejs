@@ -50,12 +50,12 @@
             </ul>
         </section>
         <% } %>
-        <% var workRows = work ? work.links.map(function(link) { return { meta: link.site, title: link.channel, href: link.href }; }) : [];
+        <% var workRows = work ? work.links.map(function(link) { return { meta: [link.lang, link.site].filter(Boolean).join(' · '), title: link.channel, href: link.href }; }) : [];
            if (work) work.parts.forEach(function(part, i) {
                var partMeta = [strings.commuLingoViews.termPanel.workPart(i + 1), part.year].filter(Boolean).join(' · ');
                if (!part.links.length) workRows.push({ meta: partMeta, title: part.title, href: '' });
                part.links.forEach(function(link) {
-                   workRows.push({ meta: partMeta, title: part.title + ' — ' + link.site + ' (' + link.channel + ')', href: link.href });
+                   workRows.push({ meta: [partMeta, link.lang].filter(Boolean).join(' · '), title: part.title + ' — ' + link.site + ' (' + link.channel + ')', href: link.href });
                });
            }); %>
         <% if (workRows.some(function(row) { return row.href; })) { %>

@@ -37,3 +37,5 @@ assert.equal(presentWork(null, 'ko'), null);
 assert.deepEqual(workKindsWithCounts([{ work: { kind: 'film' } }, { work: null }, { work: { kind: 'film' } }, { work: { kind: 'music' } }], 'ko'),
     [{ id: 'film', label: '영화', count: 2 }, { id: 'music', label: '음악', count: 1 }]);
 console.log('commulingo term works ok');
+assert.throws(() => checkWork({ kind: 'film', links: [{ ...link, lang: 'xx' }] }), /lang/);
+assert.equal(presentWork(checkWork({ kind: 'film', links: [{ ...link, lang: 'ru' }] }), 'ko').links[0].lang, '러시아어');

@@ -621,7 +621,7 @@ const tools = [
             + 'current rows: dataset_rows term_categories); term_category_assign {category, termIds[]} (moves terms into an existing category; only the category column changes). '
             + 'term_work_set {termId, work: {kind: film|literature|stage|art|photo|music, creators [{role: author|director|screenwriter|composer|lyricist|artist|photographer|choreographer|performer, '
             + 'personId} or {role, name {ko,en}}], parts [{title {ko,en}, original?, year?, links[]}], links [{provider: "youtube", id, channel, official, checked: "YYYY-MM-DD"} or '
-            + '{provider: "url", url, channel, official, checked}]}} (makes a glossary entry a work and replaces its whole record: read it with term_get work first; a person with a card is credited by personId, '
+            + '{provider: "url", url, channel, official, checked}; either takes lang?: ko|en|ru|zh|de|fr|ja|ka|uk|silent, the language of that copy]}} (makes a glossary entry a work and replaces its whole record: read it with term_get work first; a person with a card is credited by personId, '
             + 'channel is who published the copy and official whether that is the rights holder) / term_work_remove {termId} (the entry stays an ordinary term). '
             + 'Each change leaves a revision row. Pass ops inline or specPath to a file with {ops: [...]} or the list. dryRun defaults to true.',
         inputSchema: object({
