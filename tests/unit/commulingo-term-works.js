@@ -12,7 +12,8 @@ const work = checkWork({
 assert.deepEqual(work.links, []);
 assert.equal(work.parts[0].links[0].id, 'abcdefghijk');
 
-assert.throws(() => checkWork({ kind: 'game' }), /work\.kind/);
+assert.throws(() => checkWork({ kind: 'opera' }), /work\.kind/);
+assert.equal(presentWork(checkWork({ kind: 'game', creators: [{ role: 'developer', name: { ko: '가', en: 'A' } }] }), 'ko').kindLabel, '게임');
 assert.throws(() => checkWork({ kind: 'film', studio: 'x' }), /unknown field studio/);
 assert.throws(() => checkWork({ kind: 'film', creators: [{ role: 'director' }] }), /personId or name/);
 assert.throws(() => checkWork({ kind: 'film', creators: [{ role: 'director', personId: 'a', name: { ko: '가', en: 'A' } }] }), /personId or name/);

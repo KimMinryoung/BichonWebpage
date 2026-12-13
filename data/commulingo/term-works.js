@@ -6,11 +6,16 @@
 
 const WORK_KINDS = {
     film: { ko: '영화', en: 'Film' },
+    series: { ko: 'TV 시리즈', en: 'TV series' },
+    animation: { ko: '애니메이션', en: 'Animation' },
+    documentary: { ko: '기록영화', en: 'Documentary' },
     literature: { ko: '문학', en: 'Literature' },
     stage: { ko: '공연', en: 'Stage work' },
     art: { ko: '미술', en: 'Visual art' },
+    architecture: { ko: '건축', en: 'Architecture' },
     photo: { ko: '사진', en: 'Photograph' },
     music: { ko: '음악', en: 'Music' },
+    game: { ko: '게임', en: 'Game' },
 };
 
 const WORK_ROLES = {
@@ -23,6 +28,8 @@ const WORK_ROLES = {
     photographer: { ko: '촬영', en: 'Photographer' },
     choreographer: { ko: '안무', en: 'Choreography' },
     performer: { ko: '출연', en: 'Performer' },
+    architect: { ko: '건축가', en: 'Architect' },
+    developer: { ko: '개발', en: 'Developer' },
 };
 
 // The language of a copy a link leads to (a text's, or a film's speech).
