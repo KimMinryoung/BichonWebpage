@@ -13,6 +13,7 @@ const pass = [
     { ko: '1917년 10월 10일(구력)~11월 6일(신력)', en: '10 October (O.S.) – 6 November 1917' },
     { ko: '고대부터 현대까지', en: 'Antiquity to the present' },
     { ko: '1916년 겨울–1917년 봄', en: 'winter 1916 – spring 1917' },
+    { ko: '기원전 8세기 말–7세기 초', en: 'late 8th–early 7th century BC' },
 ];
 for (const label of pass) assert.deepEqual(termPeriodLabelProblems(label), [], label.ko);
 
