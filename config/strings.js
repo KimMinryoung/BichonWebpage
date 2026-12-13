@@ -750,7 +750,7 @@ const ko = {
             relatedTerms: '관련 용어',
             relatedPeople: '관련 인물',
             workCredits: '만든 사람',
-            workWatch: '보기 · 듣기',
+            workWatch: '감상',
             workPart: n => `${n}부`,
             affiliationMembers: '소속 인물',
             officePages: '직책 계보 · 명부',
