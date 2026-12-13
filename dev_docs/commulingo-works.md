@@ -58,6 +58,13 @@
 - 그림은 용어·사건·인물 페이지에 붙는다(마이그레이션 400, `media_use_set` `entityType: term|event|person`). 사건은 요약 아래, 인물은 약력 아래에 나오고 세 화면이 `views/partials/commulingo-media.ejs` 하나를 쓴다.
 - `scripts/audit-work-links.js`가 작품 링크와 그림 파일이 살아 있는지 본다(읽기 전용, 유튜브는 oEmbed, 404·410·이름 조회 실패만 「끊김」, 403·429·시간 초과는 「판단 못 함」). 일일 링크 감사(`scripts/audit-commulingo-links-daily`)가 함께 돌리고 요약에 한 줄, 끊긴 것은 `temp_dev/commulingo-work-links.txt`. `checked` 날짜는 사람이 확인한 날이라 자동으로 고치지 않는다.
 
+## 붙인 그림 (2026-12-13)
+
+- 게임 장면 그림 37장을 사건 18곳·용어 14곳에(`scripts/content/game-pictures-20261213/`, 출처는 두 게임의 `CREDITS.md` 그대로), 위키백과 대표 그림 56장을 사건 56곳에(`scripts/content/event-pictures-20261213/`: `fetch.py`가 사건 제목으로 영어 위키백과 문서와 그 대표 그림·라이선스를 찾고, `picks.py`에 고른 것과 설명, `build.py`가 받아서 올릴 자리에 둠). 한 쪽에 세 장까지.
+- 고르는 기준: 문서가 그 사건이고, 그림이 그 사건의 장면이며(지도·콜라주·오늘날 풍경 사진 제외), 라이선스가 퍼블릭 도메인·CC0·CC BY·CC BY-SA이고, 긴 변 700px 이상. 설명은 받은 그림을 눈으로 보고 맞춘다.
+- 예술가 인물 쪽에는 초상 대신 대표작을 둔다(비숑 결정).
+- 남은 사건: `candidates.jsonl`에서 대표 그림이 없거나 맞지 않은 약 185건(10월 혁명 포함)은 공용에서 따로 찾아야 한다.
+
 ## 그림 버킷 키
 
 `cyber-lenin-assets` 전용 R2 키는 백업 키와 따로 둔다(`/etc/credstore.encrypted/r2_assets_*.cred`). 바꿀 때는 `sudo ops/systemd/set-commulingo-media-key`(두 값을 묻고 타이머를 다시 설치해 한 번 돌림). 토큰에 IP 필터를 걸면 서버의 공인 IP여야 한다(tailnet 주소는 403). 버킷이 거부하면 스크립트가 `diag` 줄로 키가 할 수 있는 일을 적는다(`journalctl -u commulingo-media-sync.service`).
