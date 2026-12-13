@@ -351,6 +351,8 @@ function rowsToPeopleData(rows) {
         sections: sectionsByPerson,
         redirects: rowsToRedirects(rows.redirects),
         collections,
+        // Pictures of person pages (media.js), rows carrying entity_id.
+        media: rows.media || [],
     };
 }
 
