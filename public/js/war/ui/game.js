@@ -182,18 +182,51 @@
     // A picture of the time (scenario pictures): the photo, poster or
     // painting with its caption and where it was found; an 800px copy for
     // phones when the scenario has one.
+    // What the browser is told about a picture: the file, and the 800px
+    // copy for phones when the scenario has one.
+    function pictureSource(id, p) {
+        const src = `${D.pictureDir}${id}-v1.webp`;
+        const small = p.sm ? Math.round(p.poster ? p.w * 600 / p.h : Math.min(800, p.w)) : 0;
+        return {
+            src,
+            srcset: small ? `${D.pictureDir}${id}-v1-sm.webp ${small}w, ${src} ${p.w}w` : null,
+            sizes: small ? (p.poster ? '(max-width: 720px) 45vw, 260px' : '(max-width: 720px) 100vw, 760px') : null,
+        };
+    }
     function figure(id, cls) {
         const p = D.pictures && D.pictures[id];
         if (!p) return null;
-        const src = `${D.pictureDir}${id}-v1.webp`;
-        const small = p.sm ? Math.round(p.poster ? p.w * 600 / p.h : Math.min(800, p.w)) : 0;
         return el('figure', { class: 'cw-figure' + (p.poster ? ' is-poster' : '') + (cls ? ' ' + cls : '') },
-            el('img', {
-                src, width: p.w, height: p.h, alt: p.caption, decoding: 'async',
-                srcset: small ? `${D.pictureDir}${id}-v1-sm.webp ${small}w, ${src} ${p.w}w` : null,
-                sizes: small ? (p.poster ? '(max-width: 720px) 45vw, 260px' : '(max-width: 720px) 100vw, 760px') : null,
-            }),
+            el('img', Object.assign({ width: p.w, height: p.h, alt: p.caption, decoding: 'async' }, pictureSource(id, p))),
             el('figcaption', {}, p.caption, ' · ', el('a', Object.assign({ href: p.credit[1] }, NEW_TAB), p.caption.includes(p.credit[0]) ? txt('figure.1') : p.credit[0])));
+    }
+
+    // The pictures of the screens that come next (this season's battle, the
+    // next season's scene, the epilogue after the last) are fetched while
+    // this one is read, so a reader who moves on quickly still sees them.
+    // The same srcset and sizes as the figure, so the same file is fetched.
+    const warmed = new Map();
+    function warm(id) {
+        const p = D.pictures && D.pictures[id];
+        if (!p || warmed.has(id)) return;
+        const source = pictureSource(id, p);
+        const img = document.createElement('img');
+        if (source.sizes) img.sizes = source.sizes;
+        if (source.srcset) img.srcset = source.srcset;
+        img.src = source.src;
+        warmed.set(id, img);
+    }
+    function warmAhead() {
+        if (!ui.s || !D.turns) return;
+        const turn = D.turns[ui.s.turn];
+        if (!turn) return;
+        const next = D.turns[ui.s.turn + 1];
+        const battle = turn.battle && D.battles ? D.battles[turn.battle] : null;
+        [turn.scene, battle && battle.scene, next ? next.scene : D.epilogue && D.epilogue.scene].forEach(scene => {
+            if (!scene) return;
+            warm(scene.picture);
+            if (scene.poster) warm(scene.poster);
+        });
     }
 
     // One voice of the time in its own words, with where it was written.
@@ -554,6 +587,7 @@
         const active = document.activeElement;
         const key = active && active.dataset ? active.dataset.key : null;
         draw();
+        warmAhead();
         if (!key) return;
         const again = document.querySelector(`[data-key="${key}"]`);
         if (again && !again.disabled) again.focus({ preventScroll: true });
