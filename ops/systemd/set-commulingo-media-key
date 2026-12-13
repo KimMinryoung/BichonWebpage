@@ -1,0 +1,21 @@
+#!/usr/bin/env bash
+# Store the R2 key pair for the public bucket cyber-lenin-assets in the systemd
+# credstore (r2_assets_*.cred, apart from the backup key), then install the
+# picture upload timer and run it once. Asks for the two values; nothing is
+# shown or kept in the shell history.
+#   sudo ops/systemd/set-commulingo-media-key
+set -euo pipefail
+[ "$(id -u)" -eq 0 ] || { echo "sudo 로 실행하세요: sudo $0"; exit 1; }
+cd "$(dirname "$0")"
+CRED=/etc/credstore.encrypted
+ask() {  # ask <prompt> <credential name> <file>
+    local value
+    read -rsp "$1 붙여 넣고 Enter: " value; echo
+    value="${value//[[:space:]]/}"
+    [ -n "$value" ] || { echo "빈 값입니다. 중단."; exit 1; }
+    printf '%s' "$value" | systemd-creds encrypt --name="$2" - "$CRED/$3"
+    echo "  저장됨 (${#value}자)"
+}
+ask "Access Key ID (액세스 키 ID)" r2_s3_access_key_id r2_assets_access_key_id.cred
+ask "Secret Access Key (비밀 액세스 키)" r2_s3_secret_access_key r2_assets_secret_access_key.cred
+./install-commulingo-media-sync
