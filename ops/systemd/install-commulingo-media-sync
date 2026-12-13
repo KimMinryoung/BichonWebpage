@@ -1,7 +1,8 @@
 #!/usr/bin/env bash
 # Install the five-minute CommuLingo picture upload as a system unit (it needs
 # LoadCredentialEncrypted, which user units cannot use) and run it once. The R2
-# key pair in the credstore must be allowed to write to cyber-lenin-assets.
+# key pair for cyber-lenin-assets is /etc/credstore.encrypted/r2_assets_*.cred
+# (dev_docs/commulingo-works.md says how to store it).
 #   sudo ops/systemd/install-commulingo-media-sync
 set -euo pipefail
 cd "$(dirname "$0")"

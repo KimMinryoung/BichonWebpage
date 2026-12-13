@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # sync-media-r2 — run scripts/sync-media-r2.js with the R2 key pair from the
-# systemd credstore (the same encrypted credentials as scripts/archive-work-r2)
+# systemd credstore (its own pair, r2_assets_*.cred, kept apart from the backup key)
 # against the public bucket cyber-lenin-assets.
 #
 #   scripts/sync-media-r2 [--dry-run]
@@ -23,6 +23,6 @@ exec "${SUDO[@]}" systemd-run --quiet --wait --pipe --collect \
     -p WorkingDirectory="$PWD" \
     -p EnvironmentFile=/home/grass/leninbot/.env \
     -p Environment=R2_BUCKET=cyber-lenin-assets \
-    -p LoadCredentialEncrypted=r2_s3_access_key_id:$CRED/r2_s3_access_key_id.cred \
-    -p LoadCredentialEncrypted=r2_s3_secret_access_key:$CRED/r2_s3_secret_access_key.cred \
+    -p LoadCredentialEncrypted=r2_s3_access_key_id:$CRED/r2_assets_access_key_id.cred \
+    -p LoadCredentialEncrypted=r2_s3_secret_access_key:$CRED/r2_assets_secret_access_key.cred \
     /usr/bin/node scripts/sync-media-r2.js "$@"

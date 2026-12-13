@@ -55,7 +55,7 @@
 
 ## 남은 일
 
-- 첫 그림 여섯 장 등록(2026-12-13): 파일은 `scripts/content/media/files/`에 올려 두었고 등록 명세는 `scripts/content/works-art-20261213/ops-media.json`(`registry_edit` `specPath`). 타이머의 R2 키가 `cyber-lenin-assets` 버킷에서 403(AccessDenied)을 받아 올라가지 않았다. 소유자가 그 키(API 토큰)에 이 버킷의 읽기·쓰기 권한을 주면 타이머가 올리고, 그 뒤 명세를 적용한다.
+- 첫 그림 여섯 장 등록(2026-12-13): 파일은 `scripts/content/media/files/`에 올려 두었고 등록 명세는 `scripts/content/works-art-20261213/ops-media.json`(`registry_edit` `specPath`). 백업용 R2 키는 `cyber-lenin-assets`에서 403을 받아, 이 버킷 전용 키를 따로 둔다(`/etc/credstore.encrypted/r2_assets_access_key_id.cred`·`r2_assets_secret_access_key.cred`, 암호화할 때 이름은 `--name=r2_s3_access_key_id`·`r2_s3_secret_access_key`). 소유자가 키를 넣고 `sudo ops/systemd/install-commulingo-media-sync`를 다시 돌리면 타이머가 올리고, 그 뒤 명세를 적용한다.
 - 사건·인물 화면에도 그림(`entity_type` 확장).
 - 죽은 링크 주기 검사(`checked` 갱신).
 - 공식·공개본을 못 찾은 작품: 영화 〈대지〉·〈참회〉·중국 영화 5편, 문학은 저작권이 남은 작품과 불가코프·플라토노프·바벨(믿을 만한 전문 공개본 미확인), 솔제니친 공식 사이트(자동 조회 거부로 미확인).

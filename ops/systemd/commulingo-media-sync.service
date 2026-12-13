@@ -8,7 +8,7 @@ User=grass
 WorkingDirectory=/home/grass/frontend
 EnvironmentFile=/home/grass/leninbot/.env
 Environment=R2_BUCKET=cyber-lenin-assets
-LoadCredentialEncrypted=r2_s3_access_key_id:/etc/credstore.encrypted/r2_s3_access_key_id.cred
-LoadCredentialEncrypted=r2_s3_secret_access_key:/etc/credstore.encrypted/r2_s3_secret_access_key.cred
+LoadCredentialEncrypted=r2_s3_access_key_id:/etc/credstore.encrypted/r2_assets_access_key_id.cred
+LoadCredentialEncrypted=r2_s3_secret_access_key:/etc/credstore.encrypted/r2_assets_secret_access_key.cred
 ExecStart=/usr/bin/node scripts/sync-media-r2.js
 TimeoutStartSec=10min
