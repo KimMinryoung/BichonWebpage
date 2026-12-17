@@ -6,7 +6,7 @@ const service = require('../../data/commulingo/person-editorial-service');
 const { getPersonAdmin } = require('../../data/commulingo/people-admin-store');
 const source = 'Test archive, volume 1';
 const proof = fields => Object.keys(fields).filter(k => ['bio','moment','years','citizenship','nationalOrigin','body'].includes(k))
-    .map(field => ({ field, claim: `Test claim for ${field}`, source, locator: 'p. 12' }));
+    .map(field => ({ field, claim: `Test claim for ${field}`, source, locator: 'p. 12', excerpt: 'Editorial Person, 1900–1980.' }));
 
 async function run() {
     const client = await db.connect();
@@ -22,7 +22,7 @@ async function run() {
         await client.query('BEGIN');
         await client.query("INSERT INTO commulingo_people_groups(id) VALUES ('editorial-group')");
         const fields = { id, groupId: 'editorial-group', name: { ko: '검증 인물', en: 'Editorial Person' },
-            years: '1900–1980', bio: { ko: '원래 소개', en: 'Original biography' },
+            years: '1900–1980', fate: { kind: 'natural' }, bio: { ko: '원래 소개', en: 'Original biography' },
             cyrillic: 'Editorial Person', citizenship: { code: 'france' }, nationalOrigin: { code: 'france' },
             activities: [{ functionId: 'scholarship', affiliationId: null, affiliationStatus: 'unresolved', relation: 'unresolved', primary: true,
                 startYear: 1920, evidence: [{ source, locator: 'p. 12', claim: 'Test activity', excerpt: 'Test activity.' }] }] };
@@ -63,6 +63,17 @@ async function run() {
         const patch = { slug: 'topic', expectedRevision: current.revision, body: { ko: '추가로 확인한 내용' } };
         await service.submitPersonEdit({ target: 'person_section', action: 'update', id, fields: { ...patch, evidence: proof(patch) }, sources: [source] }, opts);
         assert.equal((await read()).enrichment[0].status, 'open', 'new section evidence reopens section review');
+        // A later edit adds its sources to the section's; only removeSources drops one.
+        const spelling = 'https://example.org/spelling-rule';
+        const sectionEdit = async extra => {
+            const fields = { slug: 'topic', expectedRevision: (await read()).revision, body: { ko: '표기를 고친 내용' }, ...extra };
+            await service.submitPersonEdit({ target: 'person_section', action: 'update', id, sources: [spelling],
+                fields: { ...fields, evidence: proof(fields).map(e => ({ ...e, source: spelling })) } }, opts);
+            return (await read()).sections.find(s => s.slug === 'topic').sources;
+        };
+        assert.deepEqual(await sectionEdit({}), [source, spelling]);
+        assert.deepEqual(await sectionEdit({ removeSources: [source] }), [spelling]);
+        await assert.rejects(sectionEdit({ removeSources: [source] }), { status: 400 });
         await assert.rejects(service.saveEnrichment({ id, topic: 'sections', status: 'complete', reason: 'Old review', sources: [source], expectedRevision: current.revision }, opts), { status: 409 });
         // 'party' records a checked membership status (2026-10-05); a saved party activity completes it.
         await service.saveEnrichment({ id, topic: 'party', status: 'not_applicable', reason: 'Sources name no party',

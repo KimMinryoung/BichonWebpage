@@ -61,7 +61,9 @@ async function upsertPersonSectionAdmin(personId, slug, payload, options = {}) {
             ? (sectionBefore?.sortOrder || 0) : Number.parseInt(payload.sortOrder, 10);
         const heading = mergeLocalizedPatch(sectionBefore?.heading, payload.heading, 'heading');
         const body = mergeLocalizedPatch(sectionBefore?.body, payload.body, 'body');
-        const sources = payload.sources === undefined ? (sectionBefore?.sources || []) : normalizeSources(payload.sources);
+        const stored = sectionBefore?.sources || [];
+        const kept = options.keepSources ? stored.filter(source => !(options.removeSources || []).includes(source)) : [];
+        const sources = payload.sources === undefined ? stored : [...new Set([...kept, ...normalizeSources(payload.sources)])];
         await client.query(
             `INSERT INTO commulingo_person_sections
                 (person_id, slug, sort_order, heading_ko, heading_en, body_ko, body_en, sources, updated_at)

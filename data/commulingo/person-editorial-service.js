@@ -26,6 +26,11 @@ async function submitPersonEdit(request, options = {}) {
     const fields = { ...(request.fields || {}) };
     const sources = sourcesFor({ sources: request.sources ?? fields.sources });
     fields.sources = sources;
+    const { removeSources, ...written } = fields;
+    if (removeSources !== undefined) {
+        if (target !== 'person_section' || action !== 'update') throw badRequest('removeSources applies to section updates only');
+        if (!Array.isArray(removeSources) || !removeSources.length || removeSources.some(v => typeof v !== 'string' || !v)) throw badRequest('removeSources must list stored sources');
+    }
     const actor = options.changedBy || request.changedBy || 'commulingo-editorial';
     return withTransaction(options, async client => {
         await client.query('SELECT id FROM commulingo_people WHERE id=$1 FOR UPDATE', [id]);
@@ -40,7 +45,11 @@ async function submitPersonEdit(request, options = {}) {
             if (action === 'create' && before) throw badRequest('section already exists; update the existing slug');
             if (action !== 'create' && !before) { const error = badRequest('section not found'); error.status = 404; throw error; }
         }
-        const reasons = reviewReasons(target, action, fields, before);
+        for (const source of removeSources || []) {
+            if (!before.sources.includes(source)) throw badRequest(`removeSources: ${source} is not a stored source`);
+            if (sources.includes(source)) throw badRequest(`removeSources: ${source} is also cited by this edit`);
+        }
+        const reasons = reviewReasons(target, action, written, before);
         const pending = !options.reviewed && (request.directApply === false || reasons.length > 0);
         const writeOptions = { client, changedBy: actor, sources, requireRevision: true, reviewed: true, expectedRevision: fields.expectedRevision };
         await client.query('SAVEPOINT editorial_validation');
@@ -50,7 +59,9 @@ async function submitPersonEdit(request, options = {}) {
             else if (action === 'update') value = await updatePersonAdmin(id, fields, writeOptions);
             else value = await deletePersonAdmin(id, writeOptions);
         } else if (action === 'delete') value = await deletePersonSectionAdmin(id, fields.slug, writeOptions);
-        else value = await upsertPersonSectionAdmin(id, fields.slug, fields, writeOptions);
+        // A section's sources accumulate like a term's: an edit sends only what
+        // it read, so a spelling fix must not drop the sources of the text.
+        else value = await upsertPersonSectionAdmin(id, fields.slug, written, { ...writeOptions, keepSources: true, removeSources });
         // A new card may be the person a reference document marked unregistered.
         const docHolds = target === 'person' && action === 'create' ? await docHoldsForPerson(client, value) : [];
         if (pending || request.dryRun) await client.query('ROLLBACK TO SAVEPOINT editorial_validation');
