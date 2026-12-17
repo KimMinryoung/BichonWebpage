@@ -3,10 +3,15 @@ if (process.env.COMMULINGO_ISOLATED_TEST !== '1' || process.env.DB_NAME !== 'com
 const store = require('../../data/commulingo/people-admin-store');
 const sectionStore = require('../../data/commulingo/people-sections-store');
 const source = 'Isolated test fixture, p. 1';
+// A new person needs evidence that names them, so the fixture excerpt carries the payload's own name.
+function excerptOf(payload) {
+    const name = payload.nativeName || payload.cyrillic || payload.name?.en || payload.name?.ko;
+    return name ? `${name}, fixture record.` : '';
+}
 function evidence(payload) {
     const ref = Array.isArray(payload.sources) && payload.sources.length ? payload.sources[0] : source;
     return { evidence: Object.keys(payload).filter(field => ['bio','moment','years','citizenship','nationalOrigin','origin','body'].includes(field))
-        .map(field => ({ field, claim: `Fixture ${field}`, source: ref, locator: 'p. 1' })), ...payload };
+        .map(field => ({ field, claim: `Fixture ${field}`, source: ref, locator: 'p. 1', excerpt: excerptOf(payload) })), ...payload };
 }
 // New people need a documented activity; fixtures that do not test activities get a neutral one.
 function withActivity(payload) {
