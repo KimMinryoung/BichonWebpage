@@ -116,6 +116,7 @@ async function snapshots() {
 }
 async function answers() {
     const express = require('express');
+    const { ensureCommuLingoShards } = require('../../data/commulingo/shards');
     const app = express();
     app.use(express.json());
     app.use((req, res, next) => { req.session = { user: { id: 999999 } }; next(); });
@@ -124,15 +125,19 @@ async function answers() {
     await new Promise(resolve => server.once('listening', resolve));
     const base = `http://127.0.0.1:${server.address().port}`;
     const post = answers => fetch(base + '/progress/answers', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ answers }) });
-    const item = { lessonId: 'integrity-test', questionId: 'q1', right: 2, lastAt: '2026-09-07T00:00:00Z' };
+    // The route drops answers for lessons outside the catalog, so take two that are in it.
+    const [[lessonId, questionIds], [failingLessonId, failingIds]] = [...ensureCommuLingoShards().questionIds].filter(([, ids]) => ids.size);
+    const questionId = [...questionIds][0];
+    const item = { lessonId, questionId, right: 2, lastAt: '2026-09-07T00:00:00Z' };
     try {
-        await db.query("ALTER TABLE commulingo_question_progress ADD CONSTRAINT test_failure CHECK (lesson_id <> 'integrity-fail')");
-        assert.equal((await post([item, { ...item, lessonId: 'integrity-fail' }])).status, 500);
+        await db.query(`ALTER TABLE commulingo_question_progress ADD CONSTRAINT test_failure CHECK (lesson_id <> '${failingLessonId}')`);
+        assert.equal((await post([item, { ...item, lessonId: failingLessonId, questionId: [...failingIds][0] }])).status, 500);
         assert.equal((await db.query('SELECT count(*)::int n FROM commulingo_question_progress WHERE user_id=999999')).rows[0].n, 0);
         assert.deepEqual(await (await post([item])).json(), { saved: 1 });
         await post([{ ...item, right: 0, lastAt: '2025-01-01' }]);
         const data = await (await fetch(base + '/progress')).json();
-        assert.equal(data.answers['integrity-test/q1'].right, 2);
+        assert.equal(data.answers[`${lessonId}/${questionId}`].right, 2);
+        assert.deepEqual(await (await post([{ ...item, lessonId: 'not-in-catalog' }])).json(), { saved: 0 });
         assert.equal((await post([])).status, 400);
         console.log('answer batch failure rolls back all rows; older records cannot overwrite; response shape passed');
     } finally {

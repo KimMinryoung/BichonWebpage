@@ -18,7 +18,7 @@ const activity = { functionId: 'security', affiliationId: 'china-ccp', affiliati
     const backup = `/tmp/activity-test-${process.pid}.json`;
     try {
         await client.query("INSERT INTO commulingo_people_groups(id) VALUES ('activity-test-group')");
-        for (const [i,id] of ids.entries()) await admin.createPersonAdmin({ id, groupId: 'activity-test-group', name: { ko: `검증인물${i}`, en: `Activity Fixture ${i}` }, years: '1900–1980', citizenship: { code: 'france' }, nationalOrigin: { code: 'france' }, role: { icon: 'eye' } }, { client });
+        for (const [i,id] of ids.entries()) await admin.createPersonAdmin({ id, groupId: 'activity-test-group', name: { ko: `검증인물${i}`, en: `Activity Fixture ${i}` }, years: '1900–1980', fate: { kind: 'natural' }, citizenship: { code: 'france' }, nationalOrigin: { code: 'france' }, role: { icon: 'eye' } }, { client });
         const original = await readAll();
         const spec = { items: original.map(p => ({ id: p.id, expectedRevision: p.revision, reviewed: true, sources: [source], activities: [activity] })) };
         await applyBatch(spec, { client });
