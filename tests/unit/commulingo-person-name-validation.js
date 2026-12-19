@@ -74,3 +74,10 @@ assert.match(
 }
 
 console.log('OK — CommuLingo person name validation smoke passed.');
+
+{
+    const { composePersonName } = require('../../data/commulingo/people-standard');
+    assert.strictEqual(composePersonName('뱌체슬라프 알렉산드로비치', '알렉산드로비치'), '뱌체슬라프 알렉산드로비치 알렉산드로비치');
+    assert.strictEqual(composePersonName('오토 율리예비치 시미트', '율리예비치'), '오토 율리예비치 시미트');
+    assert.strictEqual(composePersonName('Вячеслав Александрович', 'Александрович'), 'Вячеслав Александрович Александрович');
+}

@@ -115,7 +115,9 @@ function composePersonName(name, patronymic) {
     if (parts.length < 2) return name;
     // Legacy bad data guard: if the full name already embeds the patronymic,
     // inserting it again would double it (오토 율리예비치 율리예비치 시미트).
-    if (parts.includes(patronymic)) return name;
+    // The last word is the surname, which may be the same word as the
+    // patronymic (the pseudonym Вячеслав Александрович Александрович).
+    if (parts.slice(0, -1).includes(patronymic)) return name;
     return [parts[0], patronymic, ...parts.slice(1)].join(' ');
 }
 

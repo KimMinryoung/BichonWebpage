@@ -222,7 +222,10 @@ function normalizeNameQualifier(value) {
 function assertPatronymicSeparate(parts, patronymic, lang) {
     const pat = collapseSpaces(patronymic);
     if (!pat) return;
-    const tokens = `${parts.given} ${parts.family}`.split(' ').filter(Boolean);
+    // The final word is the surname, which a pseudonym may share with the
+    // patronymic (Вячеслав Александрович Александрович); only the words before
+    // it can hide a patronymic.
+    const tokens = `${parts.given} ${parts.family}`.split(' ').filter(Boolean).slice(0, -1);
     const embedded = lang === 'en'
         ? tokens.some(token => token.toLowerCase() === pat.toLowerCase())
         : tokens.includes(pat);
