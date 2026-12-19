@@ -2030,8 +2030,8 @@ a.commu-person-role-tag:hover {
     grid-template-columns: 3ch minmax(0, 1fr);
     align-items: baseline;
     gap: var(--space-2);
-    min-height: var(--control-height);
-    padding: var(--space-3) var(--content-inset);
+    min-height: var(--control-height-sm);
+    padding: .4rem var(--content-inset);
     color: var(--text-primary);
     font-size: var(--text-base);
     text-decoration: none;
@@ -2082,7 +2082,7 @@ a.commu-person-role-tag:hover {
     .commu-event-read:has(> .commu-event-toc) { display: grid; grid-template-columns: 15rem minmax(0, 1fr); gap: 0 1.75rem; align-items: start; padding-inline: var(--content-inset); margin-top: 1.4rem; border-top: 1px solid var(--border); padding-top: 12px; }
     .commu-event-read > .commu-event-toc { grid-column: 1; grid-row: 1 / span 3; position: sticky; top: calc(var(--read-top, var(--bar-height)) + .6rem); max-height: calc(100svh - var(--read-top, var(--bar-height)) - 1.2rem); overflow-y: auto; margin: 0; }
     .commu-event-read > .commu-event-toc .commu-event-toc-head { padding: var(--space-2) .7rem; }
-    .commu-event-read > .commu-event-toc a { grid-template-columns: 2.4ch minmax(0, 1fr); padding: .5rem .7rem; font-size: var(--text-sm); min-height: 0; }
+    .commu-event-read > .commu-event-toc a { grid-template-columns: 2.4ch minmax(0, 1fr); padding: .3rem .7rem; font-size: var(--text-sm); min-height: 0; }
     .commu-event-read:has(> .commu-event-toc) > .commu-person-detail-section { grid-column: 2; padding-inline: 0; }
     .commu-event-read:not(:has(> .commu-event-toc)) .commu-person-markdown { max-width: 42rem; }
     .commu-event-read.is-whole { display: block; padding: 0; margin: 0; border: 0; }

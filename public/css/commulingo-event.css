@@ -19,8 +19,6 @@
 .commu-event-people-grid > a { transition: box-shadow var(--duration-fast) var(--ease-standard); }
 .commu-event-people-grid > a:hover,
 .commu-event-people-grid > a:focus-visible { box-shadow: inset 0 0 0 999px color-mix(in srgb, var(--text-primary) 9%, transparent), inset 0 0 0 2px color-mix(in srgb, var(--text-primary) 55%, transparent); }
-.commu-event-people-grid > a:hover strong,
-.commu-event-people-grid > a:focus-visible strong { text-decoration: underline; text-underline-offset: 3px; }
 .commu-event-head { padding: 14px var(--content-inset) 16px; margin: 8px 0 0; border: 1px solid var(--border); background: var(--card-bg); }
 .commu-event-head > p:last-child { margin-bottom: 0; }
 .commu-event-head h1 { margin: .25rem 0; }
@@ -430,7 +428,7 @@
     .commu-war.has-readpanel .commu-war-map > .commu-event-mapdock { flex: none; }
     .commu-war.has-readpanel .commu-war-map > .commu-event-readpanel,
 .commu-war.has-readpanel .commu-war-map > .commu-event-readpanel.is-closed { display: block; order: 2; position: relative; top: auto; flex: 1 1 auto; min-height: 0; max-height: none; margin-top: .7rem; border: 1px solid var(--border); }
-    .commu-war.has-readpanel .commu-war-map > .commu-event-readpanel a { grid-template-columns: 2.4ch minmax(0, 1fr); padding: .45rem .7rem; font-size: var(--text-sm); min-height: 0; }
+    .commu-war.has-readpanel .commu-war-map > .commu-event-readpanel a { grid-template-columns: 2.4ch minmax(0, 1fr); padding: .3rem .7rem; font-size: var(--text-sm); min-height: 0; }
     .commu-war.has-readpanel .commu-war-panel > .commu-event-toc { display: none; }
     .commu-war.has-readpanel .commu-event-mapdock .commu-event-map-viewport { max-height: calc(100svh - var(--war-top, var(--bar-height)) - 19rem); }
 }
