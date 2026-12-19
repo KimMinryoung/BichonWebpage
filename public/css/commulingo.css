@@ -5419,7 +5419,7 @@ a.commu-person-role-tag:hover {
     .commu-event-read.is-whole.has-toc > .commu-person-detail-section:first-of-type { border-top: 0; margin-top: 0; padding-top: 0; }
 }
 .commu-event-toc[hidden] { display: none; }
-/* One column: the person page's folded contents is the header card's last
+/* One column: the person page's contents is the header card's last
    row (no gap, no second box), worded like the reading bar it turns into. */
 @media (max-width: 999px) {
     .commu-event-read.is-whole > .commu-event-toc { margin-top: 0; border-top: 0; }
