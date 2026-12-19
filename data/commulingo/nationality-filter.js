@@ -12,7 +12,12 @@ const FILTER_KINDS = {
 // carrying the other spelling, and it covers citizenship as well as background
 // because the rule does not distinguish the two.
 function canonicalNationalityLabel(kind, code, label, lang) {
-    if (code === 'georgia' && lang !== 'en') return '그루지야';
+    // Georgia is always 그루지야 in Korean, but a descent bracket such as
+    // 「그루지야 (밍그렐)」 is kept.
+    if (code === 'georgia' && lang !== 'en') {
+        const bracket = (label || '').match(/ (\([^()]+\))$/);
+        return bracket ? `그루지야 ${bracket[1]}` : '그루지야';
+    }
     return label || flagLabel(code, lang);
 }
 

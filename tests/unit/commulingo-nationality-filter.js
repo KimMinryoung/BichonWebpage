@@ -18,6 +18,8 @@ assert.strictEqual(flagLabel('georgia', 'ko'), '그루지야');
 assert.strictEqual(flagLabel('georgia', 'en'), 'Georgia');
 assert.strictEqual(canonicalNationalityLabel('nationalOrigin', 'georgia', '조지아', 'ko'), '그루지야');
 assert.strictEqual(canonicalNationalityLabel('citizenship', 'georgia', '조지아', 'ko'), '그루지야');
+assert.strictEqual(canonicalNationalityLabel('nationalOrigin', 'georgia', '그루지야 (밍그렐)', 'ko'), '그루지야 (밍그렐)');
+assert.strictEqual(canonicalNationalityLabel('nationalOrigin', 'georgia', '조지아 (밍그렐)', 'ko'), '그루지야 (밍그렐)');
 assert.match(
     flagImg('poland', '폴란드', '민족·국가적 배경', personFlagHref('nationalOrigin', 'poland')),
     /<a class="commu-flag-link" href="\/commulingo\/countries\/poland#country-origin"/
