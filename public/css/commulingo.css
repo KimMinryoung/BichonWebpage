@@ -4649,10 +4649,10 @@ a.commu-person-role-tag:hover {
 .commu-event-card, .commu-event-people-grid > a { display: block; border: 1px solid var(--border); border-radius: 0; padding: 1.1rem; color: inherit; text-decoration: none; background: var(--surface, rgba(255,255,255,.03)); }
 /* A related-person card answers the pointer. Each card already carries its
    role's tint and border, so the hover is laid over whatever is there: a
-   wash of the text colour deepens the surface, a second line doubles the
-   border, and the name is underlined. */
-.commu-event-people-grid > a { transition: box-shadow var(--duration-fast) var(--ease-standard); }
-.commu-event-people-grid > a:hover,
+   wash of the text colour deepens the surface, as a contents row does.
+   Keyboard focus adds a line inside the border. */
+.commu-event-people-grid > a { padding: .75rem .9rem; transition: box-shadow var(--duration-fast) var(--ease-standard); }
+.commu-event-people-grid > a:hover { box-shadow: inset 0 0 0 999px color-mix(in srgb, var(--text-primary) 9%, transparent); }
 .commu-event-people-grid > a:focus-visible { box-shadow: inset 0 0 0 999px color-mix(in srgb, var(--text-primary) 9%, transparent), inset 0 0 0 2px color-mix(in srgb, var(--text-primary) 55%, transparent); }
 /* Dictionary/list cards (docs·terms·events·genealogy): same hover treatment as
    .commu-term-chip — accent ground, cream text, no underline. Muted meta lines
@@ -5326,10 +5326,10 @@ a.commu-person-role-tag:hover {
     text-transform: uppercase;
     color: var(--text-muted);
     margin: 0;
-    padding: var(--space-3) var(--content-inset);
+    padding: .4rem var(--content-inset);
     border-bottom: 1px solid var(--border);
 }
-.commu-event-toc summary.commu-event-toc-head { cursor: pointer; min-height: var(--control-height); display: flex; align-items: center; gap: var(--space-2); box-sizing: border-box; list-style: none; }
+.commu-event-toc summary.commu-event-toc-head { cursor: pointer; min-height: var(--control-height-sm); display: flex; align-items: center; gap: var(--space-2); box-sizing: border-box; list-style: none; }
 .commu-event-toc summary.commu-event-toc-head:hover { background: var(--bg-surface-hover); }
 .commu-event-toc details:not([open]) > summary { border-bottom: 0; }
 .commu-event-toc-count { font-weight: 400; }
@@ -5341,7 +5341,7 @@ a.commu-person-role-tag:hover {
 .commu-event-toc li + li { border-top: 1px solid var(--border); }
 .commu-event-toc a {
     display: grid;
-    grid-template-columns: 3ch minmax(0, 1fr);
+    grid-template-columns: 2.4ch minmax(0, 1fr);
     align-items: baseline;
     gap: var(--space-2);
     min-height: var(--control-height-sm);
@@ -5402,8 +5402,10 @@ a.commu-person-role-tag:hover {
 @media (min-width: 1000px) {
     .commu-event-read > .commu-event-readdock { display: none; }
     .commu-event-read:has(> .commu-event-toc) { display: grid; grid-template-columns: 15rem minmax(0, 1fr); gap: 0 1.75rem; align-items: start; padding-inline: var(--content-inset); margin-top: 1.4rem; border-top: 1px solid var(--border); padding-top: 12px; }
+    /* A box of related events already closes the part above: no second line. */
+    .commu-event-relations + .commu-event-read:has(> .commu-event-toc) { border-top: 0; padding-top: 0; }
     .commu-event-read > .commu-event-toc { grid-column: 1; grid-row: 1 / span 3; position: sticky; top: calc(var(--read-top, var(--bar-height)) + .6rem); max-height: calc(100svh - var(--read-top, var(--bar-height)) - 1.2rem); overflow-y: auto; margin: 0; }
-    .commu-event-read > .commu-event-toc .commu-event-toc-head { padding: var(--space-2) .7rem; }
+    .commu-event-read > .commu-event-toc .commu-event-toc-head { padding: .3rem .7rem; min-height: 0; }
     .commu-event-read > .commu-event-toc a { grid-template-columns: 2.4ch minmax(0, 1fr); padding: .3rem .7rem; font-size: var(--text-sm); min-height: 0; }
     .commu-event-read:has(> .commu-event-toc) > .commu-person-detail-section { grid-column: 2; padding-inline: 0; }
     .commu-event-read:has(> .commu-event-toc) > .commu-event-body { border-top: 0; margin-top: 0; padding-top: 0; }

@@ -16,8 +16,8 @@
     margin-inline: var(--content-inset);
 }
 .commu-event-people-grid > a { display: block; border: 1px solid var(--border); border-radius: 0; padding: 1.1rem; color: inherit; text-decoration: none; background: var(--surface, rgba(255,255,255,.03)); }
-.commu-event-people-grid > a { transition: box-shadow var(--duration-fast) var(--ease-standard); }
-.commu-event-people-grid > a:hover,
+.commu-event-people-grid > a { padding: .75rem .9rem; transition: box-shadow var(--duration-fast) var(--ease-standard); }
+.commu-event-people-grid > a:hover { box-shadow: inset 0 0 0 999px color-mix(in srgb, var(--text-primary) 9%, transparent); }
 .commu-event-people-grid > a:focus-visible { box-shadow: inset 0 0 0 999px color-mix(in srgb, var(--text-primary) 9%, transparent), inset 0 0 0 2px color-mix(in srgb, var(--text-primary) 55%, transparent); }
 .commu-event-head { padding: 14px var(--content-inset) 16px; margin: 8px 0 0; border: 1px solid var(--border); background: var(--card-bg); }
 .commu-event-head > p:last-child { margin-bottom: 0; }
@@ -489,6 +489,7 @@
     border-top: 0;
 }
 @media (min-width: 1000px) {
+    .commu-event-relations + .commu-event-read:has(> .commu-event-toc) { border-top: 0; padding-top: 0; }
     .commu-event-read:has(> .commu-event-toc) > .commu-event-body { border-top: 0; margin-top: 0; padding-top: 0; }
 }
 .commu-event-body h2[id] { scroll-margin-top: calc(var(--war-top, var(--bar-height)) + var(--war-dock, var(--crumb-height)) + .5rem); }

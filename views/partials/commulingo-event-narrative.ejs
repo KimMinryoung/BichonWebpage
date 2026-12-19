@@ -12,9 +12,6 @@
                 <li><a href="#event-people"><span class="commu-event-toc-label"><%= strings.commuLingoViews.eventPanel.relatedPeople %></span></a></li>
             </ol>
             </details>
-            <%# One column (a phone): the list starts folded so the article is
-                not a screen and a half away; before first paint, so nothing jumps. %>
-            <script>if (matchMedia('(max-width: 999px)').matches) document.currentScript.previousElementSibling.open = false;</script>
         </nav>
         <% } %>
         <% if (p.event.bodyHtml) { %>
