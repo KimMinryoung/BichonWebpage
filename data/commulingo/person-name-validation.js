@@ -85,7 +85,10 @@ function patronymicProblem(state, nativeName) {
     if (nativeIsCyrillic && state.ko && !state.native) {
         return 'a Cyrillic native name with a patronymic requires cyrillicPatronymic';
     }
-    if (state.native && containsComponent(nativeName, state.native)) {
+    // Only a first or inner word counts: a pseudonym whose surname is the
+    // same word as its patronymic (Вячеслав Александрович Александрович,
+    // stored as «Вячеслав Александрович») keeps the patronymic in its field.
+    if (state.native && containsComponent(collapseSpaces(nativeName).split(' ').slice(0, -1).join(' '), state.native)) {
         return 'cyrillic/nativeName already embeds cyrillicPatronymic; keep the patronymic only in its separate field';
     }
     return null;

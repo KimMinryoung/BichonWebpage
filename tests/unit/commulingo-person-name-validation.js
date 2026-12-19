@@ -43,6 +43,13 @@ assert.match(
     ),
     /already embeds/
 );
+assert.strictEqual(
+    patronymicProblem(
+        { ko: '알렉산드로비치', en: 'Aleksandrovich', native: 'Александрович', invalid: '' },
+        'Вячеслав Александрович'
+    ),
+    null
+);
 
 assert.deepStrictEqual(nationalOriginInput({ nationalOrigin: { code: 'poland' } }), {
     touched: true, value: { code: 'poland' }, invalid: '',
