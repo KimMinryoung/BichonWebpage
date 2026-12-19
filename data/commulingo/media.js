@@ -11,6 +11,8 @@ const LICENSES = {
     cc0: { ko: 'CC0', en: 'CC0' },
     'cc-by': { ko: 'CC BY', en: 'CC BY' },
     'cc-by-sa': { ko: 'CC BY-SA', en: 'CC BY-SA' },
+    // Art the site commissioned and paid for; sourceUrl is the artist's page.
+    commissioned: { ko: '의뢰 작품', en: 'Commissioned work' },
 };
 
 function bad(message) {
