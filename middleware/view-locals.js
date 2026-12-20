@@ -11,7 +11,7 @@ const { sanitizeBasic, sanitizePost } = require('../utils/sanitize');
 const { truncateHtml } = require('../utils/truncate-html');
 const { normalizeLanguage, resolveLanguage, resolvePublicLanguage } = require('../utils/language');
 const { ASSET_VERSION } = require('../config/env');
-const { menuHasEnglish, isKoreanOnlyPath, inKoreanOnlyMenu } = require('../config/menu-languages');
+const { menuShownInEnglish, isKoreanOnlyPath, inKoreanOnlyMenu } = require('../config/menu-languages');
 const { cssReleases, cssReleaseEnabled } = require('../config/css-releases');
 const { createJsVersions } = require('../config/js-versions');
 const { DEV_MODE } = require('../config/env');
@@ -90,7 +90,7 @@ function viewLocals(req, res, next) {
     res.locals.strings = allStrings[res.locals.lang];
     // English pages leave out entrances to Korean-only menus (config/menu-languages.js).
     const englishView = res.locals.lang === 'en';
-    res.locals.menuShown = menu => !englishView || menuHasEnglish(menu);
+    res.locals.menuShown = menu => !englishView || menuShownInEnglish(menu);
     res.locals.withPersona = allStrings.withPersona;
 
     if (req.urlLanguage === 'en') {

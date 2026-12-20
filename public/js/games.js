@@ -47,7 +47,10 @@
     for (const [id, key, resume, progress] of WARS) {
         const save = stored(key);
         if (!save) continue;
-        load(tag.dataset.warScenario.replaceAll('{id}', id).split(' ').concat(tag.dataset.war.split(' ')), guarded(() => {
+        // (Its words and its people's names first, in the page's language: the page names them by their versions.)
+        const words = JSON.parse(tag.dataset.warWords || '{}')[id];
+        if (!words) continue;
+        load(words.concat(tag.dataset.warScenario.replaceAll('{id}', id), tag.dataset.war.split(' ')), guarded(() => {
             const scenario = window.WarScenarios[id];
             const engine = window.WarEngine.create(scenario);
             const war = engine.restore(save);

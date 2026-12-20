@@ -210,12 +210,16 @@ for (const parts of [['text.json'], ['pages.json'], ['scenarios', 'civil-war.jso
             assert.equal(scenarioIn('great-patriotic-war', 'en'), SCENARIOS['great-patriotic-war'], 'a game not offered is its Korean self');
             assert.equal(isKoreanOnlyPath('/games/civil-war/'), false);
             assert.equal(isKoreanOnlyPath('/games/civil-war/battle/perekop/'), false);
-            assert.equal(isKoreanOnlyPath('/games/'), true);
+            assert.equal(isKoreanOnlyPath('/games/'), false, 'the list has an English page while a game is offered');
+            assert.equal(strip('/en/games/'), 'en /games/');
+            assert.equal(isKoreanOnlyPath('/games/strike/'), true);
             assert.equal(isKoreanOnlyPath('/games/great-patriotic-war/'), true);
             assert.equal(strip('/en/games/civil-war/'), 'en /games/civil-war/');
             assert.equal(strip('/en/games/great-patriotic-war/'), '/games/great-patriotic-war/');
             fs.rmSync(path.join(dir, 'en', 'public.json'));
             assert.equal(warText.englishOffered('civil-war', {}), false, 'taken back at once');
+            assert.equal(isKoreanOnlyPath('/games/'), true);
+            assert.equal(strip('/en/games/'), '/games/');
             console.log('ok');
         `], { env: Object.assign({}, process.env, { WAR_TEXT_DIR: dir, DEV_MODE: '' }), encoding: 'utf8' });
         assert.match(out, /ok\s*$/);

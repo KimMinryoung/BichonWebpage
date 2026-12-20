@@ -94,9 +94,10 @@
 
 - **꼴.** 한국어 파일과 같은 `{ 키: 글 }`이고 키도 같다. 영어 파일에 없는 키는 한국어 글이 나온다(`services/war-text.js`가 한국어 위에 영어를 덮는다). `{0}` 자리는 한국어 글이 받는 번호만 쓸 수 있다. 얼마나 옮겼는지는 `node scripts/war-text-coverage.js [--missing]`.
 - **공개.** 한 게임의 세 파일(`text.json`, `pages.json`, `scenarios/<id>.json`)이 모두 있고 `public.json`에 그 게임 id가 있으면 영어로 공개된다(`englishOffered`). 미리보기(`DEV_MODE=1`)는 세 파일만 있으면 보인다: 옮기는 동안 미리보기에서 보고, 다 되면 `public.json`에 적는다. 파일은 저장 즉시 운영이라 `public.json`에서 빼면 바로 내려간다.
-- **주소.** 공개된 게임만 `/en/games/<id>/`와 `/en/games/<id>/battle/<전투>/`가 선다(`config/menu-languages.js` `isKoreanOnlyPath`의 예외). 공개되지 않은 게임, 게임 목록(`/games/`), 파업 게임, 노노그램은 전처럼 `/en/…`가 한국어 주소로 돌아간다. 접두어 없는 주소는 늘 한국어다(브라우저 언어로 짐작하지 않는다). 언어 쿠키가 영어인 방문자는 사이트의 다른 페이지처럼 `/en/`로 옮겨진다.
+- **주소.** 공개된 게임만 `/en/games/<id>/`와 `/en/games/<id>/battle/<전투>/`가 선다(`config/menu-languages.js` `isKoreanOnlyPath`의 예외). 게임 목록 `/en/games/`는 영어로 공개된 게임이 하나라도 있으면 서고, 그 게임들만 영어 글(`pages.json`의 `games.…`)로 보인다. 그때 영어 화면의 사이트 메뉴·첫 화면·바닥에도 게임 입구가 나온다(`menuShownInEnglish`). 공개되지 않은 게임, 파업 게임, 노노그램은 전처럼 `/en/…`가 한국어 주소로 돌아간다. 접두어 없는 주소는 늘 한국어다(브라우저 언어로 짐작하지 않는다). 언어 쿠키가 영어인 방문자는 사이트의 다른 페이지처럼 `/en/`로 옮겨진다.
 - **글의 스크립트.** 주소에 언어가 없다. `/games/war-text.js?v=<해시>`·`/games/war-text/<id>.js?v=<해시>`·`/games/war-names/<id>.js?v=<해시>`는 해시가 영어판의 것이면 영어 글을 낸다(`routes/redirects.js` `wordsAsked`). 그래서 `scripts.ejs`와 `war-freeze.js`는 그대로다. 페이지 틀은 그 언어의 `warText`·`wt`·`warNamesVersion`을 받는다(`warLocals`).
 - **서버의 시나리오.** `services/war-map.js` `scenarioIn(id, lang)`이 영어 글로 지은 시나리오를 따로 둔다(`SCENARIOS[id]`는 늘 한국어). 지도의 시기 이름(`presentEventControl`), 페이지 제목·소개, 전투 목록, 공산링고의 게임 카드(`war-promos.js`)가 그것을 쓴다. 영어 공산링고 페이지에는 영어로 공개된 게임의 카드만 나온다. 카드와 게임 머리 줄의 말은 `config/strings.js` `warPromo`.
+- **공유 그림.** `python3 scripts/war-og-images.py --en [게임]`이 영어 글로 `og-game.en.jpg`·`og-<전투>.en.jpg`를 그린다(공개 전에도 그려진다, 커밋한다). 영어 페이지는 그 파일이 있으면 그것을, 없으면 한국어 그림을 쓴다(`war-promos.js` `ogImage`). 제목의 긴 낱말이 잘리지 않게 글자를 줄인다. 표지 그림은 당대 포스터·사진이라 따로 만들 것이 없다. 몇 장 그렸는지는 `war-text-coverage.js`가 같이 알려 준다.
 - **인물 이름.** `services/war-people.js`가 사전의 영어 짧은 이름을 낸다(2026-12-12 결정대로).
 - **화면 스크립트의 문법**(`war/ui/dom.js`, 페이지의 `<html lang>`으로 가른다): 영어에서 `josa(이름, …)`는 이름만 돌려주고, 글이 제 문법을 지닌다. 낱말 순서가 다른 곳은 `listLead`(「A와 B와 」 / "A, B and "), `objectThen`(「도시를 되찾았다」 / "retook the city"), `ownerless`(「트로츠키의 열차」 → 열차 / "Trotsky's Train" → Train)가 맡는다.
 - **글의 꼴을 읽는 곳**(영어 글도 이 꼴을 지킨다):
@@ -108,8 +109,7 @@
 - **남은 것.**
   - 번역 자체(중복 빼고 약 13만 자).
   - 얼린 옛 판은 한국어뿐이다: `war-freeze.js`가 영어 글을 얼리지 않아, 영어로 두던 사람의 옛 저장은 한국어 화면에서 이어진다. 영어를 공개하기 전에 손본다.
-  - 표지·공유 그림(`og-*.jpg`)과 장면 그림의 글자는 한국어다.
-  - 게임 목록(`/games/`)은 한국어뿐이라 영어 방문자는 공산링고 카드나 직접 주소로만 들어온다.
+  - 영어 공유 그림은 번역 뒤에 그린다(위 「공유 그림」).
   - 플레이 기록에 언어가 없다.
 
 ### 효과음 (`ui.sounds`)

@@ -20,7 +20,7 @@
 // English words are in place and published (services/war-text.js
 // englishOffered, 2026-12-20): its own pages then have an /en/ form.
 const { menuForPath } = require('../services/menu-views');
-const { englishOffered } = require('../services/war-text');
+const { englishOffered, englishGames } = require('../services/war-text');
 
 const MENU_ENGLISH = {
     home: 'full',
@@ -52,18 +52,22 @@ function menuHasEnglish(menu) {
 // (utils/seo.js), and its pages render in Korean with English disabled in the
 // language menu. Takes an unprefixed path.
 // A war game offered in English is the exception within the games menu:
-// /games/<id>/ and its battle pages (not the list, which stays Korean).
+// /games/<id>/ and its battle pages, and the list (/games/) while any game
+// is offered (it lists those). The other games stay Korean.
 const WAR_PAGE = /^\/games\/([a-z0-9-]+)(?:\/battle\/[a-z0-9-]+)?\/?$/;
 function isKoreanOnlyPath(path) {
     const bare = String(path || '').split('?')[0];
     if (!inKoreanOnlyMenu(bare)) return false;
+    if (/^\/games\/?$/.test(bare)) return !englishGames().length;
     const war = WAR_PAGE.exec(bare);
     return !(war && englishOffered(war[1]));
 }
+// Whether a menu has anything in English right now: the games menu does while a war game is offered in English.
+const menuShownInEnglish = menu => menuHasEnglish(menu) || (menu === 'games' && englishGames().length > 0);
 // Whether a path is under a Korean-only menu at all (a war game offered in English included).
 function inKoreanOnlyMenu(path) {
     const hit = menuForPath(String(path || '').split('?')[0]);
     return Boolean(hit) && !menuHasEnglish(hit.menu);
 }
 
-module.exports = { MENU_ENGLISH, menuHasEnglish, isKoreanOnlyPath, inKoreanOnlyMenu };
+module.exports = { MENU_ENGLISH, menuHasEnglish, menuShownInEnglish, isKoreanOnlyPath, inKoreanOnlyMenu };

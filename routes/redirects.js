@@ -133,7 +133,20 @@ const warLocals = (id, battle = null) => async (lang, path) => {
 };
 // The games list: each war with its poster and its battles to play one at a
 // time (the list offers the first few, the war's page all of them).
-const listLocals = () => ({ wars: Object.fromEntries(['civil-war', 'great-patriotic-war'].map(id => [id, { page: gamePage(id), battles: battlesOf(id) }])) });
+// In English it lists the games offered in English, with the English words.
+// scripts: what the list's script loads for a save of each (the words and names by their versions, so in the page's language).
+const listLocals = lang => {
+    const english = lang === 'en' && warText.englishGames().length > 0;
+    const language = english ? 'en' : 'ko';
+    const words = warText.of(language);
+    const ids = ['civil-war', 'great-patriotic-war'].filter(id => !english || warText.englishOffered(id));
+    return {
+        wars: Object.fromEntries(ids.map(id => [id, { page: gamePage(id, language), battles: battlesOf(id, language) }])),
+        warScripts: Object.fromEntries(ids.map(id => [id, [`/games/war-text/${id}.js?v=${words.scenarioVersion(id)}`, `/games/war-names/${id}.js?v=${namesVersion(id, language)}`]])),
+        warText: words, wt: words.pageText,
+        pagePath: '/games/', hasEnglishVersion: warText.englishGames().length > 0, canonicalUrl: absoluteUrl((english ? '/en' : '') + '/games/'),
+    };
+};
 const gameLocals = { '/games/civil-war/': warLocals('civil-war'), '/games/great-patriotic-war/': warLocals('great-patriotic-war') };
 const englishPrefix = req => (req.urlLanguage === 'en' ? '/en' : '');
 // One battle on its own (services/war-promos.js): the war before it as
@@ -173,8 +186,10 @@ for (const [path, view] of [['/games/', 'games'], ['/games/strike/', 'strike'], 
             return res.render(frozen.view, Object.assign({ pagePath: path, hasEnglishVersion: false, canonicalUrl: res.locals.siteOrigin + path }, frozen.locals, { warGate: gateOf(view, req.query.v) }));
         }
         try {
+            if (path === '/games/' && res.locals.lang === 'en') await Promise.all(warText.englishGames().map(id => warPeople.ready(id, scenarioIn(id, 'en'), 'en')));
             res.render('public/' + view, gameLocals[path] ? await gameLocals[path](res.locals.lang, path)
-                : Object.assign({ pagePath: path, hasEnglishVersion: false, canonicalUrl: res.locals.siteOrigin + path }, path === '/games/' ? listLocals() : {}));
+                : path === '/games/' ? listLocals(res.locals.lang)
+                    : { pagePath: path, hasEnglishVersion: false, canonicalUrl: res.locals.siteOrigin + path });
         } catch (error) { next(error); }
     });
 }

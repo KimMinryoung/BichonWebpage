@@ -1,27 +1,32 @@
 <!DOCTYPE html>
 <html lang="<%= lang %>">
 <head>
-  <%- include('../partials/head', { pageTitle: wt('games.page.say'), pageDescription: wt('games.page.say#2'), pagePath: '/games/', hasEnglishVersion: false }) %>
+  <%- include('../partials/head', { pageTitle: wt('games.page.say'), pageDescription: wt('games.page.say#2'), pagePath: '/games/', hasEnglishVersion: Boolean(locals.hasEnglishVersion) }) %>
   <link rel="stylesheet" href="/css/games.css?v=<%= assetVersion %>">
 </head>
 <body>
   <%# 파업 게임과 노노그램은 완성도를 올릴 때까지 목록에서 숨긴다(2026-12-04). 주소는 그대로 열린다.
       되돌릴 때: 이 값을 true로, config/strings.js의 home.gameDesc(한·영)와 위 pageDescription, tests/browser/games-ui.js. %>
+  <%# An English list (locals.wars holds the games offered in English) never shows them. %>
   <% const showUnfinishedGames = false; %>
   <%- include('../partials/nav') %>
   <main class="ui-page-shell games-shell games-home">
     <header class="games-hero"><p class="games-kicker">CYBER-LENIN / GAMES</p><h1><%- wt('games.page.h1') %></h1><span class="games-local-note"><%- wt('games.page.span') %></span></header>
     <div class="games-catalog">
+      <% if (wars['civil-war']) { %>
       <article class="ui-card game-card">
         <%- include('../partials/games-war-art', { war: wars['civil-war'] }) %>
         <div class="game-card-copy"><p class="games-kicker"><%- wt('games.page.p') %></p><h2><a href="/games/civil-war/"><%- wt('games.page.a') %></a></h2><p><%- wt('games.page.p#2') %></p><div class="game-card-actions ui-link-group"><%- wt('games.page.div') %></div><p id="gamesCivilWarProgress" class="game-progress" hidden></p></div>
         <%- include('../partials/games-war-battles', { war: wars['civil-war'] }) %>
       </article>
+      <% } %>
+      <% if (wars['great-patriotic-war']) { %>
       <article class="ui-card game-card">
         <%- include('../partials/games-war-art', { war: wars['great-patriotic-war'] }) %>
         <div class="game-card-copy"><p class="games-kicker"><%- wt('games.page.p#3') %></p><h2><a href="/games/great-patriotic-war/"><%- wt('games.page.a#2') %></a></h2><p><%- wt('games.page.p#4') %></p><div class="game-card-actions ui-link-group"><%- wt('games.page.div#2') %></div><p id="gamesGpwProgress" class="game-progress" hidden></p></div>
         <%- include('../partials/games-war-battles', { war: wars['great-patriotic-war'] }) %>
       </article>
+      <% } %>
       <% if (showUnfinishedGames) { %>
       <article class="ui-card game-card">
         <div class="game-preview strike-preview" aria-hidden="true"><img src="/images/strike/picket-v1.webp" alt="" width="370" height="330"><span><%- wt('games.page.span#2') %></span></div>
@@ -42,6 +47,7 @@
     data-words="<%= JSON.stringify(warText.pageWordsUnder('games.js.')) %>"
     <% if (showUnfinishedGames) { %>data-strike="/js/strike-engine.js?v=<%= assetVersion %>"<% } %>
     data-war="<%= ['war/cond', 'war/battle', 'war/engine'].map(name => `/js/${name}.js?v=${assetVersion}`).join(' ') %>"
-    data-war-scenario="/games/war-text/{id}.js /games/war-names/{id}.js /js/war/scenarios/{id}.js?v=<%= assetVersion %>"></script>
+    data-war-scenario="/js/war/scenarios/{id}.js?v=<%= assetVersion %>"
+    data-war-words="<%= JSON.stringify(warScripts) %>"></script>
 </body>
 </html>

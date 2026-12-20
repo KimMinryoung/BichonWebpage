@@ -176,6 +176,9 @@ function englishInPlace(id) {
 }
 const preview = (env = process.env) => env.DEV_MODE === '1';
 const englishOffered = (id, env = process.env) => englishInPlace(id) && (preview(env) || publicIds().includes(id));
+// The games offered in English among `ids`: the games list has an English page while there is one.
+const GAMES = ['civil-war', 'great-patriotic-war'];
+const englishGames = (env = process.env) => GAMES.filter(id => englishOffered(id, env));
 // The language a game's page is drawn in for a visitor reading `lang`.
 const langFor = (id, lang) => (langOf(lang) === 'en' && englishOffered(id) ? 'en' : 'ko');
 
@@ -191,5 +194,5 @@ const bound = { ko: api('ko'), en: api('en') };
 module.exports = Object.assign({}, bound.ko, {
     of: lang => bound[langOf(lang)],
     PAGES_FILE, pageTextOf, FILE, fileOf, scriptOf, scenarioFile, scenarioWords, scenarioScriptOf, building,
-    englishInPlace, englishOffered, langFor, PUBLIC_FILE,
+    englishInPlace, englishOffered, englishGames, langFor, PUBLIC_FILE,
 });

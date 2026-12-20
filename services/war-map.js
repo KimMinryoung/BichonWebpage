@@ -38,6 +38,8 @@ function scenarioOf(id, lang = 'ko') {
         hit.version = version;
         return hit.scenario;
     }
+    // Which words it was built with (not part of its data: services/war-promos.js picks the share image by it).
+    Object.defineProperty(scenario, 'lang', { value: words.lang });
     built.set(key, { version, scenario });
     return scenario;
 }

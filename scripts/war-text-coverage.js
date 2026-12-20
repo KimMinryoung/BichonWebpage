@@ -22,6 +22,13 @@ for (const parts of FILES) {
 }
 let listed = [];
 try { listed = JSON.parse(fs.readFileSync(warText.PUBLIC_FILE, 'utf8')); } catch (error) { /* none published */ }
+const path = require('path');
+const { SCENARIOS } = require('../services/war-map');
 for (const id of ['civil-war', 'great-patriotic-war']) {
+    // The share images drawn in English (python3 scripts/war-og-images.py --en).
+    const dir = path.join(__dirname, '..', 'public', SCENARIOS[id].pictureDir);
+    const drawn = fs.readdirSync(dir).filter(f => /^og-.*\.jpg$/.test(f) && !f.endsWith('.en.jpg'));
+    const lacking = drawn.filter(f => !fs.existsSync(path.join(dir, f.replace(/\.jpg$/, '.en.jpg'))));
+    console.log(`${id}: ${drawn.length - lacking.length}/${drawn.length} share images in English`);
     console.log(`${id}: ${warText.englishInPlace(id) ? 'files in place' : 'files missing'}, ${listed.includes(id) ? 'published' : 'not published'} (data/war/en/public.json)`);
 }

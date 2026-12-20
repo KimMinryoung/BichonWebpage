@@ -7,6 +7,8 @@ const { SCENARIOS, scenarioIn, wordsVersion } = require('./war-map');
 const warText = require('./war-text');
 const WarWords = require('../public/js/war/words');
 const Art = require('../public/js/war/art');
+const fs = require('fs');
+const path = require('path');
 
 const MAX_CARDS = 2;
 
@@ -22,7 +24,13 @@ function pictureOf(D, name) {
 const gameUrl = D => `/games/${D.id}/`;
 const battleUrl = (D, id) => `/games/${D.id}/battle/${id}/`;
 // The share image (scripts/war-og-images.py): the whole war's, or a battle's.
-const ogImage = (D, id) => `${D.pictureDir}og-${id || 'game'}.jpg`;
+// A scenario built in English has its own (og-<id>.en.jpg, the title drawn
+// in English) once the file is made; the Korean one until then.
+const PUBLIC = path.join(__dirname, '..', 'public');
+function ogImage(D, id) {
+    const name = `${D.pictureDir}og-${id || 'game'}`;
+    return D.lang === 'en' && fs.existsSync(path.join(PUBLIC, `${name}.en.jpg`)) ? `${name}.en.jpg` : `${name}.jpg`;
+}
 
 // One battle as its card and page show it.
 function battleOf(D, id) {
