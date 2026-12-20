@@ -208,17 +208,33 @@
     const woundOf = (b, u) => b.events.reduce((sum, e) => sum
         + (e.type === 'attack' ? (e.to === u.id ? e.dmg : 0) + (e.from === u.id ? e.counter || 0 : 0)
             : ['air', 'splash', 'starve', 'water'].includes(e.type) && (e.id || e.to) === u.id ? e.dmg || 0 : 0), 0);
+    // TRIAL (2026-12-20, to be removed once the owner picks): ?piece=b or ?piece=c draws the counter another way.
+    //   b: the picture a quarter larger, attack over defence in a column beside it.
+    //   c: the counter itself wider (2px from the cell's edge, not 4), the picture a little larger, the numbers as now.
+    const PIECE = ({ b: { m: 4, k: 1.25, px: 5, py: 18, stack: true }, c: { m: 2, k: 1.15, px: 3.5, py: 18 } })[new URLSearchParams(location.search).get('piece')] || { m: 4, k: 1, px: 5.5, py: 18.5 };
+    ui.PIECE = PIECE;
     function unitCounter(g, b, u, x, y, lost) {
         const side = B.isPlayer(b, u) && !u.yielded ? 'red' : 'white';
         const guard = B.defenseOf(b, u), ground = guard - u.def;
+        const M = PIECE.m;
         // A long name is squeezed to the counter's width.
-        g.append(svg('text', Object.assign({ x: x + CELL / 2, y: y + 14, 'text-anchor': 'middle', class: 'cw-unit-tag' }, u.tag.length > 4 ? { textLength: CELL - 12, lengthAdjust: 'spacingAndGlyphs' } : {}), u.tag));
-        g.append(unitPicture(u, x + 5.5, y + 18.5, side, U.caps));
-        const stats = svg('text', { x: x + CELL - 6, y: y + 29.5, 'text-anchor': 'end', class: 'cw-unit-stats' }, String(u.atk));
-        stats.append(svg('tspan', { class: 'cw-unit-dot' }, '·'), svg('tspan', { class: ground > 0 ? 'is-cover' : ground < 0 ? 'is-exposed' : null }, String(guard)));
-        g.append(stats);
+        g.append(svg('text', Object.assign({ x: x + CELL / 2, y: y + 10 + M, 'text-anchor': 'middle', class: 'cw-unit-tag' }, u.tag.length > 4 ? { textLength: CELL - 4 - M * 2, lengthAdjust: 'spacingAndGlyphs' } : {}), u.tag));
+        const pic = unitPicture(u, x + PIECE.px, y + PIECE.py, side, U.caps);
+        if (PIECE.k !== 1) pic.setAttribute('transform', `translate(${x + PIECE.px} ${y + PIECE.py}) scale(${PIECE.k}) translate(${-(x + PIECE.px)} ${-(y + PIECE.py)})`);
+        g.append(pic);
+        const cover = ground > 0 ? 'is-cover' : ground < 0 ? 'is-exposed' : null;
+        if (PIECE.stack) {
+            g.append(svg('text', { x: x + CELL - 6, y: y + 24.5, 'text-anchor': 'end', class: 'cw-unit-stats' }, String(u.atk)));
+            const def = svg('text', { x: x + CELL - 6, y: y + 34, 'text-anchor': 'end', class: 'cw-unit-stats' });
+            def.append(svg('tspan', { class: cover }, String(guard)));
+            g.append(def);
+        } else {
+            const stats = svg('text', { x: x + CELL - 2 - M, y: y + 29.5, 'text-anchor': 'end', class: 'cw-unit-stats' }, String(u.atk));
+            stats.append(svg('tspan', { class: 'cw-unit-dot' }, '·'), svg('tspan', { class: cover }, String(guard)));
+            g.append(stats);
+        }
         const n = Math.max(u.maxHp, u.hp), rows = Math.ceil(n / 10);
-        const gap = .9, extra = 1.6, width = CELL - 12, foot = 7;
+        const gap = .9, extra = 1.6, width = CELL - 4 - M * 2, foot = 7;
         const ph = rows === 1 ? 5.5 : (foot - (rows - 1) * .9) / rows;
         const pw = (width - 9 * gap - extra) / 10;
         // Up to ten cells a row stretch to the row's width; a second row keeps the first row's cells.
@@ -226,8 +242,8 @@
         const cells = [];
         for (let i = 0; i < n; i++) {
             const k = i % 10, row = Math.floor(i / 10);
-            const cx = x + 6 + k * (one + gap) + Math.floor(k / 5) * extra;
-            const cy = rows === 1 ? y + 36 : y + 35.5 + row * (ph + .9);
+            const cx = x + 2 + M + k * (one + gap) + Math.floor(k / 5) * extra;
+            const cy = (rows === 1 ? y + 36 : y + 35.5 + row * (ph + .9)) + (4 - M) * .75;
             cells.push(svg('rect', { x: cx, y: cy, width: one, height: ph }));
         }
         g.append(...cells);

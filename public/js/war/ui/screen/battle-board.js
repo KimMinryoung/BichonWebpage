@@ -263,7 +263,7 @@
             });
             // A counter on the board: a flat square of the side's colour,
             // its name, what it is and its strength.
-            g.append(svg('rect', { x: x + 4, y: y + 4, width: CELL - 8, height: CELL - 8 }));
+            g.append(svg('rect', { x: x + ui.PIECE.m, y: y + ui.PIECE.m, width: CELL - ui.PIECE.m * 2, height: CELL - ui.PIECE.m * 2 }));
             const show = unitCounter(g, b, u, x, y, p ? Math.min(u.hp, p.dmg) : 0);
             if (unit && u.id === unit.id && targets.length) counterBar = { hp: u.hp, show };
             // The unit picked, or one a blow can reach: brackets on the tile's corners.
