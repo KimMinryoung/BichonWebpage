@@ -46,6 +46,18 @@ Python의 term_editorial_service와 legacy_shared_budget은 준비 이후 활성
 같은 요청의 재실행은 revision 재검사 전에 영수증을 반환한다. 이 명령은 관리자 MCP와 frontend
 파이프라인 submit 단계에만 있으며 공개 HTTP API나 LLM 도구로 노출하지 않는다. Python 검토 artifact도 같은 수정안 해시에 묶인다.
 
+## 인물과 용어의 관계 — migration 403 (2026-12-20)
+
+`commulingo_term_people`에는 용어와 인물의 짝만 있어서, 이 표를 옮겨 가는 쪽(leninbot 지식그래프)은 「…와 연관된 인물이다」밖에 쓸 수 없었다(12,016건). 403이 사건-인물 표와 같은 꼴의 칸을 더했다.
+
+- `relation_ko`·`relation_en`: 그 인물이 용어에서 맡은 몫을 한 줄로(120자, 「1946년 결의로 작가동맹을 단속」). 「관련 인물」처럼 관계를 말하지 않는 표현은 쓰지 않는다.
+- `note_ko`·`note_en`: 덧붙이는 한 문장(600자, 선택). relation 없이는 둘 수 없다.
+- 두 언어를 함께 쓰거나 함께 비운다(CHECK 제약).
+- 쓰기: MCP `registry_edit` `term_person_relation_set {termId, personId, relation {ko,en} | null, note? {ko,en}}`. 이미 용어의 `people`에 있는 인물만 받고, `null`이면 둘 다 지운다. 변경마다 `term_person` 리비전 한 줄(`<termId>/<personId>`).
+- 읽기: `term_get`의 `peopleRelations`, `dataset_rows term_people`의 네 칸.
+- 용어 revision에는 들어가지 않는다(revision 계산은 짝과 순서만 본다. 403 적용으로 기존 revision이 바뀌지 않는다). 용어 편집에서 `people` 목록을 바꿀 때 남는 인물의 행은 지우지 않고 순서만 고친다(전에는 모두 지우고 다시 넣었다).
+- 화면에는 아직 쓰지 않는다. 용어 작성 파이프라인도 아직 이 칸을 채우지 않는다.
+
 ## 분류(종류)와 지역 — migration 286
 
 용어 범주는 '그 용어가 무엇을 가리키는가' 한 축만 나타낸다(`commulingo_term_categories` 18종: 이념·이론, 철학,

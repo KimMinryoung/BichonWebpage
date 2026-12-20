@@ -390,6 +390,26 @@ const OPS = {
         return { entityType: 'term_work', entityId: termId, note: current ? 'update work' : 'create work',
             snapshot: { before: current, after: stored }, changed: JSON.stringify(current) !== JSON.stringify(stored) };
     },
+    // What a linked person has to do with a glossary entry (migration 403):
+    // relation is one short line, note an optional sentence. The pair must
+    // already be linked (the term's people list); relation: null clears both.
+    // The term's own revision and enrichment state do not move.
+    async term_person_relation_set(client, op) {
+        const termId = id(op.termId, 'termId');
+        const personId = id(op.personId, 'personId');
+        const relation = op.relation == null ? null : localized(op.relation, 'relation', 120);
+        const note = op.note == null ? null : localized(op.note, 'note', 600);
+        if (note && !relation) throw badRequest('a note needs a relation');
+        for (const value of relation ? [relation.ko, relation.en] : []) if (/[\n\r]/.test(value)) throw badRequest('relation is one line');
+        const current = (await client.query(`SELECT relation_ko, relation_en, note_ko, note_en FROM commulingo_term_people
+            WHERE term_id = $1 AND person_id = $2 FOR UPDATE`, [termId, personId])).rows[0];
+        if (!current) throw badRequest(`${personId} is not linked to term ${termId}: add the person to the term's people first`, 404);
+        const after = { relation_ko: relation?.ko ?? null, relation_en: relation?.en ?? null, note_ko: note?.ko ?? null, note_en: note?.en ?? null };
+        await client.query(`UPDATE commulingo_term_people SET relation_ko = $3, relation_en = $4, note_ko = $5, note_en = $6
+            WHERE term_id = $1 AND person_id = $2`, [termId, personId, after.relation_ko, after.relation_en, after.note_ko, after.note_en]);
+        return { entityType: 'term_person', entityId: `${termId}/${personId}`, note: relation ? 'set relation' : 'clear relation',
+            snapshot: { before: current, after }, changed: JSON.stringify(current) !== JSON.stringify(after) };
+    },
     // The entry stays in the glossary as an ordinary term.
     async term_work_remove(client, op) {
         const termId = id(op.termId, 'termId');

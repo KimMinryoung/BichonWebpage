@@ -37,7 +37,7 @@ const DATASETS = {
     term_categories: 'SELECT * FROM commulingo_term_categories ORDER BY id',
     term_regions: 'SELECT * FROM commulingo_term_regions ORDER BY id',
     term_relations: 'SELECT term_id, related_id FROM commulingo_term_relations ORDER BY term_id, related_id',
-    term_people: 'SELECT term_id, person_id FROM commulingo_term_people ORDER BY term_id, person_id',
+    term_people: 'SELECT term_id, person_id, relation_ko, relation_en, note_ko, note_en FROM commulingo_term_people ORDER BY term_id, person_id',
     term_events: 'SELECT term_id, event_id, same_subject FROM commulingo_term_events ORDER BY term_id, event_id',
     id_redirects: 'SELECT entity_type, from_id, to_id FROM commulingo_id_redirects ORDER BY entity_type, from_id',
 };

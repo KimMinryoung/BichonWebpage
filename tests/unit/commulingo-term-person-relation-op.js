@@ -1,0 +1,33 @@
+const assert = require('node:assert/strict');
+const txPath = require.resolve('../../data/commulingo/admin-tx');
+const dbTxPath = require.resolve('../../utils/db-transaction');
+const rows = { 'writers-union/zhdanov': { relation_ko: null, relation_en: null, note_ko: null, note_en: null } };
+const revisions = [];
+const client = { query: async (sql, params) => {
+    const key = `${params[0]}/${params[1]}`;
+    if (/^SELECT/.test(sql)) return { rows: rows[key] ? [{ ...rows[key] }] : [] };
+    const [, , relation_ko, relation_en, note_ko, note_en] = params;
+    rows[key] = { relation_ko, relation_en, note_ko, note_en };
+    return { rowCount: 1, rows: [] };
+} };
+require.cache[txPath] = { id: txPath, filename: txPath, loaded: true, exports: { writeRevision: async (...args) => { revisions.push(args.slice(1, 4)); } } };
+require.cache[dbTxPath] = { id: dbTxPath, filename: dbTxPath, loaded: true, exports: { transaction: fn => fn(client) } };
+const { applyRegistryEdits, REGISTRY_OPS } = require('../../data/commulingo/registry-edits');
+(async () => {
+    assert.ok(REGISTRY_OPS.includes('term_person_relation_set'));
+    const run = fields => applyRegistryEdits([{ op: 'term_person_relation_set', termId: 'writers-union', personId: 'zhdanov', ...fields }], { actor: 'test' });
+    const relation = { ko: '1946년 결의로 작가동맹을 단속', en: 'Disciplined the union with the 1946 resolution' };
+    assert.equal((await run({ relation })).changed, 1);
+    assert.equal(rows['writers-union/zhdanov'].relation_ko, relation.ko);
+    assert.equal(rows['writers-union/zhdanov'].note_ko, null);
+    assert.equal((await run({ relation })).changed, 0);
+    assert.equal((await run({ relation, note: { ko: '조셴코와 아흐마토바를 겨냥했다.', en: 'It targeted Zoshchenko and Akhmatova.' } })).changed, 1);
+    assert.equal((await run({ relation: null })).changed, 1);
+    assert.deepEqual(rows['writers-union/zhdanov'], { relation_ko: null, relation_en: null, note_ko: null, note_en: null });
+    assert.deepEqual(revisions.map(r => r[0]), ['term_person', 'term_person', 'term_person']);
+    await assert.rejects(run({ relation: { ko: '한쪽만' } }), /relation\.en/);
+    await assert.rejects(run({ relation: { ko: '두\n줄', en: 'two lines' } }), /one line/);
+    await assert.rejects(run({ relation: null, note: { ko: '설명', en: 'note' } }), /needs a relation/);
+    await assert.rejects(applyRegistryEdits([{ op: 'term_person_relation_set', termId: 'writers-union', personId: 'stranger', relation }], { actor: 'test' }), /not linked/);
+    console.log('term person relation op ok');
+})();

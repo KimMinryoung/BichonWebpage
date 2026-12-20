@@ -43,6 +43,13 @@ async function readTermEditorial(id, options = {}) {
         state[field] = (await client.query(`SELECT * FROM ${table} WHERE term_id=$1 ORDER BY ${column}`, [id])).rows;
         result[field] = state[field].map(row => row[column]);
     }
+    // What each person has to do with the entry (migration 403); written with
+    // registry_edit term_person_relation_set, outside the revision.
+    result.peopleRelations = state.people.filter(row => row.relation_ko).map(row => ({
+        personId: row.person_id, relation: { ko: row.relation_ko, en: row.relation_en },
+        ...(row.note_ko ? { note: { ko: row.note_ko, en: row.note_en } } : {}),
+    }));
+    state.people = state.people.map(({ term_id, person_id, sort_order }) => ({ term_id, person_id, sort_order }));
     state.relations = (await client.query('SELECT * FROM commulingo_term_relations WHERE term_id=$1 OR related_id=$1 ORDER BY term_id,related_id', [id])).rows;
     // Undirected; written with registry_edit term_relation_add/remove.
     result.related = state.relations.map(row => row.term_id === id ? row.related_id : row.term_id);
@@ -191,9 +198,14 @@ async function save(client, id, fields, current, action, actor, sources) {
     }
     for (const [field,table,column] of [['people','commulingo_term_people','person_id'],['events','commulingo_term_events','event_id']]) {
         if (fields[field]===undefined) continue;
-        await client.query(`DELETE FROM ${table} WHERE term_id=$1`,[id]);
-        for (const [index,other] of [...new Set(fields[field])].entries()) await client.query(
-            `INSERT INTO ${table}(term_id,${column},sort_order) VALUES ($1,$2,$3)`,[id,other,index]);
+        const others = [...new Set(fields[field])];
+        // A person who stays keeps the row: the relation text (migration 403)
+        // is not part of this list and must survive a reorder.
+        const keep = field === 'people';
+        await client.query(`DELETE FROM ${table} WHERE term_id=$1${keep ? ` AND NOT (${column} = ANY($2::text[]))` : ''}`, keep ? [id,others] : [id]);
+        for (const [index,other] of others.entries()) await client.query(
+            `INSERT INTO ${table}(term_id,${column},sort_order) VALUES ($1,$2,$3)${keep
+                ? ` ON CONFLICT (term_id,${column}) DO UPDATE SET sort_order=EXCLUDED.sort_order` : ''}`,[id,other,index]);
     }
     const after = await readTermEditorial(id,{client});
     // carryLinkReviews: the headword was respelled, not repurposed, so link
