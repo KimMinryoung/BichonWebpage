@@ -120,7 +120,17 @@ function inlineMarkdown(text, citationLinks = new Map(), footnoteDefinitions = n
 
 function flushParagraph(out, paragraph, citationLinks, footnoteDefinitions) {
     if (!paragraph.length) return;
-    out.push(`<p>${inlineMarkdown(paragraph.join(' '), citationLinks, footnoteDefinitions)}</p>`);
+    // A line that ends in a backslash breaks there (verse, an address): the
+    // lines of one paragraph are otherwise joined by a space.
+    const runs = [[]];
+    paragraph.forEach(line => {
+        const broken = /\\$/.test(line);
+        runs[runs.length - 1].push(broken ? line.slice(0, -1).trimEnd() : line);
+        if (broken) runs.push([]);
+    });
+    const html = runs.filter(run => run.length)
+        .map(run => inlineMarkdown(run.join(' '), citationLinks, footnoteDefinitions)).join('<br>\n');
+    out.push(`<p>${html}</p>`);
     paragraph.length = 0;
 }
 

@@ -18,4 +18,7 @@ assert.equal(renderMarkdown('본문 [조약](https://en.wikipedia.org/wiki/Treat
     '<p>본문 <a href="https://en.wikipedia.org/wiki/Treaty_of_Moscow_(1920)" target="_blank" rel="noopener noreferrer">조약</a>.</p>');
 assert.equal(renderMarkdown('(참고 [출처](https://example.org/a))'),
     '<p>(참고 <a href="https://example.org/a" target="_blank" rel="noopener noreferrer">출처</a>)</p>');
+// A line ending in a backslash breaks there; other lines of a paragraph join.
+assert.equal(renderMarkdown('첫 줄,\\\n둘째 줄\\\n셋째 줄\n이어짐'), '<p>첫 줄,<br>\n둘째 줄<br>\n셋째 줄 이어짐</p>');
+assert.equal(renderMarkdown('한 줄\n두 줄'), '<p>한 줄 두 줄</p>');
 console.log('section markdown: body headings nest under the section heading; link targets keep balanced parentheses');
