@@ -237,6 +237,7 @@
         let cheered = 0;
         // The pocket's line lies under the counters: the 「포위 −n」 tag at a counter's foot is read over it (2026-12-04, the owner).
         board.append(pocketMarks(b));
+        const raidMarks = [];
         for (const u of b.units.filter(x => x.hp > 0)) {
             const x = u.c * CELL, y = u.r * CELL;
             const leap = cheer !== null && B.isPlayer(b, u) ? cheered++ : null;
@@ -288,11 +289,11 @@
             // The enemy's raid at this turn's end comes for this unit. While the fighters cover the
             // turn the mark is not drawn (the owner, 2026-12-05: a struck-out plane was in the way).
             if (bombed.has(u.id) && !b.cover) {
-                // A small plane kept to the gap above the counter, clear of the one above.
+                // A small plane in the gap above the counter, drawn after every unit so the one above does not cover it.
                 const px = x + 4, py = y - 5.5, pw = 14;
                 const plane = planeGlyph(px, py, pw);
                 plane.classList.add('is-white', 'cw-raid-mark');
-                g.append(plane, svg('text', { x: px + pw + 2.5, y: y + 3, class: 'cw-raid-text' }, `−${bombed.get(u.id)}`));
+                raidMarks.push(plane, svg('text', { x: px + pw + 2.5, y: y + 3, class: 'cw-raid-text' }, `−${bombed.get(u.id)}`));
             }
             if (ui.featLeft(b, u)) {
                 g.append(svg('path', { d: star(x + CELL - 4, y + 4, 6, 2.5), class: 'cw-feat-star' + (B.featBlock(b, u) ? ' is-waiting' : '') }));
@@ -435,6 +436,8 @@
             board.append(patrol);
         }
         board.append(eventArrows(b));
+        // The raid marks go over all else on the board: neither the counter above nor an objective's outline covers them.
+        if (raidMarks.length) { const over = svg('g', { class: 'cw-raid-marks', 'aria-hidden': 'true' }); over.append(...raidMarks); board.append(over); }
         const air = AIR.layer(b, id => unitEls.get(id));
         if (air) {
             board.append(air.node);

@@ -1485,7 +1485,9 @@ a.cw-person:hover { color: var(--cw-chip-ink, #fff); text-decoration: none; tran
 /* Battle: a unit destroyed (civil-war.js wreck). The broken box plays
    once; what stays is the burnt cross on its tile. */
 .cw-wreck { pointer-events: none; }
-.cw-wreck-scar { stroke: color-mix(in srgb, var(--cw-ink) 75%, transparent); stroke-width: 3; stroke-linecap: round; stroke-opacity: .7; }
+.cw-wreck-scar { fill: none; stroke-width: 2; stroke-linecap: square; stroke-opacity: .7; }
+.cw-wreck.is-red .cw-wreck-scar { stroke: var(--cw-red); }
+.cw-wreck.is-white .cw-wreck-scar { stroke: var(--cw-foe-accent); }
 .cw-wreck-body, .cw-wreck-slash, .cw-wreck-word { fill-opacity: 0; stroke-opacity: 0; }
 .cw-wreck-body { transform-box: fill-box; transform-origin: 50% 100%; }
 .cw-wreck.is-red .cw-wreck-body rect { fill: var(--cw-red); stroke: #fff; stroke-width: 2; }
@@ -2453,7 +2455,7 @@ a.cw-person:hover { color: var(--cw-chip-ink, #fff); text-decoration: none; tran
 .cw-unit .cw-unit-cell.is-counter { fill: #ff8a3d; }
 /* Cells just lost (battle-marks.js unitCounter): emptied like the ones lost before, darker and ringed, the one trace a blow leaves on the board. */
 .cw-unit.is-red .cw-unit-cell.is-wound { fill: #000000b3; stroke: #ffd24a; stroke-width: .9; }
-.cw-unit.is-white .cw-unit-cell.is-wound { fill: #1d2a4459; stroke: var(--cw-red); stroke-width: .9; }
+.cw-unit.is-white .cw-unit-cell.is-wound { fill: #fff; stroke: var(--cw-red); stroke-width: .9; }
 .cw-terrain-key i.k-counter { display: none; }
 /* The enemy's turn playing back: the orders wait. */
 .cw-battle.is-replaying .cw-battle-actions button:not(.cw-primary):not([data-tab]), .cw-battle.is-replaying .cw-sky { opacity: .45; }

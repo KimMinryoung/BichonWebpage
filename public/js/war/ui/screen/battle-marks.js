@@ -551,7 +551,8 @@
         if (!fallAt.has(e)) fallAt.set(e, performance.now());
         const since = performance.now() - fallAt.get(e);
         const g = svg('g', { class: `cw-wreck is-${sideOf(ui.s.battle, u)}${since < FALL_MS ? ' is-falling' : ''}`, 'aria-hidden': 'true', style: `--since:${Math.round(since)}ms` });
-        g.append(svg('path', { d: `M${x + 14} ${y + 14}l20 20M${x + 34} ${y + 14}l-20 20`, class: 'cw-wreck-scar' }));
+        // What stays where it fell: a small cross in its side's colour.
+        g.append(svg('path', { d: `M${x + 19} ${y + 19}l10 10M${x + 29} ${y + 19}l-10 10`, class: 'cw-wreck-scar' }));
         const body = svg('g', { class: 'cw-wreck-body' });
         body.append(svg('rect', { x: x + 4, y: y + 4, width: CELL - 8, height: CELL - 8 }));
         body.append(svg('text', { x: x + CELL / 2, y: y + 15, 'text-anchor': 'middle', class: 'cw-unit-tag' }, u.tag));
