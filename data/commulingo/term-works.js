@@ -15,6 +15,7 @@ const WORK_KINDS = {
     architecture: { ko: '건축', en: 'Architecture' },
     photo: { ko: '사진', en: 'Photograph' },
     music: { ko: '음악', en: 'Music' },
+    song: { ko: '노래', en: 'Song' },
     game: { ko: '게임', en: 'Game' },
 };
 

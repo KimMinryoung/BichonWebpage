@@ -1,4 +1,4 @@
-# 작품(영화·TV 시리즈·애니메이션·기록영화·문학·공연·미술·건축·사진·음악·게임)
+# 작품(영화·TV 시리즈·애니메이션·기록영화·문학·공연·미술·건축·사진·음악·노래·게임)
 
 2026-12-13 시작. 영화·소설·그림·음악은 용어 사전에 글로만 있었다(감독·부 구성·볼 곳이 본문 안). 이 문서는 작품의 사실을 칸으로 두는 구조를 적는다.
 
@@ -15,7 +15,7 @@
 
 | 칸 | 내용 |
 | --- | --- |
-| `kind` | `film` 영화(극장용 다부작 포함), `series` TV 시리즈(회차는 `parts`), `animation` 애니메이션, `documentary` 기록영화(다큐멘터리·뉴스릴), `literature` 문학, `stage` 공연(연극·오페라·발레), `art` 미술(그림·포스터·풍자화·조각·기념물), `architecture` 건축(건물·도시 계획), `photo` 사진, `music` 음악, `game` 게임(링크는 Steam 같은 상점·공식 페이지를 `url`로). 2026-12-13 마이그레이션 401로 다섯 종류 추가 |
+| `kind` | `film` 영화(극장용 다부작 포함), `series` TV 시리즈(회차는 `parts`), `animation` 애니메이션, `documentary` 기록영화(다큐멘터리·뉴스릴), `literature` 문학, `stage` 공연(연극·오페라·발레), `art` 미술(그림·포스터·풍자화·조각·기념물), `architecture` 건축(건물·도시 계획), `photo` 사진, `music` 음악(교향곡·오페라 밖의 기악·성악 작품), `song` 노래(가사를 본문에 실을 수 있다; 2026-12-20 마이그레이션 404), `game` 게임(링크는 Steam 같은 상점·공식 페이지를 `url`로). 2026-12-13 마이그레이션 401로 다섯 종류 추가 |
 | `creators` | `[{role, personId}]` 또는 `[{role, name: {ko, en}}]`. 카드가 있는 사람은 id로만 적고 이름은 카드에서 온다. role: author·director·screenwriter·composer·lyricist·artist·photographer·choreographer·performer·architect·developer |
 | `parts` | 연작의 부: `[{title: {ko, en}, original?, year?, links}]` |
 | `links` | 볼 곳·들을 곳: `{provider: "youtube", id, channel, official, checked}` 또는 `{provider: "url", url, …}`. 유튜브는 주소가 아니라 영상 id. `channel`은 올린 곳, `official`은 권리자 채널인지, `checked`는 살아 있음을 확인한 날, `lang`(선택)은 그 판의 언어(ko·en·ru·zh·de·fr·ja·ka·uk·lt·silent) |

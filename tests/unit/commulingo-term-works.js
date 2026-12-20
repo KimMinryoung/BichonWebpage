@@ -63,3 +63,6 @@ assert.deepEqual(listed.map(row => row.id), ['a', 'b']);
 assert.equal(listed[0].roles.length, 2);
 assert.equal(listed[1].kindLabel, '영화');
 assert.deepEqual(worksOfPerson(credited, 'nobody', 'ko'), []);
+
+// A song is a kind of its own (migration 404).
+assert.equal(presentWork(checkWork({ kind: 'song', creators: [{ role: 'lyricist', name: { ko: '가', en: 'A' } }] }), 'ko').kindLabel, '노래');
