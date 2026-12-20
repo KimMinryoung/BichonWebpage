@@ -216,8 +216,21 @@ for (const parts of [['text.json'], ['pages.json'], ['scenarios', 'civil-war.jso
             assert.equal(isKoreanOnlyPath('/games/great-patriotic-war/'), true);
             assert.equal(strip('/en/games/civil-war/'), 'en /games/civil-war/');
             assert.equal(strip('/en/games/great-patriotic-war/'), '/games/great-patriotic-war/');
+            // The games menu is shown in English while a game is offered; the share image is the Korean one until an English one is drawn.
+            const { menuShownInEnglish } = require(${JSON.stringify(path.join(ROOT, 'config/menu-languages'))});
+            const promos = require(${JSON.stringify(path.join(ROOT, 'services/war-promos'))});
+            assert.equal(menuShownInEnglish('games'), true);
+            assert.equal(promos.gamePage('civil-war', 'en').title, 'Red Front');
+            assert.equal(promos.gamePage('civil-war', 'en').image, promos.gamePage('civil-war', 'ko').image, 'no og-game.en.jpg yet');
+            assert.equal(promos.gamePage('great-patriotic-war', 'en').title, SCENARIOS['great-patriotic-war'].title);
+            assert.deepEqual(promos.battlesOf('civil-war', 'en').map(b => b.id), promos.battlesOf('civil-war', 'ko').map(b => b.id), 'the battles in the same order');
+            assert.ok(promos.promosFor('events', 'civil-war', 'en').length > 0, 'its card on an English CommuLingo page');
+            assert.equal(promos.promosFor('events', 'great-patriotic-war', 'en').length, 0, 'none of a game not offered');
+            assert.ok(promos.promosFor('events', 'great-patriotic-war', 'ko').length > 0);
             fs.rmSync(path.join(dir, 'en', 'public.json'));
             assert.equal(warText.englishOffered('civil-war', {}), false, 'taken back at once');
+            assert.equal(menuShownInEnglish('games'), false);
+            assert.equal(promos.promosFor('events', 'civil-war', 'en').length, 0);
             assert.equal(isKoreanOnlyPath('/games/'), true);
             assert.equal(strip('/en/games/'), '/games/');
             console.log('ok');
@@ -237,6 +250,35 @@ for (const parts of [['text.json'], ['pages.json'], ['scenarios', 'civil-war.jso
     assert.equal(dayOf('September–December 1918'), 19180901);
     assert.equal(dayOf('7–12 November 1920'), 19201107);
     assert.equal(dayOf('?'), Infinity);
+}
+
+// The grammar round a scenario's word (war/ui/dom.js), in each language of the page.
+{
+    const vm = require('node:vm');
+    const code = fs.readFileSync(path.join(ROOT, 'public/js/war/ui/dom.js'), 'utf8');
+    const domIn = lang => { const window = {}; vm.runInNewContext(code, { window, document: { documentElement: { lang } } }); return window.WarDom; };
+    const ko = domIn('ko'), en = domIn('en');
+    assert.equal(ko.josa('사단', '이', '가'), '사단이');
+    assert.equal(ko.josa('봉기', '이', '가'), '봉기가');
+    assert.equal(en.josa('the division', '이', '가'), 'the division');
+    assert.equal(ko.listLead(['카잔', '우파', '사마라'], '과', '와', 'and'), '카잔과 우파와 ');
+    assert.equal(en.listLead(['Kazan', 'Ufa', 'Samara'], '과', '와', 'and'), 'Kazan, Ufa and ');
+    assert.equal(en.listLead(['Kazan', 'Ufa'], '이나', '나', 'or'), 'Kazan or ');
+    assert.equal(en.listLead(['Kazan'], '과', '와', 'and'), '');
+    assert.equal(ko.objectThen('카잔', '되찾았다'), '카잔을 되찾았다');
+    assert.equal(en.objectThen('Kazan', 'retook'), 'retook Kazan');
+    assert.equal(ko.ownerless('트로츠키의 열차'), '열차');
+    assert.equal(en.ownerless('Trotsky’s Train'), 'Train');
+    assert.equal(en.ownerless("Trotsky's Train"), 'Train');
+}
+// A unit's counter reads its arm from its name in either language (war/battle.js tagOf).
+{
+    const { tagOf } = require('../../public/js/war/battle');
+    assert.equal(tagOf({ tag: '106', name: '제106보병사단' }), '106보병');
+    assert.equal(tagOf({ tag: '51', name: '제51사단' }), '51사단');
+    assert.equal(tagOf({ tag: '106', name: '106th Infantry Division' }), '106 Inf');
+    assert.equal(tagOf({ tag: '51', name: '51st Division' }), '51 Div');
+    assert.equal(tagOf({ tag: '1기병', name: '제1기병군' }), '1기병');
 }
 
 console.log('war text: ok');
