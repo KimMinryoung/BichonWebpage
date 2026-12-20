@@ -18,7 +18,7 @@
 | `kind` | `film` 영화(극장용 다부작 포함), `series` TV 시리즈(회차는 `parts`), `animation` 애니메이션, `documentary` 기록영화(다큐멘터리·뉴스릴), `literature` 문학, `stage` 공연(연극·오페라·발레), `art` 미술(그림·포스터·풍자화·조각·기념물), `architecture` 건축(건물·도시 계획), `photo` 사진, `music` 음악, `game` 게임(링크는 Steam 같은 상점·공식 페이지를 `url`로). 2026-12-13 마이그레이션 401로 다섯 종류 추가 |
 | `creators` | `[{role, personId}]` 또는 `[{role, name: {ko, en}}]`. 카드가 있는 사람은 id로만 적고 이름은 카드에서 온다. role: author·director·screenwriter·composer·lyricist·artist·photographer·choreographer·performer·architect·developer |
 | `parts` | 연작의 부: `[{title: {ko, en}, original?, year?, links}]` |
-| `links` | 볼 곳·들을 곳: `{provider: "youtube", id, channel, official, checked}` 또는 `{provider: "url", url, …}`. 유튜브는 주소가 아니라 영상 id. `channel`은 올린 곳, `official`은 권리자 채널인지, `checked`는 살아 있음을 확인한 날, `lang`(선택)은 그 판의 언어(ko·en·ru·zh·de·fr·ja·ka·uk·silent) |
+| `links` | 볼 곳·들을 곳: `{provider: "youtube", id, channel, official, checked}` 또는 `{provider: "url", url, …}`. 유튜브는 주소가 아니라 영상 id. `channel`은 올린 곳, `official`은 권리자 채널인지, `checked`는 살아 있음을 확인한 날, `lang`(선택)은 그 판의 언어(ko·en·ru·zh·de·fr·ja·ka·uk·lt·silent) |
 
 - 연도는 용어의 시기 칸, 해설은 용어 본문이다. 사이트에 실은 원문은 참고 문헌이고, 문헌 entry의 `terms`가 작품 항목을 가리키면 작품 화면에 「참고 문헌」으로 나온다(기존 장치).
 - 사조·단체·논쟁(사회주의 리얼리즘, RAPP, 표현주의 논쟁), 당 결의·평론 글은 작품이 아니라 용어다.

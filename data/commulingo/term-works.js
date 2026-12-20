@@ -43,6 +43,7 @@ const LINK_LANGS = {
     ja: { ko: '일본어', en: 'Japanese' },
     ka: { ko: '조지아어', en: 'Georgian' },
     uk: { ko: '우크라이나어', en: 'Ukrainian' },
+    lt: { ko: '리투아니아어', en: 'Lithuanian' },
     silent: { ko: '무성', en: 'Silent' },
 };
 
