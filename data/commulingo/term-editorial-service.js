@@ -12,6 +12,7 @@ const { normalizeKoreanQuotes } = require('./korean-quotes');
 const { assertKnownIndicators } = require('./indicators');
 const { termPeriodLabelProblems } = require('./term-period-label');
 const { blurbProblem, termDescription } = require('./term-blurb');
+const { PEOPLE_RELATIONS_GUIDE, peopleRelationsOf } = require('./term-person-relation');
 
 const columns = {
     original: 'original', category: 'category', region: 'region', parentId: 'parent_id', sortOrder: 'sort_order',
@@ -24,7 +25,7 @@ const columns = {
 // summary after it; the two never overlap (term-blurb.js).
 const localized = { term: 'term', blurb: 'blurb', definition: 'definition', body: 'body' };
 const allowed = new Set([...Object.keys(columns), ...Object.keys(localized), 'period',
-    'id', 'sources', 'removeSources', 'aliases', 'people', 'events', 'evidence', 'expectedRevision', 'carryLinkReviews']);
+    'id', 'sources', 'removeSources', 'aliases', 'people', 'peopleRelations', 'events', 'evidence', 'expectedRevision', 'carryLinkReviews']);
 
 async function readTermEditorial(id, options = {}) {
     if (!options.client) return readSnapshot(client => readTermEditorial(id, { client }));
@@ -115,6 +116,13 @@ function validateFields(fields, current, action, sources) {
             !['ko','en'].includes(lang) || !Array.isArray(values) || values.some(v => typeof v !== 'string' || !v.trim())))) throw badRequest('invalid aliases');
     for (const field of ['people','events']) if (fields[field] !== undefined &&
         (!Array.isArray(fields[field]) || fields[field].some(v => typeof v !== 'string' || !v))) throw badRequest(`invalid ${field}`);
+    merged.peopleRelations = peopleRelationsOf(fields, current);
+    if (fields.people !== undefined) {
+        const described = new Set(merged.peopleRelations.map(entry => entry.personId));
+        const known = new Set(current?.people || []);
+        const bare = [...new Set(fields.people)].filter(personId => !known.has(personId) && !described.has(personId));
+        if (bare.length) throw badRequest(`peopleRelations required for the people this edit adds (${bare.join(', ')}): ${PEOPLE_RELATIONS_GUIDE}`);
+    }
     const evidence = fields.evidence || [];
     const edited = Object.keys(fields).filter(key => !['evidence', 'expectedRevision', 'removeSources', 'carryLinkReviews'].includes(key));
     // The blurb has no evidence field of its own: definition evidence covers
@@ -207,6 +215,9 @@ async function save(client, id, fields, current, action, actor, sources) {
             `INSERT INTO ${table}(term_id,${column},sort_order) VALUES ($1,$2,$3)${keep
                 ? ` ON CONFLICT (term_id,${column}) DO UPDATE SET sort_order=EXCLUDED.sort_order` : ''}`,[id,other,index]);
     }
+    for (const entry of value.peopleRelations) await client.query(
+        `UPDATE commulingo_term_people SET relation_ko=$3, relation_en=$4, note_ko=$5, note_en=$6 WHERE term_id=$1 AND person_id=$2`,
+        [id, entry.personId, entry.relation.ko, entry.relation.en, entry.note?.ko ?? null, entry.note?.en ?? null]);
     const after = await readTermEditorial(id,{client});
     // carryLinkReviews: the headword was respelled, not repurposed, so link
     // reviews valid under the old headword stay valid (link-review-carry.js).

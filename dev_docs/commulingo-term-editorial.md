@@ -56,7 +56,9 @@ Python의 term_editorial_service와 legacy_shared_budget은 준비 이후 활성
 - 쓰기: MCP `registry_edit` `term_person_relation_set {termId, personId, relation {ko,en} | null, note? {ko,en}}`. 이미 용어의 `people`에 있는 인물만 받고, `null`이면 둘 다 지운다. 변경마다 `term_person` 리비전 한 줄(`<termId>/<personId>`).
 - 읽기: `term_get`의 `peopleRelations`, `dataset_rows term_people`의 네 칸.
 - 용어 revision에는 들어가지 않는다(revision 계산은 짝과 순서만 본다. 403 적용으로 기존 revision이 바뀌지 않는다). 용어 편집에서 `people` 목록을 바꿀 때 남는 인물의 행은 지우지 않고 순서만 고친다(전에는 모두 지우고 다시 넣었다).
-- 화면에는 아직 쓰지 않는다. 용어 작성 파이프라인도 아직 이 칸을 채우지 않는다.
+- 용어 편집으로도 쓴다(2026-12-20): `fields.peopleRelations [{personId, relation {ko,en}, note? {ko,en}}]`. 편집이 `people`에 새로 넣는 인물마다 하나씩 있어야 하고(없으면 거부, 오류가 빠진 인물을 댄다), 이미 연결된 인물의 것도 고칠 수 있다. 목록에 없는 인물, 한 언어만 쓴 것, 「관련 인물」류 표현은 거부한다. 규칙과 안내문은 DB 없이 읽히는 `data/commulingo/term-person-relation.js` 한 곳에 있고 `editorial_store` 설명이 인용한다. leninbot 용어 도구와 파이프라인 작성자 스키마(`commulingo/people.py`)에도 같은 칸이 있다.
+- 기존 12,016건은 2026-12-20에 용어 글과 인물 소개만 근거로 한 번 채웠다(10,596건, DeepSeek V4.1 Flash, 작업물 `scripts/content/term-person-relations-20261220/`). 글에 관계가 나오지 않는 1,274건 등 1,420건은 비어 있다.
+- 화면에는 아직 쓰지 않는다.
 
 ## 분류(종류)와 지역 — migration 286
 

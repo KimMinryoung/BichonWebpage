@@ -14,6 +14,7 @@ function withTransaction(options, callback) {
 const { badRequest, actorOf, changedBy } = require('../common');
 const { BLURB_GUIDE } = require('../../data/commulingo/event-blurb');
 const { TERM_BLURB_GUIDE } = require('../../data/commulingo/term-blurb');
+const { PEOPLE_RELATIONS_GUIDE } = require('../../data/commulingo/term-person-relation');
 
 const TARGETS = ['person', 'person_section', 'term'];
 const CONTENT_TARGETS = ['history_event', 'history_event_section', 'history_event_person', 'office_row'];
@@ -121,6 +122,7 @@ const tools = [
             + '(blurb and definition together at most 400 ko / 900 en characters; definition may be empty beside a blurb), and the term '
             + TERM_BLURB_GUIDE + ' Blurb in both languages or neither; it has no evidence field of its own: definition evidence covers it. An update that sends the blurb needs no evidence, whatever the text change (evidence may still be sent); '
             + 'an update that sends only definition, and every create, needs definition evidence. '
+            + 'A term takes people [person ids] and ' + PEOPLE_RELATIONS_GUIDE + ' (read the stored ones with term_get peopleRelations; registry_edit term_person_relation_set changes one without a term edit.) '
             + 'A term or person_section update adds its sources to the stored ones and can drop wrongly stored ones with fields.removeSources [strings] '
             + '(for a term, refused while the text or recorded evidence still cites one). A term delete (merging an entry into another term or an event) takes no sources and fields {expectedRevision, reason, redirectTo?: term id | event:<id> | person:<id>}; it is refused while '
             + 'anything still names the term (child terms, event term_links, offices, position collections, document entries, /commulingo/terms/<id> links in text or data documents), drops its link approvals and sets the redirect. A history_event update takes title {ko, en} (then carry its link reviews with link_reviews_carry), '
