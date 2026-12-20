@@ -211,7 +211,7 @@
     // TRIAL (2026-12-20, to be removed once the owner picks): ?piece=b or ?piece=c draws the counter another way.
     //   b: the picture a quarter larger, attack over defence in a column beside it.
     //   c: the counter itself wider (2px from the cell's edge, not 4), the picture a little larger, the numbers as now.
-    const PIECE = ({ b: { m: 4, k: 1.25, px: 5, py: 18, stack: true }, c: { m: 2, k: 1.15, px: 3.5, py: 18 } })[new URLSearchParams(location.search).get('piece')] || { m: 4, k: 1, px: 5.5, py: 18.5 };
+    const PIECE = ({ b: { m: 4, k: 1.25, px: 4.5, py: 18, stack: true }, c: { m: 2, k: 1.15, px: 3.5, py: 18 } })[new URLSearchParams(location.search).get('piece')] || { m: 4, k: 1, px: 5.5, py: 18.5 };
     ui.PIECE = PIECE;
     function unitCounter(g, b, u, x, y, lost) {
         const side = B.isPlayer(b, u) && !u.yielded ? 'red' : 'white';
@@ -224,8 +224,11 @@
         g.append(pic);
         const cover = ground > 0 ? 'is-cover' : ground < 0 ? 'is-exposed' : null;
         if (PIECE.stack) {
-            g.append(svg('text', { x: x + CELL - 6, y: y + 24.5, 'text-anchor': 'end', class: 'cw-unit-stats' }, String(u.atk)));
-            const def = svg('text', { x: x + CELL - 6, y: y + 34, 'text-anchor': 'end', class: 'cw-unit-stats' });
+            // Attack bare above; defence below inside a shield, which says which is which.
+            const sx = x + CELL - 16.5, sy = y + 25.2;
+            g.append(svg('text', { x: sx + 5.5, y: y + 23.6, 'text-anchor': 'middle', class: 'cw-unit-stats' }, String(u.atk)));
+            g.append(svg('path', { d: `M${sx} ${sy}h11v5.2q0 3.6-5.5 5.4q-5.5-1.8-5.5-5.4z`, class: 'cw-unit-shield' }));
+            const def = svg('text', { x: sx + 5.5, y: sy + 8, 'text-anchor': 'middle', class: 'cw-unit-stats is-guard' });
             def.append(svg('tspan', { class: cover }, String(guard)));
             g.append(def);
         } else {

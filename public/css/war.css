@@ -2440,6 +2440,11 @@ a.cw-person:hover { color: var(--cw-chip-ink, #fff); text-decoration: none; tran
    orange; no number on the counter. */
 .cw-unit-stats { font-size: 10px; font-weight: 800; font-variant-numeric: tabular-nums; pointer-events: none; }
 .cw-unit-dot { font-weight: 400; }
+/* TRIAL ?piece=b: the defence number in a shield. */
+.cw-unit-shield { pointer-events: none; stroke-width: 1; stroke-linejoin: round; }
+.cw-unit.is-red .cw-unit-shield { fill: #0000004d; stroke: #fff; }
+.cw-unit.is-white .cw-unit-shield { fill: #ffffff80; stroke: var(--cw-foe-ink); }
+.cw-unit-stats.is-guard { font-size: 8.5px; }
 .cw-unit.is-red .cw-unit-stats { fill: #fff; }
 .cw-unit.is-white .cw-unit-stats { fill: var(--cw-foe-ink); }
 .cw-unit.is-red .cw-unit-stats .is-cover { fill: #ffd27a; }
