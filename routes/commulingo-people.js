@@ -43,6 +43,8 @@ const { practiceDecksFor } = require('../data/commulingo/drill-presentation');
 const { courseChaptersFor } = require('../data/commulingo/book-page');
 const RETIRED_ROLE_PAGES = require('../data/commulingo/retired-role-pages');
 const { gamesOf } = require('../services/war-promos');
+const { loadCommuLingoTerms } = require('../data/commulingo/terms-store');
+const { worksOfPerson } = require('../data/commulingo/term-works');
 
 // The people explorer: search + facets over every person, and the era shelves
 // when no condition is set. Every state is a URL; commulingo-people.js swaps
@@ -334,8 +336,17 @@ router.get('/people/:personId', async (req, res) => {
         // Reference documents (참고 문헌) linked to this person via the docs
         // manifest. Failure only costs the section, never the page.
         const relatedDocs = relatedDocsFor('people', personId, lang);
+        // The works whose record credits this person (term-works.js). Failure
+        // only costs the section, never the page.
+        let works = [];
+        try {
+            works = worksOfPerson(await loadCommuLingoTerms(), personId, lang);
+        } catch (e) {
+            console.error('commulingo person works:', e);
+        }
         setShortPublicCache(res);
         res.render('public/commulingo-person', {
+            works,
             person,
             // Pictures under the bio (media.js).
             media: (loaded.data.media || []).filter(row => row.entity_id === personId).map(row => require('../data/commulingo/media').presentMedia(row, lang)),

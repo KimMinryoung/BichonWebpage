@@ -149,6 +149,16 @@
         </section>
         <% } %>
 
+        <%# The works that credit this person (term-works.js worksOfPerson): the
+            same rows as the events above — year, kind and part over the title;
+            the row opens to the entry's one-sentence line and the way to it. %>
+        <% if (typeof works !== 'undefined' && works.length) { %>
+        <section class="commu-person-detail-section commu-person-history-events" aria-labelledby="person-works">
+            <h2 id="person-works"><%= en ? 'Works' : '작품' %></h2>
+            <div class="commu-event-people-rows"><% works.forEach(function(work) { %><details class="commu-event-person-row"><summary><span class="commu-event-person-relation"><%= [work.year, work.kindLabel, work.roles.join(', ')].filter(Boolean).join(' · ') %></span><span class="commu-event-person-name"><strong><%= work.title %></strong></span></summary><div class="commu-event-person-more"><% if (work.blurb) { %><p><%= work.blurb %></p><% } %><a class="commu-event-person-open" href="/commulingo/terms/<%= work.id %>"><%= en ? 'Work page' : '작품 문서' %></a></div></details><% }) %></div>
+        </section>
+        <% } %>
+
         <%- include('../partials/war-person-games', { games: typeof gameAppearances !== 'undefined' ? gameAppearances : [] }) %>
 
         <%- include('../partials/commulingo-practice-links', { decks: typeof practiceDecks !== 'undefined' ? practiceDecks : [], chapters: typeof courseChapters !== 'undefined' ? courseChapters : [], scenes: person.scenes }) %>

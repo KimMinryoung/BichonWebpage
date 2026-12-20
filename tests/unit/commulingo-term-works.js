@@ -1,7 +1,7 @@
 // A work's stored record is checked field by field, and the page gets it in
 // one language with credits grouped by role.
 const assert = require('node:assert/strict');
-const { checkWork, presentWork, workKindsWithCounts } = require('../../data/commulingo/term-works');
+const { checkWork, presentWork, workKindsWithCounts, worksOfPerson } = require('../../data/commulingo/term-works');
 
 const link = { provider: 'youtube', id: 'abcdefghijk', channel: 'Studio', official: true, checked: '2026-12-13' };
 const work = checkWork({
@@ -51,3 +51,15 @@ assert.throws(() => checkMedia({ ...picture, license: 'fair-use' }), /license/);
 assert.throws(() => checkMedia({ ...picture, sourceUrl: 'http://x.org/a' }), /https/);
 assert.equal(presentMedia({ ...picture, caption_ko: '포스터', caption_en: 'A poster', source_url: picture.sourceUrl }, 'ko').src,
     `https://assets.cyber-lenin.com/commulingo/media/${picture.file}`);
+
+// The person page lists every work whose record credits the person, oldest first.
+const credited = [
+    { id: 'b', term: { ko: '나', en: 'B' }, startYear: 1970, blurb: { ko: '둘', en: 'two' }, work: { kind: 'film', creators: [{ role: 'performer', personId: 'p1' }, { role: 'director', name: { ko: '가', en: 'A' } }] } },
+    { id: 'a', term: { ko: '가', en: 'A' }, startYear: 1968, blurb: { ko: '하나', en: 'one' }, work: { kind: 'film', creators: [{ role: 'author', personId: 'p1' }, { role: 'screenwriter', personId: 'p1' }, { role: 'performer', personId: 'p2' }] } },
+    { id: 'c', term: { ko: '다', en: 'C' }, startYear: 1950, work: null },
+];
+const listed = worksOfPerson(credited, 'p1', 'ko');
+assert.deepEqual(listed.map(row => row.id), ['a', 'b']);
+assert.equal(listed[0].roles.length, 2);
+assert.equal(listed[1].kindLabel, '영화');
+assert.deepEqual(worksOfPerson(credited, 'nobody', 'ko'), []);

@@ -203,4 +203,29 @@ function workKindsWithCounts(terms, lang) {
         .map(kind => ({ id: kind, label: pick(WORK_KINDS[kind], lang), count: counts[kind] }));
 }
 
-module.exports = { WORK_KINDS, WORK_ROLES, checkWork, presentWork, workKindsWithCounts };
+// The works that credit one person, oldest first, for the person page: every
+// glossary entry whose work record names the person id among its creators.
+// Nothing is stored on the card: crediting a person on a work is what lists it.
+function worksOfPerson(terms, personId, lang) {
+    const rows = [];
+    (terms || []).forEach(term => {
+        const work = term.work;
+        if (!work || !WORK_KINDS[work.kind]) return;
+        const roles = [];
+        (work.creators || []).forEach(creator => {
+            if (creator.personId === personId && WORK_ROLES[creator.role] && !roles.includes(creator.role)) roles.push(creator.role);
+        });
+        if (!roles.length) return;
+        rows.push({
+            id: term.id,
+            title: pick(term.term, lang),
+            year: term.startYear || null,
+            kindLabel: pick(WORK_KINDS[work.kind], lang),
+            roles: roles.map(role => pick(WORK_ROLES[role], lang)),
+            blurb: pick(term.blurb, lang),
+        });
+    });
+    return rows.sort((a, b) => (a.year || 9999) - (b.year || 9999) || a.title.localeCompare(b.title, lang === 'en' ? 'en' : 'ko'));
+}
+
+module.exports = { WORK_KINDS, WORK_ROLES, checkWork, presentWork, workKindsWithCounts, worksOfPerson };
