@@ -197,7 +197,7 @@
     }
 
     // A counter's face, its square already on g: the name; the picture
-    // with 「attack·defence」 beside it (the defence in the cover's colour
+    // with the attack over the defence in its shield beside it (the defence in the cover's colour
     // on ground that shields it, the alarm's where it is exposed); its
     // strength as cells along the foot, a gap after every five, ten to a
     // row. A foretold blow turns the cells it would take red (gold for a
@@ -208,36 +208,25 @@
     const woundOf = (b, u) => b.events.reduce((sum, e) => sum
         + (e.type === 'attack' ? (e.to === u.id ? e.dmg : 0) + (e.from === u.id ? e.counter || 0 : 0)
             : ['air', 'splash', 'starve', 'water'].includes(e.type) && (e.id || e.to) === u.id ? e.dmg || 0 : 0), 0);
-    // TRIAL (2026-12-20, to be removed once the owner picks): ?piece=b or ?piece=c draws the counter another way.
-    //   b: the picture a quarter larger, attack over defence in a column beside it.
-    //   c: the counter itself wider (2px from the cell's edge, not 4), the picture a little larger, the numbers as now.
-    const PIECE = ({ b: { m: 4, k: 1.25, px: 4.5, py: 18, stack: true }, c: { m: 2, k: 1.15, px: 3.5, py: 18 } })[new URLSearchParams(location.search).get('piece')] || { m: 4, k: 1, px: 5.5, py: 18.5 };
-    ui.PIECE = PIECE;
     function unitCounter(g, b, u, x, y, lost) {
         const side = B.isPlayer(b, u) && !u.yielded ? 'red' : 'white';
         const guard = B.defenseOf(b, u), ground = guard - u.def;
-        const M = PIECE.m;
         // A long name is squeezed to the counter's width.
-        g.append(svg('text', Object.assign({ x: x + CELL / 2, y: y + 10 + M, 'text-anchor': 'middle', class: 'cw-unit-tag' }, u.tag.length > 4 ? { textLength: CELL - 4 - M * 2, lengthAdjust: 'spacingAndGlyphs' } : {}), u.tag));
-        const pic = unitPicture(u, x + PIECE.px, y + PIECE.py, side, U.caps);
-        if (PIECE.k !== 1) pic.setAttribute('transform', `translate(${x + PIECE.px} ${y + PIECE.py}) scale(${PIECE.k}) translate(${-(x + PIECE.px)} ${-(y + PIECE.py)})`);
+        g.append(svg('text', Object.assign({ x: x + CELL / 2, y: y + 14, 'text-anchor': 'middle', class: 'cw-unit-tag' }, u.tag.length > 4 ? { textLength: CELL - 12, lengthAdjust: 'spacingAndGlyphs' } : {}), u.tag));
+        // The picture a quarter larger than its 22×13 box, scaled about its corner.
+        const px = x + 4.5, py = y + 18;
+        const pic = unitPicture(u, px, py, side, U.caps);
+        pic.setAttribute('transform', `translate(${px} ${py}) scale(1.25) translate(${-px} ${-py})`);
         g.append(pic);
-        const cover = ground > 0 ? 'is-cover' : ground < 0 ? 'is-exposed' : null;
-        if (PIECE.stack) {
-            // Attack bare above; defence below inside a shield, which says which is which.
-            const sx = x + CELL - 16.5, sy = y + 25.2;
-            g.append(svg('text', { x: sx + 5.5, y: y + 23.6, 'text-anchor': 'middle', class: 'cw-unit-stats' }, String(u.atk)));
-            g.append(svg('path', { d: `M${sx} ${sy}h11v5.2q0 3.6-5.5 5.4q-5.5-1.8-5.5-5.4z`, class: 'cw-unit-shield' }));
-            const def = svg('text', { x: sx + 5.5, y: sy + 8, 'text-anchor': 'middle', class: 'cw-unit-stats is-guard' });
-            def.append(svg('tspan', { class: cover }, String(guard)));
-            g.append(def);
-        } else {
-            const stats = svg('text', { x: x + CELL - 2 - M, y: y + 29.5, 'text-anchor': 'end', class: 'cw-unit-stats' }, String(u.atk));
-            stats.append(svg('tspan', { class: 'cw-unit-dot' }, '·'), svg('tspan', { class: cover }, String(guard)));
-            g.append(stats);
-        }
+        // Attack bare above; defence below inside a shield, which says which is which (the owner, 2026-12-20).
+        const sx = x + CELL - 16.5, sy = y + 25.2;
+        g.append(svg('text', { x: sx + 5.5, y: y + 23.6, 'text-anchor': 'middle', class: 'cw-unit-stats' }, String(u.atk)));
+        g.append(svg('path', { d: `M${sx} ${sy}h11v5.2q0 3.6-5.5 5.4q-5.5-1.8-5.5-5.4z`, class: 'cw-unit-shield' }));
+        const def = svg('text', Object.assign({ x: sx + 5.5, y: sy + 8, 'text-anchor': 'middle', class: 'cw-unit-stats is-guard' }, guard > 9 ? { textLength: 8.5, lengthAdjust: 'spacingAndGlyphs' } : {}));
+        def.append(svg('tspan', { class: ground > 0 ? 'is-cover' : ground < 0 ? 'is-exposed' : null }, String(guard)));
+        g.append(def);
         const n = Math.max(u.maxHp, u.hp), rows = Math.ceil(n / 10);
-        const gap = .9, extra = 1.6, width = CELL - 4 - M * 2, foot = 7;
+        const gap = .9, extra = 1.6, width = CELL - 12, foot = 7;
         const ph = rows === 1 ? 5.5 : (foot - (rows - 1) * .9) / rows;
         const pw = (width - 9 * gap - extra) / 10;
         // Up to ten cells a row stretch to the row's width; a second row keeps the first row's cells.
@@ -245,8 +234,8 @@
         const cells = [];
         for (let i = 0; i < n; i++) {
             const k = i % 10, row = Math.floor(i / 10);
-            const cx = x + 2 + M + k * (one + gap) + Math.floor(k / 5) * extra;
-            const cy = (rows === 1 ? y + 36 : y + 35.5 + row * (ph + .9)) + (4 - M) * .75;
+            const cx = x + 6 + k * (one + gap) + Math.floor(k / 5) * extra;
+            const cy = rows === 1 ? y + 36 : y + 35.5 + row * (ph + .9);
             cells.push(svg('rect', { x: cx, y: cy, width: one, height: ph }));
         }
         g.append(...cells);
