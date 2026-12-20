@@ -923,6 +923,8 @@
             { id: 'gres', tag: tx('yelnya.units.gres.tag'), side: 'axis', name: tx('yelnya.units.gres.name'), sub: tx('yelnya.units.gres.sub'), kind: 'inf', at: [2, 2], hp: 10, atk: 6, def: 2, role: 'field', reach: 3 },
         ],
         summary: tx('yelnya.summary'),
+        // The start screen's line: how it is won and in how many turns, no more.
+        start: tx('yelnya.start'),
         lesson: {
             supply: tx('yelnya.lesson.supply'),
             close: tx('yelnya.lesson.close'),
@@ -1035,6 +1037,8 @@
             { id: 'p11', tag: tx('moscowBattle.units.p11.tag'), side: 'axis', name: tx('moscowBattle.units.p11.name'), sub: tx('moscowBattle.units.p11.sub'), kind: 'tank', at: [2, 0], hp: 12, atk: 7, def: 3, role: 'push', arrive: 2 },
         ],
         summary: tx('moscowBattle.summary'),
+        // The start screen's line: how it is won and in how many turns, no more.
+        start: tx('moscowBattle.start'),
         brief: [
             tx('moscowBattle.brief.0'),
             tx('moscowBattle.brief.1'),
@@ -1157,6 +1161,8 @@
             { id: 'a60', tag: tx('stalingradBattle.units.a60.tag'), side: 'axis', name: tx('stalingradBattle.units.a60.name'), sub: tx('stalingradBattle.units.a60.sub'), kind: 'motor', at: [0, 2], hp: 11, atk: 6, def: 3, role: 'field', reach: 9, arrive: 3 },
         ],
         summary: tx('stalingradBattle.summary'),
+        // The start screen's line: how it is won and in how many turns, no more.
+        start: tx('stalingradBattle.start'),
         brief: [
             tx('stalingradBattle.brief.0'),
             tx('stalingradBattle.brief.1'),
@@ -1292,6 +1298,8 @@
             { id: 'r18', tag: tx('uranusBattle.units.r18.tag'), side: 'axis', name: tx('uranusBattle.units.r18.name'), sub: tx('uranusBattle.units.r18.sub'), kind: 'inf', at: [7, 12], hp: 9, atk: 4, def: 2, role: 'field', reach: 1 },
         ],
         summary: tx('uranusBattle.summary'),
+        // The start screen's line: how it is won and in how many turns, no more.
+        start: tx('uranusBattle.start'),
         brief: [
             tx('uranusBattle.brief.0'),
             tx('uranusBattle.brief.1'),
@@ -1415,6 +1423,8 @@
             { id: 'k3p', tag: tx('kurskBattle.units.k3p.tag'), side: 'axis', name: tx('kurskBattle.units.k3p.name'), sub: tx('kurskBattle.units.k3p.sub'), kind: 'tank', at: [6, 10], hp: 11, atk: 6, def: 3, role: 'push', aim: [1, 8], arrive: 3 },
         ],
         summary: tx('kurskBattle.summary'),
+        // The start screen's line: how it is won and in how many turns, no more.
+        start: tx('kurskBattle.start'),
         brief: [
             tx('kurskBattle.brief.0'),
             tx('kurskBattle.brief.1'),
@@ -1539,6 +1549,8 @@
             { id: 'b129', tag: '129', side: 'axis', name: tx('bagrationBattle.units.b129.name'), sub: tx('bagrationBattle.units.b129.sub'), kind: 'inf', at: [4, 1], hp: 9, atk: 6, def: 3, role: 'field', reach: 3 },
         ],
         summary: tx('bagrationBattle.summary'),
+        // The start screen's line: how it is won and in how many turns, no more.
+        start: tx('bagrationBattle.start'),
         brief: [
             tx('bagrationBattle.brief.0'),
             tx('bagrationBattle.brief.1'),
@@ -1668,6 +1680,8 @@
             { id: 'zwk', tag: tx('berlinBattle.units.zwk.tag'), side: 'axis', name: tx('berlinBattle.units.zwk.name'), sub: tx('berlinBattle.units.zwk.sub'), kind: 'inf', at: [5, 0], hp: 9, atk: 5, def: 3, role: 'field', reach: 9, arrive: 6 },
         ],
         summary: tx('berlinBattle.summary'),
+        // The start screen's line: how it is won and in how many turns, no more.
+        start: tx('berlinBattle.start'),
         brief: [
             tx('berlinBattle.brief.0'),
             tx('berlinBattle.brief.1'),
@@ -1763,6 +1777,8 @@
             { id: 'k25p', tag: tx('kievBattle.units.k25p.tag'), side: 'axis', name: tx('kievBattle.units.k25p.name'), sub: tx('kievBattle.units.k25p.sub'), kind: 'tank', at: [8, 0], hp: 11, atk: 7, def: 3, role: 'field', reach: 9, arrive: 5 },
         ],
         summary: tx('kievBattle.summary'),
+        // The start screen's line: how it is won and in how many turns, no more.
+        start: tx('kievBattle.start'),
         brief: [
             tx('kievBattle.brief.0'),
             tx('kievBattle.brief.1'),
@@ -2434,6 +2450,8 @@
             { when: 'start', unit: ['q55'], who: who('alexander-pokryshkin'), text: tx('kuban.voices.start.text') },
         ],
         summary: tx('kuban.summary'),
+        // The start screen's line: how it is won and in how many turns, no more.
+        start: tx('kuban.start'),
         brief: [
             tx('kuban.brief.0'),
             tx('kuban.brief.1'),
@@ -2557,6 +2575,8 @@
             { id: 'k60m', tag: tx('kharkov.units.k60m.tag'), side: 'axis', name: tx('kharkov.units.k60m.name'), sub: tx('kharkov.units.k60m.sub'), kind: 'motor', at: [9, 9], hp: 11, atk: 6, def: 3, role: 'push', aim: [6, 10], arrive: 4 },
         ],
         summary: tx('kharkov.summary'),
+        // The start screen's line: how it is won and in how many turns, no more.
+        start: tx('kharkov.start'),
         brief: [
             tx('kharkov.brief.0'),
             tx('kharkov.brief.1'),
@@ -2664,6 +2684,8 @@
             { id: 'v19p', tag: tx('vyazma.units.v19p.tag'), side: 'axis', name: tx('vyazma.units.v19p.name'), sub: tx('vyazma.units.v19p.sub'), kind: 'tank', at: [8, 7], hp: 9, atk: 6, def: 3, role: 'field', reach: 2 },
         ],
         summary: tx('vyazma.summary'),
+        // The start screen's line: how it is won and in how many turns, no more.
+        start: tx('vyazma.start'),
         brief: [
             tx('vyazma.brief.0'),
             tx('vyazma.brief.1'),
@@ -2784,6 +2806,8 @@
             { id: 'clah', tag: 'LSSAH', side: 'axis', name: tx('korsun.units.clah.name'), sub: tx('korsun.units.clah.sub'), kind: 'tank', at: [8, 1], hp: 10, atk: 7, def: 3, role: 'push', aim: [5, 2], arrive: 4 },
         ],
         summary: tx('korsun.summary'),
+        // The start screen's line: how it is won and in how many turns, no more.
+        start: tx('korsun.start'),
         brief: [
             tx('korsun.brief.0'),
             tx('korsun.brief.1'),
@@ -2907,6 +2931,8 @@
             { id: 'd3p', tag: tx('budapest.units.d3p.tag'), side: 'axis', name: tx('budapest.units.d3p.name'), sub: tx('budapest.units.d3p.sub'), kind: 'tank', at: [8, 0], hp: 11, atk: 7, def: 3, role: 'push', aim: [3, 3], arrive: 4 },
         ],
         summary: tx('budapest.summary'),
+        // The start screen's line: how it is won and in how many turns, no more.
+        start: tx('budapest.start'),
         brief: [
             tx('budapest.brief.0'),
             tx('budapest.brief.1'),

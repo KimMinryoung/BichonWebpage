@@ -1019,6 +1019,8 @@
             { id: 'wdz', tag: tx('perekop.units.wdz.tag'), side: 'white', name: tx('perekop.units.wdz.name'), sub: tx('perekop.units.wdz.sub'), kind: 'inf', at: [10, 10], hp: 13, atk: 4, def: 3, role: 'field', reach: 0 },
         ],
         summary: tx('perekop.summary'),
+        // The start screen's line: how it is won and in how many turns, no more.
+        start: tx('perekop.start'),
         brief: [
             tx('perekop.brief.0'),
         ],
@@ -1274,6 +1276,8 @@
             history: tx('kazan.units.wkp.gift.history') } },
         ],
         summary: tx('kazan.summary'),
+        // The start screen's line: how it is won and in how many turns, no more.
+        start: tx('kazan.start'),
         brief: [
             tx('kazan.brief.0'),
             tx('kazan.brief.1'),
@@ -1402,6 +1406,8 @@
             { id: 'wd5', tag: tx('tsaritsyn.units.wd5.tag'), look: 'cossack', side: 'white', name: tx('tsaritsyn.units.wd5.name'), sub: tx('tsaritsyn.units.wd5.sub'), kind: 'inf', at: [4, 0], hp: 12, atk: 6, def: 3, role: 'push', arrive: 4 },
         ],
         summary: tx('tsaritsyn.summary'),
+        // The start screen's line: how it is won and in how many turns, no more.
+        start: tx('tsaritsyn.start'),
         brief: [
             tx('tsaritsyn.brief.0'),
             tx('tsaritsyn.brief.1'),
@@ -1624,6 +1630,8 @@
             { id: 'wcos', tag: tx('ufa.units.wcos.tag'), look: 'cossack', side: 'white', name: tx('ufa.units.wcos.name'), sub: tx('ufa.units.wcos.sub'), kind: 'cossack', at: [0, 11], hp: 7, atk: 4, def: 2, role: 'raid', wake: 4 },
         ],
         summary: tx('ufa.summary'),
+        // The start screen's line: how it is won and in how many turns, no more.
+        start: tx('ufa.start'),
         brief: [
             tx('ufa.brief.0'),
             tx('ufa.brief.1'),
@@ -1744,6 +1752,8 @@
             { id: 'wcv', tag: tx('warsaw.units.wcv.tag'), side: 'white', name: tx('warsaw.units.wcv.name'), sub: tx('warsaw.units.wcv.sub'), kind: 'cav', at: [10, 4], hp: 8, atk: 5, def: 2, role: 'push', wake: 2 },
         ],
         summary: tx('warsaw.summary'),
+        // The start screen's line: how it is won and in how many turns, no more.
+        start: tx('warsaw.start'),
         brief: [
             tx('warsaw.brief.0'),
             tx('warsaw.brief.1'),
@@ -2543,6 +2553,8 @@
             { id: 'wtk', tag: tx('yegorlyk.units.wtk.tag'), look: 'cossack', side: 'white', name: tx('yegorlyk.units.wtk.name'), sub: tx('yegorlyk.units.wtk.sub'), kind: 'cossack', at: [5, 0], hp: 8, atk: 5, def: 2, role: 'hunt', arrive: 3 },
         ],
         summary: tx('yegorlyk.summary'),
+        // The start screen's line: how it is won and in how many turns, no more.
+        start: tx('yegorlyk.start'),
         brief: [
             tx('yegorlyk.brief.0'),
             tx('yegorlyk.brief.1'),

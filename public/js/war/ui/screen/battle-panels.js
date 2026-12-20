@@ -13,7 +13,26 @@
         hideFeatPeek, showFeatPeek, focusSelected });
 
     // A battle with a scene opens on it once, before its first order: the
-    // picture, the battle's summary, a voice of it and the way to the board.
+    // picture, how the battle is won (def.start: no play guide, no board detail; those are the
+    // board's 「임무」, the owner 2026-12-20), where things stand (brief[0]), the two sides'
+    // forces as counters by kind, a voice of it and the way to the board.
+    function forceRow(b, mine) {
+        const groups = new Map();
+        for (const u of b.units.filter(x => x.hp > 0 && B.isPlayer(b, x) === mine)) {
+            const key = u.rail ? 'rail' : u.pic || u.kind;
+            if (!groups.has(key)) groups.set(key, { u, n: 0 });
+            groups.get(key).n++;
+        }
+        const side = mine ? 'red' : 'white';
+        return el('div', { class: 'cw-force is-' + side }, el('strong', {}, mine ? U.player : foeName()),
+            ...[...groups.values()].sort((x, y) => y.n - x.n).map(({ u, n }) => {
+                const pic = svg('svg', { viewBox: '0 0 32 24', class: 'cw-force-pic', 'aria-hidden': 'true' });
+                const g = svg('g', { class: `cw-unit is-${side}` });
+                g.append(svg('rect', { x: 1, y: 1, width: 30, height: 22 }), ui.unitPicture(u, 5, 7.5, side, U.caps));
+                pic.append(g);
+                return el('span', { class: 'cw-force-kind' }, pic, `×${n}`);
+            }));
+    }
     const scenesShown = new Set();
     function battleScene(b, box) {
         const def = b.def;
@@ -23,9 +42,9 @@
             el('header', { class: 'cw-battle-head' }, el('p', { class: 'games-kicker' }, def.date), el('h2', { id: 'cwBattleTitle' }, def.title)),
             el('div', { class: 'cw-scene-pictures' }, figure(def.scene.picture, 'cw-scene-photo')),
             el('div', { class: 'cw-scene-text' },
-                el('p', { class: 'cw-scene-lead' }, def.summary),
-                // The story and how it is won; the rest stays in the board's 「임무」.
-                el('div', { class: 'cw-scene-story' }, ...def.brief.slice(0, 2).map(p => el('p', {}, p))),
+                el('p', { class: 'cw-scene-lead' }, def.start || def.summary),
+                el('div', { class: 'cw-scene-story' }, el('p', {}, def.brief[0])),
+                el('div', { class: 'cw-forces' }, forceRow(b, true), forceRow(b, false)),
                 def.scene.witness ? witness(def.scene.witness) : null,
                 el('button', { type: 'button', class: 'cw-primary cw-step-next', 'data-key': 'battle-scene-next', onclick: () => { scenesShown.add(key); renderBattle(); toTop($('cwBattle')); } }, txt('battleScene.1')))));
         markTab(box, null);
