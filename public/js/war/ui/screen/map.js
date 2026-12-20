@@ -101,14 +101,19 @@
             layer.style.setProperty('--since', `${Math.round(since)}ms`);
         }
         const avoid = [];   // boxes the attackers' markers keep clear of
+        // Every word on the map with its box (shared with avoid), so that settleWords can move or drop the ones that collide.
+        const words = [], titles = [];
         frontBoxes = {};
         ui.markers = {};
         // The main lines' names (the lines themselves are in the basemap).
         for (const r of points.railways || []) {
             const [x, y] = r.at;
-            layer.append(svg('text', { x, y, 'text-anchor': 'middle', class: 'cw-railway-label' }, r.name));
+            const label = svg('text', { x, y, 'text-anchor': 'middle', class: 'cw-railway-label' }, r.name);
+            layer.append(label);
             const w = textWidth(r.name, 9.5);
-            avoid.push({ x0: x - w / 2, x1: x + w / 2, y0: y - 9, y1: y + 2 });
+            const box = { x0: x - w / 2, x1: x + w / 2, y0: y - 9, y1: y + 2 };
+            avoid.push(box);
+            words.push({ kind: 'soft', el: label, box });
         }
         // Places the words name that no front runs through: regions and
         // rivers in faint italics, towns with a small dot, and places off
@@ -117,10 +122,14 @@
             if (p.kind === 'town') layer.append(svg('circle', { cx: p.x, cy: p.y, r: 2, class: 'cw-place-dot' }));
             const side = p.kind === 'town' && !p.pos;
             const x = side ? p.x + 4 : p.x, y = p.pos === 'below' ? p.y + 11 : p.pos === 'above' ? p.y - 5 : side ? p.y + 3 : p.y;
-            layer.append(svg('text', { x, y, 'text-anchor': side ? 'start' : 'middle', class: `cw-map-place is-${p.kind}` }, p.name));
+            const label = svg('text', { x, y, 'text-anchor': side ? 'start' : 'middle', class: `cw-map-place is-${p.kind}` }, p.name);
+            layer.append(label);
             // The markers keep clear of a region's name too (the Donbas under the Southern Front's).
             const w = textWidth(p.name, 12);
-            avoid.push({ x0: side ? x : x - w / 2, x1: side ? x + w : x + w / 2, y0: y - 11, y1: y + 3 });
+            const box = { x0: side ? x : x - w / 2, x1: side ? x + w : x + w / 2, y0: y - 11, y1: y + 3 };
+            avoid.push(box);
+            if (p.kind === 'town') words.push({ kind: 'fixed', box: { x0: p.x - 3, x1: p.x + 3, y0: p.y - 3, y1: p.y + 3 } }, { kind: 'point', el: label, box, pt: p, w, at: [[4, 3, 'start'], [-4, 3, 'end'], [0, 11, 'middle'], [0, -5, 'middle']] });
+            else words.push({ kind: 'soft', el: label, box });
         }
         const ARROW = { east: '→', west: '←', north: '↑', south: '↓' };
         for (const p of points.beyond || []) {
@@ -128,6 +137,8 @@
             const x = p.x + (p.side === 'east' ? -4 : p.side === 'west' ? 4 : 0);
             const y = p.y + (p.side === 'south' ? -5 : p.side === 'north' ? 12 : 3);
             layer.append(svg('text', { x, y, 'text-anchor': anchor, class: 'cw-map-place is-beyond' }, p.side === 'west' || p.side === 'north' ? `${ARROW[p.side]} ${p.name}` : `${p.name} ${ARROW[p.side]}`));
+            const w = textWidth(p.name, 9.5) + 14, x0 = anchor === 'end' ? x - w : anchor === 'start' ? x : x - w / 2;
+            words.push({ kind: 'fixed', box: { x0, x1: x0 + w, y0: y - 9, y1: y + 2 } });
         }
         // The front as one line across the fronts: through the point
         // between each front's last held city and the next, in the order
@@ -181,7 +192,7 @@
             const moving = Math.max(line, after);
             const front = svg('g', { 'data-front': id });
             layer.append(front);
-            if (isActive) front.append(frontTitle(id, pts));
+            if (isActive) titles.push({ id, pts, front });
             front.append(svg('polyline', { points: pathOf(chain), class: 'cw-chain' }));
             if (isActive) {
                 // The held stretch along the railway it was held by.
@@ -205,7 +216,11 @@
                 front.append(label);
                 const w = textWidth(p.name, 11);
                 const x0 = anchor === 'end' ? p.x + dx - w : p.x + dx;
-                avoid.push({ x0: p.x - 10, x1: p.x + 10, y0: p.y - 10, y1: p.y + 10 }, { x0, x1: x0 + w, y0: p.y + dy - 10, y1: p.y + dy + 3 });
+                const box = { x0, x1: x0 + w, y0: p.y + dy - 10, y1: p.y + dy + 3 };
+                avoid.push({ x0: p.x - 10, x1: p.x + 10, y0: p.y - 10, y1: p.y + 10 }, box);
+                words.push({ kind: 'fixed', box: { x0: p.x - r - 1, x1: p.x + r + 1, y0: p.y - r - 1, y1: p.y + r + 1 } });
+                // A fighting front's cities keep their names where the scenario put them; the others' give way.
+                words.push(isActive ? { kind: 'fixed', box, el: label, front: id } : { kind: 'point', front: id, el: label, box, pt: p, w, at: [[dx, dy, anchor], [-8, 4, 'end'], [8, 4, 'start'], [0, 17, 'middle'], [0, -9, 'middle']] });
             });
         }
         const m = points.hub;
@@ -213,6 +228,15 @@
         layer.append(svg('path', { d: star(m.x, m.y, 10, 4.2), class: 'cw-moscow' }));
         layer.append(svg('text', { x: m.x + 11, y: m.y + 4, class: 'cw-city-label is-capital' }, m.name));
         avoid.push({ x0: m.x - 10, x1: m.x + 11 + textWidth(m.name, 13), y0: m.y - 10, y1: m.y + 6 });
+        words.push({ kind: 'fixed', box: { x0: m.x - 14, x1: m.x + 11 + textWidth(m.name, 13), y0: m.y - 14, y1: m.y + 14 } });
+        const soft = settleWords(words, titles, avoid);
+        // Cities' and towns' names go over every line (a later front's chain ran through an earlier one's names).
+        for (const w of words) {
+            if (!w.el || w.kind === 'soft') continue;
+            if (w.front) w.el.setAttribute('data-front', w.front);
+            layer.append(w.el);
+        }
+        const marked = avoid.length;
         // A card with a map mark (glyph: Trotsky's train, a cavalry army)
         // sits on the railway where it must: the markers and the strength
         // icons keep clear of it. A second mark on the front stands behind
@@ -260,6 +284,8 @@
             }
         }
         for (const kept of [glides.start, glides.pos, glides.shift]) for (const name of Object.keys(kept)) if (!gliding.has(name)) delete kept[name];
+        // A railway's, a region's or a river's name under an attacker's marker or the strength icons goes.
+        for (const w of soft) if (avoid.slice(marked).some(o => hit(w.box, o))) w.el.remove();
         root.insertBefore(layer, root.querySelector('#cwOp'));
         markPicked();
         spotlight(lit);
@@ -474,6 +500,7 @@
     // A fighting front's name in a poster's big letters under its chain:
     // laid along the line from its first city to its last when that runs
     // flat enough to read, else level beside it, away from Moscow.
+    // (The first place tried is that one; settleWords tries the others when it lies on other words.)
     function frontTitle(id, pts) {
         const a = pts.length > 1 ? pts[0] : points.hub, b = pts[pts.length - 1];
         const name = D.fronts[id].name;
@@ -481,17 +508,88 @@
         if (deg > 90) deg -= 180;
         if (deg <= -90) deg += 180;
         const mx = (a.x + b.x) / 2, my = (a.y + b.y) / 2;
-        let x, y, turn = '';
+        const spots = [];
         if (Math.abs(deg) <= 40) {
-            const r = deg * Math.PI / 180;
-            x = mx + Math.sin(r) * 20;
-            y = my - Math.cos(r) * 20;
-            turn = `rotate(${deg.toFixed(1)} ${x.toFixed(1)} ${y.toFixed(1)})`;
+            const r = deg * Math.PI / 180, cos = Math.cos(r), sin = Math.sin(r);
+            // Along the line and across it: above it first, then under it, then further off.
+            for (const d of [20, -30, 38, -48]) for (const t of [0, 45, -45, 90, -90]) spots.push({ x: mx + cos * t + sin * d, y: my + sin * t - cos * d, deg });
         } else {
-            x = mx + (mx < points.hub.x ? -1 : 1) * (textWidth(name, 21) / 2 + 26);
-            y = my + 7;
+            const side = mx < points.hub.x ? -1 : 1, off = textWidth(name, 21) / 2 + 26;
+            for (const k of [side, -side]) for (const dy of [0, 30, -30, 60, -60]) spots.push({ x: mx + k * off, y: my + 7 + dy, deg: 0 });
         }
-        return svg('text', Object.assign({ x: x.toFixed(1), y: y.toFixed(1), 'text-anchor': 'middle', class: 'cw-front-title', 'aria-hidden': 'true' }, turn ? { transform: turn } : {}), name);
+        // The title's letters as boxes, one a letter along its baseline.
+        const letters = [...name];
+        const boxes = s => {
+            const r = s.deg * Math.PI / 180, cos = Math.cos(r), sin = Math.sin(r), step = 21 * 1.14;
+            return letters.map((ch, i) => {
+                if (ch === ' ') return null;
+                const t = (i - (letters.length - 1) / 2) * step, cx = s.x + cos * t + sin * 8, cy = s.y + sin * t - cos * 8;
+                return { x0: cx - 12, x1: cx + 12, y0: cy - 12, y1: cy + 12 };
+            }).filter(Boolean);
+        };
+        const draw = s => svg('text', Object.assign({ x: s.x.toFixed(1), y: s.y.toFixed(1), 'text-anchor': 'middle', class: 'cw-front-title', 'aria-hidden': 'true' },
+            s.deg ? { transform: `rotate(${s.deg.toFixed(1)} ${s.x.toFixed(1)} ${s.y.toFixed(1)})` } : {}), name);
+        return { spots, boxes, draw };
+    }
+
+    // The map's words kept off one another (2026-12-20): cities of the fronts not fought on and the
+    // towns try the other sides of their dot; each fighting front's title takes the place that lies
+    // on the fewest words; then a railway's, a region's or a river's name that still lies on a city,
+    // a name or a title shifts a little or, failing that, is not drawn. Boxes are changed in place
+    // (they are the ones in avoid). Returns the soft words left, for the markers to clear after.
+    const hit = (a, b) => a.x0 < b.x1 && a.x1 > b.x0 && a.y0 < b.y1 && a.y1 > b.y0;
+    function settleWords(words, titles, avoid) {
+        const [, , W, H] = mapEl.querySelector('svg').getAttribute('viewBox').split(' ').map(Number);
+        const taken = words.filter(w => w.kind === 'fixed').map(w => w.box);
+        for (const w of words.filter(x => x.kind === 'point')) {
+            const boxAt = ([dx, dy, anchor]) => {
+                const x = w.pt.x + dx, x0 = anchor === 'end' ? x - w.w : anchor === 'start' ? x : x - w.w / 2;
+                return { x0, x1: x0 + w.w, y0: w.pt.y + dy - 10, y1: w.pt.y + dy + 3 };
+            };
+            const clear = b => b.x0 > 2 && b.x1 < W - 2 && b.y0 > 2 && b.y1 < H - 2 && !taken.some(o => hit(b, o));
+            if (!clear(w.box)) {
+                const at = w.at.find(a => clear(boxAt(a)));
+                if (at) {
+                    w.el.setAttribute('x', w.pt.x + at[0]);
+                    w.el.setAttribute('y', w.pt.y + at[1]);
+                    w.el.setAttribute('text-anchor', at[2]);
+                    Object.assign(w.box, boxAt(at));
+                }
+            }
+            taken.push(w.box);
+        }
+        const softs = words.filter(w => w.kind === 'soft');
+        for (const t of titles) {
+            const title = frontTitle(t.id, t.pts);
+            let best = null;
+            title.spots.forEach((s, i) => {
+                const bs = title.boxes(s);
+                const cost = bs.reduce((c, b) => c + (b.x0 < 4 || b.x1 > W - 4 || b.y0 < 4 || b.y1 > H - 4 ? 5 : 0)
+                    + taken.filter(o => hit(b, o)).length * 2 + softs.filter(o => hit(b, o.box)).length * .5, 0) + i * .05;
+                if (!best || cost < best.cost) best = { cost, s, bs };
+            });
+            t.front.insertBefore(title.draw(best.s), t.front.firstChild);
+            taken.push(...best.bs);
+            avoid.push(...best.bs);
+        }
+        const kept = [];
+        for (const w of softs) {
+            const moved = (dx, dy) => ({ x0: w.box.x0 + dx, x1: w.box.x1 + dx, y0: w.box.y0 + dy, y1: w.box.y1 + dy });
+            const shift = [[0, 0], [0, 13], [0, -13], [18, 0], [-18, 0], [0, 24], [0, -24]].find(([dx, dy]) => !taken.some(o => hit(moved(dx, dy), o)));
+            if (!shift) {
+                w.el.remove();
+                Object.assign(w.box, { x0: -1e6, x1: -1e6, y0: -1e6, y1: -1e6 });
+                continue;
+            }
+            if (shift[0] || shift[1]) {
+                w.el.setAttribute('x', Number(w.el.getAttribute('x')) + shift[0]);
+                w.el.setAttribute('y', Number(w.el.getAttribute('y')) + shift[1]);
+                Object.assign(w.box, moved(shift[0], shift[1]));
+            }
+            taken.push(w.box);
+            kept.push(w);
+        }
+        return kept;
     }
 
     function foeMarker(id, pts, line, forecast, result, avoid) {
