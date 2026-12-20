@@ -204,6 +204,10 @@
     // feat's); no number on the counter, the strip says it. Returns
     // show(n): the attacker's own cells a counter-blow would take, in
     // orange, while a target is pointed at.
+    // What the events now on the board took from a unit: blows, the blows it drew back, raids, a barrage's fringe, hunger, water.
+    const woundOf = (b, u) => b.events.reduce((sum, e) => sum
+        + (e.type === 'attack' ? (e.to === u.id ? e.dmg : 0) + (e.from === u.id ? e.counter || 0 : 0)
+            : ['air', 'splash', 'starve', 'water'].includes(e.type) && (e.id || e.to) === u.id ? e.dmg || 0 : 0), 0);
     function unitCounter(g, b, u, x, y, lost) {
         const side = B.isPlayer(b, u) && !u.yielded ? 'red' : 'white';
         const guard = B.defenseOf(b, u), ground = guard - u.def;
@@ -227,7 +231,9 @@
             cells.push(svg('rect', { x: cx, y: cy, width: one, height: ph }));
         }
         g.append(...cells);
-        const paint = (k, cls) => cells.forEach((r, i) => r.setAttribute('class', 'cw-unit-cell' + (i >= u.hp ? ' is-gone' : i >= u.hp - k ? ' ' + cls : '')));
+        // The cells it has just lost (the blows of the turn before this, till the next order) stay marked: the board carries no other trace of them.
+        const wound = Math.min(n - u.hp, woundOf(b, u));
+        const paint = (k, cls) => cells.forEach((r, i) => r.setAttribute('class', 'cw-unit-cell' + (i >= u.hp + wound ? ' is-gone' : i >= u.hp ? ' is-wound' : i >= u.hp - k ? ' ' + cls : '')));
         paint(lost, 'is-loss');
         return k => paint(k, 'is-counter');
     }
@@ -284,10 +290,16 @@
     // The last turn's blows and marches as arrows on the board.
     function eventArrows(b) {
         const g = svg('g', { class: 'cw-arrows', 'aria-hidden': 'true' });
+        // The enemy's turn played back shows each step's arrows, numbers and planes while it is told
+        // and takes them away after: what it cost stays on the counters' cells (unitCounter), not as
+        // marks piled on the board (the owner, 2026-12-20). Reduced motion plays nothing back, so there they stay.
+        const told = (ui.replay && ui.replay.b === b) || ui.replayed === b.events;
+        const shown = e => !told || (ui.replayStep && ui.replayStep.has(e));
         for (const e of b.events) {
+            if (!shown(e) && e.type !== 'move') continue;
             if (e.type === 'move') {
                 const [x1, y1] = center(...e.from), [x2, y2] = center(...e.to);
-                g.append(svg('path', { d: `M${x1} ${y1}L${x2} ${y2}`, class: 'cw-trail' }));
+                g.append(svg('path', { d: `M${x1} ${y1}L${x2} ${y2}`, class: 'cw-trail' + (shown(e) ? '' : ' is-past') }));
             } else if (e.type === 'attack') {
                 const a = b.units.find(u => u.id === e.from), d = b.units.find(u => u.id === e.to);
                 if (!a || !d) continue;
@@ -571,13 +583,22 @@
             if (['move', 'attack', 'air', 'air-off', 'arrive', 'fall', 'splash', 'wear', 'starve', 'water'].includes(e.type)) cuts.push(i + 1);
         });
         if (cuts.length < 2 || stillMotion()) return;
+        // (ui.replayed: the turn that was played back; ui.replayStep: the step being told, kept a moment after the last.)
+        ui.replayed = b.events;
+        ui.replayStep = new Set();
         ui.replay = { b, snap, events, cuts, i: 0, ms: Math.max(140, Math.min(420, Math.round(4200 / cuts.length))) };
         const tick = () => {
             if (!ui.replay || ui.replay.b !== ui.s.battle || ui.s.phase !== 'battle') { ui.replay = null; return; }
             ui.replay.i++;
             const step = ui.replay.events.slice(ui.replay.i > 1 ? ui.replay.cuts[ui.replay.i - 2] : 0, ui.replay.cuts[ui.replay.i - 1]);
             S.battle(ui.replay.b, step, { step: 110, peaks: airPeaks() });
-            if (ui.replay.i >= ui.replay.cuts.length) ui.replay = null;
+            ui.replayStep = new Set(step);
+            if (ui.replay.i >= ui.replay.cuts.length) {
+                ui.replay = null;
+                // The last step's marks stand a moment, then go like the others.
+                const last = ui.replayStep;
+                window.setTimeout(() => { if (ui.replayStep === last) { ui.replayStep = null; if (ui.s && ui.s.phase === 'battle') ui.renderBattle(); } }, step.some(e => AIR.TYPES.includes(e.type)) ? 1700 : 1100);
+            }
             ui.renderBattle();
             // Planes take their time over the board before the next march.
             if (ui.replay) ui.replay.timer = window.setTimeout(tick, step.some(e => AIR.TYPES.includes(e.type)) ? Math.max(ui.replay.ms, 1500) : ui.replay.ms);
@@ -589,6 +610,7 @@
         window.clearTimeout(ui.replay.timer);
         AIR.finish(ui.replay.events);
         ui.replay = null;
+        ui.replayStep = null;
         ui.renderBattle();
         return true;
     }

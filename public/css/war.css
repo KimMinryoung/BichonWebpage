@@ -941,6 +941,8 @@ a.cw-person:hover { color: var(--cw-chip-ink, #fff); text-decoration: none; tran
 .cw-head.is-white { fill: var(--cw-foe-accent); }
 .cw-head.is-red { fill: var(--cw-red); }
 .cw-trail { stroke: var(--cw-foe-accent); stroke-width: 2; stroke-dasharray: 3 3; fill: none; }
+/* A march of the enemy's turn once it has been told: a faint line of where it came from. */
+.cw-trail.is-past { stroke-width: 1.4; stroke-opacity: .45; }
 .cw-battle-side { display: grid; gap: 12px; min-width: 0; }
 .cw-battle-status { margin: 0; display: grid; gap: 4px; font-size: .88rem; line-height: 1.4; }
 /* A checklist: the row's label in a narrow column, its state beside it. */
@@ -2449,6 +2451,8 @@ a.cw-person:hover { color: var(--cw-chip-ink, #fff); text-decoration: none; tran
 .cw-unit.is-white .cw-unit-cell.is-gone { fill: #1d2a4426; }
 .cw-unit .cw-unit-cell.is-loss { fill: var(--cw-red); }
 .cw-unit .cw-unit-cell.is-counter { fill: #ff8a3d; }
+/* Cells just lost (battle-marks.js unitCounter): amber, the one trace a blow leaves on the board. */
+.cw-unit .cw-unit-cell.is-wound { fill: #f4b62a; stroke: #14110d; stroke-width: .5; }
 .cw-terrain-key i.k-counter { display: none; }
 /* The enemy's turn playing back: the orders wait. */
 .cw-battle.is-replaying .cw-battle-actions button:not(.cw-primary):not([data-tab]), .cw-battle.is-replaying .cw-sky { opacity: .45; }
