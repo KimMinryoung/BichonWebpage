@@ -260,6 +260,27 @@
         return g;
     }
 
+    // Where a blow lands, a burst opens and is gone (ui.HIT_AT into the
+    // lunge, over by ui.HIT_MS): on the struck unit's near edge, or over it
+    // when the blow came from further off (guns: a wider burst and its smoke).
+    function impact(e, x1, y1, x2, y2, len) {
+        if (stillMotion() || !fallAt.has(e)) return null;
+        const since = performance.now() - fallAt.get(e);
+        if (since >= ui.HIT_MS) return null;
+        const far = len > CELL * 1.5;
+        const back = far ? 0 : (CELL / 2 - 6) / len;
+        const cx = x2 - (x2 - x1) * back, cy = y2 - (y2 - y1) * back;
+        const R = far ? 19 : 13, spikes = far ? 10 : 8;
+        const star = Array.from({ length: spikes * 2 }, (_, i) => {
+            const a = Math.PI * i / spikes + (e.dmg || 0), r = i % 2 ? R * 0.45 : R * (0.82 + ((i * 7) % 5) * 0.045);
+            return `${(cx + Math.cos(a) * r).toFixed(1)},${(cy + Math.sin(a) * r).toFixed(1)}`;
+        }).join(' ');
+        const g = svg('g', { class: `cw-impact${far ? ' is-shell' : ''}`, style: `--hit:${Math.round(since) - ui.HIT_AT}ms;transform-origin:${cx}px ${cy}px` });
+        if (far) g.append(svg('circle', { cx, cy, r: R + 3, class: 'cw-impact-smoke' }));
+        g.append(svg('polygon', { points: star, class: 'cw-impact-flare' }), svg('circle', { cx, cy, r: R * 0.32, class: 'cw-impact-core' }));
+        return g;
+    }
+
     // The last turn's blows and marches as arrows on the board.
     function eventArrows(b) {
         const g = svg('g', { class: 'cw-arrows', 'aria-hidden': 'true' });
@@ -282,6 +303,9 @@
                 const k = 14 / len;
                 g.append(svg('path', { d: `M${x1 + (x2 - x1) * k} ${y1 + (y2 - y1) * k}L${x2 - (x2 - x1) * k} ${y2 - (y2 - y1) * k}`, class: `cw-blow is-${sideOf(b, a)}`, 'marker-end': `url(#cwHead-${sideOf(b, a)})` }));
                 g.append(badge((x1 + x2) / 2 + 17, (y1 + y2) / 2 - 8, d.hp <= 0 ? txt('eventArrows.1') : `−${e.dmg}`, 'is-' + sideOf(b, a)));
+                // The burst where it landed, over the arrow and its number for the moment it lasts.
+                const landed = impact(e, x1, y1, x2, y2, len);
+                if (landed) g.append(landed);
             } else if (e.type === 'splash' || e.type === 'starve') {
                 // A barrage's fringe, a pocket's hunger: what it took, on the unit.
                 const d = b.units.find(u => u.id === (e.to || e.id));

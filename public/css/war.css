@@ -888,6 +888,27 @@ a.cw-person:hover { color: var(--cw-chip-ink, #fff); text-decoration: none; tran
     .cw-unit.is-lunging { animation: cw-lunge .6s ease-out both; animation-delay: calc(0ms - var(--since, 0ms)); }
 }
 @keyframes cw-lunge { 0%, 100% { translate: 0 0; } 35% { translate: var(--lx) var(--ly); } }
+/* A blow landing (game.js HIT_AT, HIT_MS): the struck counter flinches and
+   flashes pale, and a burst opens where it landed (battle-marks.js impact):
+   a flare with a bright core, and smoke round a shell's. translate, scale
+   and fill/stroke-opacity only (the svg animation rule above). */
+.cw-struck-flash { fill: #fff; fill-opacity: 0; stroke: none; pointer-events: none; }
+.cw-impact { pointer-events: none; }
+.cw-impact-flare { fill: #f4b62a; stroke: #7a1a12; stroke-width: 1.2; stroke-linejoin: round; fill-opacity: 0; stroke-opacity: 0; }
+.cw-impact-core { fill: #fff8e0; stroke: none; fill-opacity: 0; }
+.cw-impact-smoke { fill: #3a342c; stroke: none; fill-opacity: 0; transform-box: fill-box; transform-origin: center; }
+@media (prefers-reduced-motion: no-preference) {
+    .cw-unit.is-struck:not(.is-lunging) { animation: cw-flinch .42s ease-out both; animation-delay: calc(0ms - var(--hit, 0ms)); }
+    .cw-struck-flash { animation: cw-struck-flash .42s ease-out both; animation-delay: calc(0ms - var(--hit, 0ms)); }
+    .cw-impact { transform-box: view-box; animation: cw-impact-pop .5s cubic-bezier(.2, 1.5, .4, 1) both; animation-delay: calc(0ms - var(--hit, 0ms)); }
+    .cw-impact-flare, .cw-impact-core { animation: cw-impact-fade .5s ease-out both; animation-delay: calc(0ms - var(--hit, 0ms)); }
+    .cw-impact-smoke { animation: cw-impact-smoke .56s ease-out both; animation-delay: calc(0ms - var(--hit, 0ms)); }
+}
+@keyframes cw-flinch { 0%, 100% { translate: 0 0; } 18% { translate: -3px 1px; } 40% { translate: 3px -1px; } 62% { translate: -2px 0; } 82% { translate: 1px 0; } }
+@keyframes cw-struck-flash { 0% { fill-opacity: 0; } 15% { fill-opacity: .8; } 100% { fill-opacity: 0; } }
+@keyframes cw-impact-pop { from { scale: .2; } to { scale: 1; } }
+@keyframes cw-impact-fade { 0% { fill-opacity: 0; stroke-opacity: 0; } 12% { fill-opacity: 1; stroke-opacity: 1; } 60% { fill-opacity: 1; stroke-opacity: 1; } 100% { fill-opacity: 0; stroke-opacity: 0; } }
+@keyframes cw-impact-smoke { 0% { fill-opacity: 0; scale: .5; } 25% { fill-opacity: .45; } 100% { fill-opacity: 0; scale: 1.25; } }
 .cw-unit.is-done { opacity: .5; }
 /* The unit picked: corner brackets in the page's ink; a target in red. */
 .cw-unit-pick { fill: none; stroke: var(--text-primary); stroke-width: 3; stroke-linecap: square; pointer-events: none; }

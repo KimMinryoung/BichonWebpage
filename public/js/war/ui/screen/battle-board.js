@@ -248,11 +248,16 @@
             const foeHit = blow && b.units.find(x => x.id === blow.to);
             if (blow && !fallAt.has(blow)) fallAt.set(blow, performance.now());
             const lunge = foeHit && performance.now() - fallAt.get(blow) < LUNGE_MS;
+            // One that has just been struck flinches and flashes as the blow lands.
+            const hurt = stillMotion() ? null : b.events.find(e => e.type === 'attack' && e.to === u.id && fallAt.has(e) && performance.now() - fallAt.get(e) < ui.HIT_MS)
+                || b.events.find(e => e.type === 'attack' && e.to === u.id && !fallAt.has(e));
+            if (hurt && !fallAt.has(hurt)) fallAt.set(hurt, performance.now());
+            const hurtSince = hurt ? Math.round(performance.now() - fallAt.get(hurt)) - ui.HIT_AT : 0;
             const g = svg('g', {
-                class: `cw-unit is-${sideOf(b, u)} k-${u.kind}${u.yielded ? ' is-yielded' : ''}${B.cutOff(b, u) ? ' is-cut' : ''}${u.id === ui.selected || u.id === ui.inspected ? ' is-selected' : ''}${isTarget ? ' is-target' : ''}${isTarget && armed ? ' is-feat-target' : ''}${done && !B.canMove(b, u) ? ' is-done' : ''}${lunge ? ' is-lunging' : ''}${leap !== null ? ' is-cheering' : ''}`,
+                class: `cw-unit is-${sideOf(b, u)} k-${u.kind}${u.yielded ? ' is-yielded' : ''}${B.cutOff(b, u) ? ' is-cut' : ''}${u.id === ui.selected || u.id === ui.inspected ? ' is-selected' : ''}${isTarget ? ' is-target' : ''}${isTarget && armed ? ' is-feat-target' : ''}${done && !B.canMove(b, u) ? ' is-done' : ''}${lunge ? ' is-lunging' : ''}${hurt ? ' is-struck' : ''}${leap !== null ? ' is-cheering' : ''}`,
                 tabindex: '0', role: 'button',
                 style: lunge ? `--lx:${Math.sign(foeHit.c - u.c) * 9}px;--ly:${Math.sign(foeHit.r - u.r) * 9}px;--since:${Math.round(performance.now() - fallAt.get(blow))}ms`
-                    : leap !== null ? `--since:${cheer - 300 - leap * 90}ms` : null,
+                    : leap !== null ? `--since:${cheer - 300 - leap * 90}ms` : hurt ? `--hit:${hurtSince}ms` : null,
                 'aria-label': txt('g.2', B.isPlayer(b, u) ? U.player : foeName(), u.name, u.yielded ? txt('g.3') : '', u.hp, u.maxHp, u.atk, B.defenseOf(b, u), B.cutOff(b, u) ? txt('g.4') : '', bombed.has(u.id) ? (b.cover ? txt('g.5') : txt('g.6', bombed.get(u.id))) : '') + (p ? txt('g.7', p.dmg, p.counter ? txt('g.8', p.counter) : '', p.wears ? txt('g.9') : '', p.surrender ? txt('g.10') : '') : '') + (ui.featLeft(b, u) ? txt('g.11', u.feat.name) : '') + (done ? txt('g.12') : ''),
             });
             // A counter on the board: a flat square of the side's colour,
@@ -373,6 +378,7 @@
                 for (const on of ['pointerenter', 'pointerdown', 'focus']) g.addEventListener(on, () => { showCounter(p); showForecast(p, u); });
                 for (const off of ['pointerleave', 'pointercancel', 'blur']) g.addEventListener(off, () => { showCounter(null); showForecast(null); });
             }
+            if (hurt) g.append(svg('rect', { x: x + 4, y: y + 4, width: CELL - 8, height: CELL - 8, class: 'cw-struck-flash', style: `--hit:${hurtSince}ms` }));
             board.append(g);
         }
         for (const e of b.events.filter(x => x.type === 'fall')) {
@@ -419,6 +425,8 @@
             veil.append(svg('rect', { x: 0, y: 0, width: W, height: H, class: 'cw-fog-haze' }), fog);
             const first = unitEls.values().next().value;
             if (first) board.insertBefore(veil, first); else board.append(veil);
+            // The board's words and the lines' zones are read through no mist: they go over the veil, still under the units.
+            for (const mark of board.querySelectorAll(':scope > .cw-tile-label, :scope > .cw-wear, :scope > .cw-flank-zone, :scope > .cw-place')) board.insertBefore(mark, first || null);
         }
         // The fighters covering the turn: a pair of planes patrolling over the board.
         if (b.cover && !ui.battleEnded) {

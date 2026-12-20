@@ -119,6 +119,10 @@
     // again without it; the White turn's blows stay until the next order.
     const BLOW_MS = 1500;
     ui.BLOW_MS = BLOW_MS;
+    // A blow lands when the lunge is furthest out (HIT_AT into it): the struck unit flinches and
+    // flashes and a burst opens where it landed, all over by HIT_MS.
+    const HIT_AT = 200, HIT_MS = 760;
+    Object.assign(ui, { HIT_AT, HIT_MS });
     const stillMotion = () => window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     ui.stillMotion = stillMotion;
     // The air war flown over the board (war/ui/air.js); airTimer draws the
