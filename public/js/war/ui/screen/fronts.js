@@ -5,7 +5,7 @@
 (function (ui) {
     'use strict';
 
-    const { txt, D, G, A, U, W, el, svg, picture, signed, josa, NEW_TAB, starIcon, MAP_MARKS, markOf, FED, $, person, factionChip, glossed, notice,
+    const { txt, D, G, A, U, W, el, svg, picture, signed, josa, ownerless, NEW_TAB, starIcon, MAP_MARKS, markOf, FED, $, person, factionChip, glossed, notice,
         act, trendMark, render, foeAs, showFront, bindSpotlight } = ui;
     Object.assign(ui, { renderFronts, holderOf, meter, commandNote, effectText, commandTotal, musterNeed });
 
@@ -406,7 +406,7 @@
             const card = D.cards[cid];
             const played = ui.s.plan.cards.find(c => c.id === cid);
             const here = played && played.target === id;
-            const name = card.title.replace(/^.*의 /, '');
+            const name = ownerless(card.title);
             const away = played && !here ? D.fronts[played.target].short : null;
             const blocked = !played && !G.canPlay(ui.s, cid, id);
             const mark = markOf(card);

@@ -5,7 +5,7 @@
 (function (ui) {
     'use strict';
 
-    const { txt, D, G, B, U, S, KEY, el, josa, $, PHONE, fallAt, canBack, FALL_MS, stillMotion, announce, notice, battleOnly, battleReport, save,
+    const { txt, D, G, B, U, S, KEY, el, josa, listLead, $, PHONE, fallAt, canBack, FALL_MS, stillMotion, announce, notice, battleOnly, battleReport, save,
         act, soundAll, startGame, render, unveil, foughtText, meritsOf, foeName, fortOf, postOpen, startReplay, skipReplay, renderBattle, gainOf,
         featLeft, featMarches, focusSelected } = ui;
     Object.assign(ui, { eventLog, afterBattleAct, showBest, closeLeft, battleClose, autoHalt, takeBackOrder, lastOrder, cancel, endTurn });
@@ -182,8 +182,8 @@
         if (taken.length >= (def.breach || 1)) return txt('lostWhy.1', josa(foeName(), '이', '가'), taken.map(x => x.name).join('·'));
         if (!b.units.some(u => u.hp > 0 && B.isPlayer(b, u))) return txt('lostWhy.2', josa(U.playerUnits, '이', '가'));
         const names = def.goals.map(g => g.name);
-        if (def.goalsAll) return txt('lostWhy.3', def.turnLimit, names.slice(0, -1).map(n => josa(n, '과', '와') + ' ').join(''), names[names.length - 1]);
-        return txt('lostWhy.4', def.turnLimit, names.slice(0, -1).map(n => josa(n, '이나', '나') + ' ').join(''), names[names.length - 1]);
+        if (def.goalsAll) return txt('lostWhy.3', def.turnLimit, listLead(names, '과', '와', 'and'), names[names.length - 1]);
+        return txt('lostWhy.4', def.turnLimit, listLead(names, '이나', '나', 'or'), names[names.length - 1]);
     }
 
     function leaveBattle() {

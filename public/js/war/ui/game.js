@@ -43,8 +43,8 @@
     ui.W = W;
     const KEY = U.save;
     ui.KEY = KEY;
-    const { el, svg, link, picture, signed, josa, textWidth, sentences, NEW_TAB } = window.WarDom;
-    Object.assign(ui, { el, svg, link, picture, signed, josa, textWidth, sentences, NEW_TAB });
+    const { el, svg, link, picture, signed, josa, listLead, objectThen, ownerless, textWidth, sentences, NEW_TAB } = window.WarDom;
+    Object.assign(ui, { el, svg, link, picture, signed, josa, listLead, objectThen, ownerless, textWidth, sentences, NEW_TAB });
     const { CELL, star, starIcon, planeGlyph, unitPicture, MAP_MARKS, markOf } = window.WarGlyphs;
     Object.assign(ui, { CELL, star, starIcon, planeGlyph, unitPicture, MAP_MARKS, markOf });
     const FED = D.economy.food.fed;      // a starving division's share of its strength
@@ -748,10 +748,11 @@
         $('cwUnveil').scrollIntoView({ block: 'end' });
     }
 
-    // A season's start, [year, month], read from its date (1918년 9–12월).
+    // A season's start, [year, month], read from its date (1918년 9–12월;
+    // "September–December 1918", whose month is its short name: war/words.js dateOf).
     function seasonStart(date) {
-        const m = date.match(/(\d{4})년 (\d{1,2})/);
-        return m ? [m[1], m[2]] : [date.replace(/년 .*/, ''), ''];
+        const at = window.WarWords.dateOf(date);
+        return at ? [String(at.y), at.mon || String(at.m)] : [(/\d{4}/.exec(date) || [''])[0], ''];
     }
 
     function renderHud() {

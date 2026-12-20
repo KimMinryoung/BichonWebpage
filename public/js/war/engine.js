@@ -998,7 +998,7 @@
                 }
                 if (f.toll && f.toll.divisions) {
                     if (f.toll.divisions < 0) s.encircled = (s.encircled || 0) - f.toll.divisions; else s.defected = (s.defected || 0) + f.toll.divisions;
-                    notes.push(`${D.fronts[id].name}: ${f.nextNote}. 다음 시기 ${D.ui.unit} ${signed(f.toll.divisions)}.`);
+                    notes.push(`${D.fronts[id].name}: ${f.nextNote}. ${[D.ui.nextTurn, D.ui.unit, signed(f.toll.divisions)].filter(Boolean).join(' ')}.`);
                 }
                 fronts[id] = Object.assign({}, f, { before: before[id], after: s.lines[id], history: D.fronts[id].history[s.turn] });
             }

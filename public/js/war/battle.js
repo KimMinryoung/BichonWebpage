@@ -136,8 +136,10 @@
         const tag = u.tag || u.name;
         if (!/^[0-9]+$/.test(tag)) return tag;
         const m = /^제[0-9]+(.*?)(사단|여단|연대|군단|군)$/.exec(u.name || '');
-        if (!m) return tag;
-        return tag + (m[1] ? m[1].slice(0, 2) : m[2]);
+        if (m) return tag + (m[1] ? m[1].slice(0, 2) : m[2]);
+        // The same of an English name: "106th Infantry Division" → 106 Inf, "51st Division" → 51 Div.
+        const e = /^[0-9]+(?:st|nd|rd|th) (?:(.*?) )?(Division|Brigade|Regiment|Corps|Army)$/.exec(u.name || '');
+        return e ? `${tag} ${(e[1] || e[2]).slice(0, 3)}` : tag;
     }
 
     // muster: { margin, fed, commissar, cards } from the campaign's plan;

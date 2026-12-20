@@ -1772,6 +1772,7 @@
  "ui.enemy": "백군",
  "ui.enemyAll": "백군·간섭군",
  "ui.unit": "사단",
+ "ui.nextTurn": "다음 시기",
  "ui.leader": "정치위원",
  "ui.food": "곡물",
  "ui.unrest": "봉기",

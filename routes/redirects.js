@@ -3,7 +3,7 @@
 const express = require('express');
 const crypto = require('crypto');
 const { setNoStore } = require('../utils/http');
-const { languagePath } = require('../utils/seo');
+const { languagePath, absoluteUrl } = require('../utils/seo');
 
 const router = express.Router();
 
@@ -41,87 +41,124 @@ router.get('/nonogram/index.html', (req, res) => {
 
 // Public games do not need database queries. A war game draws its map
 // from the event-control document cached in memory.
-const { warMap, SCENARIOS } = require('../services/war-map');
-const { battlesOf, battlePage, gamePage, dayOf: warDay } = require('../services/war-promos');
+const { warMap, SCENARIOS, scenarioIn } = require('../services/war-map');
+const { battlesOf, battlePage, gamePage } = require('../services/war-promos');
 const { gateOf, frozenPage } = require('../services/war-frozen');
 const warPeople = require('../services/war-people');
 const { missingPeople } = warPeople;
+const warText = require('../services/war-text');
+const { dayOf: warDay } = require('../public/js/war/words');
 // The names are looked up once the server starts, so the first page has them.
 for (const id of Object.keys(SCENARIOS)) warPeople.ready(id, SCENARIOS[id]);
-const warText = require('../services/war-text');
+// A script of words is asked for by its hash (?v=), and the hash says which
+// language's it is: the English one when v is the English version, the
+// Korean one otherwise (so a kept version's page, and a request without v,
+// read Korean). No language in the address: ?lang= and /en/ belong to pages.
+const versionOf = read => { try { return read(); } catch (error) { return ''; } };
+const wordsAsked = (v, version) => (v && versionOf(() => version(warText.of('en'))) === v ? warText.of('en') : warText.of('ko'));
+const keptFor = (req, version) => (req.query.v === version ? 'public, max-age=31536000, immutable' : 'no-cache');
 // The words of the war games' screen (data/war/text.json, read live): the
 // pages name this script by the text's hash, so it may be kept for good.
 router.get('/games/war-text.js', (req, res) => {
+    const words = wordsAsked(req.query.v, w => w.version());
     res.type('application/javascript');
-    res.setHeader('Cache-Control', req.query.v === warText.version() ? 'public, max-age=31536000, immutable' : 'no-cache');
-    res.send(warText.script());
+    res.setHeader('Cache-Control', keptFor(req, words.version()));
+    res.send(words.script());
 });
 // A war's page: the whole war, or one battle of it (battle: its id) played
 // on its own. Each with its title, words and share image.
 // A scenario's words (data/war/scenarios/<id>.json), loaded before its script.
 router.get('/games/war-text/:id.js', (req, res, next) => {
-    const script = warText.scenarioScript(req.params.id);
+    const words = wordsAsked(req.query.v, w => w.scenarioVersion(req.params.id));
+    const script = words.scenarioScript(req.params.id);
     if (!script) return next();
     res.type('application/javascript');
-    res.setHeader('Cache-Control', req.query.v === warText.scenarioVersion(req.params.id) ? 'public, max-age=31536000, immutable' : 'no-cache');
+    res.setHeader('Cache-Control', keptFor(req, words.scenarioVersion(req.params.id)));
     res.send(script);
 });
 // The names of the people a scenario names, as the people dictionary has
 // them (services/war-people.js), loaded before the scenario's script. Read
 // live, outside the kept versions, so a spelling fixed in the dictionary is
-// the game's at once.
+// the game's at once. The English names when v is their version.
+const namesIn = (id, lang) => {
+    const language = warText.langFor(id, lang);
+    return warPeople.namesScript(id, scenarioIn(id, language), language);
+};
 router.get('/games/war-names/:id.js', async (req, res, next) => {
-    const scenario = SCENARIOS[req.params.id];
-    if (!scenario) return next();
-    await warPeople.ready(req.params.id, scenario);
-    const made = warPeople.namesScript(req.params.id, scenario);
+    const id = req.params.id;
+    if (!Object.hasOwn(SCENARIOS, id)) return next();
+    let lang = 'ko';
+    if (warText.englishOffered(id)) {
+        await warPeople.ready(id, scenarioIn(id, 'en'), 'en');
+        const english = namesIn(id, 'en');
+        if (english && req.query.v === english.version) lang = 'en';
+    }
+    await warPeople.ready(id, scenarioIn(id, lang), lang);
+    const made = namesIn(id, lang);
     res.type('application/javascript');
-    res.setHeader('Cache-Control', made && req.query.v === made.version ? 'public, max-age=31536000, immutable' : 'no-cache');
+    res.setHeader('Cache-Control', keptFor(req, made ? made.version : null));
     res.send(made ? made.script : '');
 });
 // The pages' templates name the words' scripts by their hash (views/public/war/scripts.ejs, games.ejs)
-// and ask for their own words with wt (data/war/pages.json).
+// and ask for their own words with wt (data/war/pages.json): these are the
+// Korean ones; a war's page in English is handed the English ones (warLocals).
 // warDay: the day a battle was fought, from its date's text (the help's list of battles, war/page.ejs).
-// warNames: the names script's version for a scenario (views/public/war/scripts.ejs).
-const warNamesVersion = id => { const made = SCENARIOS[id] ? warPeople.namesScript(id, SCENARIOS[id]) : null; return made ? made.version : ''; };
-router.use((req, res, next) => { res.locals.warText = warText; res.locals.wt = warText.pageText; res.locals.warDay = warDay; res.locals.warNamesVersion = warNamesVersion; next(); });
-const warLocals = (id, battle = null) => () => {
-    const page = battle ? battlePage(id, battle) : gamePage(id);
+// warNamesVersion: the names script's version for a scenario (views/public/war/scripts.ejs).
+const namesVersion = (id, lang) => { const made = Object.hasOwn(SCENARIOS, id) ? namesIn(id, lang) : null; return made ? made.version : ''; };
+router.use((req, res, next) => { res.locals.warText = warText.of('ko'); res.locals.wt = warText.pageText; res.locals.warDay = warDay; res.locals.warNamesVersion = id => namesVersion(id, 'ko'); next(); });
+// A war's page in the language its visitor reads (res.locals.lang): English
+// when the game is offered in English (services/war-text.js englishOffered;
+// a game that is not has no /en/ address, config/menu-languages.js), Korean
+// otherwise. Waits for the first look-up of the English names.
+const warLocals = (id, battle = null) => async (lang, path) => {
+    const language = warText.langFor(id, lang);
+    const words = warText.of(language);
+    const scenario = scenarioIn(id, language);
+    if (language === 'en') await warPeople.ready(id, scenario, language);
+    const page = battle ? battlePage(id, battle, language) : gamePage(id, language);
     return {
         // noCard: the people it names without a card on the site (their names are not links).
-        war: { id, map: warMap(id), scenario: SCENARIOS[id], battle, battles: battlesOf(id), noCard: missingPeople(id, SCENARIOS[id]), names: warPeople.peopleNames(id, SCENARIOS[id]) },
+        // english: the game has an English page (the language menu and hreflang offer it).
+        war: {
+            id, lang: language, english: warText.englishOffered(id), map: warMap(id, language), scenario, battle, battles: battlesOf(id, language),
+            noCard: missingPeople(id, scenario, language), names: warPeople.peopleNames(id, scenario, language),
+        },
         warPage: page,
         pageImage: page ? page.image : null,
         // The whole war keeps a save: the gate sends it to the version that plays it.
         warGate: battle ? null : gateOf(id),
+        warText: words, wt: words.pageText, warNamesVersion: sid => namesVersion(sid, language),
+        pagePath: path, hasEnglishVersion: warText.englishOffered(id), canonicalUrl: absoluteUrl((language === 'en' ? '/en' : '') + path),
     };
 };
 // The games list: each war with its poster and its battles to play one at a
 // time (the list offers the first few, the war's page all of them).
 const listLocals = () => ({ wars: Object.fromEntries(['civil-war', 'great-patriotic-war'].map(id => [id, { page: gamePage(id), battles: battlesOf(id) }])) });
 const gameLocals = { '/games/civil-war/': warLocals('civil-war'), '/games/great-patriotic-war/': warLocals('great-patriotic-war') };
+const englishPrefix = req => (req.urlLanguage === 'en' ? '/en' : '');
 // One battle on its own (services/war-promos.js): the war before it as
 // history went, nothing saved; the page a CommuLingo card or a shared link
 // opens. An unknown battle is not found.
-router.get('/games/:scenario/battle/:battle', (req, res, next) => {
+router.get('/games/:scenario/battle/:battle', async (req, res, next) => {
     const { scenario, battle } = req.params;
-    const page = battlePage(scenario, battle);
-    if (!page) return next();
+    if (!battlePage(scenario, battle)) return next();
     const path = `/games/${scenario}/battle/${battle}/`;
-    if (!req.path.endsWith('/')) return res.redirect(301, path + new URL(req.originalUrl, 'http://localhost').search);
+    if (!req.path.endsWith('/')) return res.redirect(301, englishPrefix(req) + path + new URL(req.originalUrl, 'http://localhost').search);
     setNoStore(res);
     if (res.locals.isAuthenticated) {
         req.session.csrfToken = req.session.csrfToken || crypto.randomBytes(32).toString('hex');
         res.locals.csrfToken = req.session.csrfToken;
     }
-    res.render('public/' + scenario, Object.assign({ pagePath: path, hasEnglishVersion: false, canonicalUrl: res.locals.siteOrigin + path }, warLocals(scenario, battle)()));
+    try {
+        res.render('public/' + scenario, await warLocals(scenario, battle)(res.locals.lang, path));
+    } catch (error) { next(error); }
 });
 
 for (const [path, view] of [['/games/', 'games'], ['/games/strike/', 'strike'], ['/games/civil-war/', 'civil-war'], ['/games/great-patriotic-war/', 'great-patriotic-war']]) {
-    router.get(path, (req, res) => {
+    router.get(path, async (req, res, next) => {
         setNoStore(res);
         if (!req.path.endsWith('/')) {
-            return res.redirect(301, (req.urlLanguage === 'en' ? '/en' : '') + path + new URL(req.originalUrl, 'http://localhost').search);
+            return res.redirect(301, englishPrefix(req) + path + new URL(req.originalUrl, 'http://localhost').search);
         }
         if (res.locals.isAuthenticated) {
             req.session.csrfToken = req.session.csrfToken || crypto.randomBytes(32).toString('hex');
@@ -129,12 +166,16 @@ for (const [path, view] of [['/games/', 'games'], ['/games/strike/', 'strike'], 
         }
         // ?v=<tag>: an older version of a war, kept for the saves made on it
         // (services/war-frozen.js); an unknown or expired one is the running page.
+        // A kept version is as it was, in Korean.
         const frozen = gameLocals[path] && req.query.v ? frozenPage(view, req.query.v) : null;
         if (frozen) {
             res.setHeader('X-Robots-Tag', 'noindex');
             return res.render(frozen.view, Object.assign({ pagePath: path, hasEnglishVersion: false, canonicalUrl: res.locals.siteOrigin + path }, frozen.locals, { warGate: gateOf(view, req.query.v) }));
         }
-        res.render('public/' + view, Object.assign({ pagePath: path, hasEnglishVersion: false, canonicalUrl: res.locals.siteOrigin + path }, gameLocals[path] ? gameLocals[path]() : path === '/games/' ? listLocals() : {}));
+        try {
+            res.render('public/' + view, gameLocals[path] ? await gameLocals[path](res.locals.lang, path)
+                : Object.assign({ pagePath: path, hasEnglishVersion: false, canonicalUrl: res.locals.siteOrigin + path }, path === '/games/' ? listLocals() : {}));
+        } catch (error) { next(error); }
     });
 }
 

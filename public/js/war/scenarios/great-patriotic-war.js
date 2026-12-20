@@ -1816,7 +1816,7 @@
     const map = {
         box: { west: 11.5, east: 48.5, south: 42.2, north: 61.2 }, control: 'great-patriotic-war', title: tx('map.title'),
         hub: moscow, hubId: 'moscow', railways,
-        labelAt: { 힘키: [-4, -9, 'end'], 모자이스크: [-6, 14, 'end'], 뱌지마: [0, -9, 'middle'], 하리코프: [8, 4, 'start'], 스탈리노: [0, -9, 'middle'] },
+        labelAt: { [tx('fronts.west.cities.0.0')]: [-4, -9, 'end'], [tx('fronts.west.cities.1.0')]: [-6, 14, 'end'], [tx('fronts.west.cities.2.0')]: [0, -9, 'middle'], [tx('fronts.southwest.cities.1.0')]: [8, 4, 'start'], [tx('fronts.south.cities.2.0')]: [0, -9, 'middle'] },
         places: [
             [tx('map.places.0.0'), 50.9, 46.1, 'river'], [tx('map.places.1.0'), 49.6, 41.2, 'river'], [tx('map.places.2.0'), 49.2, 32.4, 'river'], [tx('map.places.3.0'), 51.4, 21.6, 'river'], [tx('map.places.4.0'), 52.9, 14.5, 'river'],
             [tx('map.places.5.0'), 53.2, 28.6, 'region'], [tx('map.places.6.0'), 48.9, 31.0, 'region'], [tx('map.places.7.0'), 45.3, 34.3, 'region'], [tx('map.places.8.0'), 48.5, 38.6, 'region'], [tx('map.places.9.0'), 43.6, 43.0, 'region'],
@@ -2081,7 +2081,7 @@
     const ui = {
         aria: { calendar: tx('ui.aria.calendar'), stats: tx('ui.aria.stats'), army: tx('ui.aria.army') },
         player: tx('ui.player'), playerUnits: tx('ui.playerUnits'), enemy: tx('ui.enemy'), enemyAll: tx('ui.enemyAll'),
-        unit: tx('ui.unit'), leader: tx('ui.leader'), food: tx('ui.food'), unrest: tx('ui.unrest'),
+        unit: tx('ui.unit'), nextTurn: tx('ui.nextTurn'), leader: tx('ui.leader'), food: tx('ui.food'), unrest: tx('ui.unrest'),
         hud: [
             { stat: 'manpower', label: tx('ui.hud.0.label'), note: tx('ui.hud.0.note'), warnBelow: 35, warnNote: tx('ui.hud.0.warnNote'), chart: 40, chartNote: tx('ui.hud.0.chartNote') },
             { stat: 'industry', label: tx('ui.hud.1.label'), note: tx('ui.hud.1.note'), warnBelow: 45, chart: null },

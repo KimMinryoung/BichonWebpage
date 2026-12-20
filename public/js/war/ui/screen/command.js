@@ -5,7 +5,7 @@
 (function (ui) {
     'use strict';
 
-    const { txt, D, G, B, A, U, S, W, el, svg, link, picture, signed, josa, $, stillMotion, glossed, announce, notice, act, trendMark, holdMotion,
+    const { txt, D, G, B, A, U, S, W, el, svg, link, picture, signed, josa, objectThen, $, stillMotion, glossed, announce, notice, act, trendMark, holdMotion,
         render, foeAs, withSpotlight, meter, tabOf, go } = ui;
     Object.assign(ui, { outlook, doomNote, medalOf, medalIcon, renderCommand, reviewFronts, foughtText, meritsOf, meritList, battleFeats,
         renderReview });
@@ -289,7 +289,7 @@
             let what;
             // A city the Reds held when the war began is retaken; one past it, taken.
             const back = f.after <= D.startLines[id];
-            if (f.after > f.before) { what = `${josa(names(f.before, f.after), '을', '를')} ${back ? txt('rows.9') : txt('rows.10')}`; taken.push([names(f.before, f.after), back]); }
+            if (f.after > f.before) { what = objectThen(names(f.before, f.after), back ? txt('rows.9') : txt('rows.10')); taken.push([names(f.before, f.after), back]); }
             else if (f.after < f.before) { what = txt('rows.11', josa(foe, '이', '가'), josa(names(f.after, f.before), '을', '를')); fell.push(names(f.after, f.before)); }
             else if (f.after) what = txt('rows.12', front.cities[f.after - 1][0]);
             else what = txt('rows.13', josa(foe, '이', '가'));

@@ -12,8 +12,8 @@
   <% const onBattle = war.battle ? warPage : null; %>
   <% const sc = war.scenario; %>
   <%- include('../../partials/head', onBattle
-      ? { pageTitle: onBattle.title + ' · ' + sc.title, pageDescription: onBattle.pitch + W('page.say') + onBattle.turns + W('page.say#2'), pagePath: onBattle.url, hasEnglishVersion: false, pageImage: pageImage }
-      : { pageTitle: sc.title, pageDescription: W('page.say#3'), pagePath: '/games/' + war.id + '/', hasEnglishVersion: false, pageImage: pageImage }) %>
+      ? { pageTitle: onBattle.title + ' · ' + sc.title, pageDescription: onBattle.pitch + W('page.say') + onBattle.turns + W('page.say#2'), pagePath: onBattle.url, hasEnglishVersion: Boolean(war.english), pageImage: pageImage }
+      : { pageTitle: sc.title, pageDescription: W('page.say#3'), pagePath: '/games/' + war.id + '/', hasEnglishVersion: Boolean(war.english), pageImage: pageImage }) %>
   <link rel="stylesheet" href="/css/games.css?v=<%= assetVersion %>">
   <link rel="stylesheet" href="/css/war.css?v=<%= assetVersion %>">
 </head>

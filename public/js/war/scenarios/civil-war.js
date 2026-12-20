@@ -1968,7 +1968,7 @@
     const map = {
         box: { west: 19, east: 66, south: 42, north: 66 }, control: 'civil-war', title: tx('map.title'),
         hub: moscow, hubId: 'moscow', railways,
-        labelAt: { 가치나: [8, 14, 'start'], 얌부르크: [-8, 4, 'end'], 페트로그라드: [8, -2, 'start'] },
+        labelAt: { [tx('fronts.northwest.cities.1.0')]: [8, 14, 'start'], [tx('fronts.northwest.cities.2.0')]: [-8, 4, 'end'], [tx('fronts.northwest.cities.0.0')]: [8, -2, 'start'] },
         // Places the briefs and voices name that are not front cities:
         // regions, rivers and towns ([이름, 위도, 경도, kind, 'below' or 'above'
         // for a town named under or over its dot]); and
@@ -2055,7 +2055,7 @@
     const ui = {
         aria: { calendar: tx('ui.aria.calendar'), stats: tx('ui.aria.stats'), army: tx('ui.aria.army') },
         player: tx('ui.player'), playerUnits: tx('ui.playerUnits'), enemy: tx('ui.enemy'), enemyAll: tx('ui.enemyAll'),
-        unit: tx('ui.unit'), leader: tx('ui.leader'), food: tx('ui.food'), unrest: tx('ui.unrest'),
+        unit: tx('ui.unit'), nextTurn: tx('ui.nextTurn'), leader: tx('ui.leader'), food: tx('ui.food'), unrest: tx('ui.unrest'),
         hud: [
             { stat: 'peasants', label: tx('ui.hud.0.label'), warnBelow: 35, warnNote: tx('ui.hud.0.warnNote'), chart: 40, chartNote: tx('ui.hud.0.chartNote') },
             { stat: 'workers', label: tx('ui.hud.1.label'), note: tx('ui.hud.1.note'), warnBelow: 40, chart: null },

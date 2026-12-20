@@ -320,6 +320,23 @@ const ko = {
         }
     },
 
+    // The war games' cards on CommuLingo pages (views/partials/war-promo.ejs,
+    // war-person-games.ejs) and the games' context bar (games-crumb.ejs).
+    warPromo: {
+        play: '직접 지휘해 보기',
+        personBattles: '이 인물이 나오는 전투',
+        personGames: '이 인물이 나오는 게임',
+        game: name => `게임 「${name}」`,
+        oneBattle: '전투 하나',
+        turns: n => `${n}턴`,
+        wholeWar: '전쟁 전체',
+        wholeWarTitle: title => `${title} — 전쟁 전체를 지휘하기`,
+        commandBattle: '이 전투 지휘하기 →',
+        startGame: '게임 시작하기 →',
+        crumbLabel: '현재 위치',
+        crumbGames: '게임',
+    },
+
     commuLingo: {
         title: '공산링고',
         // Service name in page titles; `title` is the index heading.
@@ -1101,6 +1118,21 @@ const en = {
             less_formal: 'Less formal',
             more_cited: 'More cited'
         }
+    },
+
+    warPromo: {
+        play: 'Take command yourself',
+        personBattles: 'Battles this person is in',
+        personGames: 'Games this person is in',
+        game: name => `Game: ${name}`,
+        oneBattle: 'One battle',
+        turns: n => `${n} turns`,
+        wholeWar: 'The whole war',
+        wholeWarTitle: title => `${title} — command the whole war`,
+        commandBattle: 'Command this battle →',
+        startGame: 'Start the game →',
+        crumbLabel: 'You are here',
+        crumbGames: 'Games',
     },
 
     commuLingo: {

@@ -11,7 +11,7 @@ const { sanitizeBasic, sanitizePost } = require('../utils/sanitize');
 const { truncateHtml } = require('../utils/truncate-html');
 const { normalizeLanguage, resolveLanguage, resolvePublicLanguage } = require('../utils/language');
 const { ASSET_VERSION } = require('../config/env');
-const { menuHasEnglish, isKoreanOnlyPath } = require('../config/menu-languages');
+const { menuHasEnglish, isKoreanOnlyPath, inKoreanOnlyMenu } = require('../config/menu-languages');
 const { cssReleases, cssReleaseEnabled } = require('../config/css-releases');
 const { createJsVersions } = require('../config/js-versions');
 const { DEV_MODE } = require('../config/env');
@@ -85,6 +85,8 @@ function viewLocals(req, res, next) {
     // A Korean-only menu's pages stay Korean even for an English visitor.
     res.locals.koreanOnlyPage = isKoreanOnlyPath(req.path);
     if (res.locals.koreanOnlyPage) res.locals.lang = 'ko';
+    // A war game offered in English is Korean at its unprefixed address, English under /en/: no language is inferred there.
+    else if (req.urlLanguage !== 'en' && inKoreanOnlyMenu(req.path)) res.locals.lang = 'ko';
     res.locals.strings = allStrings[res.locals.lang];
     // English pages leave out entrances to Korean-only menus (config/menu-languages.js).
     const englishView = res.locals.lang === 'en';

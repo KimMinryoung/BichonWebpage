@@ -2324,7 +2324,7 @@ a.cw-person:hover { color: var(--cw-chip-ink, #fff); text-decoration: none; tran
 .cw-terrain-key .k-flank { background: color-mix(in srgb, var(--cw-red) 20%, transparent); border: 1.5px dashed var(--cw-red); }
 .cw-forecast-box { padding: 8px 10px; border: 2px solid var(--text-primary); background: var(--bg-surface); }
 .cw-forecast-box { min-height: 62px; }
-.cw-forecast-box:empty::before { content: '적에 포인터를 올리면 피해의 셈'; font-size: .8rem; color: var(--text-secondary); }
+.cw-forecast-box:empty::before { content: attr(data-empty); font-size: .8rem; color: var(--text-secondary); }
 .cw-howto-more { margin: 8px 0 0; }
 
 /* The help popup (game.js openHelp): a menu of topics beside the one topic

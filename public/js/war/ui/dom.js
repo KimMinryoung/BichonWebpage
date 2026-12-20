@@ -1,7 +1,8 @@
 /* DOM helpers of the war games' screen (war/ui/game.js): elements and
    svg nodes from a tag and attributes, links that open beside the game, svg
-   markup as a node, signed numbers, a label's rough width, and the Korean
-   particle after a scenario's word. */
+   markup as a node, signed numbers, a label's rough width, and the grammar
+   round a scenario's word: the Korean particle after it, and what an English
+   screen (the page's lang; dev_docs/war-engine.md 「영어 화면」) does instead. */
 (function (root) {
     'use strict';
 
@@ -54,12 +55,26 @@
     // consonant (사단이, 곡물이), b without one (장갑열차를, 봉기가).
     // Closing quotes and brackets are read past (「강철 사단」이), digits as
     // read aloud (제1군이, 제2군이 → 군; 2호가).
+    // An English screen takes the word as it is: its texts carry their own
+    // grammar round the value.
+    const ENGLISH = document.documentElement.lang === 'en';
     const josa = (word, a, b) => {
+        if (ENGLISH) return word;
         const last = word.replace(/[」』)\]"'’”\s]+$/, '').slice(-1);
         if (/\d/.test(last)) return word + ('013678'.includes(last) ? a : b);
         const code = last.charCodeAt(0) - 0xac00;
         return word + (code >= 0 && code < 11172 && code % 28 ? a : b);
     };
+
+    // The names of a list before its last, as a text takes them ahead of the
+    // last name: 「A과 B와 」 with the particles a and b, "A, B and " in English.
+    const listLead = (names, a, b, word) => (ENGLISH
+        ? (names.length > 1 ? `${names.slice(0, -1).join(', ')} ${word} ` : '')
+        : names.slice(0, -1).map(n => josa(n, a, b) + ' ').join(''));
+    // An object and what was done to it: 「도시를 되찾았다」, "retook the city".
+    const objectThen = (object, verb) => (ENGLISH ? `${verb} ${object}` : `${josa(object, '을', '를')} ${verb}`);
+    // A card's title without its owner: 「트로츠키의 열차」 → 열차, "Trotsky's Train" → Train.
+    const ownerless = title => title.replace(ENGLISH ? /^.*(?:['’]s|s['’]) / : /^.*의 /, '');
 
     // A spoken line with each sentence on its own row, so it reads at a
     // glance. `part` turns a sentence into nodes (a glossary's links); a
@@ -73,5 +88,5 @@
         return out;
     }
 
-    root.WarDom = { el, svg, link, picture, signed, josa, textWidth, sentences, NEW_TAB };
+    root.WarDom = { el, svg, link, picture, signed, josa, listLead, objectThen, ownerless, textWidth, sentences, NEW_TAB, ENGLISH };
 })(window);

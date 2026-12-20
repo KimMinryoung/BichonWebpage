@@ -652,7 +652,7 @@
         assault: f => txt('assault.1', f.plus),
         muster: f => txt('muster.1', f.unit.name),
         // 「돌파」 where the scenario has the word (its glossary), the plain words where it has not.
-        ride: f => txt('ride.1', f.mv, (D.glossary || []).some(g => g.term === '돌파') ? txt('ride.2') : txt('ride.3')),
+        ride: f => txt('ride.1', f.mv, (D.glossary || []).some(g => g.term === txt('ride.2')) ? txt('ride.2') : txt('ride.3')),
         ferry: f => txt('ferry.1', f.mv),
         order: f => txt('order.1', f.plus),
         brace: f => txt('brace.1', f.def),
@@ -663,7 +663,7 @@
         regroup: f => txt('regroup.1', f.mv),
         twin: f => txt('twin.1', f.blows || 2, f.plus),
         rally: f => txt('rally.1', f.reach || 2, f.heal),
-        raid: f => txt('raid.1', f.mv, (D.glossary || []).some(g => g.term === '돌파') ? txt('raid.2') : txt('raid.3'), f.flank),
+        raid: f => txt('raid.1', f.mv, (D.glossary || []).some(g => g.term === txt('raid.2')) ? txt('raid.2') : txt('raid.3'), f.flank),
         charge: f => txt('charge.1', f.plus),
         close: f => txt('close.1', f.plus),
         prep: f => txt('prep.1', f.dmg),

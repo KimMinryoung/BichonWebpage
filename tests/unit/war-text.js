@@ -23,7 +23,7 @@ const HAN = /[가-힣ㄱ-ㅎ]/;
 // Every txt('key', …) names a text, and the text asks for no value the call does not give.
 const used = new Set();
 const korean = [];
-(function walk(node, parent, key) {
+(function walk(node, parent) {
     if (!node || typeof node.type !== 'string') return;
     if (node.type === 'CallExpression' && node.callee.type === 'Identifier' && node.callee.name === 'txt') {
         const [first, ...values] = node.arguments;
@@ -35,16 +35,16 @@ const korean = [];
     }
     const written = node.type === 'Literal' && typeof node.value === 'string' ? node.value : node.type === 'TemplateLiteral' ? node.quasis.map(q => q.value.cooked).join('') : null;
     if (written !== null && HAN.test(written)) {
-        const particle = parent.type === 'CallExpression' && parent.callee.name === 'josa' && parent.arguments[0] !== node;
-        const looked = parent.type === 'BinaryExpression' && key === 'right' && /\.term$/.test(src.slice(parent.left.start, parent.left.end));
-        if (!particle && !looked) korean.push(`line ${node.loc.start.line}: ${written.slice(0, 40)}`);
+        // The particles handed to the grammar helpers (war/ui/dom.js josa, listLead) are the one thing written here.
+        const particle = parent.type === 'CallExpression' && ['josa', 'listLead'].includes(parent.callee.name) && parent.arguments[0] !== node;
+        if (!particle) korean.push(`line ${node.loc.start.line}: ${written.slice(0, 40)}`);
     }
     for (const k of Object.keys(node)) {
         const v = node[k];
         if (Array.isArray(v)) v.forEach(c => c && typeof c.type === 'string' && walk(c, node, k));
         else if (v && typeof v.type === 'string') walk(v, node, k);
     }
-})(acorn.parse(src, { ecmaVersion: 'latest', sourceType: 'script', locations: true }), null, null);
+})(acorn.parse(src, { ecmaVersion: 'latest', sourceType: 'script', locations: true }), null);
 assert.deepEqual(korean, [], 'the screen\'s words are in data/war/text.json, not in its scripts');
 // Names the deployed screen still asks for stay in the file until the deploy, as the scenarios' do below
 // (tests/fixtures/war-text-retiring.json, `screen`).
@@ -148,5 +148,91 @@ for (const id of ['civil-war', 'great-patriotic-war']) {
 }
 assert.equal(warText.scenarioScript('../x'), null, 'no file outside the scenarios\' words is read');
 assert.equal(warText.scenarioScript('nothing'), null);
+
+// ── English (data/war/en/, dev_docs/war-engine.md 「영어 화면」) ──
+// An English file holds only names its Korean file has, and a text asks for
+// no value its Korean text does not get.
+const placesOf = t => new Set([...t.matchAll(/\{(\d+)(?::[^}]*)?\}/g)].map(m => m[1]));
+for (const parts of [['text.json'], ['pages.json'], ['scenarios', 'civil-war.json'], ['scenarios', 'great-patriotic-war.json']]) {
+    const file = warText.fileOf('en', ...parts);
+    if (!fs.existsSync(file)) continue;
+    const ko = JSON.parse(fs.readFileSync(warText.fileOf('ko', ...parts), 'utf8'));
+    const en = JSON.parse(fs.readFileSync(file, 'utf8'));
+    assert.deepEqual(Object.keys(en).filter(k => !Object.hasOwn(ko, k)), [], `en/${parts.join('/')}: every name is one the Korean file has`);
+    assert.deepEqual(Object.keys(en).filter(k => [...placesOf(en[k])].some(i => !placesOf(ko[k]).has(i))), [], `en/${parts.join('/')}: a text asks for the values its Korean text gets`);
+}
+// The languages side by side, on a copy of the words in a directory of its
+// own: a game is offered in English once its three files are there and
+// public.json names it; its words are the English ones over the Korean; its
+// pages then have an /en/ address, and the others still do not.
+{
+    const os = require('os');
+    const { execFileSync } = require('child_process');
+    const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'war-text-'));
+    try {
+        fs.cpSync(path.dirname(warText.FILE), dir, { recursive: true, filter: from => !from.startsWith(path.join(path.dirname(warText.FILE), 'en')) });
+        const out = execFileSync(process.execPath, ['-e', `
+            const fs = require('fs'), path = require('path'), assert = require('node:assert/strict');
+            const dir = process.env.WAR_TEXT_DIR;
+            const warText = require(${JSON.stringify(path.join(ROOT, 'services/war-text'))});
+            const { isKoreanOnlyPath } = require(${JSON.stringify(path.join(ROOT, 'config/menu-languages'))});
+            const { scenarioIn, SCENARIOS } = require(${JSON.stringify(path.join(ROOT, 'services/war-map'))});
+            const { stripEnglishPrefix } = require(${JSON.stringify(path.join(ROOT, 'middleware/language'))});
+            const strip = url => { const req = { method: 'GET', url }; let got = null; stripEnglishPrefix(req, { redirect: (status, to) => { got = to; } }, () => { got = req.urlLanguage + ' ' + req.url; }); return got; };
+            const ko = warText.version(), title = SCENARIOS['civil-war'].title;
+            assert.equal(warText.englishInPlace('civil-war'), false);
+            assert.equal(warText.of('en').scenarioVersion('civil-war'), '');
+            assert.equal(isKoreanOnlyPath('/games/civil-war/'), true);
+            assert.equal(strip('/en/games/civil-war/'), '/games/civil-war/');
+            fs.mkdirSync(path.join(dir, 'en', 'scenarios'), { recursive: true });
+            fs.writeFileSync(path.join(dir, 'en', 'text.json'), JSON.stringify({ 'renderHud.4': 'Command' }));
+            fs.writeFileSync(path.join(dir, 'en', 'pages.json'), JSON.stringify({ 'civil-war:cwStart.button': 'New game' }));
+            assert.equal(warText.englishInPlace('civil-war'), false, 'not without the scenario');
+            fs.writeFileSync(path.join(dir, 'en', 'scenarios', 'civil-war.json'), JSON.stringify({ 'data.title': 'Red Front' }));
+            assert.equal(warText.englishInPlace('civil-war'), true);
+            assert.equal(warText.englishOffered('civil-war', {}), false, 'in place, not published');
+            assert.equal(warText.englishOffered('civil-war', { DEV_MODE: '1' }), true, 'the dev preview shows it');
+            assert.equal(warText.langFor('civil-war', 'en'), 'ko');
+            fs.writeFileSync(path.join(dir, 'en', 'public.json'), JSON.stringify(['civil-war']));
+            assert.equal(warText.englishOffered('civil-war', {}), true);
+            assert.equal(warText.englishOffered('great-patriotic-war', {}), false);
+            assert.equal(warText.langFor('civil-war', 'en'), 'en');
+            assert.equal(warText.langFor('civil-war', 'ko'), 'ko');
+            const en = warText.of('en');
+            assert.notEqual(en.version(), ko);
+            assert.equal(warText.version(), ko, 'the Korean words are as they were');
+            assert.ok(en.script().includes('"renderHud.4":"Command"') && en.script().includes('"renderHud.3"'), 'English over Korean');
+            assert.equal(en.pageText('civil-war:cwStart.button'), 'New game');
+            assert.equal(en.pageText('games.page.h1'), warText.pageText('games.page.h1'));
+            assert.equal(scenarioIn('civil-war', 'en').title, 'Red Front');
+            assert.equal(scenarioIn('civil-war', 'ko').title, title);
+            assert.equal(SCENARIOS['civil-war'].title, title);
+            assert.equal(scenarioIn('great-patriotic-war', 'en'), SCENARIOS['great-patriotic-war'], 'a game not offered is its Korean self');
+            assert.equal(isKoreanOnlyPath('/games/civil-war/'), false);
+            assert.equal(isKoreanOnlyPath('/games/civil-war/battle/perekop/'), false);
+            assert.equal(isKoreanOnlyPath('/games/'), true);
+            assert.equal(isKoreanOnlyPath('/games/great-patriotic-war/'), true);
+            assert.equal(strip('/en/games/civil-war/'), 'en /games/civil-war/');
+            assert.equal(strip('/en/games/great-patriotic-war/'), '/games/great-patriotic-war/');
+            fs.rmSync(path.join(dir, 'en', 'public.json'));
+            assert.equal(warText.englishOffered('civil-war', {}), false, 'taken back at once');
+            console.log('ok');
+        `], { env: Object.assign({}, process.env, { WAR_TEXT_DIR: dir, DEV_MODE: '' }), encoding: 'utf8' });
+        assert.match(out, /ok\s*$/);
+    } finally { fs.rmSync(dir, { recursive: true, force: true }); }
+}
+// A date is read in both languages (war/words.js dateOf): the battles' order, the calendar's months.
+{
+    const { dateOf, dayOf } = require('../../public/js/war/words');
+    assert.deepEqual(dateOf('1920년 2월 25일–3월 2일'), { y: 1920, m: 2, d: 25 });
+    assert.equal(dayOf('1919년 8월 말'), 19190828);
+    assert.equal(dayOf('1918년 9–12월'), 19180901);
+    assert.deepEqual(dateOf('25 February – 2 March 1920'), { y: 1920, m: 2, d: 25, mon: 'Feb' });
+    assert.equal(dayOf('February 25 – March 2, 1920'), 19200225);
+    assert.equal(dayOf('late August 1919'), 19190828);
+    assert.equal(dayOf('September–December 1918'), 19180901);
+    assert.equal(dayOf('7–12 November 1920'), 19201107);
+    assert.equal(dayOf('?'), Infinity);
+}
 
 console.log('war text: ok');

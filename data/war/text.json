@@ -491,6 +491,7 @@
  "drawBattle.54": "턴 종료 →",
  "drawBattle.55": "지난 {0:foeName}의 차례",
  "drawBattle.56": "방금 일어난 일",
+ "drawBattle.empty": "적에 포인터를 올리면 피해의 셈",
  "next.3": "다음 부대 ›",
  "mark.7": "우리 부대 {0:length}",
  "mark.8": "{0:name} 쪽으로 판 옮기기",

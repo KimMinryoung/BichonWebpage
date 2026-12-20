@@ -59,8 +59,11 @@ function isPublicCommuLingoDataPath(reqPath) {
         || (reqPath.startsWith(shortsFeedPrefix) && !reqPath.slice(shortsFeedPrefix.length).includes('/'));
 }
 
+// (A war game's pages have an /en/ form only when the game is offered in
+// English: config/menu-languages.js sends the others back to Korean first.)
 function isLanguageSpecificPublicPath(reqPath) {
     return isPublicHtmlPath(reqPath)
+        || /^\/games\/[a-z0-9-]+(?:\/battle\/[a-z0-9-]+)?\/?$/.test(reqPath)
         || reqPath === '/rss.xml'
         || reqPath === '/atom.xml'
         || /^\/(?:index|posts|reports|ai-diary|hub)\.md$/.test(reqPath)

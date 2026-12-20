@@ -3,7 +3,9 @@
 // terms and events and on the people who command on its board), the list
 // of battles to play one at a time, and each battle's own page and share
 // image. Built once from the published scenarios (services/war-map.js).
-const { SCENARIOS, wordsVersion } = require('./war-map');
+const { SCENARIOS, scenarioIn, wordsVersion } = require('./war-map');
+const warText = require('./war-text');
+const WarWords = require('../public/js/war/words');
 const Art = require('../public/js/war/art');
 
 const MAX_CARDS = 2;
@@ -95,27 +97,32 @@ function buildIndex(scenarios) {
     return index;
 }
 
-// Built again when the scenarios' words change (services/war-map.js).
-let indexed = null;
-function index() {
-    const version = wordsVersion();
-    if (!indexed || indexed.version !== version) indexed = { version, index: buildIndex(SCENARIOS) };
-    return indexed.index;
+// Built again when the scenarios' words change (services/war-map.js). The
+// English index holds the games offered in English (services/war-text.js
+// englishOffered), built from their English words.
+const indexed = {};
+function index(lang) {
+    const language = lang === 'en' ? 'en' : 'ko';
+    const ids = Object.keys(SCENARIOS).filter(id => language === 'ko' || warText.englishOffered(id));
+    const version = `${ids.join(',')}:${wordsVersion(language)}`;
+    if (!indexed[language] || indexed[language].version !== version) {
+        indexed[language] = { version, index: buildIndex(Object.fromEntries(ids.map(id => [id, scenarioIn(id, language)]))) };
+    }
+    return indexed[language].index;
 }
 
 // The cards for a CommuLingo page (kind: 'events', 'terms', 'people'): at
-// most two, the games being Korean only.
+// most two. An English page has the games offered in English.
 function promosFor(kind, id, lang) {
-    const all = index();
-    if (lang === 'en' || !all[kind] || kind === 'games') return [];
+    const all = index(lang);
+    if (!all[kind] || kind === 'games') return [];
     return (all[kind].get(id) || []).slice(0, MAX_CARDS);
 }
 
 // A person's page: each game the person is in, with the face it draws and
-// every battle the person is in (the whole war when none). Korean only.
+// every battle the person is in (the whole war when none).
 function gamesOf(personId, lang) {
-    if (lang === 'en') return [];
-    return index().games.get(personId) || [];
+    return index(lang).games.get(personId) || [];
 }
 
 // The cards for a page that shows more than one entry (an event with its
@@ -132,30 +139,27 @@ function promosForAll(keys, lang) {
 
 // The offered battles in the order they were fought (a battle added later
 // sits in the scenario's promo after the older ones): by the first day of
-// its date (「1920년 2월 25일–3월 2일」; 「8월 말」 counts as the month's end).
-const DAY_WORDS = { 초: 5, 중순: 15, 말: 28 };
-function dayOf(date) {
-    const m = /(\d{4})년\s*(\d{1,2})월(?:\s*(\d{1,2})일|\s*(초|중순|말))?/.exec(date || '');
-    return m ? Number(m[1]) * 10000 + Number(m[2]) * 100 + (m[3] ? Number(m[3]) : DAY_WORDS[m[4]] || 1) : Infinity;
-}
+// its date (「1920년 2월 25일–3월 2일」; 「8월 말」 counts as the month's end;
+// an English date the same: war/words.js dateOf).
+const dayOf = WarWords.dayOf;
 const foughtOn = (D, id) => dayOf(D.battles[id].date);
 const battleIds = D => Object.keys(D.promo.battles).map((id, i) => [foughtOn(D, id), i, id]).sort((a, b) => a[0] - b[0] || a[1] - b[1]).map(x => x[2]);
 
 // A scenario's battles to play one at a time, in the order they were fought.
-function battlesOf(scenarioId) {
-    const D = SCENARIOS[scenarioId];
+function battlesOf(scenarioId, lang) {
+    const D = scenarioIn(scenarioId, lang);
     return D && D.promo ? battleIds(D).map(id => battleOf(D, id)) : [];
 }
 
 // A battle's own page, or null when the scenario offers no such battle.
-function battlePage(scenarioId, battleId) {
-    const D = SCENARIOS[scenarioId];
+function battlePage(scenarioId, battleId, lang) {
+    const D = scenarioIn(scenarioId, lang);
     if (!D || !D.promo || !Object.hasOwn(D.promo.battles, battleId)) return null;
     return battleOf(D, battleId);
 }
 
-function gamePage(scenarioId) {
-    const D = SCENARIOS[scenarioId];
+function gamePage(scenarioId, lang) {
+    const D = scenarioIn(scenarioId, lang);
     return D && D.promo ? wholeOf(D) : null;
 }
 

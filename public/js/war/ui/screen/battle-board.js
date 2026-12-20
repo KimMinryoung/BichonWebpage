@@ -517,7 +517,7 @@
                 el('aside', { class: 'cw-battle-side' },
                     el('dl', { class: 'cw-battle-status', 'data-pane': 'status' }, ...status.map(x => el('div', { class: x.tone || null }, el('dt', {}, x.label), el('dd', {}, x.text)))),
                     PHONE.matches && !ui.battleEnded ? ui.battleBrief(b) : null,
-                    targets.length && !ui.battleEnded ? el('div', { id: 'cwForecast', class: 'cw-forecast-box cw-wide-only', 'aria-hidden': 'true' }) : null,
+                    targets.length && !ui.battleEnded ? el('div', { id: 'cwForecast', class: 'cw-forecast-box cw-wide-only', 'aria-hidden': 'true', 'data-empty': txt('drawBattle.empty') }) : null,
                     !wing && (unit || foe || hint) ? el('div', { id: 'cwUnitInfo', class: 'cw-unit-info' + ((unit || foe) && !ui.unitInfoOpen ? ' is-shut' : ''), 'data-pane': unit || foe ? 'field' : 'status' }, unit ? ui.unitInfo(unit) : foe ? ui.unitInfo(foe) : hint) : null,
                     ui.battleEnded ? ui.battleClose(b) : el('div', { class: 'cw-battle-actions' },
                         unit || foe ? ui.pickedStrip(b, unit || foe) : ui.tilePicked ? ui.tileCard(b, ui.tilePicked.r, ui.tilePicked.c, 'cw-act-unit cw-act-tile') : null,

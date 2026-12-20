@@ -8,6 +8,7 @@ const { localizeHtmlLinks } = require('../../utils/seo');
 const { stripEnglishPrefix } = require('../../middleware/language');
 const { dictTabs } = require('../../data/commulingo/dict-tabs');
 
+// (A war game offered in English is the exception: tests/unit/war-text.js.)
 assert.strictEqual(MENU_ENGLISH.games, 'none');
 for (const path of ['/games/', '/games/strike/', '/games/civil-war/', '/games/great-patriotic-war/', '/nonogram/']) {
     assert.ok(isKoreanOnlyPath(path), path);

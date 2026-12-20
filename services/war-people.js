@@ -37,14 +37,17 @@ function namedIn(scenario) {
     named.set(scenario, [...ids]);
     return named.get(scenario);
 }
-const known = new Map();   // scenario id → { at, ids, names, script, busy, first }
+const known = new Map();   // `${lang}:${scenario id}` → { at, ids, names, script, busy, first }
 
-function entryOf(id, scenario) {
-    const entry = known.get(id) || { at: 0, ids: [], names: {}, script: null, busy: false, first: null };
-    known.set(id, entry);
+// lang: the language the names are in ('en': the dictionary's English names, for the English screen).
+function entryOf(id, scenario, lang = 'ko') {
+    const language = lang === 'en' ? 'en' : 'ko';
+    const key = `${language}:${id}`;
+    const entry = known.get(key) || { at: 0, ids: [], names: {}, script: null, busy: false, first: null };
+    known.set(key, entry);
     if (!entry.busy && Date.now() - entry.at > AGE_MS) {
         entry.busy = true;
-        const look = loadStandardizedPeople('ko')
+        const look = loadStandardizedPeople(language)
             .then(({ loaded, standardized }) => {
                 const ids = Object.keys(scenario.portraits || {});
                 entry.ids = ids.filter(p => !standardized.peopleById[p] && !redirectTarget(loaded.data, 'person', p));
@@ -60,7 +63,8 @@ function entryOf(id, scenario) {
                     // </script> cannot close the tag from inside a name; U+2028/9 end a line in old engines.
                     const body = JSON.stringify(names).replace(/</g, '\\u003c').replace(/\u2028/g, '\\u2028').replace(/\u2029/g, '\\u2029');
                     entry.script = {
-                        version: crypto.createHash('sha1').update(body).digest('hex').slice(0, 12),
+                        // The language is part of the version: the page's script is asked for by it (routes/redirects.js).
+                        version: crypto.createHash('sha1').update(`${language}:${body}`).digest('hex').slice(0, 12),
                         script: `(window.WarPeopleNames=window.WarPeopleNames||{})[${JSON.stringify(id)}]=${body};\n`,
                     };
                 }
@@ -73,12 +77,12 @@ function entryOf(id, scenario) {
     return entry;
 }
 
-const missingPeople = (id, scenario) => entryOf(id, scenario).ids;
-// person id → the dictionary's name (ko), for the ones the scenario names who have a card.
-const peopleNames = (id, scenario) => entryOf(id, scenario).names;
+const missingPeople = (id, scenario, lang) => entryOf(id, scenario, lang).ids;
+// person id → the dictionary's name, for the ones the scenario names who have a card.
+const peopleNames = (id, scenario, lang) => entryOf(id, scenario, lang).names;
 // The names as a page's script ({ version, script }), or null before the first look-up ends.
-const namesScript = (id, scenario) => entryOf(id, scenario).script;
+const namesScript = (id, scenario, lang) => entryOf(id, scenario, lang).script;
 // Resolves when the first look-up has ended (at once after it).
-const ready = (id, scenario) => entryOf(id, scenario).first || Promise.resolve();
+const ready = (id, scenario, lang) => entryOf(id, scenario, lang).first || Promise.resolve();
 
 module.exports = { missingPeople, peopleNames, namesScript, ready };

@@ -16,39 +16,48 @@ const FILES = {
     'civil-war': require.resolve('../public/js/war/scenarios/civil-war'),
     'great-patriotic-war': require.resolve('../public/js/war/scenarios/great-patriotic-war'),
 };
-const built = new Map();   // id → { version, scenario }
-function scenarioOf(id) {
-    const version = warText.scenarioVersion(id);
-    const hit = built.get(id);
+const built = new Map();   // `${lang}:${id}` → { version, scenario }
+// lang 'en': the scenario built from its English words (data/war/en/scenarios/<id>.json
+// over the Korean); null when there are none.
+function scenarioOf(id, lang = 'ko') {
+    const words = warText.of(lang);
+    const version = words.scenarioVersion(id);
+    if (!version && words.lang === 'en') return null;
+    const key = `${words.lang}:${id}`;
+    const hit = built.get(key);
     if (hit && hit.version === version) return hit.scenario;
     let scenario;
     try {
         delete require.cache[FILES[id]];
-        scenario = require(FILES[id]);
+        scenario = warText.building(words.lang, () => require(FILES[id]));
+        // The script is one module whichever words it is built with: an English build does not stay as the module.
+        if (words.lang === 'en') delete require.cache[FILES[id]];
     } catch (error) {
         if (!hit) throw error;
         console.error(`[war text] ${id}: kept the last scenario: ${error.message}`);
         hit.version = version;
         return hit.scenario;
     }
-    built.set(id, { version, scenario });
+    built.set(key, { version, scenario });
     return scenario;
 }
 const SCENARIOS = {};
 for (const id of Object.keys(FILES)) Object.defineProperty(SCENARIOS, id, { enumerable: true, get: () => scenarioOf(id) });
+// A scenario in a language: the English one when the game is offered in English, the Korean one otherwise.
+const scenarioIn = (id, lang) => (FILES[id] ? scenarioOf(id, warText.langFor(id, lang)) : undefined);
 // The words' versions together: what was drawn from the scenarios is drawn again when this changes.
-const wordsVersion = () => Object.keys(FILES).map(id => warText.scenarioVersion(id)).join('.');
+const wordsVersion = (lang = 'ko') => Object.keys(FILES).map(id => warText.of(warText.langFor(id, lang)).scenarioVersion(id)).join('.');
 const cached = new WeakMap();
 
-function warMap(id) {
-    const scenario = SCENARIOS[id];
+function warMap(id, lang = 'ko') {
+    const scenario = scenarioIn(id, lang);
     if (!scenario) throw new Error(`unknown war scenario ${id}`);
-    return mapOf(scenario);
+    return mapOf(scenario, warText.langFor(id, lang));
 }
 
 // The map of a scenario's data (the running one's, or an older one's when
 // scripts/war-freeze.js keeps it: services/war-frozen.js).
-function mapOf(scenario) {
+function mapOf(scenario, lang = 'ko') {
     const { box, control: controlId, title, hub, railways = [] } = scenario.map;
     const control = loadEventControl(controlId);
     const hit = cached.get(scenario);
@@ -95,7 +104,7 @@ function mapOf(scenario) {
     });
     const end = region.svg.lastIndexOf('</svg>');
     const svg = `${region.svg.slice(0, end)}<g class="cw-railways" aria-hidden="true">${rails.join('')}</g>\n${region.svg.slice(end)}`;
-    const presented = presentEventControl(control, 'ko');
+    const presented = presentEventControl(control, lang);
     const map = {
         svg, width: region.width, height: region.height, points,
         phases: presented ? presented.phases : [], sides: presented ? presented.sides : [],
@@ -104,4 +113,4 @@ function mapOf(scenario) {
     return map;
 }
 
-module.exports = { warMap, mapOf, SCENARIOS, wordsVersion };
+module.exports = { warMap, mapOf, SCENARIOS, scenarioIn, wordsVersion };
