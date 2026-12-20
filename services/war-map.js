@@ -8,6 +8,7 @@ const { renderRegionMapSvg } = require('../data/commulingo/event-map-svg');
 const { loadEventControl, presentEventControl } = require('../data/commulingo/event-control');
 
 const warText = require('./war-text');
+const { terrainSvg } = require('./war-terrain');
 
 // The scenarios as their scripts build them from their words (data/war/
 // scenarios/<id>.json, changed without a deploy): SCENARIOS[id] is built
@@ -104,8 +105,13 @@ function mapOf(scenario, lang = 'ko') {
         const side = Math.abs(dx) * mid[1] >= Math.abs(dy) * mid[0] ? (dx > 0 ? 'east' : 'west') : (dy > 0 ? 'south' : 'north');
         return { name, side, x: Math.round((mid[0] + dx * k) * 10) / 10, y: Math.round((mid[1] + dy * k) * 10) / 10 };
     });
-    const end = region.svg.lastIndexOf('</svg>');
-    const svg = `${region.svg.slice(0, end)}<g class="cw-railways" aria-hidden="true">${rails.join('')}</g>\n${region.svg.slice(end)}`;
+    // The terrain lies on the land, clipped to it, under history's areas and the waters.
+    const landClip = /<defs><clipPath id="(emap-land-clip-[^"]*)">.*?<\/clipPath><\/defs>/.exec(region.svg);
+    const base = landClip
+        ? region.svg.replace(landClip[0], `${landClip[0]}\n${terrainSvg(region.project, region.width, region.height, landClip[1])}`)
+        : region.svg;
+    const end = base.lastIndexOf('</svg>');
+    const svg = `${base.slice(0, end)}<g class="cw-railways" aria-hidden="true">${rails.join('')}</g>\n${base.slice(end)}`;
     const presented = presentEventControl(control, lang);
     const map = {
         svg, width: region.width, height: region.height, points,
