@@ -82,8 +82,13 @@
         if (!wrap) return;
         let layer = wrap.querySelector('.cw-voices');
         if (!layer) { layer = el('div', { class: 'cw-voices' }); wrap.append(layer); }
+        // The line itself is said off the board (the owner, 2026-12-21: a bubble over the
+        // board hid the units): in a strip over the board on a narrow screen, at the head
+        // of the side column on a wide one. On the board only a small mark stands over the speaker.
+        const dockOf = () => document.querySelector('#cwBattle .cw-voice-dock');
+        const hush = () => { const d = dockOf(); if (d) d.remove(); layer.replaceChildren(); };
         // The battle over, the verdict has the board to itself.
-        if (ui.battleEnded) { ui.bVoice.i = ui.bVoice.queue.length; return layer.replaceChildren(); }
+        if (ui.battleEnded) { ui.bVoice.i = ui.bVoice.queue.length; return hush(); }
         const now = performance.now();
         while (ui.bVoice.until !== null && now >= ui.bVoice.until && ui.bVoice.i < ui.bVoice.queue.length) { ui.bVoice.i++; ui.bVoice.until = null; }
         // Drop a queued line whose speaker fell before it was said.
@@ -91,7 +96,7 @@
         if (ui.bVoice.i >= ui.bVoice.queue.length) {
             // The lines over, a board the speakers slid away goes back to the units with work.
             if (ui.gridScroll.pulled) { ui.gridScroll.pulled = false; if (!ui.selected && !ui.replay) ui.frameReds(b); }
-            return layer.replaceChildren();
+            return hush();
         }
         const v = ui.bVoice.queue[ui.bVoice.i];
         const u = speakerOf(b, v);
@@ -116,23 +121,31 @@
             const down = ay < wrap.scrollTop + 40 || ay > wrap.scrollTop + wrap.clientHeight - 40;
             if (across || down) { wrap.scrollTo({ left: across ? ax - wrap.clientWidth / 2 : wrap.scrollLeft, top: down ? ay - wrap.clientHeight / 2 : wrap.scrollTop }); ui.gridScroll.pulled = true; }
         }
-        const width = Math.min(300, wrap.clientWidth - 24);
+        const side = f ? 'k-' + f.kind : 'is-red';
         const node = bubble({
-            v, fresh, width, name, sub,
+            v, fresh, width: 0, name, sub,
             face: v.who ? A.portrait(v.who[1]) : v.face ? A.portrait(v.face) : A.shield(v.by, f),
-            side: f ? 'k-' + f.kind : 'is-red', ax, ay, view: wrap, below: false,
+            side, ax, ay, view: wrap, below: false,
             count: `${ui.bVoice.i + 1}/${ui.bVoice.queue.length}`,
             next: () => { ui.bVoice.i++; ui.bVoice.until = null; renderBattleVoice(); },
             skip: () => { ui.bVoice.i = ui.bVoice.queue.length; renderBattleVoice(); },
         });
-        layer.replaceChildren(node);
-        // No room above the speaker: hang below it instead.
-        if (ay - node.offsetHeight - 16 < 0) {
-            node.classList.add('is-below');
-            node.style.top = `${((u.r + 1) * CELL - 3) * scale}px`;
+        node.removeAttribute('style');
+        node.classList.add('is-docked');
+        let dock = dockOf();
+        if (!dock) {
+            dock = el('div', { class: 'cw-voice-dock', 'data-pane': 'field' });
+            const aside = document.querySelector('#cwBattle .cw-battle-side');
+            if (WIDE_BATTLE.matches && aside) aside.prepend(dock); else wrap.before(dock);
         }
+        dock.replaceChildren(node);
+        // Who is speaking, on the board: a small mark over the unit (below it on the top row).
+        const low = u.r === 0;
+        layer.replaceChildren(el('i', { class: `cw-voice-mark ${side}${low ? ' is-below' : ''}${fresh ? ' is-new' : ''}`, 'aria-hidden': 'true', style: `left:${ax.toFixed(1)}px;top:${(low ? ((u.r + 1) * CELL - 3) * scale : ay).toFixed(1)}px` }, '…'));
         ui.bVoice.timer = window.setTimeout(renderBattleVoice, ui.bVoice.until - now + 20);
     }
+    // The side column stands beside the board from this width (war.css .cw-battle-layout).
+    const WIDE_BATTLE = window.matchMedia('(min-width: 901px)');
 
     // ── Battle ──
 

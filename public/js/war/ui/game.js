@@ -499,8 +499,8 @@
         exitButton.hidden = false;
         soundButton.hidden = !S.has;
         document.querySelector('.cw-shell').classList.add('is-playing');
-        // On a phone the map's key starts folded.
-        if (window.matchMedia('(max-width: 720px)').matches) $('cwMapKey').open = false;
+        // The map's key starts folded (the 「범례」 button opens it).
+        $('cwMapKey').open = false;
         render();
         $('cwPlay').scrollIntoView({ block: 'start' });
         holdMotion();

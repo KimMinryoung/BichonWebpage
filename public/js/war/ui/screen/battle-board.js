@@ -518,7 +518,7 @@
             // (A phone has the orders under the status rows, in the side column: one tab holds both.)
             ...(ui.battleEnded || PHONE.matches ? [] : [ui.battleBrief(b)]),
             ...(lesson ? [lesson] : []),
-            el('div', { class: 'cw-battle-layout' },
+            el('div', { class: 'cw-battle-layout', style: `--cw-board-ar:${(cols / rows).toFixed(3)}` },
                 el('div', { class: 'cw-grid-wrap' }, ui.battleEnded ? null : ui.fieldBar(b, posts, empty), ui.battleEnded ? null : ui.skyBar(b),
                     // The picked wing's card right under the sky it was pressed in (the owner, 2026-12-04: its order sat at the screen's bottom).
                     wing && !ui.battleEnded ? el('div', { id: 'cwUnitInfo', class: 'cw-unit-info cw-wing-under', 'data-pane': 'field' }, ui.wingInfo(b, wing)) : null,

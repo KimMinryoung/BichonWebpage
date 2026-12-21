@@ -1748,7 +1748,7 @@ a.cw-person:hover { color: var(--cw-chip-ink, #fff); text-decoration: none; tran
 /* The battle: its one-line orders and the turn's end armed by a first press. */
 .cw-battle-brief summary span { font-weight: 400; color: var(--text-secondary); }
 /* The sky: one strip over the board, the wings as buttons, the enemy's planes as chips. */
-.cw-sky { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; margin-bottom: 6px; padding: 5px 8px; border: 1px solid var(--cw-steel-rim, var(--border-color)); background: color-mix(in srgb, #4fb4f5 40%, var(--bg-surface)); font-size: .78rem; white-space: nowrap; }
+.cw-sky { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; margin-bottom: 6px; padding: 5px 8px; border: 1px solid var(--cw-steel-rim, var(--border-color)); background: color-mix(in srgb, #7fa3bf 42%, var(--bg-surface)); font-size: .78rem; white-space: nowrap; }
 .cw-sky-label { flex: 0 0 auto; font-size: .76rem; letter-spacing: .06em; }
 .games-shell .cw-sky-wing { flex: 0 0 auto; display: inline-flex; gap: 5px; align-items: center; min-height: 30px; padding: 3px 9px; font-size: .78rem; font-weight: 700; }
 /* A wing that can fly now reads as a thing to press: filled, raised, lifting under the pointer; its plane rocks (the cue on a phone, where nothing hovers). */
@@ -1789,7 +1789,7 @@ a.cw-person:hover { color: var(--cw-chip-ink, #fff); text-decoration: none; tran
 /* The fighters covering the turn: the strip brightens, their button stands filled, the enemy's fighters are barred, and a pair of planes patrols over the board. */
 /* The picked wing's card under the sky strip (game.js cw-wing-under). */
 .cw-wing-under { margin-bottom: 6px; }
-.cw-sky.is-covered { background: color-mix(in srgb, #2f9cf0 58%, var(--bg-surface)); border-color: var(--cw-red); box-shadow: inset 0 -3px 0 var(--cw-red); }
+.cw-sky.is-covered { background: color-mix(in srgb, #6d95b5 58%, var(--bg-surface)); border-color: var(--cw-red); box-shadow: inset 0 -3px 0 var(--cw-red); }
 .games-shell .cw-sky-wing.is-up { border: 2px solid var(--cw-red); border-style: solid; color: var(--cw-red); background: var(--bg-surface); font-weight: 800; }
 .cw-sky-foe.is-held { background: linear-gradient(to top right, transparent calc(50% - 1.5px), var(--cw-red) calc(50% - 1.5px), var(--cw-red) calc(50% + 1.5px), transparent calc(50% + 1.5px)), #111; opacity: .8; }
 /* Fog: mist drifting over the board, the strip greyed under cloud, every plane on it dim. */
@@ -2772,3 +2772,82 @@ a.cw-person:hover { color: var(--cw-chip-ink, #fff); text-decoration: none; tran
 .cw-foe-fold.has-rules { border-top: 1px solid var(--border); padding-top: 6px; }
 .cw-foe-fold.has-rules > summary::before { content: ''; flex: 0 0 auto; align-self: flex-start; width: 0; height: 0; margin: 15px 6px 0 0; border-left: 7px solid var(--text-secondary); border-top: 5px solid transparent; border-bottom: 5px solid transparent; }
 .cw-foe-fold.has-rules[open] > summary::before { rotate: 90deg; }
+
+/* ── 2026-12-21: the screens read at a glance (the owner took all seven proposals) ── */
+
+/* A battle's line is said off the board (battle-marks.js renderBattleVoice): a strip over
+   the board on a narrow screen, the head of the side column on a wide one. */
+.cw-voice-dock { min-width: 0; }
+.cw-voice-dock:empty { display: none; }
+.cw-voice.is-docked { position: relative; translate: none; width: auto; padding: 7px 30px 7px 8px; box-shadow: none; }
+.cw-voice.is-docked::after { content: none; }
+.cw-voice.is-docked .cw-voice-body { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 0 8px; align-items: center; }
+.cw-voice.is-docked .cw-voice-text { grid-column: 1 / -1; grid-row: 2; }
+.cw-voice.is-docked .cw-voice-foot { margin: 0; }
+@media (prefers-reduced-motion: no-preference) { .cw-voice.is-docked.is-new { animation: cw-voice-dock-in .2s ease-out both; } }
+@keyframes cw-voice-dock-in { from { opacity: 0; } to { opacity: 1; } }
+@media (max-width: 900px) { .cw-voice-dock { order: -3; flex: none; } }
+/* Who is speaking, on the board. */
+.cw-voice-mark {
+    --mark: var(--cw-white); position: absolute; translate: -50% calc(-100% - 9px); min-width: 22px; padding: 0 5px 4px; pointer-events: none;
+    font-style: normal; font-weight: 800; font-size: .9rem; line-height: 14px; text-align: center; color: var(--text-primary); background: var(--bg-surface); border: 2px solid var(--mark);
+}
+.cw-voice-mark::after { content: ''; position: absolute; left: calc(50% - 6px); top: 100%; border: 6px solid transparent; border-top: 8px solid var(--mark); border-bottom: 0; }
+.cw-voice-mark.is-below { translate: -50% 9px; }
+.cw-voice-mark.is-below::after { top: auto; bottom: 100%; border-top: 0; border-bottom: 8px solid var(--mark); }
+.cw-voice-mark.is-red { --mark: var(--cw-red); }
+.cw-voice-mark.k-interv { --mark: var(--emap-blue); }
+.cw-voice-mark.k-central { --mark: var(--emap-amber); }
+.cw-voice-mark.k-national { --mark: var(--emap-gray); }
+.cw-voice-mark.k-axis { --mark: var(--cw-axis); }
+
+/* The enemy's marks our strength already answers stand back; what is left is what comes through. */
+.cw-unit-mark.is-met { opacity: .32; }
+/* What this result leaves on the next fight: a line of its own, never off the bar's end. */
+.cw-stake-head .cw-next { font-size: .75rem; }
+
+/* A place that cannot be filled: flat and quiet, its name left readable. */
+.games-shell :is(.cw-seat, .cw-seat-row).is-off { border-style: solid; border-width: 1px; }
+.games-shell .cw-seat.is-off > span, .games-shell .cw-seat-row.is-off strong { text-decoration: none; }
+
+/* A phone's row of fronts: one row of equal buttons, the name over its count. */
+@media (max-width: 720px) {
+    .cw-front-tabs { display: grid; grid-template-columns: repeat(var(--cw-tabs, 3), minmax(0, 1fr)); gap: 4px; }
+    .games-shell .cw-front-tab { position: relative; display: grid; grid-template-columns: auto auto minmax(0, 1fr); align-items: center; gap: 0 4px; min-width: 0; padding: 3px 6px; text-align: left; }
+    .cw-front-tab > .cw-face { grid-row: 1 / span 2; }
+    .cw-front-tab > strong { grid-column: 2 / -1; min-width: 0; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; font-size: .78rem; }
+    .cw-front-tab > span { grid-column: 2; grid-row: 2; }
+    .cw-front-tab > .cw-trend { grid-column: 3; grid-row: 2; justify-self: start; }
+    .cw-front-tab > .cw-swords { position: absolute; top: 5px; right: 3px; }
+}
+
+/* A phone's scene opens under a short head: the season's name beside its date, the calendar without its months. */
+@media (max-width: 720px) {
+    .cw-shell.is-playing #cwPlay:has(> #cwCampaign[data-tab="scene"]:not([hidden])) > .cw-hud { gap: 4px; padding-block: 6px; margin: 6px 0 8px; }
+    .cw-shell.is-playing #cwPlay:has(> #cwCampaign[data-tab="scene"]:not([hidden])) .cw-season { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 10px; }
+    .cw-shell.is-playing #cwPlay:has(> #cwCampaign[data-tab="scene"]:not([hidden])) .cw-season h2 { order: -1; }
+    .cw-shell.is-playing #cwPlay:has(> #cwCampaign[data-tab="scene"]:not([hidden])) .cw-calendar { flex: 1 0 100%; }
+    .cw-shell.is-playing #cwPlay:has(> #cwCampaign[data-tab="scene"]:not([hidden])) .cw-calendar li > span:not(.cw-cal-year):not(.cw-cal-bar) { display: none; }
+    .cw-shell.is-playing #cwPlay:has(> #cwCampaign[data-tab="scene"]:not([hidden])) .cw-calendar .cw-cal-bar { margin-bottom: 0; }
+    .cw-shell.is-playing #cwPlay:has(> #cwCampaign[data-tab="scene"]:not([hidden])) .cw-army { padding-top: 0; border-top: 0; }
+    .cw-shell.is-playing #cwPlay:has(> #cwCampaign[data-tab="scene"]:not([hidden])) .cw-army summary { min-height: 24px; }
+}
+
+/* A wide screen's operations on one screen: the map stays, the front and the advisers' cards run beside it. */
+@media (min-width: 901px) {
+    .cw-campaign[data-tab="ops"]:not(.is-unveiling) { display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(300px, 1fr); column-gap: 12px; align-items: start; }
+    .cw-campaign[data-tab="ops"]:not(.is-unveiling) > * { grid-column: 1 / -1; min-width: 0; }
+    .cw-campaign[data-tab="ops"]:not(.is-unveiling) > .cw-board { display: contents; }
+    .cw-campaign[data-tab="ops"]:not(.is-unveiling) .cw-map-panel { grid-column: 1; grid-row: 1 / span 2; margin-bottom: 12px; }
+    .cw-campaign[data-tab="ops"]:not(.is-unveiling) .cw-fronts { grid-column: 2; grid-row: 1; margin-bottom: 12px; }
+    .cw-campaign[data-tab="ops"]:not(.is-unveiling) > .cw-cards { grid-column: 2; grid-row: 2; }
+}
+
+/* A wide screen's battle: the board as large as the screen's height lets it, the side column takes the rest. */
+@media (min-width: 901px) {
+    .cw-battle-layout { grid-template-columns: minmax(0, min(66%, 1000px, calc((100dvh - 190px) * var(--cw-board-ar, 1.5)))) minmax(280px, 1fr); }
+    .cw-battle-layout .cw-grid-scroll { max-width: none; }
+}
+
+/* The links out to the reading: paper buttons with a dark rule, not grey ones. */
+.cw-reading .btn { background: var(--bg-surface); border: 1px solid var(--text-primary); color: var(--text-primary); }

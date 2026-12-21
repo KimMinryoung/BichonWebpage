@@ -42,7 +42,7 @@
             const tab = document.querySelector(`[data-key="pick-${ui.picked}"]`);
             if (tab) tab.focus();
         };
-        items.push(el('div', { class: 'cw-front-tabs', role: 'group', 'aria-label': txt('renderFronts.1'), onkeydown: step }, ...row.map(id => {
+        items.push(el('div', { class: 'cw-front-tabs', style: `--cw-tabs:${Math.ceil(row.length / Math.ceil(row.length / 3))}`, role: 'group', 'aria-label': txt('renderFronts.1'), onkeydown: step }, ...row.map(id => {
             const d = ui.s.lines[id] + fc.fronts[id].change - D.fronts[id].history[ui.s.turn];
             const doomed = look.doom === id;
             return el('button', {
@@ -497,17 +497,21 @@
         const momentum = Math.min(f.pressure, f.momentumIn || 0);
         const pursued = f.pursuitIn || 0;
         const foeRow = el('div', { class: 'cw-foe-row', 'aria-hidden': 'true' },
-            ...Array.from({ length: f.pressure }, (_, i) => el('i', { class: `cw-unit-mark k-${kind}${i >= f.pressure - momentum ? ' is-momentum' : ''}`, style: span(i, i + 1) })),
+            ...Array.from({ length: f.pressure }, (_, i) => el('i', { class: `cw-unit-mark k-${kind}${i >= f.pressure - momentum ? ' is-momentum' : ''}${i + 1 <= f.strength ? ' is-met' : ''}`, style: span(i, i + 1) })),
             ...Array.from({ length: pursued }, (_, i) => el('i', { class: 'cw-unit-mark is-pursued', style: span(f.pressure + i, f.pressure + i + 1) })),
             // The enemy's pressure, and what this result leaves on the front's
             // next fight: the momentum of an enemy that broke through, or the
             // pursuit of one that broke.
-            el('span', { class: 'cw-foe-count', style: `margin-left:calc(${at(f.pressure + pursued)} + 5px)` }, `${W.pressure} ${f.pressure}`,
-                current.overflow ? el('span', { class: 'cw-next is-momentum' }, txt('foeRow.1', W.pressure, current.overflow * G.MOMENTUM)) : null,
-                current.pursuit ? el('span', { class: 'cw-next is-pursuit' }, txt('foeRow.2', W.pressure, current.pursuit * G.PURSUIT)) : null,
-                // What the enemy commander's rule leaves on the next fight here, or takes now.
-                current.next ? el('span', { class: 'cw-next ' + (current.next > 0 ? 'is-momentum' : 'is-pursuit') }, txt('foeRow.3', f.fx.name, W.pressure, signed(current.next))) : null,
-                current.toll ? el('span', { class: 'cw-next ' + ((current.toll.food || current.toll.by || current.toll.divisions) > 0 ? 'is-pursuit' : 'is-momentum') }, `(${f.fx.name}: ${ui.tollWord(current.toll)})`) : null));
+            el('span', { class: 'cw-foe-count', style: `margin-left:calc(${at(f.pressure + pursued)} + 5px)` }, `${W.pressure} ${f.pressure}`));
+        // What this result leaves on the front's next fight (the momentum of an enemy that
+        // broke through, the pursuit of one that broke, the enemy commander's rule), or takes
+        // now: on a line of its own under the bars.
+        const nexts = [
+            current.overflow ? el('span', { class: 'cw-next is-momentum' }, txt('foeRow.1', W.pressure, current.overflow * G.MOMENTUM)) : null,
+            current.pursuit ? el('span', { class: 'cw-next is-pursuit' }, txt('foeRow.2', W.pressure, current.pursuit * G.PURSUIT)) : null,
+            current.next ? el('span', { class: 'cw-next ' + (current.next > 0 ? 'is-momentum' : 'is-pursuit') }, txt('foeRow.3', f.fx.name, W.pressure, signed(current.next))) : null,
+            current.toll ? el('span', { class: 'cw-next ' + ((current.toll.food || current.toll.by || current.toll.divisions) > 0 ? 'is-pursuit' : 'is-momentum') }, `(${f.fx.name}: ${ui.tollWord(current.toll)})`) : null,
+        ].filter(Boolean);
         const bar = el('div', { class: 'cw-meter-bar', 'aria-hidden': 'true' },
             ...bands.map(b => el('span', { class: `cw-meter-band ${b.tone}`, style: span(b.from, b.to === null ? top : b.to) })),
             ...strengthSegments(f, span),
@@ -527,7 +531,7 @@
             el('div', { class: 'cw-meter-scale', onclick: bands.length > 1 ? () => notice(bands.slice(1).map(b => txt('meter.2', W.strength, b.from, versus(b.after))).join(' · ')) : null }, bar, foeRow, ...ticks),
             el('div', { class: 'cw-stake-head' },
                 now === txt('card.1') ? null : el('span', { class: 'cw-stake-verdict ' + current.tone }, `${now}: ${versus(current.after)}`),
-),
+                ...nexts),
             stakeRow(id, line, current.after, hist, turn, now));
     }
 
