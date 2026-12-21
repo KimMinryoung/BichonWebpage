@@ -42,7 +42,7 @@
             const tab = document.querySelector(`[data-key="pick-${ui.picked}"]`);
             if (tab) tab.focus();
         };
-        items.push(el('div', { class: 'cw-front-tabs', style: `--cw-tabs:${Math.ceil(row.length / Math.ceil(row.length / 3))}`, role: 'group', 'aria-label': txt('renderFronts.1'), onkeydown: step }, ...row.map(id => {
+        items.push(el('div', { class: 'cw-front-tabs', 'data-n': String(row.length), role: 'group', 'aria-label': txt('renderFronts.1'), onkeydown: step }, ...row.map(id => {
             const d = ui.s.lines[id] + fc.fronts[id].change - D.fronts[id].history[ui.s.turn];
             const doomed = look.doom === id;
             return el('button', {

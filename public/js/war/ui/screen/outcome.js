@@ -194,7 +194,8 @@
     $('cwBattle').addEventListener('click', e => {
         if (ui.replay || !ui.s || !ui.s.battle || !e.target.closest('.cw-grid') || ui.bVoice.b !== ui.s.battle || ui.bVoice.i >= ui.bVoice.queue.length) return;
         ui.bVoice.i = ui.bVoice.queue.length; ui.bVoice.until = null;
-        document.querySelectorAll('#cwBattle .cw-voices, #cwBattle .cw-voice-dock').forEach(x => x.replaceChildren());
+        const layer = document.querySelector('#cwBattle .cw-voices');
+        if (layer) layer.replaceChildren();
     }, true);
     document.addEventListener('keydown', e => { if (ui.replay && !(help && help.open) && !e.metaKey && !e.ctrlKey && e.key !== 'Tab') { e.stopPropagation(); e.preventDefault(); skipReplay(); } }, true);
     $('cwBattle').addEventListener('contextmenu', e => {
