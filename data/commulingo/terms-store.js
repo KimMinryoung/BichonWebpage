@@ -64,7 +64,7 @@ async function fetchTerms() {
              ORDER BY term_id, sort_order, related_id`
         ),
         // Works (migration 398) and the cards of the people they credit by id.
-        client.query('SELECT term_id, kind, creators, parts, links FROM commulingo_works'),
+        client.query('SELECT term_id, kind, creators, parts, links, plot FROM commulingo_works'),
         client.query(
             `SELECT p.id, ${nameColumns('p')}
              FROM commulingo_people p
@@ -94,6 +94,7 @@ async function fetchTerms() {
                 .filter(creator => creator.name),
             parts: Array.isArray(row.parts) ? row.parts : [],
             links: Array.isArray(row.links) ? row.links : [],
+            plot: Array.isArray(row.plot) ? row.plot : [],
         };
     });
     const aliasesByTerm = {};

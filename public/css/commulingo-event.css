@@ -654,6 +654,7 @@ h2 .commu-section-flags .commu-flag { height: 15px; width: auto; }
     font-family: var(--font-sans); font-size: var(--text-meta);
     font-weight: 400; color: var(--text-muted);
 }
+.commu-event-people-rows.commu-work-plot { grid-template-columns: minmax(0, 1fr); }
 .commu-event-people-group.is-executor .commu-event-people-group-head { border-left-color: var(--role-executor); color: var(--role-executor-bright); }
 .commu-event-people-group.is-leader .commu-event-people-group-head { border-left-color: var(--role-leader); color: var(--role-leader-bright); }
 .commu-event-people-group.is-participant .commu-event-people-group-head { border-left-color: var(--role-participant); color: var(--role-participant-bright); }

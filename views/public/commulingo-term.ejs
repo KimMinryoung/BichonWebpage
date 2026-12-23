@@ -23,6 +23,7 @@
         <%- include('../partials/commulingo-term-panel', {
                 en: en,
                 p: { term: term, blurbHtml: typeof blurbHtml !== 'undefined' ? blurbHtml : '', definitionHtml: definitionHtml, bodyHtml: bodyHtml,
+                     plotHtml: typeof plotHtml !== 'undefined' ? plotHtml : [],
                      sources: sources, relatedDocs: relatedDocs, relatedReports: relatedReports,
                      excerpts: excerpts, affiliationMembers: affiliationMembers,
                      officePages: typeof officePages !== 'undefined' ? officePages : [],

@@ -66,3 +66,21 @@ assert.deepEqual(worksOfPerson(credited, 'nobody', 'ko'), []);
 
 // A song is a kind of its own (migration 404).
 assert.equal(presentWork(checkWork({ kind: 'song', creators: [{ role: 'lyricist', name: { ko: '가', en: 'A' } }] }), 'ko').kindLabel, '노래');
+
+// The plot is told by episode (part) or by a named stretch, never both, and
+// the page gets each stretch with its title and paragraphs (migration 405).
+const told = checkWork({
+    kind: 'series',
+    parts: [{ title: { ko: '제1화', en: 'Episode 1' } }, { title: { ko: '제2화', en: 'Episode 2' } }],
+    plot: [{ part: 2, summary: { ko: '첫 문단.\n\n\n둘째 문단.', en: 'One.\n\nTwo.' } }],
+});
+assert.deepEqual(presentWork(told, 'ko').plot, [{ part: 2, title: '제2화', paragraphs: ['첫 문단.', '둘째 문단.'] }]);
+const game = checkWork({ kind: 'game', plot: [{ title: { ko: '첫째 날', en: 'Day one' }, summary: { ko: '가', en: 'A' } }] });
+assert.deepEqual(presentWork(game, 'en').plot, [{ part: 0, title: 'Day one', paragraphs: ['A'] }]);
+assert.deepEqual(presentWork(work, 'ko').plot, []);
+const summary = { ko: '가', en: 'A' };
+assert.throws(() => checkWork({ kind: 'series', parts: told.parts, plot: [{ part: 3, summary }] }), /one of the work's 2 parts/);
+assert.throws(() => checkWork({ kind: 'series', parts: told.parts, plot: [{ part: 1, summary }, { part: 1, summary }] }), /already has a summary/);
+assert.throws(() => checkWork({ kind: 'game', plot: [{ summary }] }), /part or title/);
+assert.throws(() => checkWork({ kind: 'game', plot: [{ part: 1, title: summary, summary }] }), /part or title/);
+assert.throws(() => checkWork({ kind: 'game', plot: [{ title: summary, summary: { ko: '가' } }] }), /summary\.en/);

@@ -381,12 +381,12 @@ const OPS = {
         await mustExist(client, 'commulingo_terms', termId, 'term');
         const work = require('./term-works').checkWork(op.work);
         for (const creator of work.creators) if (creator.personId) await mustExist(client, 'commulingo_people', creator.personId, 'person');
-        const current = (await client.query('SELECT kind, creators, parts, links FROM commulingo_works WHERE term_id = $1 FOR UPDATE', [termId])).rows[0] || null;
-        await client.query(`INSERT INTO commulingo_works (term_id, kind, creators, parts, links) VALUES ($1, $2, $3, $4, $5)
+        const current = (await client.query('SELECT kind, creators, parts, links, plot FROM commulingo_works WHERE term_id = $1 FOR UPDATE', [termId])).rows[0] || null;
+        await client.query(`INSERT INTO commulingo_works (term_id, kind, creators, parts, links, plot) VALUES ($1, $2, $3, $4, $5, $6)
             ON CONFLICT (term_id) DO UPDATE SET kind = EXCLUDED.kind, creators = EXCLUDED.creators, parts = EXCLUDED.parts,
-                links = EXCLUDED.links, updated_at = now()`,
-        [termId, work.kind, JSON.stringify(work.creators), JSON.stringify(work.parts), JSON.stringify(work.links)]);
-        const stored = (await client.query('SELECT kind, creators, parts, links FROM commulingo_works WHERE term_id = $1', [termId])).rows[0];
+                links = EXCLUDED.links, plot = EXCLUDED.plot, updated_at = now()`,
+        [termId, work.kind, JSON.stringify(work.creators), JSON.stringify(work.parts), JSON.stringify(work.links), JSON.stringify(work.plot)]);
+        const stored = (await client.query('SELECT kind, creators, parts, links, plot FROM commulingo_works WHERE term_id = $1', [termId])).rows[0];
         return { entityType: 'term_work', entityId: termId, note: current ? 'update work' : 'create work',
             snapshot: { before: current, after: stored }, changed: JSON.stringify(current) !== JSON.stringify(stored) };
     },
@@ -413,7 +413,7 @@ const OPS = {
     // The entry stays in the glossary as an ordinary term.
     async term_work_remove(client, op) {
         const termId = id(op.termId, 'termId');
-        const removed = (await client.query('DELETE FROM commulingo_works WHERE term_id = $1 RETURNING kind, creators, parts, links', [termId])).rows[0] || null;
+        const removed = (await client.query('DELETE FROM commulingo_works WHERE term_id = $1 RETURNING kind, creators, parts, links, plot', [termId])).rows[0] || null;
         return { entityType: 'term_work', entityId: termId, note: 'remove work', snapshot: { before: removed, after: null }, changed: Boolean(removed) };
     },
     // A picture (migration 399, media.js). The file must already be public at

@@ -56,7 +56,7 @@ async function readTermEditorial(id, options = {}) {
     result.related = state.relations.map(row => row.term_id === id ? row.related_id : row.term_id);
     result.revision = `v1-${createHash('sha256').update(JSON.stringify(state)).digest('hex')}`;
     // The facts of a work (migration 398); written with registry_edit term_work_set, outside the revision.
-    result.work = (await client.query('SELECT kind, creators, parts, links FROM commulingo_works WHERE term_id=$1', [id])).rows[0] || null;
+    result.work = (await client.query('SELECT kind, creators, parts, links, plot FROM commulingo_works WHERE term_id=$1', [id])).rows[0] || null;
     result.evidence = (await client.query('SELECT * FROM commulingo_term_evidence WHERE term_id=$1 ORDER BY id', [id])).rows;
     result.enrichment = (await client.query('SELECT * FROM commulingo_term_enrichment WHERE term_id=$1 ORDER BY topic', [id])).rows;
     result.notes = await listEditorialNotes(client, 'term', id);

@@ -324,10 +324,13 @@ async function buildTermPanel(termId, lang) {
             blurbHtml,
             definitionHtml: link.plain(term.definition),
             bodyHtml: term.body ? link.html(renderMarkdown(term.body)) : '',
+            // The plot of a work, stretch by stretch, linked after the body it
+            // follows on the page; the page keeps every stretch folded.
+            plotHtml: term.work ? term.work.plot.map(entry => entry.paragraphs.map(text => link.plain(text))) : [],
         };
         memo.byId.set(termId, pure);
     }
-    const { term, blurbHtml, definitionHtml, bodyHtml } = pure;
+    const { term, blurbHtml, definitionHtml, bodyHtml, plotHtml } = pure;
     // Public research reports that mention this term. Failure only costs the
     // section, never the page.
     let relatedReports = [];
@@ -344,6 +347,7 @@ async function buildTermPanel(termId, lang) {
         blurbHtml,
         definitionHtml,
         bodyHtml,
+        plotHtml,
         sources: presentSources(term.sources, lang, relatedReports, relatedDocs),
         relatedReports,
         relatedDocs,

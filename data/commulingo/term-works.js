@@ -136,15 +136,40 @@ function checkPart(value, what) {
     return out;
 }
 
+// A plot summary in one language: paragraphs parted by a blank line.
+function prose(value, what, max) {
+    if (typeof value !== 'string' || !value.trim() || value.length > max || value.includes('\r')) throw bad(`${what} must be 1–${max} characters of text`);
+    return value.trim().replace(/\n{2,}/g, '\n\n');
+}
+
+// One stretch of the plot, in story order. A series tells it by episode
+// (`part`, the 1-based place of an entry of `parts`, each at most once); a
+// work without parts names the stretch itself (`title`: a game's day, a
+// novel's book). The page prints every stretch folded (presentWork).
+function checkPlot(value, what, parts, seen) {
+    only(value, ['part', 'title', 'summary'], what);
+    if ((value.part === undefined) === (value.title === undefined)) throw bad(`${what} takes part or title, one of them`);
+    only(value.summary, ['ko', 'en'], `${what}.summary`);
+    const summary = { ko: prose(value.summary.ko, `${what}.summary.ko`, 2000), en: prose(value.summary.en, `${what}.summary.en`, 4500) };
+    if (value.part === undefined) return { title: pair(value.title, `${what}.title`, 200), summary };
+    if (!Number.isInteger(value.part) || value.part < 1 || value.part > parts.length) throw bad(`${what}.part must be the number of one of the work's ${parts.length} parts`);
+    if (seen.has(value.part)) throw bad(`${what}.part ${value.part} already has a summary`);
+    seen.add(value.part);
+    return { part: value.part, summary };
+}
+
 // The stored form of a work, or an error that says which field is wrong.
 function checkWork(value) {
-    only(value, ['kind', 'creators', 'parts', 'links'], 'work');
+    only(value, ['kind', 'creators', 'parts', 'links', 'plot'], 'work');
     if (!Object.hasOwn(WORK_KINDS, value.kind)) throw bad(`work.kind must be one of ${Object.keys(WORK_KINDS).join(', ')}`);
+    const parts = list(value.parts, 'work.parts', 60).map((part, i) => checkPart(part, `work.parts[${i}]`));
+    const seen = new Set();
     return {
         kind: value.kind,
         creators: list(value.creators, 'work.creators', 40).map((creator, i) => checkCreator(creator, `work.creators[${i}]`)),
-        parts: list(value.parts, 'work.parts', 60).map((part, i) => checkPart(part, `work.parts[${i}]`)),
+        parts,
         links: list(value.links, 'work.links', 10).map((link, i) => checkLink(link, `work.links[${i}]`)),
+        plot: list(value.plot, 'work.plot', 80).map((entry, i) => checkPlot(entry, `work.plot[${i}]`, parts, seen)),
     };
 }
 
@@ -194,6 +219,17 @@ function presentWork(raw, lang) {
             links: (part.links || []).map(link => presentLink(link, lang)),
         })),
         links: (raw.links || []).map(link => presentLink(link, lang)),
+        // Each stretch of the plot: `part` (0 for a titled stretch) numbers the
+        // row, `paragraphs` is the summary as the page folds it away.
+        plot: (raw.plot || []).map(entry => {
+            const part = entry.part ? (raw.parts || [])[entry.part - 1] : null;
+            if (entry.part && !part) return null;
+            return {
+                part: entry.part || 0,
+                title: pick(part ? part.title : entry.title, lang),
+                paragraphs: pick(entry.summary, lang).split(/\n{2,}/).map(text => text.trim()).filter(Boolean),
+            };
+        }).filter(entry => entry && entry.paragraphs.length),
     };
 }
 

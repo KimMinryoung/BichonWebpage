@@ -5600,6 +5600,8 @@ h2 .commu-section-flags .commu-flag { height: 15px; width: auto; }
 /* Everyone but the leadership: a row that opens to the note and the way to
    the person's page. A card each made this section a quarter of a phone page. */
 .commu-event-people-rows { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(20rem, 100%), 1fr)); align-items: start; gap: 0 1.2rem; border-bottom: 1px solid var(--border); }
+/* A work's plot reads as one column: an opened episode is a paragraph, not a card. */
+.commu-event-people-rows.commu-work-plot { grid-template-columns: minmax(0, 1fr); }
 .commu-event-person-row { border-top: 1px solid var(--border); }
 .commu-event-person-row > summary {
     display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: .1rem .6rem;

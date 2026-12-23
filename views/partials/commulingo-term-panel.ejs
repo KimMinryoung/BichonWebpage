@@ -76,6 +76,14 @@
             <div class="commu-person-markdown"><%- p.bodyHtml %></div>
         </section>
         <% } %>
+        <%# The plot of a work, one folded row per episode or stretch: a reader
+            who has not finished it opens only what they have already seen. %>
+        <% if (work && work.plot.length && p.plotHtml) { %>
+        <section class="commu-person-detail-section" aria-labelledby="term-work-plot">
+            <h2 id="term-work-plot"><%= strings.commuLingoViews.termPanel.workPlot %></h2>
+            <div class="commu-event-people-rows commu-work-plot"><% work.plot.forEach(function(entry, i) { %><details class="commu-event-person-row"><summary><% if (entry.part) { %><span class="commu-event-person-relation"><%= strings.commuLingoViews.termPanel.workPart(entry.part) %></span><% } %><span class="commu-event-person-name"><strong><%= entry.title %></strong></span></summary><div class="commu-event-person-more"><% (p.plotHtml[i] || []).forEach(function(html) { %><p><%- html %></p><% }) %></div></details><% }) %></div>
+        </section>
+        <% } %>
         <%- include('commulingo-doc-excerpts', { excerpts: partialExcerpts, idPrefix: 'term-excerpt' }) %>
         <% if (p.term.children && p.term.children.length) { %>
         <section class="commu-person-detail-section" aria-labelledby="term-children">
