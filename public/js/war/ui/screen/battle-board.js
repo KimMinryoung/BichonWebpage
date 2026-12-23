@@ -146,7 +146,7 @@
             };
             const mark = (r, c, text) => {
                 board.append(svg('rect', { x: c * CELL + 3, y: r * CELL + 3, width: CELL - 6, height: CELL - 6, class: 'cw-feat-tile', fill: 'url(#cwGoldSweep)', stroke: 'url(#cwGoldSweep)', 'aria-hidden': 'true' }));
-                if (text) board.append(svg('text', Object.assign({ x: c * CELL + CELL / 2, y: r * CELL + CELL / 2 + 4, 'text-anchor': 'middle', class: 'cw-feat-tile-text', 'aria-hidden': 'true' }, text.length > 4 ? { textLength: CELL - 12, lengthAdjust: 'spacingAndGlyphs' } : {}), text));
+                if (text) board.append(svg('text', Object.assign({ x: c * CELL + CELL / 2, y: r * CELL + CELL / 2 + 4, 'text-anchor': 'middle', class: 'cw-feat-tile-text', 'aria-hidden': 'true' }, window.WarDom.textWidth(text, 11) > CELL - 12 ? { textLength: CELL - 12, lengthAdjust: 'spacingAndGlyphs' } : {}), text));
             };
             for (const m of B.featReach(b, unit)) {
                 mark(m.r, m.c, null);

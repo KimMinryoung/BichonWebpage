@@ -212,7 +212,7 @@
         const side = B.isPlayer(b, u) && !u.yielded ? 'red' : 'white';
         const guard = B.defenseOf(b, u), ground = guard - u.def;
         // A long name is squeezed to the counter's width.
-        g.append(svg('text', Object.assign({ x: x + CELL / 2, y: y + 14, 'text-anchor': 'middle', class: 'cw-unit-tag' }, u.tag.length > 4 ? { textLength: CELL - 12, lengthAdjust: 'spacingAndGlyphs' } : {}), u.tag));
+        g.append(svg('text', Object.assign({ x: x + CELL / 2, y: y + 14, 'text-anchor': 'middle', class: 'cw-unit-tag' }, window.WarDom.textWidth(u.tag, 11) > CELL - 12 ? { textLength: CELL - 12, lengthAdjust: 'spacingAndGlyphs' } : {}), u.tag));
         // The picture a quarter larger than its 22×13 box, scaled about its corner.
         const px = x + 4.5, py = y + 18;
         const pic = unitPicture(u, px, py, side, U.caps);
