@@ -24,7 +24,7 @@ if [[ "${NODE_MAJOR:-0}" -lt 24 && -z "${TEST_IN_DOCKER:-}" ]]; then
             DB_NETWORK="${TEST_DB_NETWORK:-leninbot_default}"
             docker network inspect "$DB_NETWORK" >/dev/null 2>&1 && NETWORK="--network=$DB_NETWORK"
         fi
-        IMAGE=node:24.22.1-alpine RUN_SHELL=sh
+        IMAGE=node:24.24.0-alpine RUN_SHELL=sh
         # Browser tests need Chromium, which alpine cannot run: use the
         # Playwright image (tests/browser.Dockerfile), built once per
         # Playwright version.
