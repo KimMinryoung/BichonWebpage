@@ -27,7 +27,7 @@ const PATCH_KEYS = {
 const ACTIONS = {
     history_event: ['update'],
     history_event_section: ['create', 'update', 'delete'],
-    history_event_person: ['create', 'update'],
+    history_event_person: ['create', 'update', 'delete'],
     office_row: ['create', 'update', 'delete'],
 };
 const LOCALIZED_EVENT_KEYS = ['question', 'blurb', 'summary', 'outcome'];
@@ -305,9 +305,20 @@ async function validateSection(client, id, action, fields) {
     return event;
 }
 
-async function validateEventPerson(client, id, fields) {
+async function validateEventPerson(client, id, fields, action) {
     const event = await eventRow(client, id, true);
     if (!event) throw notFound(`history event '${id}' not found`);
+    // delete names the row by its person and takes nothing else (a wrong
+    // person linked to the event: the namesake of the one meant).
+    if (action === 'delete') {
+        if (Object.keys(fields).some(key => key !== 'personId')) throw badRequest('an event person delete takes personId only');
+        const linked = String(fields.personId || '').trim();
+        if (!linked) throw badRequest('personId is required');
+        if (!(await client.query('SELECT 1 FROM commulingo_history_event_people WHERE event_id = $1 AND person_id = $2', [id, linked])).rows.length) {
+            throw notFound(`person '${linked}' is not linked to history event '${id}'`);
+        }
+        return event;
+    }
     const sideIds = (Array.isArray(event.sides) ? event.sides : []).map(side => side && side.id).filter(Boolean);
     if (fields.side !== undefined && fields.side !== null) {
         if (typeof fields.side !== 'string' || !SIDE_ID.test(fields.side) || !sideIds.includes(fields.side)) {
@@ -381,7 +392,16 @@ async function applySection(client, id, action, fields, actor) {
     return { summary: `${{ create: 'added', update: 'rewrote', delete: 'removed' }[action]} body section '${heading}' of event '${id}'` };
 }
 
-async function applyEventPerson(client, id, fields, actor) {
+async function applyEventPerson(client, id, fields, actor, action) {
+    if (action === 'delete') {
+        const linked = String(fields.personId).trim();
+        const { rows: gone } = await client.query(
+            `DELETE FROM commulingo_history_event_people WHERE event_id = $1 AND person_id = $2
+             RETURNING event_id, person_id, sort_order, relation_kind, relation_ko, relation_en, note_ko, note_en, side`, [id, linked]);
+        await writeRevision(client, 'history_event_person', `${id}/${linked}`, 'remove history event person',
+            { before: gone[0] || null, after: null }, actor);
+        return { summary: `unlinked person '${linked}' from history event '${id}'` };
+    }
     // Only a note the patch carries is normalized: adding the key would turn
     // "keep the caption" into "clear it".
     fields = { ...fields, relation: koQuotes(fields.relation), ...(Object.hasOwn(fields, 'note') ? { note: koQuotes(fields.note) } : {}) };
@@ -430,7 +450,7 @@ async function applyOfficeRow(client, id, action, fields, actor) {
 async function validate(client, target, action, id, fields) {
     if (target === 'history_event') return validateEvent(client, id, fields);
     if (target === 'history_event_section') return validateSection(client, id, action, fields);
-    if (target === 'history_event_person') return validateEventPerson(client, id, fields);
+    if (target === 'history_event_person') return validateEventPerson(client, id, fields, action);
     // Office rows are validated by the office store when applied (savepoint below).
     if (fields.personId && !(await client.query('SELECT 1 FROM commulingo_people WHERE id = $1', [fields.personId])).rows.length) {
         throw notFound(`personId '${fields.personId}' does not exist`);
@@ -441,7 +461,7 @@ async function validate(client, target, action, id, fields) {
 async function apply(client, target, action, id, fields, actor) {
     if (target === 'history_event') return applyEvent(client, id, fields, actor);
     if (target === 'history_event_section') return applySection(client, id, action, fields, actor);
-    if (target === 'history_event_person') return applyEventPerson(client, id, fields, actor);
+    if (target === 'history_event_person') return applyEventPerson(client, id, fields, actor, action);
     return applyOfficeRow(client, id, action, fields, actor);
 }
 
