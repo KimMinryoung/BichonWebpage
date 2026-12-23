@@ -17,6 +17,10 @@ const securityHeaders = helmet({
             connectSrc: ["'self'", 'https://cloudflareinsights.com'],
             fontSrc: ["'self'"],
             objectSrc: ["'none'"],
+            // Neither falls back to default-src: without them an injected <base>
+            // or a form could send the page's requests elsewhere.
+            baseUri: ["'self'"],
+            formAction: ["'self'"],
             frameAncestors: ["'none'"]
         }
     },

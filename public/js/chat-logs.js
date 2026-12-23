@@ -52,10 +52,14 @@ document.addEventListener('DOMContentLoaded', function() {
             filtered = logs.filter(function(l) { return l.route === routeFilter; });
         }
 
+        // The filter only sees this page: with none of the kind here the
+        // paging stays, so the other pages can still be reached.
         if (filtered.length === 0) {
-            container.innerHTML = '<div class="empty-state">로그가 없습니다.</div>';
-            document.getElementById('pagination').innerHTML = '';
-            return;
+            container.innerHTML = '<div class="empty-state">' + (logs.length ? '이 쪽에는 해당 로그가 없습니다.' : '로그가 없습니다.') + '</div>';
+            if (!logs.length && offset === 0) {
+                document.getElementById('pagination').innerHTML = '';
+                return;
+            }
         }
 
         var html = '';
@@ -100,7 +104,7 @@ document.addEventListener('DOMContentLoaded', function() {
             html += '</div>';
         });
 
-        container.innerHTML = html;
+        if (filtered.length) container.innerHTML = html;
 
         // Pagination
         var pag = document.getElementById('pagination');

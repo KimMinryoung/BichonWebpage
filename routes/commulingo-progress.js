@@ -4,6 +4,7 @@ const { requireUser } = require('../middleware/auth');
 const db = require('../config/database');
 const { transaction } = require('../utils/db-transaction');
 const { loadCommuLingoQuestionIds } = require('../data/commulingo/shards');
+const { asyncHandler } = require('../utils/async-handler');
 
 // Per-account lesson progress (commulingo_progress) and per-question answer
 // history (commulingo_question_progress, migration 163). GET is open (answers
@@ -65,7 +66,7 @@ function normalizeAnswer(raw) {
     };
 }
 
-router.get('/progress', async (req, res) => {
+router.get('/progress', asyncHandler(async (req, res) => {
     res.setHeader('Cache-Control', 'private, no-store');
     if (!req.session.user || !req.session.user.id) {
         return res.json({ authenticated: false, progress: [], answers: {} });
@@ -113,9 +114,9 @@ router.get('/progress', async (req, res) => {
         console.error('commulingo progress:', err);
         res.status(500).json({ error: 'failed to load progress' });
     }
-});
+}));
 
-router.post('/progress', requireUser, accountLimit(300), async (req, res) => {
+router.post('/progress', requireUser, accountLimit(300), asyncHandler(async (req, res) => {
     const progress = normalizeProgress(req.body || {});
     if (!progress.lessonId || progress.lessonId.length > 120) {
         return res.status(400).json({ error: 'invalid lesson id' });
@@ -155,16 +156,16 @@ router.post('/progress', requireUser, accountLimit(300), async (req, res) => {
         console.error('commulingo save progress:', err);
         res.status(500).json({ error: 'failed to save progress' });
     }
-});
+}));
 
 // Batch upsert of answer records. The newer `lastAt` wins per question, so a
 // device that was offline for a while cannot roll back a schedule advanced
 // elsewhere; counts travel with the record rather than being summed.
 // Records of lessons or questions no longer in the catalog are well-formed but
 // dropped: the browser clears them on a 200 instead of retrying forever.
-router.post('/progress/answers', requireUser, accountLimit(60), async (req, res) => {
+router.post('/progress/answers', requireUser, accountLimit(60), asyncHandler(async (req, res) => {
     const list = Array.isArray(req.body && req.body.answers) ? req.body.answers : [];
-    const wellFormed = list.slice(0, MAX_ANSWER_BATCH).map(normalizeAnswer)
+    const wellFormed = list.slice(0, MAX_ANSWER_BATCH).filter(item => item && typeof item === 'object').map(normalizeAnswer)
         .filter(item => item.lessonId && item.lessonId.length <= 120 && /^q\d{1,3}(?:-r\d{8})?$/.test(item.questionId) && item.lastAt);
     if (!wellFormed.length) return res.status(400).json({ error: 'no answers' });
     const items = wellFormed.filter(item => {
@@ -198,6 +199,6 @@ router.post('/progress/answers', requireUser, accountLimit(60), async (req, res)
         console.error('commulingo save answers:', err);
         res.status(500).json({ error: 'failed to save answers' });
     }
-});
+}));
 
 module.exports = router;

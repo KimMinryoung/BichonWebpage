@@ -9,7 +9,6 @@ const {submitTermEdit,reviewTermSuggestion,readTermEditorial} = require('../../d
 const {applyRegistryEdits} = require('../../data/commulingo/registry-edits');
 const id = `delete-test-${Date.now()}`;
 const child = `${id}-child`;
-const source = 'https://example.org/archive';
 const actor = 'test:term-delete';
 (async () => {
     const eventId = (await db.query('SELECT id FROM commulingo_history_events ORDER BY id LIMIT 1')).rows[0].id;

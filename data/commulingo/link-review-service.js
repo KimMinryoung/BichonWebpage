@@ -308,8 +308,11 @@ async function rejectExpression(input, actor) {
             await client.query('UPDATE commulingo_history_events SET link_expressions=$2::jsonb WHERE id=$1', [id, JSON.stringify(expressions)]);
             await writeRevision(client, 'history_event', id, 'reject link expression', { lang, expression: text, note }, actor);
         } else {
-            const doc = listCommuLingoDocs().find(item => item.id === id);
-            if (!doc) fail('문헌을 찾을 수 없습니다.', 404);
+            // From the row itself, locked: the in-memory list may be a minute
+            // old, and the patch below replaces these lists whole.
+            const row = await require('./docs-db').readDocRow(id, { client, forUpdate: true });
+            if (!row) fail('문헌을 찾을 수 없습니다.', 404);
+            const doc = row.entry || {};
             const aliases = { ...(doc.aliases || {}), [lang]: keep(doc.aliases?.[lang]) };
             const expressions = keepExpressions(doc.linkExpressions);
             if (aliases[lang].length === (doc.aliases?.[lang] || []).length && expressions.length === (doc.linkExpressions || []).length) {

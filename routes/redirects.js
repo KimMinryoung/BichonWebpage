@@ -48,6 +48,7 @@ const warPeople = require('../services/war-people');
 const { missingPeople } = warPeople;
 const warText = require('../services/war-text');
 const { dayOf: warDay } = require('../public/js/war/words');
+const { asyncHandler } = require('../utils/async-handler');
 // The names are looked up once the server starts, so the first page has them.
 for (const id of Object.keys(SCENARIOS)) warPeople.ready(id, SCENARIOS[id]);
 // A script of words is asked for by its hash (?v=), and the hash says which
@@ -84,7 +85,7 @@ const namesIn = (id, lang) => {
     const language = warText.langFor(id, lang);
     return warPeople.namesScript(id, scenarioIn(id, language), language);
 };
-router.get('/games/war-names/:id.js', async (req, res, next) => {
+router.get('/games/war-names/:id.js', asyncHandler(async (req, res, next) => {
     const id = req.params.id;
     if (!Object.hasOwn(SCENARIOS, id)) return next();
     let lang = 'ko';
@@ -98,7 +99,7 @@ router.get('/games/war-names/:id.js', async (req, res, next) => {
     res.type('application/javascript');
     res.setHeader('Cache-Control', keptFor(req, made ? made.version : null));
     res.send(made ? made.script : '');
-});
+}));
 // The pages' templates name the words' scripts by their hash (views/public/war/scripts.ejs, games.ejs)
 // and ask for their own words with wt (data/war/pages.json): these are the
 // Korean ones; a war's page in English is handed the English ones (warLocals).
@@ -152,7 +153,7 @@ const englishPrefix = req => (req.urlLanguage === 'en' ? '/en' : '');
 // One battle on its own (services/war-promos.js): the war before it as
 // history went, nothing saved; the page a CommuLingo card or a shared link
 // opens. An unknown battle is not found.
-router.get('/games/:scenario/battle/:battle', async (req, res, next) => {
+router.get('/games/:scenario/battle/:battle', asyncHandler(async (req, res, next) => {
     const { scenario, battle } = req.params;
     if (!battlePage(scenario, battle)) return next();
     const path = `/games/${scenario}/battle/${battle}/`;
@@ -165,10 +166,10 @@ router.get('/games/:scenario/battle/:battle', async (req, res, next) => {
     try {
         res.render('public/' + scenario, await warLocals(scenario, battle)(res.locals.lang, path));
     } catch (error) { next(error); }
-});
+}));
 
 for (const [path, view] of [['/games/', 'games'], ['/games/strike/', 'strike'], ['/games/civil-war/', 'civil-war'], ['/games/great-patriotic-war/', 'great-patriotic-war']]) {
-    router.get(path, async (req, res, next) => {
+    router.get(path, asyncHandler(async (req, res, next) => {
         setNoStore(res);
         if (!req.path.endsWith('/')) {
             return res.redirect(301, englishPrefix(req) + path + new URL(req.originalUrl, 'http://localhost').search);
@@ -194,7 +195,7 @@ for (const [path, view] of [['/games/', 'games'], ['/games/strike/', 'strike'], 
                 : path === '/games/' ? listLocals(res.locals.lang)
                     : { pagePath: path, hasEnglishVersion: false, canonicalUrl: res.locals.siteOrigin + path });
         } catch (error) { next(error); }
-    });
+    }));
 }
 
 router.get('/favicon.ico', (req, res) => {

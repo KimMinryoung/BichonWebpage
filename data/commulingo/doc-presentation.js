@@ -10,7 +10,7 @@ const { docKindId } = require('./doc-kinds');
 // object exactly when the fragment's mtime changes — and then against the link
 // index set, which is itself a fresh reference on every dictionary refresh.
 // Paginated documents cache per page, so only what is actually read is linked.
-const linkedMemo = new WeakMap(); // content entry -> { indexes, byKey: Map }
+const linkedMemo = new WeakMap(); // content entry -> { [lang]: { indexes, byKey: Map } }
 // How often a linked page came from the memo, and how many pages had to be
 // linked (a paged miss links every page before it too). Per process, since
 // start; the admin dashboard shows them (R8).
@@ -58,11 +58,12 @@ function classifyEntityLinks(html) {
 async function linkDocHtml(content, raw, lang, key, html) {
     if (!html) return html;
     const indexes = await getLinkIndexes(lang);
-    let entry = linkedMemo.get(content);
-    if (!entry || entry.indexes !== indexes) {
-        entry = { indexes, byKey: new Map() };
-        linkedMemo.set(content, entry);
-    }
+    // One entry per language: the two languages have their own index objects,
+    // and a shared entry was thrown away whenever a reader of the other came.
+    let byLang = linkedMemo.get(content);
+    if (!byLang) linkedMemo.set(content, byLang = {});
+    let entry = byLang[lang];
+    if (!entry || entry.indexes !== indexes) entry = byLang[lang] = { indexes, byKey: new Map() };
     const memoKey = lang + '\0' + key;
     let out = entry.byKey.get(memoKey);
     if (out === undefined) linkStats.misses += 1; else linkStats.hits += 1;

@@ -1,7 +1,11 @@
+// timeoutMs bounds the whole exchange, the body included: the timer keeps
+// running after the headers arrive, so a backend that stalls mid-body fails
+// the caller's res.json()/text() instead of holding the request open.
 async function fetchWithTimeout(url, options = {}) {
     const timeoutMs = Number.isFinite(options.timeoutMs) ? options.timeoutMs : 5000;
     const controller = new AbortController();
     const timer = setTimeout(() => controller.abort(), timeoutMs);
+    timer.unref();
     const { timeoutMs: _timeoutMs, signal, ...fetchOptions } = options;
 
     if (signal) {
@@ -14,8 +18,9 @@ async function fetchWithTimeout(url, options = {}) {
             ...fetchOptions,
             signal: controller.signal,
         });
-    } finally {
+    } catch (err) {
         clearTimeout(timer);
+        throw err;
     }
 }
 

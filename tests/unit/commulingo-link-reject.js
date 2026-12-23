@@ -14,6 +14,8 @@ const client = {
         if (/FROM commulingo_terms WHERE id=\$1 FOR UPDATE/.test(sql)) return { rows: terms[params[0]] ? [terms[params[0]].row] : [] };
         if (/SELECT alias FROM commulingo_term_aliases/.test(sql)) return { rows: (terms[params[0]]?.aliases[params[1]] || []).map(alias => ({ alias })) };
         if (/FROM commulingo_history_events WHERE id=\$1 FOR UPDATE/.test(sql)) return { rows: events[params[0]] ? [events[params[0]]] : [] };
+        // A document's lists are read from its row, locked (not from the in-memory list).
+        if (/FROM commulingo_docs WHERE id = \$1 FOR UPDATE/.test(sql)) return { rows: docs.filter(doc => doc.id === params[0]).map(doc => ({ id: doc.id, revision: 1, entry: doc })) };
         if (/DELETE FROM commulingo_link_reviews/.test(sql)) return { rows: [{ policy: 'search' }] };
         return { rows: [] };
     },

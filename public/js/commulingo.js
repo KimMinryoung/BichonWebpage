@@ -1106,7 +1106,12 @@
     function requestStoryMap(lessonId) {
         if (!storyMapRequests[lessonId]) {
             storyMapRequests[lessonId] = fetch('/commulingo/lesson/' + encodeURIComponent(lessonId) + '/story-map?language=' + (lang === 'en' ? 'en' : 'ko'), { credentials: 'same-origin' })
-                .then(function(response) { return response.ok ? response.json() : null; })
+                .then(function(response) {
+                    if (response.ok) return response.json();
+                    // 404: the lesson has no map. Anything else may pass: ask again next time.
+                    if (response.status !== 404) delete storyMapRequests[lessonId];
+                    return null;
+                })
                 .catch(function() { delete storyMapRequests[lessonId]; return null; });
         }
         return storyMapRequests[lessonId];

@@ -60,9 +60,15 @@
     function load(key) {
         if (!previews[key]) {
             previews[key] = fetch(prefix + '/commulingo/api/preview/' + key, { headers: { Accept: 'application/json' } })
-                .then(function (r) { return r.ok ? r.json() : null; })
-                .catch(function () { return null; })
-                .then(function (data) { known[key] = data; return data; });
+                .then(function (r) {
+                    if (r.ok) return r.json();
+                    // 404: the entry has no box, and that is remembered. Any
+                    // other failure may pass, so the next reach asks again.
+                    if (r.status !== 404) throw new Error('preview unavailable');
+                    return null;
+                })
+                .then(function (data) { known[key] = data; return data; })
+                .catch(function () { delete previews[key]; return null; });
         }
         return previews[key];
     }

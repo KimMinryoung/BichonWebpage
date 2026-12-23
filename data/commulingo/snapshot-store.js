@@ -277,11 +277,22 @@ function createRegistrySnapshotStore({
         return null;
     }
 
+    let queuedForce = null; // the one forced pull waiting behind the pull in flight
+
     function refresh({ force = true } = {}) {
         // A forced refresh (after a write) must not settle for a gated cycle
         // that may have skipped the pull.
+        // Every forced caller that arrives during one pull shares the single
+        // pull that follows it; each used to queue a pull of its own.
         if (pendingRefresh) {
-            return force ? pendingRefresh.catch(() => {}).then(() => refresh()) : pendingRefresh;
+            if (!force) return pendingRefresh;
+            if (!queuedForce) {
+                queuedForce = pendingRefresh.catch(() => {}).then(() => {
+                    queuedForce = null;
+                    return refresh();
+                });
+            }
+            return queuedForce;
         }
         pendingRefresh = (async () => {
             // Same gate as the dictionary stores: the link reviews alone are

@@ -6,7 +6,7 @@
     'use strict';
 
     const { txt, D, G, B, A, U, S, W, el, svg, picture, signed, josa, NEW_TAB, CELL, $, PHONE, fallAt, canBack, stillMotion, crumb, person, figure,
-        witness, announce, notice, markTab, toTop, practice, act, sideOf, exitButton, meritsOf, meritStars, foeName, roleNote, center, fortOf,
+        witness, announce, markTab, toTop, practice, act, sideOf, exitButton, meritsOf, meritStars, foeName, roleNote, center, fortOf,
         renderBattle, cellPx, frameCells } = ui;
     Object.assign(ui, { battleScene, openHelp, battleTabs, battleBrief, terrainKey, fieldBar, forecastLine, pickedStrip, tileCard, verdictBanner,
         gainOf, victoryBursts, placeVerdict, skyBar, wingInfo, foeWingInfo, momentBanner, placeMoment, nextUnit, trackOf, fortText, unitInfo, weatherText,

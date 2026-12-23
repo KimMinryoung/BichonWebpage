@@ -10,8 +10,9 @@ COPY package.json package-lock.json ./
 RUN npm ci --omit=dev && mv node_modules /node_modules && rm -rf /deps /root/.npm
 WORKDIR /app
 EXPOSE 3000
-# Docker restarts a container whose process exits, but not one that is wedged;
-# the health check lets `docker ps` and the restart policy see a hung server.
+# Docker restarts a container whose process exits, but not one that is wedged:
+# the restart policy does not act on health. The check only lets `docker ps`
+# and the deploy script see a hung server; nothing restarts it by itself.
 HEALTHCHECK --interval=30s --timeout=5s --start-period=20s --retries=3 \
     CMD wget -qO- http://127.0.0.1:3000/health > /dev/null || exit 1
 CMD ["node", "server.js"]

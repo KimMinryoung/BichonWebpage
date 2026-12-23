@@ -7,6 +7,7 @@ const { visitorHashFor } = require('../middleware/visitor-hash');
 const { SESSION_SECRET } = require('../config/env');
 const { normalize, replay, normalizeBattle, replayBattle } = require('../services/war-plays');
 const { isCurrent } = require('../services/war-frozen');
+const { asyncHandler } = require('../utils/async-handler');
 const router = express.Router();
 
 router.use((req, res, next) => {
@@ -23,7 +24,7 @@ const operatorOf = req => {
     return Boolean(session.isAuthenticated || session.adminUser || session.user?.is_admin);
 };
 
-router.post('/', limit(), async (req, res) => {
+router.post('/', limit(), asyncHandler(async (req, res) => {
     if (!sameOrigin(req, 'x-war-play')) return res.status(403).end();
     // Not a player: off the production host, robots, excluded addresses. An
     // operator's own games are kept, marked.
@@ -57,11 +58,11 @@ router.post('/', limit(), async (req, res) => {
         console.error('[war plays]', err.code || 'unavailable');
         res.status(503).end();
     }
-});
+}));
 
 // One battle played on its own page (war_battle_plays): its moves only,
 // replayed on the engine's rehearsal of the war before it.
-router.post('/battle', limit(), async (req, res) => {
+router.post('/battle', limit(), asyncHandler(async (req, res) => {
     if (!sameOrigin(req, 'x-war-play')) return res.status(403).end();
     if (excludedSource(req)) return res.status(204).end();
     const play = normalizeBattle(req.body);
@@ -91,6 +92,6 @@ router.post('/battle', limit(), async (req, res) => {
         console.error('[war battle plays]', err.code || 'unavailable');
         res.status(503).end();
     }
-});
+}));
 
 module.exports = router;

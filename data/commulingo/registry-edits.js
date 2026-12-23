@@ -422,7 +422,9 @@ const OPS = {
     async media_upsert(client, op) {
         const { checkMedia, mediaUrl } = require('./media');
         const media = checkMedia(op.media);
-        const live = await fetch(mediaUrl(media.file), { method: 'HEAD' }).catch(() => null);
+        // Bounded: this runs inside the editorial write lock, and a stalled
+        // asset host must not hold every other write behind it.
+        const live = await fetch(mediaUrl(media.file), { method: 'HEAD', signal: AbortSignal.timeout(8000) }).catch(() => null);
         if (!live || !live.ok || !/^image\//.test(live.headers.get('content-type') || '')) throw badRequest(`${mediaUrl(media.file)} is not public yet: upload the file first (scripts/sync-media-r2)`);
         const current = (await client.query('SELECT * FROM commulingo_media WHERE id = $1 FOR UPDATE', [media.id])).rows[0] || null;
         await client.query(`INSERT INTO commulingo_media (id, file, width, height, caption_ko, caption_en, credit, source_url, license)

@@ -136,8 +136,11 @@
         $('userDetail').replaceChildren(window.siteLoading.bars(5, { head: true, label: text.loading }));
         try {
             var data = await apiFetch('/admin/api/users/' + encodeURIComponent(userId));
+            // Another user was picked while this answer was on its way.
+            if (state.selectedId !== Number(userId)) return;
             renderDetail(data);
         } catch (err) {
+            if (state.selectedId !== Number(userId)) return;
             $('userDetail').innerHTML = '<div class="empty-state">' + escapeHtml(err.message) + '</div>';
         }
     }

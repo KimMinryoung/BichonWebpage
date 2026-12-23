@@ -25,6 +25,17 @@ function inTransaction(dryRun, fn) {
     return require('../../utils/db-transaction').transaction(fn, { dryRun, pool: db() });
 }
 
+// The write is committed by the time a store is reloaded. A reload that fails
+// must not turn the saved write into an error (the caller's retry would meet a
+// revision conflict); the store catches up at its own next refresh.
+async function afterCommit(label, refresh) {
+    try {
+        await refresh();
+    } catch (err) {
+        console.error(`[mcp] ${label} reload after a committed write failed:`, err.message);
+    }
+}
+
 function payload(inline, specPath, what) {
     if ((inline === undefined) === !specPath) throw badRequest(`pass ${what} or specPath, not both`);
     return specPath ? readSpecJson(specPath) : inline;
@@ -147,9 +158,9 @@ const tools = [
             + 'course/<course id> learning courses, indicator/<id> dated figures such as policy rates, shorts/<course id> the Shorts feed\'s short scenes) with revision, last writer and size; prefix narrows the keys.',
         inputSchema: object({ prefix: str('Key prefix, e.g. genealogy/, event-control/ or course/') }),
         async handler({ prefix = '' }) {
-            const { readDataDocumentRows } = require('../../data/commulingo/data-documents');
-            return { documents: (await readDataDocumentRows({ prefix })).map(row => ({ key: row.key, revision: row.revision,
-                updatedAt: row.updated_at, updatedBy: row.updated_by, chars: row.content_text.length })) };
+            const { listDataDocumentSizes } = require('../../data/commulingo/data-documents');
+            return { documents: (await listDataDocumentSizes({ prefix })).map(row => ({ key: row.key, revision: row.revision,
+                updatedAt: row.updated_at, updatedBy: row.updated_by, chars: Number(row.chars) })) };
         },
     },
     {
@@ -166,7 +177,7 @@ const tools = [
         async handler({ key, pointer = '', keysOnly }) {
             const { readDataDocumentRows } = require('../../data/commulingo/data-documents');
             const { getPointer } = require('../pointer');
-            const row = (await readDataDocumentRows({ prefix: key })).find(item => item.key === key);
+            const row = (await readDataDocumentRows({ key }))[0];
             if (!row) throw badRequest(`data document not found: ${key}`, 404);
             const value = getPointer(JSON.parse(row.content_text), pointer);
             const shape = Array.isArray(value) ? { length: value.length } : value && typeof value === 'object' ? { keys: Object.keys(value) } : { value };
@@ -260,7 +271,7 @@ const tools = [
             }
             const actor = actorOf(given, client);
             const result = await inTransaction(dryRun, c => writeDocs({ upserts: [upsert], originals }, { actor, note: note || 'mcp doc_put', client: c, allowStructureIssues: allowStructureIssues === true }));
-            if (!dryRun) await require('../../data/commulingo/docs-store').refreshCommuLingoDocs();
+            if (!dryRun) await afterCommit('docs', () => require('../../data/commulingo/docs-store').refreshCommuLingoDocs());
             // The audit lists every person mention (hundreds in a long text);
             // unless fullAudit, keep the counts and the links that carry a warning.
             if (!fullAudit) result.linkAudits = (result.linkAudits || []).map(audit => {
@@ -330,7 +341,7 @@ const tools = [
             const actor = actorOf(given, client);
             const result = await inTransaction(dryRun, c => writeDocs({ upserts, originals },
                 { actor, note: note || 'mcp doc_entries_patch', client: c, allowStructureIssues: allowStructureIssues === true }));
-            if (!dryRun) await require('../../data/commulingo/docs-store').refreshCommuLingoDocs();
+            if (!dryRun) await afterCommit('docs', () => require('../../data/commulingo/docs-store').refreshCommuLingoDocs());
             result.linkAudits = (result.linkAudits || []).map(audit => ({ id: audit.id, mentions: (audit.mentions || []).length,
                 warnings: (audit.warnings || []).length }));
             return { dryRun, ...result };
@@ -389,7 +400,7 @@ const tools = [
             const actor = actorOf(given, client);
             const result = await inTransaction(dryRun, c => writeDocs({ upserts, originals },
                 { actor, note: note || 'mcp docs_freeze_ids', client: c }));
-            if (!dryRun) await require('../../data/commulingo/docs-store').refreshCommuLingoDocs();
+            if (!dryRun) await afterCommit('docs', () => require('../../data/commulingo/docs-store').refreshCommuLingoDocs());
             const bytes = upserts.reduce((sum, item) => sum + Buffer.byteLength(freezeIds(item.body)) - Buffer.byteLength(item.body), 0)
                 + originals.set.reduce((sum, item) => sum + Buffer.byteLength(freezeIds(item.body)) - Buffer.byteLength(item.body), 0);
             const refused = (result.structure || []).filter(report => report.errors?.length);
@@ -411,7 +422,7 @@ const tools = [
             if (!row) throw badRequest(`document ${id} not found`, 404);
             if (Number(row.revision) !== expectedRevision) throw Object.assign(badRequest(`document ${id} is at revision ${row.revision}, not ${expectedRevision}`, 409), { currentRevision: Number(row.revision) });
             const result = await inTransaction(dryRun, c => writeDocs({ deletes: [id] }, { actor: actorOf(given, client), note: note || 'mcp doc_delete', client: c }));
-            if (!dryRun) await require('../../data/commulingo/docs-store').refreshCommuLingoDocs();
+            if (!dryRun) await afterCommit('docs', () => require('../../data/commulingo/docs-store').refreshCommuLingoDocs());
             return { dryRun, id, title: row.entry.title, ...result };
         },
         summarize: value => ({ dryRun: value.dryRun, id: value.id }),
@@ -463,7 +474,7 @@ const tools = [
                 else throw badRequest('specPath must hold a JSON object (content) or array (patches)');
             }
             const { readDataDocumentRows, writeDataDocuments, refreshDataDocuments } = require('../../data/commulingo/data-documents');
-            const row = (await readDataDocumentRows({ prefix: key })).find(item => item.key === key);
+            const row = (await readDataDocumentRows({ key }))[0];
             if (row && expectedRevision === undefined) throw badRequest('expectedRevision is required for an existing document (data_document_get returns it)');
             if (patches && !row) throw badRequest(`data document not found: ${key}`, 404);
             let revision = row ? expectedRevision : 0, rebased;
@@ -475,7 +486,7 @@ const tools = [
             const actor = actorOf(given, client);
             const result = await inTransaction(dryRun, c => writeDataDocuments({ upserts: [{ key, content: next, expectedRevision: revision }] },
                 { actor, note: note || 'mcp data_document_put', client: c }));
-            if (!dryRun) await refreshDataDocuments();
+            if (!dryRun) await afterCommit('data documents', refreshDataDocuments);
             return { dryRun, ...(rebased ? { rebased } : {}), ...result };
         },
         summarize: value => ({ dryRun: value.dryRun, written: value.written }),
@@ -568,7 +579,7 @@ const tools = [
                 await c.query("SELECT pg_advisory_xact_lock(hashtext('commulingo-link-review'))");
                 return carryLinkReviews(c, kind, record, { [lang]: oldName }, actor);
             });
-            if (apply) await require('../../data/commulingo/link-reviews-store').refreshLinkReviews();
+            if (apply) await afterCommit('link reviews', () => require('../../data/commulingo/link-reviews-store').refreshLinkReviews());
             return { apply, carried };
         },
         summarize: value => ({ apply: value.apply }),

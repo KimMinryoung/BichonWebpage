@@ -113,6 +113,7 @@
       setStatus('본문 조회 중...');
       try {
         const data = await api(`/private-reports/${encodeURIComponent(slug)}`);
+        if (activeSlug !== slug) return; // another report was picked meanwhile
         const report = data.report || {};
         titleEl.textContent = report.title || '(untitled)';
         metaEl.textContent = `${report.slug || ''} · id=${report.id || ''} · updated=${formatDate(report.updated_at)} · sha256=${report.content_sha256 || ''}`;

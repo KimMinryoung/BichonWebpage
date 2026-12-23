@@ -82,6 +82,13 @@ router.post('/register/verify', async (req, res) => {
             ? req.body.deviceName.slice(0, 80).trim() || null
             : null;
 
+        // Only an admin account's registration is finished here: one begun on
+        // the public pages (/auth/webauthn/add) must not end in an admin session.
+        const pending = await db.query('SELECT is_admin FROM users WHERE id = $1', [req.session.webauthn.userId]);
+        if (!pending.rows.length || !pending.rows[0].is_admin) {
+            return res.status(403).json({ error: 'not an admin account' });
+        }
+
         const { userId } = await confirmRegistration({
             response: req.body.response,
             session: req.session,

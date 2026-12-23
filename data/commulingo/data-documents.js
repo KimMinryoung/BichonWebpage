@@ -318,9 +318,22 @@ async function writeDataDocuments(changes, { actor, note, client } = {}) {
     return result;
 }
 
-async function readDataDocumentRows({ client = db, prefix = '' } = {}) {
+// `key` reads that one document; `prefix` every document whose key begins so.
+async function readDataDocumentRows({ client = db, prefix = '', key } = {}) {
+    if (key !== undefined) {
+        return (await client.query(
+            `SELECT key, content::text AS content_text, revision, updated_at, updated_by
+               FROM commulingo_data_documents WHERE key = $1`, [key])).rows;
+    }
     return (await client.query(
         `SELECT key, content::text AS content_text, revision, updated_at, updated_by
+           FROM commulingo_data_documents WHERE key LIKE $1 ORDER BY key`, [`${prefix}%`])).rows;
+}
+
+// The list without the bodies: the size is counted in the database.
+async function listDataDocumentSizes({ client = db, prefix = '' } = {}) {
+    return (await client.query(
+        `SELECT key, revision, updated_at, updated_by, length(content::text) AS chars
            FROM commulingo_data_documents WHERE key LIKE $1 ORDER BY key`, [`${prefix}%`])).rows;
 }
 
@@ -349,5 +362,5 @@ module.exports = {
     // so render memos can key on it.
     dataDocumentsRef: documents,
     getDataDocument, listDataDocuments, loadDataDocuments: store.load, refreshDataDocuments: () => store.refresh(),
-    validateDataDocument, writeDataDocuments, readDataDocumentRows, listDataDocumentRevisions, restoreDataDocumentRevision,
+    validateDataDocument, writeDataDocuments, readDataDocumentRows, listDataDocumentSizes, listDataDocumentRevisions, restoreDataDocumentRevision,
 };

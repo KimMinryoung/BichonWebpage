@@ -977,6 +977,7 @@
         var serverRunStarted = false;
         var activeRequestId = '';
         var renderScheduled = false;
+        var renderTimer = null;
         var toolStatusDiv = null;
         var toolStatusRemoveTimer = null;
         var activeTools = {};
@@ -1024,7 +1025,12 @@
             }
         }
 
+        // Also called directly for the last render of an answer: whatever was
+        // still scheduled is dropped, so it cannot redraw the finished answer
+        // after its links and buttons are in place.
         function renderAiMarkdown() {
+            if (renderTimer) { clearTimeout(renderTimer); renderTimer = null; }
+            renderScheduled = false;
             if (!aiDiv) return;
             renderMarkdownInto(aiBody(aiDiv), streamedText);
         }
@@ -1032,11 +1038,16 @@
         function scheduleRender() {
             if (renderScheduled) return;
             renderScheduled = true;
-            requestAnimationFrame(function () {
-                renderScheduled = false;
-                renderAiMarkdown();
-                scrollToLatest();
-            });
+            // Each render parses and sanitizes the whole answer so far: some
+            // eight a second, not one per frame, keeps a long answer smooth.
+            renderTimer = setTimeout(function () {
+                renderTimer = null;
+                requestAnimationFrame(function () {
+                    if (!renderScheduled) return;
+                    renderAiMarkdown();
+                    scrollToLatest();
+                });
+            }, 120);
         }
 
         try {
