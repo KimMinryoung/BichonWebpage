@@ -10,9 +10,12 @@ const { dictTabs } = require('../../data/commulingo/dict-tabs');
 
 // (A war game offered in English is the exception: tests/unit/war-text.js.)
 assert.strictEqual(MENU_ENGLISH.games, 'none');
-for (const path of ['/games/', '/games/strike/', '/games/civil-war/', '/games/great-patriotic-war/', '/nonogram/']) {
-    assert.ok(isKoreanOnlyPath(path), path);
-}
+// A war game published in English (data/war/en/public.json) has its /en/ page, and then so does the list.
+const { englishOffered, englishGames } = require('../../services/war-text');
+const open = englishGames().length > 0;
+for (const path of ['/games/strike/', '/nonogram/']) assert.ok(isKoreanOnlyPath(path), path);
+for (const id of ['civil-war', 'great-patriotic-war']) assert.strictEqual(isKoreanOnlyPath(`/games/${id}/`), !englishOffered(id), id);
+assert.strictEqual(isKoreanOnlyPath('/games/'), !open, '/games/');
 // Reference documents left 'none' on 2026-10-16: a published original is their English page.
 assert.strictEqual(MENU_ENGLISH['commulingo.docs'], 'per-item');
 for (const path of ['/', '/commulingo', '/commulingo/people/stalin', '/reports', '/search', '/commulingo/docs', '/commulingo/docs/manifesto?p=2']) {
@@ -26,13 +29,14 @@ function strip(url) {
         () => { result = { next: req.url }; });
     return result;
 }
-assert.deepStrictEqual(strip('/en/games/'), { status: 302, location: '/games/' });
+assert.deepStrictEqual(strip('/en/games/'), open ? { next: '/games/' } : { status: 302, location: '/games/' });
+assert.deepStrictEqual(strip('/en/games/strike/'), { status: 302, location: '/games/strike/' });
 assert.deepStrictEqual(strip('/en/nonogram/?n=3'), { status: 302, location: '/nonogram/?n=3' });
 assert.deepStrictEqual(strip('/en/reports'), { next: '/reports' });
 
 assert.strictEqual(
-    localizeHtmlLinks('<a href="/games/">g</a><a href="/commulingo/terms/y">t</a>', 'en'),
-    '<a href="/games/">g</a><a href="/en/commulingo/terms/y">t</a>');
+    localizeHtmlLinks('<a href="/games/strike/">g</a><a href="/commulingo/terms/y">t</a>', 'en'),
+    '<a href="/games/strike/">g</a><a href="/en/commulingo/terms/y">t</a>');
 
 assert.ok(dictTabs(true).some(tab => tab.key === 'docs'));
 assert.ok(dictTabs(false).some(tab => tab.key === 'docs'));

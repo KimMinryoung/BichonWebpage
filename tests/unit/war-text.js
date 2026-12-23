@@ -221,7 +221,7 @@ for (const parts of [['text.json'], ['pages.json'], ['scenarios', 'civil-war.jso
             const promos = require(${JSON.stringify(path.join(ROOT, 'services/war-promos'))});
             assert.equal(menuShownInEnglish('games'), true);
             assert.equal(promos.gamePage('civil-war', 'en').title, 'Red Front');
-            assert.equal(promos.gamePage('civil-war', 'en').image, promos.gamePage('civil-war', 'ko').image, 'no og-game.en.jpg yet');
+            assert.match(promos.gamePage('civil-war', 'en').image, /og-game(\\.en)?\\.jpg$/, 'the English share image when one is drawn, else the Korean one');
             assert.equal(promos.gamePage('great-patriotic-war', 'en').title, SCENARIOS['great-patriotic-war'].title);
             assert.deepEqual(promos.battlesOf('civil-war', 'en').map(b => b.id), promos.battlesOf('civil-war', 'ko').map(b => b.id), 'the battles in the same order');
             assert.ok(promos.promosFor('events', 'civil-war', 'en').length > 0, 'its card on an English CommuLingo page');

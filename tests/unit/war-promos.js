@@ -47,7 +47,10 @@ assert.equal(kazan[0].id, 'kazan');
 assert.equal(P.promosFor('events', 'civil-war', 'ko')[0].id, null, 'the event names the whole war');
 const trotsky = P.promosFor('people', 'trotsky', 'ko');
 assert.ok(trotsky.length >= 1 && trotsky.length <= P.MAX_CARDS);
-assert.deepEqual(P.promosFor('terms', 'kazan-operation-1918', 'en'), [], 'the games are Korean only');
+// An English page shows a game's card only while that game is offered in English (data/war/en/public.json).
+const { englishOffered } = require('../../services/war-text');
+if (englishOffered('civil-war')) assert.ok(P.promosFor('terms', 'kazan-operation-1918', 'en').every(c => /\.en\.jpg$|\.jpg$/.test(c.image)) && P.promosFor('terms', 'kazan-operation-1918', 'en').length > 0, 'the card of a game offered in English');
+else assert.deepEqual(P.promosFor('terms', 'kazan-operation-1918', 'en'), [], 'the games are Korean only');
 assert.deepEqual(P.promosFor('terms', 'no-such-term', 'ko'), []);
 assert.deepEqual(P.promosFor('nonsense', 'x', 'ko'), []);
 
@@ -72,7 +75,8 @@ assert.ok(zhukov[0].cards.length >= 2 && zhukov[0].cards.every(c => c.id), 'his 
 const lenin = P.gamesOf('lenin', 'ko');
 assert.ok(lenin.length === 1 && lenin[0].cards.length === 1 && lenin[0].cards[0].id === null, 'only in the seasons: the whole war');
 assert.ok(P.gamesOf('alexander-gorovets', 'ko')[0].cards.some(c => c.id === 'kursk'), 'an ace is in his battle');
-assert.deepEqual(P.gamesOf('zhukov', 'en'), [], 'the games are Korean only');
+if (englishOffered('great-patriotic-war')) assert.ok(P.gamesOf('zhukov', 'en').length > 0, 'the games offered in English');
+else assert.deepEqual(P.gamesOf('zhukov', 'en'), [], 'the games are Korean only');
 assert.equal(index.terms.get('t')[0].turns, 3);
 assert.equal(index.events.get('e')[0].id, null);
 
