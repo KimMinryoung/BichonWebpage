@@ -1,6 +1,60 @@
 // Walk trusted/rendered fragments without rewriting their HTML. Quoted '>' and
 // comments are tokens, never prose. Keep paragraph context across inline tags.
-const TOKEN = /<!--[\s\S]*?-->|<\/?[A-Za-z][^>"']*(?:(?:"[^"]*"|'[^']*')[^>"']*)*>|<![^>]*>|[^<]+|</g;
+//
+// tokens(html) yields what this expression matched, in order:
+//   /<!--[\s\S]*?-->|<\/?[A-Za-z][^>"']*(?:(?:"[^"]*"|'[^']*')[^>"']*)*>|<![^>]*>|[^<]+|</g
+// The expression rescanned to the end of the text for every tag or comment
+// that never closes, so its time grew with the square of the length, and the
+// chat-link route feeds it text an anonymous client wrote. This scanner is
+// linear: a tag scan that fails marks every position it passed outside a
+// quote, and a later scan that reaches a marked position fails there at once.
+function* tokens(html) {
+    const s = String(html), n = s.length;
+    const lastGt = s.lastIndexOf('>'), lastDq = s.lastIndexOf('"'), lastSq = s.lastIndexOf("'");
+    let commentsEnd = false, dead = null;
+    const tagEnd = (from) => {
+        const passed = [];
+        let k = from, ok = false;
+        while (k < n && k <= lastGt) {
+            if (dead && dead[k]) break;
+            const c = s.charCodeAt(k);
+            if (c === 62) { ok = true; break; }
+            passed.push(k);
+            if (c === 34 || c === 39) {
+                if (k >= (c === 34 ? lastDq : lastSq)) break;
+                k = s.indexOf(c === 34 ? '"' : "'", k + 1) + 1;
+            } else k++;
+        }
+        if (ok) return k + 1;
+        if (!dead) dead = new Uint8Array(n);
+        for (const at of passed) dead[at] = 1;
+        return -1;
+    };
+    let i = 0;
+    while (i < n) {
+        if (s.charCodeAt(i) !== 60) {
+            const next = s.indexOf('<', i);
+            const end = next < 0 ? n : next;
+            yield s.slice(i, end);
+            i = end;
+            continue;
+        }
+        let end = -1;
+        if (!commentsEnd && s.startsWith('<!--', i)) {
+            const close = s.indexOf('-->', i + 4);
+            if (close < 0) commentsEnd = true; else end = close + 3;
+        }
+        if (end < 0) {
+            const at = s.charCodeAt(i + 1) === 47 ? i + 2 : i + 1;
+            const c = s.charCodeAt(at) | 32;
+            if (c >= 97 && c <= 122 && s.charCodeAt(at) < 128) end = tagEnd(at + 1);
+        }
+        if (end < 0 && s.charCodeAt(i + 1) === 33 && i < lastGt) end = s.indexOf('>', i) + 1;
+        if (end < 0) end = i + 1;
+        yield s.slice(i, end);
+        i = end;
+    }
+}
 const BLOCK = /^(?:p|div|li|td|th|tr|h[1-6]|blockquote|section|article|br|hr)$/;
 const LITERAL = new Set(['code', 'pre', 'script', 'style', 'textarea']);
 
@@ -39,8 +93,8 @@ function walk(html, onText, onTag, afterContext) {
         if (group.text && afterContext) afterContext(group.text);
         group = { text: '', nodes: [] };
     };
-    for (const m of String(html).matchAll(TOKEN)) {
-        const value = m[0], tag = tagInfo(value);
+    for (const value of tokens(html)) {
+        const tag = tagInfo(value);
         const index = output.length;
         output.push(value);
         if (tag) {
@@ -78,8 +132,8 @@ function tableCells(html) {
     const tables = [];
     const stack = [];
     let literals = 0;
-    for (const m of String(html).matchAll(TOKEN)) {
-        const value = m[0], tag = tagInfo(value);
+    for (const value of tokens(html)) {
+        const tag = tagInfo(value);
         const top = stack[stack.length - 1];
         if (tag) {
             if (LITERAL.has(tag.name)) literals = Math.max(0, literals + (tag.close ? -1 : tag.self ? 0 : 1));
@@ -98,4 +152,4 @@ function tableCells(html) {
         .map(row => row.map(cell => cell.text.replace(/\s+/g, ' ').trim())));
 }
 
-module.exports = { walk, attributes, decode, tableCells };
+module.exports = { walk, attributes, decode, tableCells, tokens };

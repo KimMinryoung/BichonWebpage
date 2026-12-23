@@ -357,6 +357,8 @@
     });
 
     var inHistoryMode = false;
+    // 기록 목록을 여는 동안 치워 둔, 보고 있던 대화의 노드들.
+    var heldTurns = null;
     var originalPlaceholder = chatInput.placeholder;
 
     function resizeChatInput() {
@@ -413,6 +415,7 @@
 
     function renderSessionTurns(turns) {
         clearFeedbackTarget();
+        heldTurns = null;
         chatBox.innerHTML = '';
         for (var i = 0; i < turns.length; i++) {
             var item = turns[i];
@@ -452,6 +455,7 @@
         sessionId = 'tab-' + Date.now().toString(36) + '-' + Math.random().toString(36).slice(2, 7);
         storeValue(tabStore, 'chatSessionId', sessionId);
         storeValue(tabStore, 'chatLastMsgAt', null);
+        heldTurns = null;
         chatBox.innerHTML = '';
         exitHistoryMode();
     }
@@ -464,7 +468,10 @@
             var sessions = data.sessions || [];
 
             clearFeedbackTarget();
-            chatBox.innerHTML = '';
+            // The conversation on screen is set aside, not thrown away:
+            // closing the list without picking a session puts it back.
+            heldTurns = document.createDocumentFragment();
+            while (chatBox.firstChild) heldTurns.appendChild(chatBox.firstChild);
             var container = document.createElement('div');
             container.id = 'historyContainer';
             container.className = 'session-list';
@@ -492,7 +499,9 @@
                 card.appendChild(meta);
 
                 card.addEventListener('click', function (sid) {
-                    return function () { resumeSession(sid); };
+                    return function () {
+                        resumeSession(sid).then(function (ok) { if (!ok) showHistoryLoadError(); });
+                    };
                 }(s.session_id));
 
                 container.appendChild(card);
@@ -503,20 +512,28 @@
             return true;
         } catch (err) {
             console.error('Sessions load error:', err);
-            var errorNote = document.createElement('div');
-            errorNote.className = 'chat-message chat-message-log chat-message-error';
-            errorNote.style.textAlign = 'center';
-            errorNote.textContent = '⚠️ ' + STRINGS.historyLoadError;
-            chatBox.appendChild(errorNote);
-            setTimeout(() => errorNote.remove(), 3000);
+            showHistoryLoadError();
             return false;
         }
+    }
+
+    function showHistoryLoadError() {
+        var errorNote = document.createElement('div');
+        errorNote.className = 'chat-message chat-message-log chat-message-error';
+        errorNote.style.textAlign = 'center';
+        errorNote.textContent = '⚠️ ' + STRINGS.historyLoadError;
+        chatBox.appendChild(errorNote);
+        setTimeout(() => errorNote.remove(), 3000);
     }
 
     function exitHistoryMode() {
         if (!inHistoryMode) return;
         var container = document.getElementById('historyContainer');
         if (container) container.remove();
+        if (heldTurns) {
+            chatBox.appendChild(heldTurns);
+            heldTurns = null;
+        }
         setLoading(false);
         scrollToLatest(true);
         historyBtn.classList.remove('btn-primary');
@@ -528,7 +545,9 @@
     var newChatBtn = document.getElementById('newChatBtn');
     if (newChatBtn) {
         newChatBtn.addEventListener('click', function () {
-            if (busy) return; // 응답 처리 중에는 세션 교체 금지
+            // 응답 처리 중에는 세션 교체 금지. 기록 목록이 떠 있는 동안의 busy는
+            // 입력을 잠근 것일 뿐이므로(목록은 응답 중에는 열리지 않는다) 새 채팅은 받는다.
+            if (busy && !inHistoryMode) return;
             startNewSession();
             chatInput.focus();
         });
@@ -538,6 +557,7 @@
     var historyLabel = historyBtn ? historyBtn.textContent.trim() : '';
     if (historyBtn) {
         historyBtn.addEventListener('click', async function () {
+            if (busy && !inHistoryMode) return; // 응답 처리 중에는 목록을 열지 않는다
             historyBtn.disabled = true;
             if (!inHistoryMode) {
                 setLoading(true);

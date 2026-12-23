@@ -423,3 +423,33 @@ document.addEventListener('submit', function(e) {
         event.stopPropagation();
     }, true);
 })();
+
+// The CommuLingo service worker keeps opened pages for offline reading
+// (commulingo-sw.js, cache 'commulingo-pages-v1'), and a signed-in page shows
+// the account's name. The kept pages go when the account changes: before a
+// logout form is sent, and whenever a login or signup page opens.
+(function() {
+    function dropKeptPages() {
+        try {
+            if (!window.caches) return Promise.resolve();
+            return window.caches.delete('commulingo-pages-v1').catch(function() {});
+        } catch (_error) {
+            return Promise.resolve();
+        }
+    }
+    if (/^\/(?:en\/)?(?:auth|admin)\/(?:login|signup)\/?$/.test(window.location.pathname)) dropKeptPages();
+    document.addEventListener('submit', function(event) {
+        var form = event.target;
+        if (!form || !form.getAttribute || !/\/logout$/.test(form.getAttribute('action') || '')) return;
+        event.preventDefault();
+        var sent = false;
+        var send = function() {
+            if (sent) return;
+            sent = true;
+            form.submit();
+        };
+        // Never hold the logout itself on the cache.
+        setTimeout(send, 1000);
+        dropKeptPages().then(send);
+    });
+})();

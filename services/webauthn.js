@@ -8,6 +8,7 @@ const {
     verifyAuthenticationResponse,
 } = require('@simplewebauthn/server');
 const db = require('../config/database');
+const { isValidFingerprint } = require('../utils/fingerprint');
 
 // RPs keyed by Host header. Admin lives on the tailnet domain (IP-gated),
 // regular users on the public domain. Each origin is a separate WebAuthn RP —
@@ -212,13 +213,18 @@ async function findUserByUsername(username) {
     return rows[0] || null;
 }
 
+const MAX_FINGERPRINTS_PER_USER = 50;
+
+// Best effort: a fingerprint another account already claimed (the unique index
+// on fingerprint alone) is left with its first owner and never fails a login.
 async function bindFingerprint(userId, fingerprint) {
-    if (!fingerprint || typeof fingerprint !== 'string') return false;
+    if (!isValidFingerprint(fingerprint)) return false;
     const result = await db.query(
         `INSERT INTO user_fingerprints (user_id, fingerprint)
-         VALUES ($1, $2)
-         ON CONFLICT (user_id, fingerprint) DO NOTHING`,
-        [userId, fingerprint]
+         SELECT $1::bigint, $2::text
+          WHERE (SELECT count(*) FROM user_fingerprints WHERE user_id = $1::bigint) < $3::int
+         ON CONFLICT DO NOTHING`,
+        [userId, fingerprint, MAX_FINGERPRINTS_PER_USER]
     );
     return result.rowCount > 0;
 }
@@ -228,7 +234,7 @@ async function fingerprintsForUser(userId) {
         'SELECT fingerprint FROM user_fingerprints WHERE user_id = $1',
         [userId]
     );
-    return rows.map(r => r.fingerprint);
+    return rows.map(r => r.fingerprint).filter(isValidFingerprint);
 }
 
 async function listPasskeys(userId) {

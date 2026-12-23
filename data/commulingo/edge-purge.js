@@ -6,14 +6,18 @@
 // watches the content tables' updated_at, and once the website's in-memory
 // stores have picked an edit up it purges that entry's own pages (Korean and
 // English URLs). Pages that only link to the entry keep the edge's normal
-// timing. Every write path is covered (admin MCP, admin screens, leninbot),
-// because the change is read from the database, not from the writer.
+// timing. The writer does not matter (admin MCP, admin screens, leninbot): the
+// change is read from the database. What is seen is a row whose updated_at
+// moved in one of SOURCES. Not seen, and left to the edge's normal timing:
+// tables without updated_at (term-person and term-event relations, media
+// uses, an event's people rows, aliases) when the parent row is not touched in
+// the same write, and deletions.
 //
 // Timing: a purge must come after this process serves the new content, or the
 // edge refetches and keeps the old page again. The stores reload at least
 // once a minute, so a row is purged when it is AGE_FLOOR_MS old; after a
-// stores_refresh notice (store-refresh.js) the stores are already fresh and
-// every pending row is purged at once.
+// stores_refresh notice (store-refresh.js) the stores are already fresh for
+// every row written before that reload began, and those are purged at once.
 //
 // Needs CF_CACHE_PURGE_TOKEN (Cache Purge + Zone Read); without it nothing runs.
 const SITE = 'https://cyber-lenin.com';
@@ -23,16 +27,41 @@ const AGE_FLOOR_MS = 120 * 1000;
 const WINDOW_MS = 30 * 60 * 1000;
 const BATCH = 30; // purge_cache accepts up to 30 URLs per request
 
-// table -> [key column, entry id -> page paths under /commulingo]
+const termPaths = id => [`/terms/${id}`];
+const personPaths = id => [`/people/${id}`];
+const eventPaths = id => [`/events/${id}`, `/events/${id}/map`];
+const officePaths = id => [`/offices/${id}`];
+const docPaths = id => [`/docs/${id}`, `/docs/${id}/original`];
+
+// table -> [key column or expression, key -> page paths under /commulingo]
 const SOURCES = [
-    ['commulingo_terms', 'id', id => [`/terms/${id}`]],
-    ['commulingo_people', 'id', id => [`/people/${id}`]],
-    ['commulingo_person_sections', 'person_id', id => [`/people/${id}`]],
-    ['commulingo_history_events', 'id', id => [`/events/${id}`, `/events/${id}/map`]],
-    ['commulingo_offices', 'id', id => [`/offices/${id}`]],
-    ['commulingo_docs', 'id', id => [`/docs/${id}`, `/docs/${id}/original`]],
+    ['commulingo_terms', 'id', termPaths],
+    ['commulingo_works', 'term_id', termPaths],
+    ['commulingo_term_enrichment', 'term_id', termPaths],
+    ['commulingo_people', 'id', personPaths],
+    ['commulingo_person_sections', 'person_id', personPaths],
+    ['commulingo_person_career_entries', 'person_id', personPaths],
+    ['commulingo_person_collection_members', 'person_id', personPaths],
+    ['commulingo_person_enrichment', 'person_id', personPaths],
+    ['commulingo_person_patronymics', 'person_id', personPaths],
+    ['commulingo_history_events', 'id', eventPaths],
+    ['commulingo_offices', 'id', officePaths],
+    ['commulingo_office_rows', 'office_id', officePaths],
+    ['commulingo_docs', 'id', docPaths],
+    ['commulingo_doc_originals', 'doc_id', docPaths],
     ['commulingo_data_documents', 'key', dataDocumentPaths],
+    // A link decision changes which names the entry's own page links.
+    ['commulingo_link_reviews', "kind || ':' || entity_id", linkReviewPaths],
 ];
+
+function linkReviewPaths(key) {
+    const [kind, id] = String(key).split(/:(.*)/s);
+    if (!id) return [];
+    if (kind === 'term') return termPaths(id);
+    if (kind === 'event') return eventPaths(id);
+    if (kind === 'doc') return docPaths(id);
+    return [];
+}
 
 function dataDocumentPaths(key) {
     const [kind, id] = String(key).split(/\/(.*)/s);
@@ -89,10 +118,13 @@ async function pendingRows(db, ageFloorMs) {
     const rows = [];
     for (const [table, column] of SOURCES) {
         const { rows: found } = await db.query(
-            `SELECT ${column}::text AS key, updated_at,
-                    updated_at <= now() - ($2 || ' milliseconds')::interval AS settled
+            // One row per entry: several child rows of one entry (sections,
+            // career rows) would otherwise never agree with `purged`.
+            `SELECT (${column})::text AS key, max(updated_at) AS updated_at,
+                    max(updated_at) <= now() - ($2 || ' milliseconds')::interval AS settled
                FROM ${table}
-              WHERE updated_at > now() - ($1 || ' milliseconds')::interval`,
+              WHERE updated_at > now() - ($1 || ' milliseconds')::interval
+              GROUP BY 1`,
             [String(WINDOW_MS), String(ageFloorMs)]);
         for (const row of found) {
             const at = new Date(row.updated_at).getTime();

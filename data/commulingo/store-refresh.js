@@ -34,11 +34,19 @@ async function notifyStoreRefresh() {
 
 function listenForStoreRefresh() {
     require('../../utils/db-change-listener').onTableChange([NOTICE], async () => {
+        const startedAt = Date.now();
         const result = await refreshStores();
         const failed = Object.entries(result).filter(([, outcome]) => outcome !== 'ok');
-        if (failed.length) console.error('[store refresh] failed:', JSON.stringify(Object.fromEntries(failed)));
-        // The stores now serve the edit, so its pages can leave the edge at once.
-        await require('./edge-purge').purgeChanged({ ageFloorMs: 0 });
+        if (failed.length) {
+            // A store that did not reload still serves the old page: purging now
+            // would have the edge keep it again. The timer purges later.
+            console.error('[store refresh] failed:', JSON.stringify(Object.fromEntries(failed)));
+            return;
+        }
+        // The stores now serve every edit made before the reload began, so those
+        // pages can leave the edge at once. A row written during the reload may
+        // have missed its store; it waits for the timer's age floor.
+        await require('./edge-purge').purgeChanged({ ageFloorMs: Date.now() - startedAt + 1000 });
     });
 }
 

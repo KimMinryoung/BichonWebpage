@@ -299,13 +299,29 @@ function markdownIndex(title, description, items) {
     return lines.join('\n') + '\n';
 }
 
+// A feed or sitemap is built from several sources, and one that fails leaves
+// its part out so the rest still answers. Each failure is logged and counted:
+// cachedXml does not keep a build during which the count moved, so a brief
+// database error is not published for the whole cache lifetime.
+let partialBuilds = 0;
+function noteRejections(what, labels, results) {
+    results.forEach((result, index) => {
+        if (result.status !== 'rejected') return;
+        partialBuilds++;
+        const reason = result.reason;
+        console.error(`[${what}] ${labels[index]} failed:`, reason && reason.message ? reason.message : reason);
+    });
+}
+
 async function getFeedItems(limit = 40, lang = 'ko') {
-    const [postsResult, diariesResult, researchResult, hubResult] = await Promise.allSettled([
+    const settled = await Promise.allSettled([
         db.query('SELECT id, title, content, title_en, content_en, created_at, updated_at FROM posts ORDER BY created_at DESC LIMIT 30'),
         db.query('SELECT id, title, content, title_en, content_en, created_at, updated_at FROM ai_diary ORDER BY created_at DESC LIMIT 30'),
         cachedResearchList(lang),
         newestHubItems(30, lang),
     ]);
+    noteRejections('feed', ['posts', 'diaries', 'research', 'hub'], settled);
+    const [postsResult, diariesResult, researchResult, hubResult] = settled;
     const posts = postsResult.status === 'fulfilled' ? postsResult.value.rows.map(row => {
         const post = localizedRecord(row, lang);
         return {
@@ -364,7 +380,9 @@ async function cachedXml(key, build) {
     } catch (err) {
         console.warn('[xml-cache] read failed:', err.message);
     }
+    const partialBefore = partialBuilds;
     const xml = await build();
+    if (partialBuilds !== partialBefore) return xml;
     try {
         if (redis.isReady && xml) await redis.set(key, xml, { EX: XML_CACHE_TTL_SECONDS });
     } catch (err) {
@@ -412,8 +430,7 @@ router.get(/^\/sitemap-([a-z]+)\.xml$/, async (req, res) => {
 });
 
 async function buildSitemaps() {
-        const [postsResult, diariesResult, researchResult, pagesResult, hubResult,
-            peopleResult, termsResult, eventsResult, drillsResult] = await Promise.allSettled([
+        const settled = await Promise.allSettled([
             db.query(`SELECT id, created_at, updated_at,
                              (COALESCE(BTRIM(title_en), '') <> '' OR COALESCE(BTRIM(content_en), '') <> '') AS has_translation
                         FROM posts ORDER BY created_at DESC`),
@@ -428,6 +445,9 @@ async function buildSitemaps() {
             loadCommuLingoHistoryEvents(),
             loadCommuLingoDrills(),
         ]);
+        noteRejections('sitemap', ['posts', 'diaries', 'research', 'pages', 'hub', 'people', 'terms', 'events', 'drills'], settled);
+        const [postsResult, diariesResult, researchResult, pagesResult, hubResult,
+            peopleResult, termsResult, eventsResult, drillsResult] = settled;
         const posts = postsResult.status === 'fulfilled' ? postsResult.value.rows : [];
         const diaries = diariesResult.status === 'fulfilled' ? diariesResult.value.rows : [];
         const researchFiles = researchResult.status === 'fulfilled' ? researchResult.value : [];
@@ -439,11 +459,11 @@ async function buildSitemaps() {
         // so every id here is a page the public routes actually serve.
         const commuEvents = eventsResult.status === 'fulfilled' ? eventsResult.value : [];
         const commuDrillIds = drillsResult.status === 'fulfilled' && !menuHidden('commulingo.drill') ? [...drillsResult.value.byId.keys()] : [];
-        const safeList = fn => { try { return fn() || []; } catch (err) { console.warn('[sitemap]', err.message); return []; } };
+        const safeList = fn => { try { return fn() || []; } catch (err) { partialBuilds++; console.warn('[sitemap]', err.message); return []; } };
         const commuDocs = safeList(listCommuLingoDocs);
         const commuCharts = safeList(listGenealogyCharts);
         const bookModifiedTimes = (() => {
-            try { return commuLingoBookModifiedTimes(); } catch (err) { console.warn('[sitemap]', err.message); return {}; }
+            try { return commuLingoBookModifiedTimes(); } catch (err) { partialBuilds++; console.warn('[sitemap]', err.message); return {}; }
         })();
         const commuBooks = safeList(() => (loadCommuLingoCatalog() || {}).collections)
             .map(book => ({ ...book, modifiedAt: bookModifiedTimes[book.id] || null }));

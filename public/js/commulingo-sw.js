@@ -8,6 +8,7 @@
 //   (their URLs change with their content).
 // Everything else (other pages, POSTs, progress, other origins) is untouched.
 /* global self, caches, fetch, Response, URL */
+// public/js/common.js deletes PAGES by this name at logout and on the login pages.
 var PAGES = 'commulingo-pages-v1';
 var DATA = 'commulingo-data-v1';
 var STATIC = 'commulingo-static-v1';
@@ -58,6 +59,8 @@ function trim(name) {
 
 function keep(name, request, response) {
     if (!response || response.status !== 200 || response.type !== 'basic') return;
+    // A degraded page (utils/http setNoStore) must not replace a good copy.
+    if (/\bno-store\b/i.test(response.headers.get('Cache-Control') || '')) return;
     var copy = response.clone();
     caches.open(name).then(function (cache) {
         return cache.put(request, copy);

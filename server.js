@@ -72,6 +72,9 @@ app.use(compression({
     },
 }));
 
+// The post editor submits a urlencoded form, and Korean takes nine bytes a
+// character encoded: the default 100 kB refused a post past 11,000 characters.
+app.use('/admin/posts', requireAdminIp, express.urlencoded({ extended: true, limit: '4mb' }));
 app.use(express.urlencoded({ extended: true }));
 // A batch of chat answers runs to 80,000 characters (public/js/chat.js), and
 // Korean takes three bytes a character: past the default 100 kB.

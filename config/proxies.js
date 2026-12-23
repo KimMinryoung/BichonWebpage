@@ -4,6 +4,7 @@
 const { createProxyMiddleware } = require('http-proxy-middleware');
 const { CHAT_API_URL, WRITER_API_URL, EMAIL_API_URL, A2A_API_URL, LENINBOT_ADMIN_KEY } = require('./services');
 const { WEBCHAT_PROXY_SECRET, NODE_ENV } = require('./env');
+const { isValidFingerprint } = require('../utils/fingerprint');
 
 // Public A2A proxy. Root mount + pathFilter (not an app.use path): a mounted
 // path is stripped from req.url, so the backend would receive "/" instead of
@@ -67,8 +68,11 @@ const backendApiProxy = createProxyMiddleware({
             if (req.chatAccountUserId) {
                 proxyReq.setHeader('X-Authenticated-User-Id', String(req.chatAccountUserId));
             }
-            if (Array.isArray(req.userFingerprints) && req.userFingerprints.length) {
-                proxyReq.setHeader('X-User-Fingerprints', req.userFingerprints.join(','));
+            // This runs outside any try: a value Node refuses as a header would end
+            // the process. Session-cached lists may predate the storage check.
+            const fingerprints = Array.isArray(req.userFingerprints) ? req.userFingerprints.filter(isValidFingerprint) : [];
+            if (fingerprints.length) {
+                proxyReq.setHeader('X-User-Fingerprints', fingerprints.join(','));
             }
             // Admin identity is the passkey session, not a browser-supplied key.
             // Always strip any client X-Admin-Key (anti-spoof), then inject the
