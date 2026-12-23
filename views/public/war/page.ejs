@@ -36,7 +36,7 @@
       <div class="cw-intro-copy">
         <% if (W.has('cwSetup.h2')) { %><h2><%- W('cwSetup.h2') %></h2><% } %>
         <div class="cw-setup-actions"><button id="cwContinue" type="button" class="cw-primary" hidden><%- W('cwContinue.button') %></button><button id="cwStart" type="button" class="cw-primary"><%- W('cwStart.button') %></button></div>
-        <p class="games-note" id="cwSaveNote"><%- W('cwSaveNote.p') %><% if (!onBattle && war.battles.length) { %> <%- W('cwSaveNote.p#2') %><% } %></p>
+        <p class="games-note" id="cwSaveNote"><%- W('cwSaveNote.p', ...warMinutes(war.id)) %><% if (!onBattle && war.battles.length) { %> <%- W('cwSaveNote.p#2') %><% } %></p>
         <ol class="cw-steps">
           <li><strong><%- W('cwSetup.strong') %></strong><span><%- W('cwSetup.span') %></span></li>
           <li><strong><%- W('cwSetup.strong#2') %></strong><span><%- W('cwSetup.span#2') %></span></li>

@@ -174,4 +174,15 @@ function gamePage(scenarioId, lang) {
 // The same of a scenario's data in hand (an older version kept by scripts/war-freeze.js).
 const pagesOf = D => ({ battles: D.promo ? battleIds(D).map(id => battleOf(D, id)) : [], warPage: D.promo ? wholeOf(D) : null });
 
-module.exports = { dayOf, pagesOf, promosFor, promosForAll, gamesOf, battlesOf, battlePage, gamePage, buildIndex, MAX_CARDS };
+// How long a whole war takes to play, in minutes [from, to], counted from the
+// scenario itself (the owner, 2026-12-23: the time follows the game's own
+// size): two minutes a period and twenty seconds a turn of each battle its
+// periods lead to, as the ten-minute band that holds it (30–40, 50–60).
+function playMinutes(D) {
+    const fought = [...new Set((D.turns || []).map(t => t.battle).filter(Boolean))];
+    const turns = fought.reduce((sum, id) => sum + (((D.battles || {})[id] || {}).turnLimit || 0), 0);
+    const from = Math.floor(((D.turns || []).length * 2 + turns / 3) / 10) * 10;
+    return [from, from + 10];
+}
+
+module.exports = { playMinutes, dayOf, pagesOf, promosFor, promosForAll, gamesOf, battlesOf, battlePage, gamePage, buildIndex, MAX_CARDS };

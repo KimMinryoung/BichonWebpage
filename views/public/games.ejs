@@ -16,14 +16,14 @@
       <% if (wars['civil-war']) { %>
       <article class="ui-card game-card">
         <%- include('../partials/games-war-art', { war: wars['civil-war'] }) %>
-        <div class="game-card-copy"><p class="games-kicker"><%- wt('games.page.p') %></p><h2><a href="/games/civil-war/"><%- wt('games.page.a') %></a></h2><p><%- wt('games.page.p#2') %></p><div class="game-card-actions ui-link-group"><%- wt('games.page.div') %></div><p id="gamesCivilWarProgress" class="game-progress" hidden></p></div>
+        <div class="game-card-copy"><p class="games-kicker"><%- wt('games.page.p', ...warMinutes('civil-war')) %></p><h2><a href="/games/civil-war/"><%- wt('games.page.a') %></a></h2><p><%- wt('games.page.p#2') %></p><div class="game-card-actions ui-link-group"><%- wt('games.page.div') %></div><p id="gamesCivilWarProgress" class="game-progress" hidden></p></div>
         <%- include('../partials/games-war-battles', { war: wars['civil-war'] }) %>
       </article>
       <% } %>
       <% if (wars['great-patriotic-war']) { %>
       <article class="ui-card game-card">
         <%- include('../partials/games-war-art', { war: wars['great-patriotic-war'] }) %>
-        <div class="game-card-copy"><p class="games-kicker"><%- wt('games.page.p#3') %></p><h2><a href="/games/great-patriotic-war/"><%- wt('games.page.a#2') %></a></h2><p><%- wt('games.page.p#4') %></p><div class="game-card-actions ui-link-group"><%- wt('games.page.div#2') %></div><p id="gamesGpwProgress" class="game-progress" hidden></p></div>
+        <div class="game-card-copy"><p class="games-kicker"><%- wt('games.page.p#3', ...warMinutes('great-patriotic-war')) %></p><h2><a href="/games/great-patriotic-war/"><%- wt('games.page.a#2') %></a></h2><p><%- wt('games.page.p#4') %></p><div class="game-card-actions ui-link-group"><%- wt('games.page.div#2') %></div><p id="gamesGpwProgress" class="game-progress" hidden></p></div>
         <%- include('../partials/games-war-battles', { war: wars['great-patriotic-war'] }) %>
       </article>
       <% } %>

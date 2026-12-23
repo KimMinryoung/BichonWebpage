@@ -190,7 +190,7 @@
   "games.page.say#2": "Cyber-Lenin’s historical strategy games of the Russian Civil War and the Great Patriotic War",
   "games.page.h1": "Games",
   "games.page.span": "No login · progress saved in this browser",
-  "games.page.p": "Historical strategy · 40–50 minutes · text choices + tactical battles",
+  "games.page.p": "Historical strategy · 30–40 minutes · text choices + tactical battles",
   "games.page.a": "Red Front 1918–1920",
   "games.page.p#2": "Fight the Russian Civil War from the seat of the Soviet power. Each period you choose a path at the crossroads the leadership really faced and send your divisions to the fronts, then compare the result with the course history took.",
   "games.page.div": "<a class=\"game-cta btn btn-primary\" href=\"/games/civil-war/\">Start the war →</a><a class=\"btn\" id=\"gamesCivilWarResume\" href=\"/games/civil-war/?resume=1\" hidden>Continue →</a>",

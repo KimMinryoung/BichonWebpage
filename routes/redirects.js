@@ -42,7 +42,7 @@ router.get('/nonogram/index.html', (req, res) => {
 // Public games do not need database queries. A war game draws its map
 // from the event-control document cached in memory.
 const { warMap, SCENARIOS, scenarioIn } = require('../services/war-map');
-const { battlesOf, battlePage, gamePage } = require('../services/war-promos');
+const { battlesOf, battlePage, gamePage, playMinutes } = require('../services/war-promos');
 const { gateOf, frozenPage } = require('../services/war-frozen');
 const warPeople = require('../services/war-people');
 const { missingPeople } = warPeople;
@@ -105,7 +105,7 @@ router.get('/games/war-names/:id.js', async (req, res, next) => {
 // warDay: the day a battle was fought, from its date's text (the help's list of battles, war/page.ejs).
 // warNamesVersion: the names script's version for a scenario (views/public/war/scripts.ejs).
 const namesVersion = (id, lang) => { const made = Object.hasOwn(SCENARIOS, id) ? namesIn(id, lang) : null; return made ? made.version : ''; };
-router.use((req, res, next) => { res.locals.warText = warText.of('ko'); res.locals.wt = warText.pageText; res.locals.warDay = warDay; res.locals.warNamesVersion = id => namesVersion(id, 'ko'); next(); });
+router.use((req, res, next) => { res.locals.warText = warText.of('ko'); res.locals.wt = warText.pageText; res.locals.warDay = warDay; res.locals.warMinutes = id => playMinutes(SCENARIOS[id]); res.locals.warNamesVersion = id => namesVersion(id, 'ko'); next(); });
 // A war's page in the language its visitor reads (res.locals.lang): English
 // when the game is offered in English (services/war-text.js englishOffered;
 // a game that is not has no /en/ address, config/menu-languages.js), Korean
