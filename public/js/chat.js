@@ -578,7 +578,7 @@
     }
 
     function renderMarkdownInto(container, text) {
-        // marked and DOMPurify come from CDNs; a visitor whose network or
+        // marked and DOMPurify are separate files (public/js/vendor/); a visitor whose network or
         // blocker drops them still gets the answer, as plain text.
         if (typeof window.marked === 'undefined' || typeof window.DOMPurify === 'undefined') {
             container.textContent = text || '';

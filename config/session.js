@@ -7,6 +7,7 @@ const { RedisStore } = require('connect-redis');
 const redisClient = require('./redis');
 const { SESSION_SECRET, IS_PRODUCTION } = require('./env');
 const { isSessionFreeRequest, requiresSessionStore } = require('./route-policy');
+const { sessionEpoch } = require('../services/session-epoch');
 
 const sessionMiddleware = session({
     store: new RedisStore({ client: redisClient, prefix: 'sess:' }),
@@ -38,6 +39,22 @@ function sessionStoreUnavailable(req, res, renderUnavailablePage) {
     return renderUnavailablePage(res, { message });
 }
 
+// A signed-in session whose account has since ended its sessions (password
+// changed elsewhere, account deleted: services/session-epoch.js) continues as
+// a visitor's. A failed lookup keeps the session: the store is the same Redis,
+// and its outage is handled above.
+function dropEndedSession(req, next) {
+    const user = req.session && req.session.user;
+    if (!user || !user.id) return next();
+    return sessionEpoch(user.id).then(epoch => {
+        if ((Number(user.epoch) || 0) === epoch) return next();
+        return req.session.regenerate(() => next());
+    }, err => {
+        console.error('[session] epoch lookup failed:', err.message);
+        next();
+    });
+}
+
 function createSessionGate(renderUnavailablePage) {
     function continueWithoutSession(req, res, next) {
         res.locals.loginUnavailable = true;
@@ -56,7 +73,7 @@ function createSessionGate(renderUnavailablePage) {
         }
         if (!redisClient.isReady) return continueWithoutSession(req, res, next);
         return sessionMiddleware(req, res, err => {
-            if (!err) return next();
+            if (!err) return dropEndedSession(req, next);
             // A store read that failed mid-outage (the client dropped while the
             // command was in flight): same fallback as a store known to be down.
             console.error('[session] store unavailable:', err.message);

@@ -8,6 +8,7 @@ const webVitals = require('../services/web-vitals');
 const { fetchWithTimeout, clampInteger } = require('../utils/http');
 const { CHAT_API_URL, leninbotAdminHeaders } = require('../config/services');
 const { adminApiLimiter } = require('../middleware/rate-limit');
+const { endOtherSessions } = require('../services/session-epoch');
 
 // Login page (Passkey ceremony happens entirely client-side; see routes/webauthn.js)
 router.get('/login', redirectIfAuthenticated, (req, res) => {
@@ -295,7 +296,7 @@ router.get('/private-reports', requireAuth, (req, res) => {
 // passthrough → 502. passErrorJson forwards the upstream error body (the
 // mutating endpoints return actionable messages); the read endpoints keep
 // their opaque shape.
-async function proxyLeninbot(res, path, { method, body, timeoutMs = 6000, passErrorJson = false, logLabel, failMessage }) {
+async function proxyLeninbot(res, path, { method, body, timeoutMs = 6000, passErrorJson = false, logLabel, failMessage, onSuccess }) {
     try {
         const options = {
             method,
@@ -306,6 +307,7 @@ async function proxyLeninbot(res, path, { method, body, timeoutMs = 6000, passEr
         const response = await fetchWithTimeout(`${CHAT_API_URL}${path}`, options);
         if (passErrorJson) {
             const data = await response.json().catch(() => ({}));
+            if (response.ok && onSuccess) await onSuccess().catch(err => console.error(`${logLabel} follow-up failed:`, err.message));
             return res.status(response.ok ? 200 : response.status).json(data);
         }
         if (!response.ok) return res.status(response.status).json({ error: 'LeninBot API error' });
@@ -360,6 +362,8 @@ router.post('/api/users/:id/merge', requireAuth, adminApiLimiter, (req, res) => 
     if (!sourceId || !targetUserId) return res.status(400).json({ error: 'invalid user id' });
     return proxyLeninbot(res, `/admin/users/${sourceId}/merge`, {
         method: 'POST', body: { target_user_id: targetUserId }, passErrorJson: true,
+        // The merged-away account is gone: its sessions end.
+        onSuccess: () => endOtherSessions(sourceId),
         logLabel: 'User merge', failMessage: 'Failed to merge user',
     });
 });
@@ -371,6 +375,7 @@ router.delete('/api/users/:id', requireAuth, adminApiLimiter, (req, res) => {
     const params = new URLSearchParams({ confirm_username: confirmUsername });
     return proxyLeninbot(res, `/admin/users/${userId}?${params.toString()}`, {
         method: 'DELETE', passErrorJson: true,
+        onSuccess: () => endOtherSessions(userId),
         logLabel: 'User delete', failMessage: 'Failed to delete user',
     });
 });

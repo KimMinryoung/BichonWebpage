@@ -5,6 +5,7 @@
 const express = require('express');
 const { requireUser } = require('../middleware/auth');
 const { passwordFailureLimiter } = require('../middleware/rate-limit');
+const { sessionEpoch, endOtherSessions } = require('../services/session-epoch');
 const router = express.Router();
 const {
     buildRegistrationOptions,
@@ -35,14 +36,18 @@ function normalizeUsername(raw) {
     return s;
 }
 
-function loginUser(req, res, user) {
+// The session carries the account's session count as of this login
+// (services/session-epoch.js). A lookup that fails throws: the caller answers
+// 500 and no session is made that the next request would drop.
+async function loginUser(req, res, user, body = { ok: true, redirect: '/' }) {
+    const epoch = await sessionEpoch(user.id);
     req.session.regenerate((err) => {
         if (err) {
             console.error('session regenerate:', err);
             return res.status(500).json({ error: 'session error' });
         }
-        req.session.user = { id: user.id, username: user.username };
-        res.json({ ok: true, redirect: '/' });
+        req.session.user = { id: user.id, username: user.username, epoch };
+        res.json(body);
     });
 }
 
@@ -76,7 +81,7 @@ router.post('/password/signup', async (req, res) => {
         const user = await createRegularUserWithPassword(username, password);
         const fingerprint = typeof req.body.fingerprint === 'string' ? req.body.fingerprint.trim() : null;
         if (fingerprint) await bindFingerprint(user.id, fingerprint);
-        loginUser(req, res, user);
+        await loginUser(req, res, user);
     } catch (err) {
         if (err && err.code === '23505') {
             return res.status(409).json({ error: 'username taken' });
@@ -104,7 +109,7 @@ router.post('/password/login', passwordFailureLimiter, async (req, res) => {
         await markPasswordLogin(user.id);
         const fingerprint = typeof req.body.fingerprint === 'string' ? req.body.fingerprint.trim() : null;
         if (fingerprint) await bindFingerprint(user.id, fingerprint);
-        loginUser(req, res, user);
+        await loginUser(req, res, user);
     } catch (err) {
         console.error('auth password/login:', err);
         res.status(500).json({ error: 'login failed' });
@@ -142,6 +147,12 @@ router.post('/password/set', requireUser, async (req, res) => {
         }
 
         await setPasswordForUser(user.id, newPassword);
+        // Every other session of the account ends; this one goes on.
+        try {
+            req.session.user.epoch = await endOtherSessions(user.id);
+        } catch (err) {
+            console.error('auth password/set: other sessions not ended:', err.message);
+        }
         res.json({ ok: true });
     } catch (err) {
         console.error('auth password/set:', err);
@@ -181,14 +192,7 @@ router.post('/webauthn/auth/verify', async (req, res) => {
 
         if (fingerprint) await bindFingerprint(user.id, fingerprint);
 
-        req.session.regenerate((err) => {
-            if (err) {
-                console.error('session regenerate:', err);
-                return res.status(500).json({ error: 'session error' });
-            }
-            req.session.user = { id: user.id, username: user.username };
-            res.json({ verified: true, redirect: '/' });
-        });
+        await loginUser(req, res, user, { verified: true, redirect: '/' });
     } catch (err) {
         console.error('auth auth/verify:', err);
         res.status(400).json({ error: err.message || 'authentication failed' });

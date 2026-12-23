@@ -11,12 +11,23 @@ const { directEventsFor, lineageFor, affiliationsFor, countryPeople, summaryFor,
 const PREVIEW_LIMIT = 4;
 const CONTINENT_ORDER = ['eurasia', 'europe', 'asia', 'africa', 'americas', 'oceania'];
 
+// Each country's counts filter and sort every person and event; they change
+// only when the people or the events do, so they are worked out once per data
+// generation (the stores hand out the same arrays until a reload), not per request.
+const summariesMemo = new WeakMap(); // people array -> { events, byLang }
+function countrySummaries(people, events, lang) {
+    const build = () => countryCodes().map(code => summaryFor(people, events, code, lang)).filter(Boolean);
+    if (!people || typeof people !== 'object') return build();
+    let entry = summariesMemo.get(people);
+    if (!entry || entry.events !== events) summariesMemo.set(people, entry = { events, byLang: {} });
+    return entry.byLang[lang] || (entry.byLang[lang] = build());
+}
+
 router.get('/map', async (req, res) => {
     try {
         const lang = res.locals.lang;
         const { standardized, events } = await loadMapData(lang);
-        const countries = countryCodes().map(code => summaryFor(standardized.people, events, code, lang))
-            .filter(Boolean);
+        const countries = countrySummaries(standardized.people, events, lang);
         const groups = CONTINENT_ORDER.map(id => ({
             id,
             label: countries.find(country => country.continent === id)?.continentLabel || '',
