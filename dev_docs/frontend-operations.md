@@ -88,6 +88,21 @@ DB에 쓰는 작업의 입력과 기록은 git이 아니라 R2(`cyber-lenin-back
 
 Admin은 passkey-only이고 /admin/*와 `/commulingo/admin/api`는 ADMIN_ALLOWED_IPS 제한을 받는다. 운영(`NODE_ENV=production`)에서 이 값이 비면 전부 거부하고, 개발 환경에서만 비어 있을 때 허용한다. 소유자용 /writer는 공개 호스트에서 404다. RP 설정, 초기 등록, 복구는 [관리자 passkey 스킬](../.claude/skills/admin-passkeys/SKILL.md)을 해당 작업 때 읽는다.
 
+### 다른 세션 끊기 (2026-12-23)
+
+비밀번호를 바꾸면 그 계정의 다른 세션이 끝난다. 계정마다 Redis에 세션 횟수(`auth:epoch:<id>`, `services/session-epoch.js`)를 두고, 세션은 로그인 때의 횟수를 지닌다. 세션 관문(`config/session.js`)이 요청마다 둘을 견주어 뒤처진 세션을 비로그인으로 돌린다. 비밀번호 변경은 횟수를 올리고 바꾼 그 세션에만 새 횟수를 적어 넣는다. 관리자가 계정을 지우거나 합쳐 없앤 경우(`/admin/api/users`)에는 횟수만 올려 그 계정의 세션이 모두 끝난다. 횟수 조회가 실패하면 세션은 그대로 둔다(세션과 같은 Redis라, 장애는 위 세션 장애 처리로 간다).
+
+## 스크립트 CSP (2026-12-23)
+
+`script-src`에 `'unsafe-inline'`이 없다(`config/security.js`). 페이지에 끼어든 마크업은 스크립트를 실행하지 못한다.
+
+- 인라인 스크립트는 해시로만 허용한다. `config/csp-inline.js`가 시작할 때 `views/`와 `public/*.html`의 `src` 없는 `<script>`(JSON 데이터 블록 제외, 링크 미리 받기 규칙 `speculationrules` 포함)를 모두 읽어 SHA-256을 헤더에 넣는다.
+- 그래서 **인라인 스크립트 안에는 템플릿 태그(`<% %>`)를 쓸 수 없다.** 값이 바뀌면 해시가 달라져 막힌다. 값은 옆의 `<script type="application/json">` 블록, `<meta>`, `data-` 속성으로 넘긴다(예: `views/partials/commulingo-strings.ejs`, 로그인·계정 화면의 `#page-strings`).
+- 인라인 이벤트 속성(`onclick="…"`)과 `javascript:` 주소는 쓰지 않는다. 카드 안 링크의 전파 차단은 `data-stop-click`(`public/js/common.js`)으로 한다.
+- 라이브러리는 모두 이 원본에서 낸다(`public/js/vendor/`: marked, DOMPurify, simplewebauthn). 파일 이름에 버전이 있고 `integrity`가 붙는다.
+- 새 인라인 스크립트는 서버를 다시 띄워야 헤더에 들어간다(배포가 한다). `tests/unit/csp-inline.js`가 세 규칙과 헤더를 검사한다. 화면 확인은 브라우저 콘솔의 CSP 위반으로 본다.
+- `style-src`의 `'unsafe-inline'`은 그대로다.
+
 ## CSS와 미리보기
 
 - assetVersion: ASSET_VERSION → GIT_SHA → 부팅 시각 fallback. 동일 리비전의 URL은 재시작에도 안정적이다. 운영 HTML에서는 `/js/…js?v=<assetVersion>`이 파일 내용 해시(앞 16자)로 바뀐다(`config/js-versions.js`, `middleware/view-locals.js`의 `res.send`). 바뀌지 않은 스크립트는 배포를 지나도 주소와 1년 캐시를 유지한다. CSS는 CSS 릴리스(`/assets/<내용 ID>/…`)가 같은 일을 한다. DEV_MODE에서는 바꾸지 않는다.

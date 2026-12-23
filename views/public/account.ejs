@@ -68,6 +68,9 @@
     </div>
 
     <script src="/js/vendor/simplewebauthn-browser-13.3.0.umd.min.js"></script>
+    <%# The script's words, as data: the script itself holds no template value, so
+        its text is fixed and the CSP can name it by hash (config/csp-inline.js). %>
+    <script type="application/json" id="page-strings"><%- JSON.stringify({ added: strings.admin.passkeyAdded, deleteConfirm: strings.admin.passkeyDeleteConfirm, empty: strings.admin.passkeysEmpty, cancelled: strings.login.cancelled, failed: strings.login.failed, unnamed: strings.admin.passkeyUnnamed, created: strings.admin.passkeyCreated, lastUsed: strings.admin.passkeyLastUsed, never: strings.admin.passkeyNever, delete: strings.admin.delete, setPassword: strings.userAuth.setPassword, updatePassword: strings.userAuth.updatePassword, passwordSaved: strings.userAuth.passwordSaved }).replace(/</g, '\\u003c') %></script>
     <script>
     (function () {
         const csrfToken = document.querySelector('meta[name="csrf-token"]').content;
@@ -78,21 +81,7 @@
         const passwordBtn = document.getElementById('password-btn');
         const passwordMsg = document.getElementById('password-message');
         const currentPasswordGroup = document.getElementById('current-password-group');
-        const strings = {
-            added: <%- JSON.stringify(strings.admin.passkeyAdded) %>,
-            deleteConfirm: <%- JSON.stringify(strings.admin.passkeyDeleteConfirm) %>,
-            empty: <%- JSON.stringify(strings.admin.passkeysEmpty) %>,
-            cancelled: <%- JSON.stringify(strings.login.cancelled) %>,
-            failed: <%- JSON.stringify(strings.login.failed) %>,
-            unnamed: <%- JSON.stringify(strings.admin.passkeyUnnamed) %>,
-            created: <%- JSON.stringify(strings.admin.passkeyCreated) %>,
-            lastUsed: <%- JSON.stringify(strings.admin.passkeyLastUsed) %>,
-            never: <%- JSON.stringify(strings.admin.passkeyNever) %>,
-            delete: <%- JSON.stringify(strings.admin.delete) %>,
-            setPassword: <%- JSON.stringify(strings.userAuth.setPassword) %>,
-            updatePassword: <%- JSON.stringify(strings.userAuth.updatePassword) %>,
-            passwordSaved: <%- JSON.stringify(strings.userAuth.passwordSaved) %>,
-        };
+        const strings = JSON.parse(document.getElementById('page-strings').textContent);
 
         function showMessage(text, kind) {
             msg.textContent = text;

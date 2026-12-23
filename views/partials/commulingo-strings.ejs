@@ -1,0 +1,5 @@
+<%# The learning scripts' words (window.COMMULINGO_STRINGS). The data sits in a
+    JSON block and the script that reads it holds no template value, so its
+    text is fixed and the CSP can name it by hash (config/csp-inline.js). %>
+<script type="application/json" id="commulingo-strings"><%- JSON.stringify(strings.commuLingo).replace(/</g, '\\u003c') %></script>
+<script>window.COMMULINGO_STRINGS = JSON.parse(document.getElementById('commulingo-strings').textContent);</script>

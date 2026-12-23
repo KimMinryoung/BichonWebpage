@@ -58,7 +58,7 @@
             <% } }) %>
         </form>
 
-        <section class="commu-people-browser" id="people-browser" aria-busy="false">
+        <section class="commu-people-browser" id="people-browser" aria-busy="false" data-loading-label="<%= en ? 'Loading results…' : '검색 결과를 불러오는 중…' %>">
             <script>if (/^#filter=./.test(location.hash)) document.getElementById('people-browser').setAttribute('aria-busy', 'true');</script>
             <div class="commu-people-filterbar" role="group" aria-label="<%= en ? 'Filter people' : '인물 조건' %>">
                 <% facetOpen('function', en ? 'Activity' : '기능·활동', !!activeFunction) %>
@@ -167,7 +167,7 @@
                 var status = document.createElement('p');
                 status.className = 'commu-sr-only';
                 status.setAttribute('role', 'status');
-                status.textContent = <%- JSON.stringify(en ? 'Loading results…' : '검색 결과를 불러오는 중…') %>;
+                status.textContent = root.getAttribute('data-loading-label');
                 box.appendChild(status);
                 // The site loading bars (style.css .site-loading); common.js,
                 // which builds them elsewhere, loads after this point.

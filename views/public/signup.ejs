@@ -45,21 +45,16 @@
         </div>
     </div>
 
+    <%# The script's words, as data: the script itself holds no template value, so
+        its text is fixed and the CSP can name it by hash (config/csp-inline.js). %>
+    <script type="application/json" id="page-strings"><%- JSON.stringify({ failed: strings.login.failed, usernameRequired: strings.login.usernameRequired, registered: strings.login.registered, usernameInvalid: strings.userAuth.usernameInvalid, usernameTaken: strings.userAuth.usernameTaken, passwordInvalid: strings.userAuth.passwordInvalid, signupFailed: strings.userAuth.signupFailed }).replace(/</g, '\\u003c') %></script>
     <script>
     (function () {
         const csrfToken = document.querySelector('meta[name="csrf-token"]').content;
         const msg = document.getElementById('auth-message');
         const signupForm = document.getElementById('password-signup-form');
         const signupBtn = document.getElementById('signup-btn');
-        const S = {
-            failed: <%- JSON.stringify(strings.login.failed) %>,
-            usernameRequired: <%- JSON.stringify(strings.login.usernameRequired) %>,
-            registered: <%- JSON.stringify(strings.login.registered) %>,
-            usernameInvalid: <%- JSON.stringify(strings.userAuth.usernameInvalid) %>,
-            usernameTaken: <%- JSON.stringify(strings.userAuth.usernameTaken) %>,
-            passwordInvalid: <%- JSON.stringify(strings.userAuth.passwordInvalid) %>,
-            signupFailed: <%- JSON.stringify(strings.userAuth.signupFailed) %>,
-        };
+        const S = JSON.parse(document.getElementById('page-strings').textContent);
 
         function showMessage(text, kind) {
             msg.textContent = text;

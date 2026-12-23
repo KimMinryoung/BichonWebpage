@@ -73,19 +73,32 @@
     nor the people explorer's query links (its pager) or any multi-condition
     people filter link: a Cloudflare rule challenges those without the
     explorer's fetch header, and common.js sends their clicks through it. %>
+<%# Two whole blocks, one per language, each fixed text: the CSP names inline
+    blocks by hash (config/csp-inline.js), so no template tag may sit inside one.
+    The two differ only in the first line of conditions. %>
+<% if (_urlLang === 'en') { %>
 <script type="speculationrules">
 {"prefetch":[{"where":{"and":[
-<% if (_urlLang === 'en') { %>{"href_matches":"/en/*"},<% } else { %>{"href_matches":"/*"},{"not":{"href_matches":"/en/*"}},{"not":{"href_matches":"/en"}},<% } %>
+{"href_matches":"/en/*"},
 {"not":{"selector_matches":"[href*='lang='],[href*='/admin'],[href*='/auth'],[href*='/api/'],[href$='.md'],[href$='.xml'],[download],[target=_blank],[data-no-prefetch],#people-browser a[href*='?'],a[href*='/people?'][href*='&']"}}
 ]},"eagerness":"moderate"}]}
 </script>
+<% } else { %>
+<script type="speculationrules">
+{"prefetch":[{"where":{"and":[
+{"href_matches":"/*"},{"not":{"href_matches":"/en/*"}},{"not":{"href_matches":"/en"}},
+{"not":{"selector_matches":"[href*='lang='],[href*='/admin'],[href*='/auth'],[href*='/api/'],[href$='.md'],[href$='.xml'],[download],[target=_blank],[data-no-prefetch],#people-browser a[href*='?'],a[href*='/people?'][href*='&']"}}
+]},"eagerness":"moderate"}]}
+</script>
+<% } %>
 <% if (typeof jsonLd !== 'undefined' && jsonLd) { %>
 <script type="application/ld+json"><%- jsonLdScript(jsonLd) %></script>
 <% } %>
 <%- include('theme-init') %>
 <%# Real-user vitals and script errors (routes/site-metrics.js); first of the deferred scripts. %>
 <script src="/js/site-vitals.js?v=<%= assetVersion %>" defer></script>
-<script>document.documentElement.setAttribute('data-section', <%- JSON.stringify(_section) %>);</script>
+<meta name="site-section" content="<%= _section %>">
+<script>document.documentElement.setAttribute('data-section', document.querySelector('meta[name="site-section"]').content);</script>
 <%# The common Hangul font is one fixed file, so a Korean page can start it
     with the HTML instead of after the CSS; it then usually arrives before the
     first layout, which is not done twice (fallback, then Pretendard). %>

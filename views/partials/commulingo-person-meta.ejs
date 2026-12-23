@@ -7,7 +7,7 @@ var badge = person.badgeActivity || person.primaryActivity;
 %>
     <div class="commu-person-meta">
         <% if (badge && badge.affiliationLabel) { %>
-        <% if (badge.affiliationId) { %><a class="commu-person-affiliation" href="<%= badge.href %>" onclick="event.stopPropagation()"><% } else { %><span class="commu-person-affiliation"><% } %>
+        <% if (badge.affiliationId) { %><a class="commu-person-affiliation" href="<%= badge.href %>" data-stop-click><% } else { %><span class="commu-person-affiliation"><% } %>
             <%= badge.affiliationLabel %>
         <% if (badge.affiliationId) { %></a><% } else { %></span><% } %>
         <% } %>

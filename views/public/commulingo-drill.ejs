@@ -66,9 +66,7 @@
     </main>
 
     <%- include('../partials/footer') %>
-    <script>
-        window.COMMULINGO_STRINGS = <%- JSON.stringify(strings.commuLingo).replace(/</g, '\\u003c') %>;
-    </script>
+    <%- include('../partials/commulingo-strings') %>
     <script src="/js/commulingo-common.js?v=<%= assetVersion %>"></script>
     <script src="/js/commulingo-drill.js?v=<%= assetVersion %>"></script>
 </body>

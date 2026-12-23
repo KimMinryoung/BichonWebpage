@@ -1,7 +1,7 @@
 <% if (person.positionTag) { %>
 <% var positionIcon = person.positionTag.icon ? roleIconSvg(person.positionTag.icon) : ''; %>
 <% if (person.positionTag.href) { %>
-<a class="commu-person-position" href="<%= person.positionTag.href %>"<% if (person.positionTag.intro) { %> title="<%= person.positionTag.intro %>"<% } %> onclick="event.stopPropagation()"><%- positionIcon %><%= person.positionTag.label %></a>
+<a class="commu-person-position" href="<%= person.positionTag.href %>"<% if (person.positionTag.intro) { %> title="<%= person.positionTag.intro %>"<% } %> data-stop-click><%- positionIcon %><%= person.positionTag.label %></a>
 <% } else { %>
 <span class="commu-person-position"<% if (person.positionTag.intro) { %> title="<%= person.positionTag.intro %>"<% } %>><%- positionIcon %><%= person.positionTag.label %></span>
 <% } %>

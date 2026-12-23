@@ -453,3 +453,11 @@ document.addEventListener('submit', function(e) {
         dropKeptPages().then(send);
     });
 })();
+
+// [data-stop-click]: a link inside a clickable card or row that only opens its
+// own address. The click does not reach the handlers on the document (the
+// card's own, the link previews). It was an inline onclick, which the CSP
+// refuses; one listener here also covers cards fetched later.
+document.addEventListener('click', function(event) {
+    if (event.target && event.target.closest && event.target.closest('[data-stop-click]')) event.stopPropagation();
+}, true);

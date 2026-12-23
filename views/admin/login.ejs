@@ -37,6 +37,9 @@
     </main>
 
     <script src="/js/vendor/simplewebauthn-browser-13.3.0.umd.min.js"></script>
+    <%# The script's words, as data: the script itself holds no template value, so
+        its text is fixed and the CSP can name it by hash (config/csp-inline.js). %>
+    <script type="application/json" id="page-strings"><%- JSON.stringify({ notSupported: strings.login.notSupported, cancelled: strings.login.cancelled, failed: strings.login.failed, registered: strings.login.registered, usernameRequired: strings.login.usernameRequired }).replace(/</g, '\\u003c') %></script>
     <script>
     (function () {
         const csrfToken = document.querySelector('meta[name="csrf-token"]').content;
@@ -45,13 +48,7 @@
         const signinBlock = document.getElementById('signin-block');
         const signinBtn = document.getElementById('signin-btn');
         const registerBtn = document.getElementById('register-btn');
-        const strings = {
-            notSupported: <%- JSON.stringify(strings.login.notSupported) %>,
-            cancelled: <%- JSON.stringify(strings.login.cancelled) %>,
-            failed: <%- JSON.stringify(strings.login.failed) %>,
-            registered: <%- JSON.stringify(strings.login.registered) %>,
-            usernameRequired: <%- JSON.stringify(strings.login.usernameRequired) %>,
-        };
+        const strings = JSON.parse(document.getElementById('page-strings').textContent);
 
         function showMessage(text, kind) {
             msg.textContent = text;
