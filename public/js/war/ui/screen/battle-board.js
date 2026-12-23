@@ -121,7 +121,13 @@
         if (ui.tilePicked) board.append(svg('path', { d: corners(ui.tilePicked.c * CELL, ui.tilePicked.r * CELL), class: 'cw-tile-pick' }));
         const open = Object.keys(def.lines).filter(id => !b.turned[id]);
         for (const id of open) board.append(rearOutline(b, id));
-        for (const [text, r, c] of def.places.filter(([, r, c]) => !held(r, c))) board.append(svg('text', { x: c * CELL + 4, y: r * CELL + 12, class: 'cw-place' }, text));
+        for (const [text, r, c] of def.places.filter(([, r, c]) => !held(r, c))) {
+            // A long name is written on two rows (a line break in the words: English names are longer).
+            const rows = String(text).split('\n'), at = svg('text', { x: c * CELL + 4, y: r * CELL + 12, class: 'cw-place' });
+            if (rows.length === 1) at.textContent = text;
+            else rows.forEach((row, i) => at.append(svg('tspan', { x: c * CELL + 4, dy: i ? 11 : 0 }, row)));
+            board.append(at);
+        }
         // A line's word on the board: what standing behind it does, then (the
         // line turned, its zone gone) what it did. On the rear tiles no counter covers.
         for (const id of Object.keys(def.lines)) {
@@ -399,7 +405,7 @@
                 // On a red banner over the tile's edge: the foot when the
                 // tile below is free, else the head.
                 const foot = !B.unitAt(b, goal.at[0] + 1, goal.at[1]);
-                const w = Math.max(26, goal.name.length * 10 + 8), cy = foot ? y + CELL + 1 : y - 1;
+                const w = Math.max(26, window.WarDom.textWidth(goal.name, 10.5) + 8), cy = foot ? y + CELL + 1 : y - 1;
                 const tag = svg('g', { class: 'cw-goal-name', 'aria-hidden': 'true' });
                 tag.append(svg('rect', { x: x + CELL / 2 - w / 2, y: cy - 7, width: w, height: 13 }), svg('text', { x: x + CELL / 2, y: cy + 3.5, 'text-anchor': 'middle' }, goal.name));
                 board.append(tag);

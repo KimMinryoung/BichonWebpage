@@ -391,7 +391,7 @@
             const top = Math.min(...area.tiles.map(t => t[0]));
             const row = area.tiles.filter(t => t[0] === top).map(t => t[1]);
             const cx = (Math.min(...row) + Math.max(...row) + 1) / 2 * CELL, cy = top * CELL - 4;
-            const w = area.name.length * 9.5 + 10;
+            const w = window.WarDom.textWidth(area.name, 10) + 10;
             const one = svg('g', { class: 'cw-area is-' + (area.side === 'player' ? 'red' : 'white') });
             one.append(svg('path', { d, class: 'cw-area-line' }), svg('rect', { x: cx - w / 2, y: cy - 7, width: w, height: 13, class: 'cw-area-tag' }), svg('text', { x: cx, y: cy + 3.5, 'text-anchor': 'middle', class: 'cw-area-name' }, area.name));
             g.append(one);
