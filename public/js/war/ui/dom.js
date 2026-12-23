@@ -76,6 +76,16 @@
     // A card's title without its owner: 「트로츠키의 열차」 → 열차, "Trotsky's Train" → Train.
     const ownerless = title => title.replace(ENGLISH ? /^.*(?:['’]s|s['’]) / : /^.*의 /, '');
 
+    // English counts: a text is written with its unit in the plural ("{1}
+    // divisions", "+{0} cities"), and one of them reads in the singular
+    // ("1 division", "+1 city", "1 more army"). Only the counted words the
+    // games use are turned; Korean has no such form.
+    const ONE = { armies: 'army', divisions: 'division', cities: 'city', turns: 'turn', units: 'unit', cells: 'cell', cards: 'card', fronts: 'front', axes: 'axis', battles: 'battle', periods: 'period', points: 'point', sorties: 'sortie', enemies: 'enemy' };
+    const ONE_RE = new RegExp(`(^|[^\\d.,/])([+−-]?1 (?:(?:more|fewer|enemy|Red|command|German) )?)(${Object.keys(ONE).join('|')})\\b`, 'g');
+    const counted = text => (ENGLISH ? String(text).replace(ONE_RE, (m, a, n, w) => a + n + ONE[w]) : text);
+    // A count beside its unit, as a label writes it: 「사단3」, "3 divisions".
+    const tally = (unit, n) => (ENGLISH ? counted(`${n} ${unit}`) : `${unit}${n}`);
+
     // A spoken line with each sentence on its own row, so it reads at a
     // glance. `part` turns a sentence into nodes (a glossary's links); a
     // mark of omission (…) stays with the sentence it opens.
@@ -88,5 +98,5 @@
         return out;
     }
 
-    root.WarDom = { el, svg, link, picture, signed, josa, listLead, objectThen, ownerless, textWidth, sentences, NEW_TAB, ENGLISH };
+    root.WarDom = { el, svg, link, picture, signed, josa, listLead, objectThen, ownerless, counted, tally, textWidth, sentences, NEW_TAB, ENGLISH };
 })(window);

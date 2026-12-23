@@ -152,7 +152,7 @@
             el('strong', { class: left <= 1 ? 'is-last' : null }, txt('fieldBar.1', Math.min(b.turn, def.turnLimit), def.turnLimit)),
             goals.length ? el('span', {}, def.goalsAll ? txt('fieldBar.2') : txt('fieldBar.3'), ...goals.flatMap((g, i) => (i ? [def.goalsAll ? ' + ' : txt('fieldBar.4'), g] : [g]))) : null,
             // An empty post says 「(빔)」 in the alarm's colour (the line never wraps: war.css).
-            posts.length ? el('span', { class: 'cw-field-posts' }, txt('fieldBar.5'), ...posts.flatMap((x, i) => [i ? '·' : null, el('span', { class: empty.includes(x) ? 'is-alarm' : null }, x.name + (empty.includes(x) ? txt('fieldBar.6') : ''))])) : null,
+            posts.length ? el('span', { class: 'cw-field-posts' }, txt('fieldBar.5'), ...posts.flatMap((x, i) => [i ? '·' : null, el('span', { class: empty.includes(x) ? 'is-alarm' : null }, x.name + (empty.includes(x) ? (window.WarDom.ENGLISH ? ' ' : '') + txt('fieldBar.6') : ''))])) : null,
             // A phone's 「전장」 covers the crumb bar and its 「?」: the help popup opens from here.
             help ? el('button', { type: 'button', class: 'cw-field-help', 'aria-label': txt('fieldBar.7'), onclick: () => openHelp('battle') }, '?') : null,
             // …and so does the crumb bar's 「나가기」: back on a phone only takes orders back.

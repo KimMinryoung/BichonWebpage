@@ -20,7 +20,8 @@
     // services/war-text.js): txt(key, …values) is the text of key with {0}, {1}…
     // filled in. No Korean is written here but josa's particles and the few
     // names looked up in a scenario (tests/unit/war-text.js).
-    const txt = window.WarWords.of(window.WarText || {});
+    // (An English text's "1 divisions" is read in the singular: dom.js counted.)
+    const txt = (say => (...asked) => window.WarDom.counted(say(...asked)))(window.WarWords.of(window.WarText || {}));
     ui.txt = txt;
     const D = window.WarScenarios[document.getElementById('cwPlay').dataset.scenario];
     ui.D = D;
@@ -43,8 +44,8 @@
     ui.W = W;
     const KEY = U.save;
     ui.KEY = KEY;
-    const { el, svg, link, picture, signed, josa, listLead, objectThen, ownerless, textWidth, sentences, NEW_TAB } = window.WarDom;
-    Object.assign(ui, { el, svg, link, picture, signed, josa, listLead, objectThen, ownerless, textWidth, sentences, NEW_TAB });
+    const { el, svg, link, picture, signed, josa, listLead, objectThen, ownerless, counted, tally, textWidth, sentences, NEW_TAB } = window.WarDom;
+    Object.assign(ui, { el, svg, link, picture, signed, josa, listLead, objectThen, ownerless, counted, tally, textWidth, sentences, NEW_TAB });
     const { CELL, star, starIcon, planeGlyph, unitPicture, MAP_MARKS, markOf } = window.WarGlyphs;
     Object.assign(ui, { CELL, star, starIcon, planeGlyph, unitPicture, MAP_MARKS, markOf });
     const FED = D.economy.food.fed;      // a starving division's share of its strength

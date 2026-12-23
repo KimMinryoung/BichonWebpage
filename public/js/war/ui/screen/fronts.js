@@ -48,8 +48,8 @@
             return el('button', {
                 type: 'button', class: 'cw-front-tab' + (doomed ? ' is-doom' : '') + (id === fought ? ' is-battle' : ''), 'data-key': `pick-${id}`, 'aria-pressed': String(id === ui.picked), 'aria-controls': 'cwFront-' + id, tabindex: id === ui.picked ? '0' : '-1',
                 onclick: () => { ui.picked = id; render(); showFront(id); },
-                'aria-label': `${D.fronts[id].name} ${ui.s.plan.alloc[id]}${U.unit}` + (d ? txt('renderFronts.2', Math.abs(d), d < 0 ? txt('renderFronts.3') : txt('renderFronts.4')) : '') + (doomed ? txt('renderFronts.5') : '') + (id === fought ? txt('renderFronts.7') : ''),
-            }, id === fought ? swords() : null, (fid => fid ? picture(A.shield(fid, D.factions[fid])) : null)(((threats[id] || {}).foes || [])[0]), el('strong', {}, D.fronts[id].short), el('span', {}, `${U.unit}${ui.s.plan.alloc[id]}`), trendMark(d));
+                'aria-label': `${D.fronts[id].name} ${window.WarDom.ENGLISH ? ui.tally(U.unit, ui.s.plan.alloc[id]) : ui.s.plan.alloc[id] + U.unit}` + (d ? txt('renderFronts.2', Math.abs(d), d < 0 ? txt('renderFronts.3') : txt('renderFronts.4')) : '') + (doomed ? txt('renderFronts.5') : '') + (id === fought ? txt('renderFronts.7') : ''),
+            }, id === fought ? swords() : null, (fid => fid ? picture(A.shield(fid, D.factions[fid])) : null)(((threats[id] || {}).foes || [])[0]), el('strong', {}, D.fronts[id].short), el('span', {}, ui.tally(U.unit, ui.s.plan.alloc[id])), trendMark(d));
         })));
         for (const id of active) {
             if (id !== ui.picked) continue;

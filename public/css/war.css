@@ -2849,3 +2849,9 @@ a.cw-person:hover { color: var(--cw-chip-ink, #fff); text-decoration: none; tran
 :lang(en) .cw-command .cw-tabs button { font-size: .84rem; letter-spacing: -.01em; }
 :lang(en) :is(.cw-crumb-left dt, .cw-front-tab span, .cw-stepper output, .cw-meter-strength strong, .cw-foe-count, .cw-parts, .cw-card-row span, .cw-card-mark, .cw-chip, .cw-seat span, .cw-force-row > :first-child, .cw-date) { display: inline-block; }
 :lang(en) :is(.cw-crumb-left dt, .cw-front-tab span, .cw-stepper output, .cw-meter-strength strong, .cw-foe-count, .cw-parts, .cw-card-row span, .cw-card-mark, .cw-chip, .cw-seat span, .cw-force-row > :first-child, .cw-date)::first-letter { text-transform: uppercase; }
+/* Place names are longer in English: a city on a front's line of cities is
+   never broken ("Yekaterinburg"), and every other one sits a row lower so
+   neighbours do not run into each other. */
+:lang(en) .cw-stake li:not(.cw-stake-hist) > span:not([class]) { white-space: nowrap; overflow-wrap: normal; font-size: .66rem; letter-spacing: -.01em; }
+:lang(en) .cw-stake li:not(.cw-stake-hist):nth-child(even) > span:not([class]) { margin-top: 1.25em; }
+:lang(en) .cw-stake li { overflow: visible; }
