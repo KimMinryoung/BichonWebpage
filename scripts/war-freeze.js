@@ -15,7 +15,10 @@
 //
 // A kept version is a copy of public/js/war/, war.css, games.css and the
 // game pages' views, with the paths between them rewritten, and each
-// page's map and battle list as they are drawn today. Nothing in it is
+// page's map and battle list as they are drawn today. A game whose English
+// words are all in place at the revision (data/war/en/) is kept in English
+// too: text.en.js, text/<id>.en.js, <id>.text.en.json, pages.en.json and
+// <id>.en.locals.json, each the English over the Korean. Nothing in it is
 // edited afterwards; it is deleted, not fixed.
 'use strict';
 
@@ -76,9 +79,16 @@ function freeze() {
     // The screen's words (data/war/text.json, served live for the running
     // version) are kept as the revision had them, as a script of their own.
     // A revision from before the words were data has none, and asks for none.
-    let words = null;
-    try { words = execFileSync('git', ['show', `${rev}:data/war/text.json`], { cwd: ROOT, maxBuffer: 1 << 26, stdio: ['ignore', 'pipe', 'ignore'] }).toString(); } catch { words = null; }
+    const shown = file => { try { return execFileSync('git', ['show', `${rev}:${file}`], { cwd: ROOT, maxBuffer: 1 << 26, stdio: ['ignore', 'pipe', 'ignore'] }).toString(); } catch { return null; } };
+    // The English of a file over its Korean, as one file of words (null: no English at the revision).
+    const over = (ko, en) => (ko === null || en === null ? null : JSON.stringify(Object.assign({}, JSON.parse(ko), JSON.parse(en)), null, 2) + '\n');
+    const words = shown('data/war/text.json');
     if (words !== null) fs.writeFileSync(path.join(js, 'text.js'), require('../services/war-text').scriptOf(words).script);
+    const wordsEn = over(words, shown('data/war/en/text.json'));
+    const pagesEn = over(shown('data/war/pages.json'), shown('data/war/en/pages.json'));
+    const english = [];   // the scenarios kept in English as well
+    if (wordsEn !== null) fs.writeFileSync(path.join(js, 'text.en.js'), require('../services/war-text').scriptOf(wordsEn).script);
+    if (pagesEn !== null) fs.writeFileSync(path.join(views, 'pages.en.json'), pagesEn);
     // Each scenario's words beside its script: <id>.text.json for the server
     // (services/war-text.js scenarioWords looks there first), text/<id>.js for the page.
     // The pages' own words (data/war/pages.json) beside the kept views: services/war-frozen.js gives the views their wt from it.
@@ -92,6 +102,12 @@ function freeze() {
         fs.writeFileSync(path.join(js, 'scenarios', `${id}.text.json`), kept);
         fs.mkdirSync(path.join(js, 'text'), { recursive: true });
         fs.writeFileSync(path.join(js, 'text', `${id}.js`), require('../services/war-text').scenarioScriptOf(id, kept).script);
+        const keptEn = wordsEn !== null && pagesEn !== null ? over(kept, shown(`data/war/en/scenarios/${id}.json`)) : null;
+        if (keptEn !== null) {
+            fs.writeFileSync(path.join(js, 'scenarios', `${id}.text.en.json`), keptEn);
+            fs.writeFileSync(path.join(js, 'text', `${id}.en.js`), require('../services/war-text').scenarioScriptOf(id, keptEn).script);
+            english.push(id);
+        }
         // The kept script stands one folder deeper than the running one.
         const script = path.join(js, 'scenarios', file);
         const code = fs.readFileSync(script, 'utf8');
@@ -110,15 +126,16 @@ function freeze() {
             .replaceAll('"/css/war.css', `"/css/war-frozen/${tag}/war.css`)
             .replaceAll('"/css/games.css', `"/css/war-frozen/${tag}/games.css`)
             // The screen's words as the revision had them (below), not the live text.
-            .replaceAll(TEXT_SRC, `"/js/war-frozen/${tag}/text.js"`)
-            .replaceAll(SCENARIO_TEXT_SRC, `"/js/war-frozen/${tag}/text/<%= id %>.js"`);
+            // (warEn: the page is drawn in English, services/war-frozen.js frozenPage.)
+            .replaceAll(TEXT_SRC, `"/js/war-frozen/${tag}/text<%= locals.warEn ? '.en' : '' %>.js"`)
+            .replaceAll(SCENARIO_TEXT_SRC, `"/js/war-frozen/${tag}/text/<%= id %><%= locals.warEn ? '.en' : '' %>.js"`);
         fs.writeFileSync(file, text);
         return text;
     };
     const walk = dir => fs.readdirSync(dir, { withFileTypes: true }).flatMap(e => (e.isDirectory() ? walk(path.join(dir, e.name)) : [path.join(dir, e.name)]));
     const texts = walk(views).filter(f => f.endsWith('.ejs')).map(rewrite).join('\n');
-    if (words !== null && !texts.includes(`/js/war-frozen/${tag}/text.js`)) throw new Error('the kept pages do not name their own words (views/public/war/scripts.ejs changed how it names /games/war-text.js)');
-    if (scenarioWords.length && !texts.includes(`/js/war-frozen/${tag}/text/<%= id %>.js`)) throw new Error('the kept pages do not name their scenario\'s own words (views/public/war/scripts.ejs changed how it names /games/war-text/<id>.js)');
+    if (words !== null && !texts.includes(`/js/war-frozen/${tag}/text<%=`)) throw new Error('the kept pages do not name their own words (views/public/war/scripts.ejs changed how it names /games/war-text.js)');
+    if (scenarioWords.length && !texts.includes(`/js/war-frozen/${tag}/text/<%= id %><%=`)) throw new Error('the kept pages do not name their scenario\'s own words (views/public/war/scripts.ejs changed how it names /games/war-text/<id>.js)');
     if (texts.includes('/games/war-text/')) throw new Error('the kept pages still ask for the live scenario words');
     if (words === null && texts.includes('/games/war-text.js')) throw new Error('the revision\'s pages ask for the screen\'s words but it has no data/war/text.json');
     if (!texts.includes('/js/war-gate.js')) throw new Error('the revision\'s pages have no version gate (views/public/war/scripts.ejs): a save could not leave them');
@@ -131,11 +148,21 @@ function freeze() {
     for (const file of fs.readdirSync(path.join(js, 'scenarios')).filter(f => f.endsWith('.js'))) {
         const D = require(path.join(js, 'scenarios', file));
         fs.writeFileSync(path.join(views, `${D.id}.locals.json`), JSON.stringify(Object.assign({ map: mapOf(D) }, pagesOf(D))) + '\n');
+        if (english.includes(D.id)) {
+            // The same scenario built with its English words (the script is one module: the English build does not stay as it).
+            const script = path.join(js, 'scenarios', file);
+            delete require.cache[script];
+            const E = require('../services/war-text').building('en', () => require(script));
+            delete require.cache[script];
+            Object.defineProperty(E, 'lang', { value: 'en' });
+            fs.writeFileSync(path.join(views, `${D.id}.en.locals.json`), JSON.stringify(Object.assign({ map: mapOf(E) }, pagesOf(E))) + '\n');
+        }
         scenarios[D.id] = Object.assign({ rules: RULES, edition: D.edition || 1 }, args.includes('--older') ? { older: true } : {});
     }
     const until = new Date(today.getTime() + Number(opt('days', 7)) * 86400000);
     m.snapshots.push({ tag, rev, frozen: today.toISOString(), until: until.toISOString(), scenarios });
     writeManifest(m);
+    if (english.length) console.log(`in English too: ${english.join(', ')}`);
     console.log(`kept ${tag} until ${until.toISOString()}: ${Object.entries(scenarios).map(([id, v]) => `${id} r${v.rules}e${v.edition}${v.older ? ' and older' : ''}`).join(', ')}`);
 }
 

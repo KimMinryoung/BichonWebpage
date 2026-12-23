@@ -126,7 +126,7 @@ const warLocals = (id, battle = null) => async (lang, path) => {
         warPage: page,
         pageImage: page ? page.image : null,
         // The whole war keeps a save: the gate sends it to the version that plays it.
-        warGate: battle ? null : gateOf(id),
+        warGate: battle ? null : gateOf(id, null, Date.now(), language),
         warText: words, wt: words.pageText, warNamesVersion: sid => namesVersion(sid, language),
         pagePath: path, hasEnglishVersion: warText.englishOffered(id), canonicalUrl: absoluteUrl((language === 'en' ? '/en' : '') + path),
     };
@@ -179,11 +179,14 @@ for (const [path, view] of [['/games/', 'games'], ['/games/strike/', 'strike'], 
         }
         // ?v=<tag>: an older version of a war, kept for the saves made on it
         // (services/war-frozen.js); an unknown or expired one is the running page.
-        // A kept version is as it was, in Korean.
-        const frozen = gameLocals[path] && req.query.v ? frozenPage(view, req.query.v) : null;
+        // A kept version is as it was: in English too when it was kept with its English words (since 2026-12-23).
+        const frozen = gameLocals[path] && req.query.v ? frozenPage(view, req.query.v, Date.now(), res.locals.lang) : null;
         if (frozen) {
             res.setHeader('X-Robots-Tag', 'noindex');
-            return res.render(frozen.view, Object.assign({ pagePath: path, hasEnglishVersion: false, canonicalUrl: res.locals.siteOrigin + path }, frozen.locals, { warGate: gateOf(view, req.query.v) }));
+            const language = frozen.english ? 'en' : 'ko';
+            if (frozen.english) await warPeople.ready(view, frozen.locals.war.scenario, 'en');
+            return res.render(frozen.view, Object.assign({ pagePath: path, hasEnglishVersion: frozen.english, canonicalUrl: res.locals.siteOrigin + (frozen.english ? '/en' : '') + path },
+                frozen.locals, { warGate: gateOf(view, req.query.v, Date.now(), language), warNamesVersion: sid => namesVersion(sid, language) }));
         }
         try {
             if (path === '/games/' && res.locals.lang === 'en') await Promise.all(warText.englishGames().map(id => warPeople.ready(id, scenarioIn(id, 'en'), 'en')));

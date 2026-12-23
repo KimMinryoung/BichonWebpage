@@ -113,7 +113,11 @@ function building(lang, build) {
 // The words a scenario's script is built with on the server. dir: where the script stands.
 function scenarioWords(id, dir) {
     const kept = dir ? path.join(dir, `${id}.text.json`) : null;
-    if (kept && fs.existsSync(kept)) return JSON.parse(fs.readFileSync(kept, 'utf8'));
+    if (kept && fs.existsSync(kept)) {
+        // (A version kept since 2026-12-23 has its English beside it: <id>.text.en.json, the English over the Korean.)
+        const english = path.join(dir, `${id}.text.en.json`);
+        return JSON.parse(fs.readFileSync(buildLang === 'en' && fs.existsSync(english) ? english : kept, 'utf8'));
+    }
     const entry = wordsIn(buildLang, id, 'scenarios', `${id}.json`);
     if (!entry) throw new Error(`war text (${scenarioFile(id, buildLang)}): no such text`);
     return entry.words;

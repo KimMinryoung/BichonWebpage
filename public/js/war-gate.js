@@ -8,6 +8,9 @@
 (function () {
     'use strict';
     const gate = JSON.parse(document.currentScript.dataset.gate);
+    // (The gate is not part of a kept version, so its few lines are written here in both languages.)
+    const ENGLISH = (document.documentElement || {}).lang === 'en';
+    const MONTHS = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
     // The dev preview's ?at= (a season opened for a look, nothing saved) stays
     // on the running version, whatever save the device holds (2026-12-06:
     // an older save sent the owner's link to a kept page, without ?at=).
@@ -39,7 +42,8 @@
         const mine = gate.kept.find(v => v.tag === gate.on);
         if (!save || !mine || !plays(mine, save) || plays(current, save)) { go(gate.path); return; }
         const until = new Date(gate.until);
-        note(`이전 판으로 이어 하는 중입니다. ${until.getMonth() + 1}월 ${until.getDate()}일까지 이어 할 수 있고, 새 전쟁은 고쳐진 판으로 시작합니다.`);
+        note(ENGLISH ? `You are continuing on the earlier version. It can be continued until ${until.getDate()} ${MONTHS[until.getMonth()]}; a new war starts on the revised version.`
+            : `이전 판으로 이어 하는 중입니다. ${until.getMonth() + 1}월 ${until.getDate()}일까지 이어 할 수 있고, 새 전쟁은 고쳐진 판으로 시작합니다.`);
         // A new war belongs to the running version.
         document.addEventListener('click', e => {
             // (Its opening screen's button, and the ending's 「새 게임 시작」 of the versions that had one.)
@@ -56,5 +60,6 @@
     const kept = gate.kept.find(v => plays(v, save));
     if (kept) { go(`${gate.path}?v=${encodeURIComponent(kept.tag)}`); return; }
     try { localStorage.removeItem(gate.key); localStorage.removeItem(gate.key + '-play'); } catch (_) { /* nothing kept */ }
-    note('게임이 고쳐져 이전 판의 저장은 더 이어 할 수 없습니다. 새 전쟁으로 시작합니다.');
+    note(ENGLISH ? 'The game has been revised, and the save from the earlier version can no longer be continued. You start a new war.'
+        : '게임이 고쳐져 이전 판의 저장은 더 이어 할 수 없습니다. 새 전쟁으로 시작합니다.');
 })();
