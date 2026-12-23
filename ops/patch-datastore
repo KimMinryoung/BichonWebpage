@@ -1,0 +1,135 @@
+#!/usr/bin/env bash
+# patch-datastore - Move leninbot-pg or leninbot-redis to the newest patch
+# release of the image tag its compose file names (pgvector/pgvector:pg17,
+# redis:7-alpine). Those tags move with every patch release, so patching is:
+# fetch what the tag points to now, recreate the one container on it. The data
+# is in a named volume and is not touched.
+#
+# Usage:
+#   ops/patch-datastore pg|redis            look only: running version, newest
+#                                           version, what --apply would do
+#   ops/patch-datastore pg|redis --apply    recreate the container on it
+#   ops/patch-datastore pg|redis --rollback back to the image kept by the last
+#                                           --apply
+#
+# Looking changes nothing that runs: the new image is fetched by digest and the
+# tag the compose file uses stays on the old one until --apply.
+#
+# What --apply costs:
+#   pg     PostgreSQL is down for some 10-30 s. The site answers lists with its
+#          "could not load" notice meanwhile; leninbot reconnects by itself.
+#          A patch release keeps the data format (no dump, no pg_upgrade). The
+#          script refuses a different major version.
+#   redis  Sessions and caches are away for a few seconds; logins survive
+#          (appendonly file). The site runs without Redis in between.
+#
+# The streaming replica (leninbot-standby) is another machine: bring it to the
+# same PostgreSQL patch release there, ideally before this one. Replication
+# works across patch releases meanwhile.
+set -euo pipefail
+
+COMPOSE_DIR="${LENINBOT_DIR:-/home/grass/leninbot}"
+COMPOSE_FILE="${DATASTORE_COMPOSE_FILE:-docker-compose.neo4j.yml}"
+
+say() { printf '[patch-datastore] %s\n' "$*"; }
+die() { printf '[patch-datastore] %s\n' "$*" >&2; exit 1; }
+
+target="${1:-}"
+mode="${2:-check}"
+case "$target" in
+    pg)    service=pg;    container=leninbot-pg;    version_cmd=(postgres -V) ;;
+    redis) service=redis; container=leninbot-redis; version_cmd=(redis-server -v) ;;
+    *) sed -n '2,30p' "$0" | sed 's/^# \{0,1\}//'; exit 2 ;;
+esac
+case "$mode" in check|--apply|--rollback) ;; *) die "unknown option: $mode" ;; esac
+
+[ -f "$COMPOSE_DIR/$COMPOSE_FILE" ] || die "compose file not found: $COMPOSE_DIR/$COMPOSE_FILE"
+compose() { (cd "$COMPOSE_DIR" && docker compose -f "$COMPOSE_FILE" "$@"); }
+
+image="$(docker inspect "$container" --format '{{.Config.Image}}')" || die "$container is not running"
+repo="${image%%:*}"
+tag="${image#*:}"
+[ "$repo" != "$tag" ] || die "$container runs an image without a tag ($image)"
+running_id="$(docker inspect "$container" --format '{{.Image}}')"
+keep_tag="$repo:$tag-before-patch"
+
+# "17.10" from "postgres (PostgreSQL) 17.10 (Debian …)", "7.4.8" from "Redis server v=7.4.8 …".
+version_of() { "$@" 2>/dev/null | grep -oE '[0-9]+\.[0-9]+(\.[0-9]+)?' | head -1; }
+running_version() { version_of docker exec "$container" "${version_cmd[@]}"; }
+image_version() { version_of docker run --rm --entrypoint "${version_cmd[0]}" "$1" "${version_cmd[@]:1}"; }
+
+wait_healthy() {
+    for _ in $(seq 1 60); do
+        [ "$(docker inspect "$container" --format '{{.State.Health.Status}}' 2>/dev/null)" = healthy ] && return 0
+        sleep 2
+    done
+    return 1
+}
+
+after_checks() {
+    say "$container now runs $(running_version) ($(docker inspect "$container" --format '{{.State.Health.Status}}'))"
+    if [ "$service" = pg ]; then
+        # Extensions whose files are newer than what a database has installed.
+        local dbs db
+        dbs="$(docker exec "$container" psql -U postgres -Atc "SELECT datname FROM pg_database WHERE datallowconn AND datname <> 'template0'")"
+        for db in $dbs; do
+            docker exec "$container" psql -U postgres -d "$db" -Atc \
+                "SELECT format('  %s: extension %s is %s, the image has %s (ALTER EXTENSION %I UPDATE when convenient)', current_database(), name, installed_version, default_version, name)
+                   FROM pg_available_extensions WHERE installed_version IS NOT NULL AND installed_version <> default_version" || true
+        done
+        say "replicas attached: $(docker exec "$container" psql -U postgres -Atc "SELECT count(*) FROM pg_stat_replication")"
+    fi
+    say "site: $(curl -s -m 5 http://127.0.0.1:3000/ready || echo 'no answer from http://127.0.0.1:3000/ready')"
+}
+
+recreate() {
+    if [ "$service" = pg ]; then
+        # A checkpoint now makes the shutdown short.
+        docker exec "$container" psql -U postgres -qc CHECKPOINT || true
+    fi
+    say "recreating $container…"
+    compose up -d --no-deps --force-recreate "$service"
+    wait_healthy || die "$container did not become healthy: docker logs $container (rollback: $0 $target --rollback)"
+    after_checks
+}
+
+if [ "$mode" = --rollback ]; then
+    docker image inspect "$keep_tag" >/dev/null 2>&1 || die "no kept image ($keep_tag): nothing to roll back to"
+    say "back to $keep_tag ($(image_version "$keep_tag"))"
+    docker tag "$keep_tag" "$image"
+    recreate
+    exit 0
+fi
+
+say "$container runs $image, version $(running_version)"
+say "asking the registry what $image points to now…"
+remote_digest="$(docker buildx imagetools inspect "$image" --format '{{.Manifest.Digest}}' 2>/dev/null)" \
+    || die "could not read $image from the registry"
+case "$remote_digest" in sha256:*) ;; *) die "unexpected digest from the registry: $remote_digest" ;; esac
+candidate="$repo@$remote_digest"
+
+if docker image inspect "$image" --format '{{join .RepoDigests " "}}' 2>/dev/null | grep -q "$remote_digest" \
+    && [ "$(docker image inspect "$image" --format '{{.Id}}')" = "$running_id" ]; then
+    say "already on the newest $image: nothing to do"
+    exit 0
+fi
+
+docker pull -q "$candidate" >/dev/null
+new_version="$(image_version "$candidate")"
+old_version="$(running_version)"
+say "newest $image is version ${new_version:-unknown}"
+[ -n "$new_version" ] || die "could not read the version of the new image"
+if [ "${new_version%%.*}" != "${old_version%%.*}" ]; then
+    die "major version would change ($old_version → $new_version): not a patch release, refusing"
+fi
+
+if [ "$mode" = check ]; then
+    say "nothing changed. To move $container from $old_version to $new_version: $0 $target --apply"
+    exit 0
+fi
+
+docker tag "$running_id" "$keep_tag"
+say "kept the running image as $keep_tag"
+docker tag "$candidate" "$image"
+recreate
+say "done: $old_version → $(running_version). To go back: $0 $target --rollback"
