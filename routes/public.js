@@ -315,7 +315,8 @@ function noteRejections(what, labels, results) {
 
 async function getFeedItems(limit = 40, lang = 'ko') {
     const settled = await Promise.allSettled([
-        db.query('SELECT id, title, content, title_en, content_en, created_at, updated_at FROM posts ORDER BY created_at DESC LIMIT 30'),
+        // posts has no updated_at column (ai_diary does).
+        db.query('SELECT id, title, content, title_en, content_en, created_at FROM posts ORDER BY created_at DESC LIMIT 30'),
         db.query('SELECT id, title, content, title_en, content_en, created_at, updated_at FROM ai_diary ORDER BY created_at DESC LIMIT 30'),
         cachedResearchList(lang),
         newestHubItems(30, lang),
@@ -431,7 +432,7 @@ router.get(/^\/sitemap-([a-z]+)\.xml$/, async (req, res) => {
 
 async function buildSitemaps() {
         const settled = await Promise.allSettled([
-            db.query(`SELECT id, created_at, updated_at,
+            db.query(`SELECT id, created_at,
                              (COALESCE(BTRIM(title_en), '') <> '' OR COALESCE(BTRIM(content_en), '') <> '') AS has_translation
                         FROM posts ORDER BY created_at DESC`),
             db.query(`SELECT id, created_at, updated_at,
