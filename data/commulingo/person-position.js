@@ -28,6 +28,8 @@ const COLLECTION_POSITIONS = [
     ['feminist', 'feminist'],
     ['new-left', 'new-left'],
     ['conservative', 'conservative'],
+    // Shares the conservative tone until it gets one of its own (2026-12-23).
+    ['religious-fundamentalism', 'conservative'],
     ['liberal-republican', 'liberal-republican'],
     ['agrarian', 'agrarian'],
     ['nationalist', 'nationalist'],
