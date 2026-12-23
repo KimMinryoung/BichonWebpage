@@ -71,6 +71,9 @@
     const listLead = (names, a, b, word) => (ENGLISH
         ? (names.length > 1 ? `${names.slice(0, -1).join(', ')} ${word} ` : '')
         : names.slice(0, -1).map(n => josa(n, a, b) + ' ').join(''));
+    // A whole list joined by one word: 「사건과 갈림길」, "Incident, Crossroads and Cards"
+    // (the word comes between every pair in Korean, before the last in English).
+    const joined = (names, word) => (ENGLISH && names.length > 2 ? `${names.slice(0, -1).join(', ')}${word}${names[names.length - 1]}` : names.join(word));
     // An object and what was done to it: 「도시를 되찾았다」, "retook the city".
     const objectThen = (object, verb) => (ENGLISH ? `${verb} ${object}` : `${josa(object, '을', '를')} ${verb}`);
     // A card's title without its owner: 「트로츠키의 열차」 → 열차, "Trotsky's Train" → Train.
@@ -98,5 +101,5 @@
         return out;
     }
 
-    root.WarDom = { el, svg, link, picture, signed, josa, listLead, objectThen, ownerless, counted, tally, textWidth, sentences, NEW_TAB, ENGLISH };
+    root.WarDom = { el, svg, link, picture, signed, josa, listLead, objectThen, ownerless, joined, counted, tally, textWidth, sentences, NEW_TAB, ENGLISH };
 })(window);

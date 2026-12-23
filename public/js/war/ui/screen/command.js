@@ -164,7 +164,7 @@
             guide.onclick = () => next ? go(next.target) : unsent > 0 ? go('cwFronts') : $('cwSettle').focus();
         }
         const missing = missingSteps().map(([label]) => label);
-        $('cwCommandNote').textContent = missing.length ? txt('renderCommand.6', missing.join(txt('renderCommand.7')))
+        $('cwCommandNote').textContent = missing.length ? txt('renderCommand.6', window.WarDom.joined(missing, txt('renderCommand.7')))
             : txt('renderCommand.8', U.food, G.forecast(ui.s).supply.need) + (saved > 0 ? txt('renderCommand.9', saved) : '');
         // The plan's outlook beside it: the war lost, or the fronts against history.
         const look = outlook();

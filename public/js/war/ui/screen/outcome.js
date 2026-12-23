@@ -207,7 +207,7 @@
     $('cwSettle').addEventListener('click', () => {
         const missing = missingSteps();
         if (missing.length) {
-            const text = txt('text.14', missing.map(([label]) => label).join(txt('text.15')));
+            const text = txt('text.14', window.WarDom.joined(missing.map(([label]) => label), txt('text.15')));
             go(missing[0][1]);
             $('cwCommand').prepend(el('p', { class: 'cw-settle-alert', role: 'alert' }, text));
             // The red line says it: the grey note by the button would say it again.
