@@ -22,8 +22,11 @@ function ringPath(ring) {
     // outline to a point before the browser has a chance to zoom in.
     const longitudes = ring.filter((_, index) => index % 2 === 0);
     const latitudes = ring.filter((_, index) => index % 2 === 1);
-    const precision = Math.max(Math.max(...longitudes) - Math.min(...longitudes),
-        Math.max(...latitudes) - Math.min(...latitudes)) < 0.1 ? 3 : 1;
+    // A republic or small country a few degrees across is only a few pixels
+    // wide here and is read zoomed in, so it keeps one more decimal.
+    const span = Math.max(Math.max(...longitudes) - Math.min(...longitudes),
+        Math.max(...latitudes) - Math.min(...latitudes));
+    const precision = span < 0.1 ? 3 : span < 3 ? 2 : 1;
     let d = '';
     for (let i = 0; i < ring.length; i += 2) {
         const [x, y] = project(ring[i], ring[i + 1]);

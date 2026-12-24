@@ -14,6 +14,7 @@
 //   meta:  map-unit code -> label point + continent
 //   special.eastGermany: an explicitly approximate union of the five eastern
 //     German states and Berlin, used only with an explanatory legend.
+//   special.chechnya, special.ingushetia: the republics' admin-1 outlines.
 
 const fs = require('fs');
 const path = require('path');
@@ -45,6 +46,19 @@ function roundedRings(geometry, precision, minSpan) {
         }
     }
     return rings;
+}
+
+// special key -> ISO 3166-2 codes of the admin-1 units that make it up.
+const ADMIN1_SPECIALS = { chechnya: ['RU-CE'], ingushetia: ['RU-IN'] };
+
+function admin1Specials(admin1) {
+    const out = {};
+    for (const [key, codes] of Object.entries(ADMIN1_SPECIALS)) {
+        out[key] = (admin1.features || []).filter(feature => codes.includes((feature.properties || {}).iso_3166_2))
+            .flatMap(feature => roundedRings(feature.geometry, 0.01, 0.04));
+        if (!out[key].length) throw new Error(`Natural Earth input did not contain ${codes.join(', ')}`);
+    }
+    return out;
 }
 
 function main() {
@@ -104,11 +118,16 @@ function main() {
     }
     if (!eastGermany.length) throw new Error('Natural Earth input did not contain the East Germany approximation states');
 
-    const payload = JSON.stringify({ source: 'Natural Earth 110m map units, selected 50m islands, and 10m admin-1; public domain', units, meta, special: { eastGermany } });
+    // Republics inside a country that are registered as a national background
+    // (country-geography.js `special`): their own admin-1 outline, so the map
+    // does not paint the whole country for them.
+    const special = { eastGermany, ...admin1Specials(admin1) };
+
+    const payload = JSON.stringify({ source: 'Natural Earth 110m map units, selected 50m islands, and 10m admin-1; public domain', units, meta, special });
     const output = path.join(__dirname, '..', 'data', 'commulingo', 'world-map.json');
     fs.writeFileSync(output, payload);
     console.log(`Wrote ${output}: ${Object.keys(units).length} map units, ${eastGermany.length} East Germany rings, ${Math.round(payload.length / 1024)} KB`);
 }
 
 if (require.main === module) main();
-module.exports = { roundedRings };
+module.exports = { roundedRings, admin1Specials };

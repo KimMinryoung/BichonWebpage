@@ -81,10 +81,9 @@ const COUNTRY_GEOGRAPHY = {
     martinique: { kind: 'region', members: ['MTQ'], center: [-61.02, 14.64], continent: 'americas' },
     israel: { members: ['ISR'], continent: 'asia' },
     afghanistan: { members: ['AFG'], continent: 'asia' },
-    // Natural Earth has no unit for a republic of Russia: the page highlights
-    // Russia and the marker sits on the republic.
-    chechnya: { kind: 'region', members: ['RUS'], center: [45.7, 43.3], continent: 'europe' },
-    ingushetia: { kind: 'region', members: ['RUS'], center: [44.9, 43.2], continent: 'europe' },
+    // Republics of Russia: their admin-1 outlines, baked as special geometry.
+    chechnya: { kind: 'region', special: 'chechnya', center: [45.7, 43.3], continent: 'europe' },
+    ingushetia: { kind: 'region', special: 'ingushetia', center: [44.9, 43.2], continent: 'europe' },
 };
 
 const CONTINENT_LABELS = {
