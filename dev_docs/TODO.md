@@ -15,3 +15,9 @@
 | --- | --- |
 | 남은 후보: 지도·계보도·쇼츠 자리, 사건 새 묶음, 계측 다시 읽기(검색어·유입·바이탈, 몇 주 뒤), Search Console | [사이트 검토와 보강 TO-DO](site-review-20261212.md) |
 | 그리스·포르투갈 문헌: 20편 등록 뒤 남은 것(원문을 구하면 보충할 4건, 쿠냘 나머지 장은 나중에 고름) | [사이트 검토 3.4](site-review-20261212.md) |
+
+## 3. 날짜가 걸린 일
+
+| 항목 | 출처 |
+| --- | --- |
+| 2027-01-01 이후: 브레히트 노래 2곡(연대의 노래·통일전선의 노래) 등록. 브레히트가 1956년에 죽어 그날부터 가사를 실을 수 있다. 파일은 준비됨(등록 시험 통과): `editorial_batch` `content/revolutionary-songs-20261224/brecht/apply-batch.json` → `registry_edit` `…/brecht/apply-ops.json` → `link_reviews_apply` `…/brecht/apply-reviews.json` → `stores_refresh` | `scripts/content/revolutionary-songs-20261224/brecht/REPORT.md` |
