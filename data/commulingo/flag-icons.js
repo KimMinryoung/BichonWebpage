@@ -103,6 +103,11 @@ const FLAG_NAMES = {
     martinique: { ko: '마르티니크', en: 'Martinique' },
     israel: { ko: '이스라엘', en: 'Israel' },
     afghanistan: { ko: '아프가니스탄', en: 'Afghanistan' },
+    // Peoples of Russia's republics, as a national background (origin) only:
+    // citizenship stays russia/soviet (2026-12-24 Bichon decision). The flags are
+    // those of the present republics.
+    chechnya: { ko: '체첸', en: 'Chechnya' },
+    ingushetia: { ko: '잉구셰티야', en: 'Ingushetia' },
 };
 
 function hasFlag(code) {

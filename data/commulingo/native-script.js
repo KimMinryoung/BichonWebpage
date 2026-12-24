@@ -39,6 +39,8 @@ const LATIN = ['latin'];
 const NATION_SCRIPTS = {
     soviet: CYRILLIC,
     russia: CYRILLIC,
+    chechnya: CYRILLIC,
+    ingushetia: CYRILLIC,
     ukraine: CYRILLIC,
     belarus: CYRILLIC,
     bulgaria: CYRILLIC,

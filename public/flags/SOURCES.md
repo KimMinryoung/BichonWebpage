@@ -48,3 +48,12 @@ rendered 14 px high at 3x to PNG.
 - `german-empire.svg`: drawn here, the black-white-red tricolour of the German Empire (1871-1918).
 - `spanish-republic.svg`: drawn here, the red-yellow-purple tricolour of the Second Spanish Republic (no arms).
 - `weimar-republic` uses the person-card `germany.svg` (black-red-gold, as in 1919-1933).
+
+## Republics of Russia as a national background (2026-12-24)
+
+`chechnya` and `ingushetia` are origin codes for Chechens and Ingush; the
+citizenship code stays `russia` or `soviet`. The flags are those of the
+present republics, from Wikimedia Commons (public domain).
+
+- `chechnya.svg`: https://commons.wikimedia.org/wiki/File:Flag_of_the_Chechen_Republic.svg
+- `ingushetia.svg`: https://commons.wikimedia.org/wiki/File:Flag_of_Ingushetia.svg
