@@ -5,6 +5,7 @@ const { isConnectionError } = require('../config/database');
 const { requireAuth, redirectIfAuthenticated } = require('../middleware/auth');
 const { MENUS, menuLabel } = require('../services/menu-views');
 const webVitals = require('../services/web-vitals');
+const visitStats = require('../services/visit-stats');
 const { fetchWithTimeout, clampInteger } = require('../utils/http');
 const { CHAT_API_URL, leninbotAdminHeaders } = require('../config/services');
 const { adminApiLimiter } = require('../middleware/rate-limit');
@@ -272,6 +273,18 @@ router.post('/posts/delete/:id', requireAuth, async (req, res) => {
         console.error('Error deleting post:', error);
         res.redirect('/admin/posts?message=Failed to delete post&type=error');
     }
+});
+
+// Visit statistics: daily totals, menus, pages, referrers, failed searches.
+router.get('/visits', requireAuth, async (req, res) => {
+    let visits = null;
+    try {
+        visits = await visitStats.load(req.query.days, res.locals.lang);
+    } catch (err) {
+        console.error('visit stats:', err.message);
+    }
+    res.setHeader('Cache-Control', 'no-store');
+    res.status(visits ? 200 : 503).render('admin/visits', { visits });
 });
 
 // Chat Logs

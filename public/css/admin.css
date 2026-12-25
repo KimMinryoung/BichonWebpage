@@ -34,6 +34,24 @@
 .admin-page .posts-table td { overflow-wrap: anywhere; }
 .admin-page .posts-table .action-group { align-items: center; }
 
+/* Visit statistics (/admin/visits): one bar a day, hover names the day. */
+.visit-periods { margin-bottom: var(--space-4); }
+.visit-chart { display: block; width: 100%; height: 8rem; border-bottom: var(--border-width) solid var(--border); }
+.visit-bar { fill: var(--link); }
+.visit-bar-first { fill: var(--text-muted); }
+.visit-hit { fill: transparent; }
+.visit-hit:hover { fill: color-mix(in srgb, var(--text-primary) 12%, transparent); }
+.visit-chart-axis { display: flex; justify-content: space-between; margin-top: var(--space-1); color: var(--text-muted); font-size: var(--text-xs); }
+.admin-page .visit-table { min-width: 0; }
+.visit-table th, .visit-table td { padding: var(--space-2); }
+.visit-table th:first-child,
+.visit-table td:first-child { text-align: left; }
+.visit-table th:not(:first-child),
+.visit-table td:not(:first-child) { width: 5.5rem; text-align: right; white-space: nowrap; }
+.visit-table th.visit-wide,
+.visit-table td.visit-wide { width: 45%; text-align: left; white-space: normal; }
+.admin-page .visit-table-wide { min-width: 34rem; }
+
 .admin-toolbar { display: flex; align-items: end; flex-wrap: wrap; gap: var(--space-2); margin-bottom: var(--space-4); }
 .admin-toolbar .ui-control { width: auto; max-width: 100%; }
 .admin-toolbar .ui-control[type='search'] { flex: 1 1 14rem; }
@@ -47,4 +65,8 @@
     .admin-page .admin-header { align-items: flex-start; }
     .admin-page .admin-header .btn { width: 100%; }
     .admin-toolbar .ui-control[type='search'] { flex-basis: 100%; }
+    .visit-table th:not(:first-child),
+    .visit-table td:not(:first-child) { width: 3.75rem; }
+    .visit-table th.visit-wide,
+    .visit-table td.visit-wide { width: 45%; }
 }

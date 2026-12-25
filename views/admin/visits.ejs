@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html lang="<%= lang %>">
+<%
+    var en = lang === 'en';
+    var t = function (ko, english) { return en ? english : ko; };
+    var num = function (value) { return Number(value).toLocaleString('en-US'); };
+    var chart = function (series, cls, label) {
+        var out = '<svg class="visit-chart" viewBox="0 0 1000 100" preserveAspectRatio="none" role="img" aria-label="' + label + '">';
+        series.bars.forEach(function (bar) {
+            out += '<rect class="visit-hit" x="' + bar.x + '" y="0" width="' + bar.width + '" height="100"><title>' + bar.day + ' · ' + num(bar.value) + '</title></rect>'
+                + '<rect class="' + cls + '" x="' + bar.x + '" y="' + bar.y + '" width="' + bar.width + '" height="' + bar.height + '"><title>' + bar.day + ' · ' + num(bar.value) + '</title></rect>';
+        });
+        return out + '</svg>';
+    };
+%>
+<head>
+    <%- include('../partials/admin-head', { pageTitle: t('방문 통계', 'Visits'), pagePath: '/admin/visits' }) %>
+</head>
+<body>
+    <%- include('../partials/nav') %>
+
+    <div class="container admin-page">
+        <div class="admin-header">
+            <h1><%= t('방문 통계', 'Visits') %></h1>
+            <a href="/admin" class="btn"><%= strings.admin.dashboard %></a>
+        </div>
+
+        <% if (!visits) { %>
+        <p class="empty-state"><%= t('통계를 불러오지 못했습니다.', 'Could not load the statistics.') %></p>
+        <% } else { %>
+        <nav class="ui-tabs visit-periods" aria-label="<%= t('기간', 'Period') %>">
+            <% visits.periods.forEach(function (days) { %>
+            <a class="ui-tab<%= days === visits.days ? ' is-active' : '' %>" href="/admin/visits?days=<%= days %>"<% if (days === visits.days) { %> aria-current="page"<% } %>><%= t(days + '일', days + ' days') %></a>
+            <% }) %>
+        </nav>
+
+        <div class="stats-grid">
+            <div class="ui-card stat-box"><div class="stat-number"><%= num(visits.totals.views) %></div><div class="stat-label"><%= t('조회', 'Views') %></div></div>
+            <div class="ui-card stat-box"><div class="stat-number"><%= num(visits.totals.perDay) %></div><div class="stat-label"><%= t('하루 평균', 'Per day') %></div></div>
+            <div class="ui-card stat-box"><div class="stat-number"><%= visits.totals.enShare %>%</div><div class="stat-label"><%= t('영어 비중', 'English share') %></div></div>
+            <div class="ui-card stat-box"><div class="stat-number"><%= num(visits.totals.first) %></div><div class="stat-label"><%= t('쿠키 없는 첫 신호', 'Cookie-less first signals') %></div></div>
+        </div>
+
+        <div class="box">
+            <h2><%= t('날짜별 조회', 'Views by day') %></h2>
+            <p class="ui-muted"><%= t('쿠키가 있는 브라우저가 연 페이지 수. 운영자·봇 제외. 최고 ', 'Pages opened by browsers holding the cookie; operators and bots excluded. Peak ') %><%= num(visits.viewBars.peak) %></p>
+            <%- chart(visits.viewBars, 'visit-bar', t('날짜별 조회', 'Views by day')) %>
+            <div class="visit-chart-axis"><span><%= visits.daily[0].day %></span><span><%= visits.daily[visits.daily.length - 1].day %></span></div>
+        </div>
+
+        <div class="box">
+            <h2><%= t('날짜별 쿠키 없는 첫 신호', 'Cookie-less first signals by day') %></h2>
+            <p class="ui-muted"><%= t('브라우저의 첫 페이지와 쿠키를 유지하지 않는 스크레이퍼. 최고 ', 'First pages of new browsers, and scrapers that keep no cookies. Peak ') %><%= num(visits.firstBars.peak) %></p>
+            <%- chart(visits.firstBars, 'visit-bar visit-bar-first', t('날짜별 쿠키 없는 첫 신호', 'Cookie-less first signals by day')) %>
+            <div class="visit-chart-axis"><span><%= visits.daily[0].day %></span><span><%= visits.daily[visits.daily.length - 1].day %></span></div>
+        </div>
+
+        <div class="box">
+            <h2><%= t('메뉴', 'Menus') %></h2>
+            <div class="admin-table-scroll">
+            <table class="posts-table visit-table">
+                <thead><tr><th><%= t('메뉴', 'Menu') %></th><th><%= t('조회', 'Views') %></th><th><%= t('영어', 'English') %></th><th><%= t('첫 신호', 'First signals') %></th></tr></thead>
+                <tbody>
+                    <% visits.menus.forEach(function (row) { %>
+                    <tr><td><%= row.label %></td><td><%= num(row.views) %></td><td><%= num(row.en) %></td><td><%= num(row.first) %></td></tr>
+                    <% }) %>
+                </tbody>
+            </table>
+            </div>
+        </div>
+
+        <div class="box">
+            <h2><%= t('많이 본 페이지', 'Most viewed pages') %></h2>
+            <% if (!visits.pages.length) { %><p class="ui-muted"><%= t('없음.', 'None.') %></p><% } else { %>
+            <div class="admin-table-scroll">
+            <table class="posts-table visit-table">
+                <thead><tr><th><%= t('페이지', 'Page') %></th><th><%= t('조회', 'Views') %></th><th><%= t('영어', 'English') %></th></tr></thead>
+                <tbody>
+                    <% visits.pages.forEach(function (row) { %>
+                    <tr><td><a href="<%= row.path %>"><%= row.path %></a></td><td><%= num(row.views) %></td><td><%= num(row.en) %></td></tr>
+                    <% }) %>
+                </tbody>
+            </table>
+            </div>
+            <% } %>
+        </div>
+
+        <div class="box">
+            <h2><%= t('유입 경로', 'Referring sites') %></h2>
+            <% if (!visits.referrers.length) { %><p class="ui-muted"><%= t('없음.', 'None.') %></p><% } else { %>
+            <div class="admin-table-scroll">
+            <table class="posts-table visit-table visit-table-wide">
+                <thead><tr><th><%= t('사이트', 'Site') %></th><th><%= t('유입', 'Visits') %></th><th><%= t('영어', 'English') %></th><th class="visit-wide"><%= t('도착 메뉴', 'Landing menus') %></th></tr></thead>
+                <tbody>
+                    <% visits.referrers.forEach(function (row) { %>
+                    <tr><td><%= row.host %></td><td><%= num(row.views) %></td><td><%= num(row.en) %></td><td class="visit-wide"><%= row.menus.join(', ') %></td></tr>
+                    <% }) %>
+                </tbody>
+            </table>
+            </div>
+            <% } %>
+        </div>
+
+        <div class="box">
+            <h2><%= t('결과 없는 검색', 'Searches that found nothing') %></h2>
+            <% if (!visits.misses.length) { %><p class="ui-muted"><%= t('없음.', 'None.') %></p><% } else { %>
+            <div class="admin-table-scroll">
+            <table class="posts-table visit-table">
+                <thead><tr><th><%= t('검색어', 'Query') %></th><th><%= t('횟수', 'Count') %></th><th><%= t('마지막', 'Last') %></th></tr></thead>
+                <tbody>
+                    <% visits.misses.forEach(function (row) { %>
+                    <tr><td><%= row.query %></td><td><%= num(row.hits) %></td><td><%= row.last_day %></td></tr>
+                    <% }) %>
+                </tbody>
+            </table>
+            </div>
+            <% } %>
+        </div>
+        <% } %>
+    </div>
+
+    <%- include('../partials/footer') %>
+</body>
+</html>
