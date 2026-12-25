@@ -40,6 +40,7 @@ async function load(daysValue, lang = 'ko') {
               GROUP BY d ORDER BY d`, [days]),
         db.query(
             `SELECT menu, SUM(views)::int AS views,
+                    COALESCE(SUM(views) FILTER (WHERE day = (now() AT TIME ZONE 'Asia/Seoul')::date), 0)::int AS today,
                     COALESCE(SUM(views) FILTER (WHERE lang = 'en'), 0)::int AS en,
                     SUM(first_views)::int AS first
                FROM site_menu_views WHERE day >= ${SINCE} GROUP BY menu`, [days]),
@@ -77,7 +78,7 @@ async function load(daysValue, lang = 'ko') {
         daily: daily.rows,
         viewBars: bars(daily.rows, 'views'),
         firstBars: bars(daily.rows, 'first'),
-        menus: MENUS.map(([menu]) => ({ label: menuLabel(menu, lang), ...(byMenu.get(menu) || { views: 0, en: 0, first: 0 }) }))
+        menus: MENUS.map(([menu]) => ({ label: menuLabel(menu, lang), ...(byMenu.get(menu) || { views: 0, today: 0, en: 0, first: 0 }) }))
             .sort((a, b) => b.views - a.views),
         pages: pages.rows,
         referrers: referrers.rows.map(row => ({ ...row, menus: (row.menus || []).map(menu => menuLabel(menu, lang)) })),

@@ -59,10 +59,10 @@
             <h2><%= t('메뉴', 'Menus') %></h2>
             <div class="admin-table-scroll">
             <table class="posts-table visit-table">
-                <thead><tr><th><%= t('메뉴', 'Menu') %></th><th><%= t('조회', 'Views') %></th><th><%= t('영어', 'English') %></th><th><%= t('첫 신호', 'First signals') %></th></tr></thead>
+                <thead><tr><th><%= t('메뉴', 'Menu') %></th><th><%= t('오늘', 'Today') %></th><th><%= t('조회', 'Views') %></th><th><%= t('영어', 'English') %></th><th><%= t('첫 신호', 'First signals') %></th></tr></thead>
                 <tbody>
                     <% visits.menus.forEach(function (row) { %>
-                    <tr><td><%= row.label %></td><td><%= num(row.views) %></td><td><%= num(row.en) %></td><td><%= num(row.first) %></td></tr>
+                    <tr><td><%= row.label %></td><td><%= num(row.today) %></td><td><%= num(row.views) %></td><td><%= num(row.en) %></td><td><%= num(row.first) %></td></tr>
                     <% }) %>
                 </tbody>
             </table>

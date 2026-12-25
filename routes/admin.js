@@ -31,27 +31,6 @@ router.post('/logout', (req, res) => {
     });
 });
 
-// Page views per site menu (services/menu-views.js), both languages summed,
-// in menu order; a menu without views shows zeros. Days are Korean dates.
-async function loadMenuViews(lang) {
-    try {
-        const { rows } = await db.query(
-            `SELECT menu,
-                    COALESCE(SUM(views) FILTER (WHERE day = today), 0)::int AS today,
-                    COALESCE(SUM(views) FILTER (WHERE day > today - 7), 0)::int AS week,
-                    COALESCE(SUM(views), 0)::int AS month
-               FROM site_menu_views, (SELECT (now() AT TIME ZONE 'Asia/Seoul')::date AS today) t
-              WHERE day > today - 30
-              GROUP BY menu`
-        );
-        const byMenu = new Map(rows.map(row => [row.menu, row]));
-        return MENUS.map(([menu]) => ({ label: menuLabel(menu, lang), ...(byMenu.get(menu) || { today: 0, week: 0, month: 0 }) }));
-    } catch (err) {
-        console.error('menu views:', err.message);
-        return null;
-    }
-}
-
 // Real-user Core Web Vitals over the last 7 days (services/web-vitals.js):
 // p75 per menu and device, menus in menu order, only those with samples.
 async function loadWebVitals(lang) {
@@ -122,7 +101,6 @@ router.get('/', requireAuth, async (req, res) => {
                 recentPosts: recentResult[0].count
             },
             recentPosts,
-            menuViews: await loadMenuViews(res.locals.lang),
             webVitals: await loadWebVitals(res.locals.lang),
             clientErrors: await loadClientErrors(),
             docCache: {

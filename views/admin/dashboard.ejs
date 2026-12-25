@@ -39,58 +39,49 @@
             </div>
         </div>
 
-        <% if (typeof menuViews !== 'undefined' && menuViews) { %>
+        <% if (typeof webVitals !== 'undefined' && webVitals) {
+            var vitalText = function (metric, v) {
+                if (!v.samples) return '—';
+                var over = typeof v.p75 === 'string';
+                var n = (over ? Number(v.p75.slice(1)) : v.p75) / 1000;
+                var text = metric === 'cls' ? n.toFixed(2) : n + (lang === 'en' ? ' s' : '초');
+                return over ? (lang === 'en' ? 'over ' + text : text + ' 넘음') : text;
+            };
+        %>
             <div class="box">
-                <h2><%= lang === 'en' ? 'Page views by menu' : '메뉴별 방문' %></h2>
-                <p class="ui-muted"><%= lang === 'en' ? 'Pages opened in a browser, detail pages included; operators and bots excluded.' : '브라우저에서 연 페이지 수(상세 페이지 포함). 운영자·봇 제외.' %></p>
-                <table class="posts-table">
-                    <thead>
-                        <tr>
-                            <th><%= lang === 'en' ? 'Menu' : '메뉴' %></th>
-                            <th><%= lang === 'en' ? 'Today' : '오늘' %></th>
-                            <th><%= lang === 'en' ? '7 days' : '7일' %></th>
-                            <th><%= lang === 'en' ? '30 days' : '30일' %></th>
-                        </tr>
-                    </thead>
-                    <tbody>
-                        <% menuViews.forEach(row => { %>
-                            <tr><td><%= row.label %></td><td><%= row.today %></td><td><%= row.week %></td><td><%= row.month %></td></tr>
-                        <% }) %>
-                    </tbody>
-                </table>
-            </div>
-        <% } %>
-
-        <% if (typeof webVitals !== 'undefined' && webVitals) { %>
-            <div class="box">
-                <h2><%= lang === 'en' ? 'Real-user performance (7 days, p75)' : '실사용 성능 (7일, p75)' %></h2>
-                <p class="ui-muted"><%= lang === 'en' ? 'LCP and INP in ms, CLS in thousandths; good LCP ≤2500, INP ≤200, CLS ≤100. Samples in brackets.' : 'LCP·INP는 ms, CLS는 1/1000. 좋음 기준 LCP ≤2500, INP ≤200, CLS ≤100. 괄호는 표본 수.' %></p>
+                <h2><%= lang === 'en' ? 'Real-user performance (7 days)' : '실사용 성능 (7일)' %></h2>
+                <ul class="ui-muted vital-notes">
+                    <li><%= lang === 'en' ? 'Three out of four visits were at or under the value shown.' : '방문 넷 중 셋은 적힌 값 이하였습니다.' %></li>
+                    <li><span class="vital-key vital-good"></span><%= lang === 'en' ? 'good' : '좋음' %> <span class="vital-key vital-needs-improvement"></span><%= lang === 'en' ? 'fair' : '보통' %> <span class="vital-key vital-poor"></span><%= lang === 'en' ? 'slow' : '나쁨' %></li>
+                    <li><%= lang === 'en' ? 'Shift: how far the page jumps while being read; up to 0.10 is good.' : '밀림: 읽는 도중 화면이 밀린 정도, 0.10까지 좋음.' %></li>
+                </ul>
                 <% if (!webVitals.length) { %>
                 <p class="ui-muted"><%= lang === 'en' ? 'No samples yet.' : '아직 표본이 없습니다.' %></p>
-                <% } else { %>
-                <div class="table-scroll">
-                <table class="posts-table">
+                <% } else { ['mobile', 'desktop'].forEach(function (device) { %>
+                <h3 class="vital-device"><%= device === 'mobile' ? (lang === 'en' ? 'Mobile' : '모바일') : (lang === 'en' ? 'Desktop' : '데스크톱') %></h3>
+                <table class="posts-table vital-table">
                     <thead>
                         <tr>
                             <th><%= lang === 'en' ? 'Menu' : '메뉴' %></th>
-                            <% ['mobile', 'desktop'].forEach(function (device) { ['LCP', 'INP', 'CLS'].forEach(function (metric) { %>
-                            <th><%= device === 'mobile' ? (lang === 'en' ? 'Mobile' : '모바일') : (lang === 'en' ? 'Desktop' : '데스크톱') %> <%= metric %></th>
-                            <% }) }) %>
+                            <th><%= lang === 'en' ? 'Load' : '뜨는 시간' %></th>
+                            <th><%= lang === 'en' ? 'Response' : '반응 시간' %></th>
+                            <th><%= lang === 'en' ? 'Shift' : '밀림' %></th>
+                            <th><%= lang === 'en' ? 'Samples' : '표본' %></th>
                         </tr>
                     </thead>
                     <tbody>
-                        <% webVitals.forEach(function (row) { %>
+                        <% webVitals.filter(function (row) { return row[device].lcp.samples || row[device].inp.samples || row[device].cls.samples; }).forEach(function (row) { %>
                         <tr>
                             <td><%= row.label %></td>
-                            <% ['mobile', 'desktop'].forEach(function (device) { ['lcp', 'inp', 'cls'].forEach(function (metric) { var v = row[device][metric]; %>
-                            <td class="<%= v.rating ? 'vital-' + v.rating : '' %>"><%= v.samples ? v.p75 + ' (' + v.samples + ')' : '—' %></td>
-                            <% }) }) %>
+                            <% ['lcp', 'inp', 'cls'].forEach(function (metric) { var v = row[device][metric]; %>
+                            <td class="<%= v.rating ? 'vital-' + v.rating : '' %>" title="<%= metric.toUpperCase() %> p75 · <%= v.samples %>"><%= vitalText(metric, v) %></td>
+                            <% }) %>
+                            <td><%= Math.max(row[device].lcp.samples, row[device].inp.samples, row[device].cls.samples) %></td>
                         </tr>
                         <% }) %>
                     </tbody>
                 </table>
-                </div>
-                <% } %>
+                <% }) } %>
             </div>
         <% } %>
 

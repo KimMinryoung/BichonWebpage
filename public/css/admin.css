@@ -34,6 +34,19 @@
 .admin-page .posts-table td { overflow-wrap: anywhere; }
 .admin-page .posts-table .action-group { align-items: center; }
 
+/* Real-user performance on the dashboard: one table a device, verdict by cell colour. */
+.vital-notes { margin: 0 0 var(--space-3); padding-left: var(--space-5); }
+.vital-key { display: inline-block; width: 0.75rem; height: 0.75rem; margin: 0 var(--space-1) 0 var(--space-2); vertical-align: -1px; border: var(--border-width) solid var(--border); }
+.vital-key:first-child { margin-left: 0; }
+.vital-device { margin: var(--space-4) 0 var(--space-1); font-size: var(--text-base); }
+.admin-page .vital-table { min-width: 0; }
+.vital-table th, .vital-table td { padding: var(--space-2); }
+.vital-table th:not(:first-child),
+.vital-table td:not(:first-child) { width: 5.5rem; text-align: right; white-space: nowrap; }
+.vital-key.vital-good, .posts-table td.vital-good { background: var(--correct-bg); color: var(--text-primary); }
+.vital-key.vital-needs-improvement, .posts-table td.vital-needs-improvement { background: var(--warning-bg); color: var(--warning-text); }
+.vital-key.vital-poor, .posts-table td.vital-poor { background: var(--wrong-bg); color: var(--text-primary); }
+
 /* Visit statistics (/admin/visits): one bar a day, hover names the day. */
 .visit-periods { margin-bottom: var(--space-4); }
 .visit-chart { display: block; width: 100%; height: 8rem; border-bottom: var(--border-width) solid var(--border); }
@@ -66,7 +79,9 @@
     .admin-page .admin-header .btn { width: 100%; }
     .admin-toolbar .ui-control[type='search'] { flex-basis: 100%; }
     .visit-table th:not(:first-child),
-    .visit-table td:not(:first-child) { width: 3.75rem; }
+    .visit-table td:not(:first-child),
+    .vital-table th:not(:first-child),
+    .vital-table td:not(:first-child) { width: 3.75rem; }
     .visit-table th.visit-wide,
     .visit-table td.visit-wide { width: 45%; }
 }
