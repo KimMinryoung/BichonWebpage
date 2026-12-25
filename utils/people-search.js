@@ -1,4 +1,5 @@
 const { koreanNameVariants } = require('../data/commulingo/korean-name-variants');
+const { foldHan, joinedLatin } = require('./search-fold');
 
 // Search-only text stays in the server index, not in card HTML.
 function searchFields(person) {
@@ -11,7 +12,9 @@ function searchFields(person) {
         (person.aliases && person.aliases.ko) || [],
         (person.aliases && person.aliases.en) || [],
         (person.linkExpressions || []).filter(function(item) { return item.role !== 'related'; }).map(function(item) { return item.text; }),
-        koreanNameVariants(person, person.names && person.names.en)
+        koreanNameVariants(person, person.names && person.names.en),
+        // The English name and aliases once more without spaces (boxilai).
+        [person.names && person.names.en].concat((person.aliases && person.aliases.en) || []).map(joinedLatin)
     ).filter(Boolean).join(' ').toLowerCase();
     // Career lines and office titles are text the filters cannot reach, so they
     // are searched with the description. The activity labels are not: the
@@ -26,7 +29,7 @@ function searchFields(person) {
         (person.career || []).map(function(item) { return item.r; }),
         (person.institutionRoles || []).map(function(item) { return item.officeTitle; })
     ).filter(Boolean).join(' ').toLowerCase();
-    return { name: nameSearch, desc: descSearch };
+    return { name: foldHan(nameSearch), desc: foldHan(descSearch) };
 }
 
 // A name hit is ranked by how much of the person's own name the query is:
@@ -39,7 +42,7 @@ function words(texts) {
 }
 function nameRankFields(person, allNames) {
     const n = person.names || {};
-    const primary = [n.ko, n.en, n.display, n.short, n.family, person.displayName, person.cyrillic].filter(Boolean).map(t => t.toLowerCase());
+    const primary = [n.ko, n.en, n.display, n.short, n.family, person.displayName, person.cyrillic].filter(Boolean).map(t => foldHan(t.toLowerCase()));
     return {
         primaryFull: new Set(primary.concat(primary.map(t => t.split(WORD_SPLIT).filter(Boolean).join(' ')))),
         primaryWords: words(primary),
@@ -58,7 +61,7 @@ function nameRank(row, phrase, terms) {
 const indexes = new WeakMap();
 function searchPeople(standardized, query, sortPeople) {
     const hits = { name: [], desc: [] };
-    const terms = query.trim().toLowerCase().split(/\s+/).filter(Boolean);
+    const terms = foldHan(query).trim().toLowerCase().split(/\s+/).filter(Boolean);
     if (!terms.length) return hits;
     let index = indexes.get(standardized);
     if (!index) {

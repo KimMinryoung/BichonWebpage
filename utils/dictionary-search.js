@@ -3,6 +3,7 @@
 const indexes = new WeakMap();
 const { parseEventPeriodQuery } = require('./event-period-search');
 const { composeTermText } = require('../data/commulingo/term-blurb');
+const { foldHan } = require('./search-fold');
 const text = values => values.filter(Boolean).join(' ');
 const fields = {
     terms: item => {
@@ -15,14 +16,14 @@ const fields = {
 
 function searchDictionary(items, kind, query = '', category = '', accepts = () => true) {
     const { periods, keywords } = kind === 'events' ? parseEventPeriodQuery(query) : { periods: [], keywords: query };
-    const terms = keywords.trim().toLocaleLowerCase().split(/\s+/).filter(Boolean);
+    const terms = foldHan(keywords).trim().toLocaleLowerCase().split(/\s+/).filter(Boolean);
     let index = indexes.get(items);
     if (!index) {
         index = items.map(item => {
             const values = fields[kind](item);
             const years = kind === 'events' ? item : {};
             return { item, startYear: years.startYear, endYear: years.endYear,
-                category: values.category, title: (values.title || '').toLocaleLowerCase(), text: (values.text || '').toLocaleLowerCase() };
+                category: values.category, title: foldHan((values.title || '').toLocaleLowerCase()), text: foldHan((values.text || '').toLocaleLowerCase()) };
         });
         indexes.set(items, index);
     }
