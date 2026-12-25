@@ -8,7 +8,7 @@ const person = {
     epithet: '혁명의 지도자', moment: '10월 혁명', bio: '러시아',
 };
 assert.deepEqual(searchFields(person), {
-    name: '레닌 vladimir lenin 레닌 Ленин 울리야노프 ulyanov 일리치'.toLowerCase(),
+    name: '레닌 vladimir lenin 레닌 Ленин 울리야노프 ulyanov 일리치 vladimirlenin'.toLowerCase(),
     desc: '혁명의 지도자 10월 혁명 러시아 볼셰비키 의장 인민위원회',
 });
 // Empty searches must not build/sort an index.
