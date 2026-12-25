@@ -54,6 +54,14 @@
 .visit-bar-first { fill: var(--text-muted); }
 .visit-hit { fill: transparent; }
 .visit-hit:hover { fill: color-mix(in srgb, var(--text-primary) 12%, transparent); }
+.visit-readout { margin: var(--space-1) 0 0; color: var(--text-primary); font-size: var(--text-sm); font-weight: 600; text-align: center; }
+.visit-hit, .visit-bar { cursor: pointer; }
+.visit-hit.is-picked { fill: color-mix(in srgb, var(--text-primary) 12%, transparent); }
+.visit-path { color: var(--text-muted); font-size: var(--text-xs); overflow-wrap: anywhere; }
+.stat-link { display: block; text-decoration: none; }
+.stat-link:hover { background: var(--accent); text-decoration: none; }
+.stat-link:hover .stat-number, .stat-link:hover .stat-label { color: var(--clr-cream); }
+.stat-box .stat-change { min-height: 1.2em; margin-top: var(--space-1); color: var(--text-muted); font-size: var(--text-xs); }
 .visit-chart-axis { display: flex; justify-content: space-between; margin-top: var(--space-1); color: var(--text-muted); font-size: var(--text-xs); }
 .admin-page .visit-table { min-width: 0; }
 .visit-table th, .visit-table td { padding: var(--space-2); }

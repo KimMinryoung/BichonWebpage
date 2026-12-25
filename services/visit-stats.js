@@ -4,6 +4,7 @@
 // services/referrers.js, services/search-misses.js).
 const db = require('../config/database');
 const { MENUS, menuLabel } = require('./menu-views');
+const { titlesFor } = require('./page-titles');
 
 const PERIODS = [7, 14, 30, 90];
 const SINCE = `(now() AT TIME ZONE 'Asia/Seoul')::date - ($1::int - 1)`;
@@ -27,9 +28,25 @@ function bars(daily, key) {
     };
 }
 
+// Change against the period before, in whole percent; null when that period
+// has nothing to compare with.
+function change(now, before) {
+    return before > 0 ? Math.round(((now - before) / before) * 100) : null;
+}
+
+// The dashboard's two tiles: views today and over the last 7 Korean days.
+async function headline() {
+    const { rows } = await db.query(
+        `SELECT COALESCE(SUM(views) FILTER (WHERE day = today), 0)::int AS today,
+                COALESCE(SUM(views), 0)::int AS week
+           FROM site_menu_views, (SELECT (now() AT TIME ZONE 'Asia/Seoul')::date AS today) t
+          WHERE day > today - 7`);
+    return rows[0];
+}
+
 async function load(daysValue, lang = 'ko') {
     const days = periodOf(daysValue);
-    const [daily, menus, pages, referrers, misses] = await Promise.all([
+    const [daily, menus, pages, referrers, misses, before] = await Promise.all([
         db.query(
             `SELECT d::date::text AS day,
                     COALESCE(SUM(v.views), 0)::int AS views,
@@ -62,7 +79,16 @@ async function load(daysValue, lang = 'ko') {
             `SELECT query, SUM(hits)::int AS hits, MAX(day)::text AS last_day
                FROM site_search_misses WHERE day >= ${SINCE}
               GROUP BY query ORDER BY hits DESC, last_day DESC LIMIT 20`, [days]),
+        db.query(
+            `SELECT COALESCE(SUM(views), 0)::int AS views,
+                    COALESCE(SUM(views) FILTER (WHERE lang = 'en'), 0)::int AS en,
+                    COALESCE(SUM(first_views), 0)::int AS first
+               FROM site_menu_views
+              WHERE day < ${SINCE} AND day >= ${SINCE} - $1::int`, [days]),
     ]);
+    const titles = await titlesFor(pages.rows.map(row => row.path), lang);
+    const prev = before.rows[0];
+    const first = daily.rows.reduce((sum, row) => sum + row.first, 0);
     const byMenu = new Map(menus.rows.map(row => [row.menu, row]));
     const views = daily.rows.reduce((sum, row) => sum + row.views, 0);
     const en = daily.rows.reduce((sum, row) => sum + row.en, 0);
@@ -73,17 +99,20 @@ async function load(daysValue, lang = 'ko') {
             views,
             perDay: Math.round(views / daily.rows.length),
             enShare: views ? Math.round((en / views) * 100) : 0,
-            first: daily.rows.reduce((sum, row) => sum + row.first, 0),
+            first,
+            viewsChange: change(views, prev.views),
+            enShareBefore: prev.views ? Math.round((prev.en / prev.views) * 100) : null,
+            firstChange: change(first, prev.first),
         },
         daily: daily.rows,
         viewBars: bars(daily.rows, 'views'),
         firstBars: bars(daily.rows, 'first'),
         menus: MENUS.map(([menu]) => ({ label: menuLabel(menu, lang), ...(byMenu.get(menu) || { views: 0, today: 0, en: 0, first: 0 }) }))
             .sort((a, b) => b.views - a.views),
-        pages: pages.rows,
+        pages: pages.rows.map(row => ({ ...row, title: titles.get(row.path) || '' })),
         referrers: referrers.rows.map(row => ({ ...row, menus: (row.menus || []).map(menu => menuLabel(menu, lang)) })),
         misses: misses.rows,
     };
 }
 
-module.exports = { PERIODS, periodOf, bars, load };
+module.exports = { PERIODS, periodOf, bars, change, headline, load };

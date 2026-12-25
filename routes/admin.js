@@ -100,6 +100,7 @@ router.get('/', requireAuth, async (req, res) => {
                 totalPosts: totalResult[0].count,
                 recentPosts: recentResult[0].count
             },
+            visitHeadline: await visitStats.headline().catch(err => { console.error('visit headline:', err.message); return null; }),
             recentPosts,
             webVitals: await loadWebVitals(res.locals.lang),
             clientErrors: await loadClientErrors(),

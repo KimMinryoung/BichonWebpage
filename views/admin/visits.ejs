@@ -4,13 +4,16 @@
     var en = lang === 'en';
     var t = function (ko, english) { return en ? english : ko; };
     var num = function (value) { return Number(value).toLocaleString('en-US'); };
+    var change = function (value) { return value === null ? '' : t('직전 ' + visits.days + '일보다 ', 'vs the ' + visits.days + ' days before ') + (value > 0 ? '+' : '') + value + '%'; };
     var chart = function (series, cls, label) {
+        var last = series.bars[series.bars.length - 1];
         var out = '<svg class="visit-chart" viewBox="0 0 1000 100" preserveAspectRatio="none" role="img" aria-label="' + label + '">';
         series.bars.forEach(function (bar) {
-            out += '<rect class="visit-hit" x="' + bar.x + '" y="0" width="' + bar.width + '" height="100"><title>' + bar.day + ' · ' + num(bar.value) + '</title></rect>'
-                + '<rect class="' + cls + '" x="' + bar.x + '" y="' + bar.y + '" width="' + bar.width + '" height="' + bar.height + '"><title>' + bar.day + ' · ' + num(bar.value) + '</title></rect>';
+            var data = ' data-day="' + bar.day + '" data-value="' + num(bar.value) + '"';
+            out += '<rect class="visit-hit" x="' + bar.x + '" y="0" width="' + bar.width + '" height="100"' + data + '></rect>'
+                + '<rect class="' + cls + '" x="' + bar.x + '" y="' + bar.y + '" width="' + bar.width + '" height="' + bar.height + '"' + data + '></rect>';
         });
-        return out + '</svg>';
+        return out + '</svg><p class="visit-readout" aria-live="polite">' + last.day + ' · ' + num(last.value) + '</p>';
     };
 %>
 <head>
@@ -35,10 +38,10 @@
         </nav>
 
         <div class="stats-grid">
-            <div class="ui-card stat-box"><div class="stat-number"><%= num(visits.totals.views) %></div><div class="stat-label"><%= t('조회', 'Views') %></div></div>
-            <div class="ui-card stat-box"><div class="stat-number"><%= num(visits.totals.perDay) %></div><div class="stat-label"><%= t('하루 평균', 'Per day') %></div></div>
-            <div class="ui-card stat-box"><div class="stat-number"><%= visits.totals.enShare %>%</div><div class="stat-label"><%= t('영어 비중', 'English share') %></div></div>
-            <div class="ui-card stat-box"><div class="stat-number"><%= num(visits.totals.first) %></div><div class="stat-label"><%= t('쿠키 없는 첫 신호', 'Cookie-less first signals') %></div></div>
+            <div class="ui-card stat-box"><div class="stat-number"><%= num(visits.totals.views) %></div><div class="stat-label"><%= t('조회', 'Views') %></div><div class="stat-change"><%= change(visits.totals.viewsChange) %></div></div>
+            <div class="ui-card stat-box"><div class="stat-number"><%= num(visits.totals.perDay) %></div><div class="stat-label"><%= t('하루 평균', 'Per day') %></div><div class="stat-change"></div></div>
+            <div class="ui-card stat-box"><div class="stat-number"><%= visits.totals.enShare %>%</div><div class="stat-label"><%= t('영어 비중', 'English share') %></div><div class="stat-change"><%= visits.totals.enShareBefore === null ? '' : t('직전 ' + visits.days + '일은 ', 'before: ') + visits.totals.enShareBefore + '%' %></div></div>
+            <div class="ui-card stat-box"><div class="stat-number"><%= num(visits.totals.first) %></div><div class="stat-label"><%= t('쿠키 없는 첫 신호', 'Cookie-less first signals') %></div><div class="stat-change"><%= change(visits.totals.firstChange) %></div></div>
         </div>
 
         <div class="box">
@@ -77,7 +80,7 @@
                 <thead><tr><th><%= t('페이지', 'Page') %></th><th><%= t('조회', 'Views') %></th><th><%= t('영어', 'English') %></th></tr></thead>
                 <tbody>
                     <% visits.pages.forEach(function (row) { %>
-                    <tr><td><a href="<%= row.path %>"><%= row.path %></a></td><td><%= num(row.views) %></td><td><%= num(row.en) %></td></tr>
+                    <tr><td><a href="<%= row.path %>"><%= row.title || row.path %></a><% if (row.title) { %><div class="visit-path"><%= row.path %></div><% } %></td><td><%= num(row.views) %></td><td><%= num(row.en) %></td></tr>
                     <% }) %>
                 </tbody>
             </table>
@@ -120,5 +123,6 @@
     </div>
 
     <%- include('../partials/footer') %>
+    <script src="/js/admin-visits.js?v=<%= assetVersion %>"></script>
 </body>
 </html>
