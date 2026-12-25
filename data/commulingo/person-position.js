@@ -153,6 +153,11 @@ function resolvePosition(activities, collectionIds) {
     // make a curated social democrat red: the social democrats who
     // served the 1919 Hungarian Soviet Republic stay socialists.
     if (earlier?.[0] === 'social-democrat' && !member) return { position: earlier[1], collectionId: earlier[0] };
+    // Nor does a communist membership beside a career in a non-communist
+    // party or union: Leipart of the ADGB joined the SED a year before his
+    // death, Soares left the Communist Party in his youth.
+    const primaryKind = primary?.affiliationId && affiliations.get(primary.affiliationId)?.kind;
+    if (earlier?.[0] === 'social-democrat' && primaryKind && primaryKind !== 'state') return { position: earlier[1], collectionId: earlier[0] };
     const communist = rows.find(a => isCommunist(a.affiliationId)
         || (SOCIALIST_WINDOWS[a.affiliationId] && mostlySocialist(a, SOCIALIST_WINDOWS[a.affiliationId])));
     if (primary && communist && affiliations.get(primary.affiliationId)?.kind !== 'state') return { position: isCommunist(communist.affiliationId) ? redTone(communist.affiliationId) : 'red', collectionId: '' };

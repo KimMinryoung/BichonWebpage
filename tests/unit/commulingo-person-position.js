@@ -17,6 +17,8 @@ assert.equal(personPosition(primary('party-polish-pzpr'), ['social-democrat']), 
 // Socialist-window service alone does not: Peidl's 1919 government.
 assert.equal(personPosition(primary('state-hungary', 1919), ['social-democrat']), 'socialist');
 assert.equal(personPosition([...primary('state-hungary', 1919), { primary: false, affiliationId: 'party-hungarian-communist' }], ['social-democrat']), 'red');
+// A communist membership beside a career in a non-communist union or party does not either: Leipart.
+assert.equal(personPosition([...primary('german-adgb', 1921), { primary: false, affiliationId: 'party-german-sed', startYear: 1946 }], ['social-democrat']), 'socialist');
 assert.equal(personPosition(primary('russian-narodnaya-volya'), ['narodnik']), 'narodnik');
 assert.equal(personPosition(primary('party-german-communist'), ['western-marxist']), 'western-marxist');
 // A theorist in both keeps the earlier collection's colour (Mitchell: western Marxist, feminist, New Left).
