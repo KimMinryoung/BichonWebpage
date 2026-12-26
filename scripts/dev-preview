@@ -30,6 +30,7 @@ TAILSCALE_IFACE="${DEV_TAILSCALE_IFACE:-tailscale0}"
 TAILSCALE_IP="${DEV_TAILSCALE_IP:-}"
 DEV_PORT="${DEV_PORT:-3001}"
 TTL="${DEV_PREVIEW_TTL:-4h}"
+COMPOSE_FILE="$SCRIPT_DIR/dev-preview.compose.yml"
 
 log() { printf '[dev-preview] %s\n' "$*"; }
 err() { printf '[dev-preview] %s\n' "$*" >&2; }
@@ -49,9 +50,22 @@ ensure_tailscale_ip() {
     fi
 }
 
+compose() {
+    DEV_IMAGE_NAME="$IMAGE_NAME" \
+    DEV_CONTAINER_NAME="$CONTAINER_NAME" \
+    DEV_UID_GID="$(stat -c '%u:%g' "$FRONTEND_DIR/data")" \
+    DEV_TAILSCALE_IP="${TAILSCALE_IP:-127.0.0.1}" \
+    DEV_PORT="$DEV_PORT" \
+    DEV_DOCKER_NETWORK="$NETWORK" \
+    DEV_DOCKER_IPV6_NETWORK="$IPV6_NETWORK" \
+    FRONTEND_DIR="$FRONTEND_DIR" \
+    docker compose -f "$COMPOSE_FILE" "$@"
+}
+
 stop_container() {
-    docker stop "$CONTAINER_NAME" >/dev/null 2>&1 || true
-    docker rm "$CONTAINER_NAME" >/dev/null 2>&1 || true
+    compose down >/dev/null 2>&1 || true
+    # A container the TTL timer stopped, or one started before compose.
+    docker rm -f "$CONTAINER_NAME" >/dev/null 2>&1 || true
 }
 
 start_container() {
@@ -64,35 +78,9 @@ start_container() {
 
     stop_container
 
-    # The admin MCP (mcp/main.js) runs beside the site on the container's
-    # unpublished port 3100, without pipeline ticks; reach it with docker exec.
-    # The image holds dependencies only, so the working tree is the code. The
-    # empty tmpfs hides the host's node_modules (installed by the host's node)
-    # and lets Node fall through to the image's /node_modules.
+    # The container is defined in dev-preview.compose.yml.
     log "Starting ${CONTAINER_NAME} at http://${TAILSCALE_IP}:${DEV_PORT}"
-    docker run -d \
-        --init \
-        --name "$CONTAINER_NAME" \
-        --user "$(stat -c '%u:%g' "$FRONTEND_DIR/data")" \
-        --add-host=host.docker.internal:host-gateway \
-        -p "${TAILSCALE_IP}:${DEV_PORT}:3000" \
-        --env-file "$FRONTEND_DIR/.env" \
-        -e NODE_ENV=development \
-        -e DEV_MODE=1 \
-        -e PORT=3000 \
-        -e ASSET_VERSION=dev \
-        -e REPORT_RENDER_CACHE_PATH=/app/data/cache/report-renders.dev.json \
-        -e COMMULINGO_DRILLS_CACHE_PATH=/app/data/cache/drills.dev.json \
-        ${COMMULINGO_PREVIEW_DIR:+-e "COMMULINGO_PREVIEW_DIR=$COMMULINGO_PREVIEW_DIR"} \
-        -v "$FRONTEND_DIR:/app" \
-        --mount type=tmpfs,destination=/app/node_modules \
-        "$IMAGE_NAME" \
-        sh -c 'node --watch mcp/main.js & exec node --watch server.js'
-
-    docker network connect "$NETWORK" "$CONTAINER_NAME" >/dev/null 2>&1 || true
-    if docker network inspect "$IPV6_NETWORK" >/dev/null 2>&1; then
-        docker network connect "$IPV6_NETWORK" "$CONTAINER_NAME" >/dev/null 2>&1 || true
-    fi
+    compose up -d
 
     schedule_stop
 }

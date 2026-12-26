@@ -1,0 +1,51 @@
+# The dev preview container. Run through scripts/dev-preview, which sets the
+# variables below; `docker compose` on this file alone has nothing to fill in.
+name: leninbot-frontend-dev
+
+services:
+  frontend-dev:
+    image: ${DEV_IMAGE_NAME}
+    pull_policy: never
+    container_name: ${DEV_CONTAINER_NAME}
+    init: true
+    # The owner of data/, not whoever runs the script: no root-owned files.
+    user: ${DEV_UID_GID}
+    extra_hosts:
+      - host.docker.internal:host-gateway
+    ports:
+      - "${DEV_TAILSCALE_IP}:${DEV_PORT}:3000"
+    env_file:
+      # raw: values are taken as written, as `docker run --env-file` does.
+      - path: ${FRONTEND_DIR}/.env
+        format: raw
+    environment:
+      NODE_ENV: development
+      DEV_MODE: "1"
+      PORT: "3000"
+      ASSET_VERSION: dev
+      REPORT_RENDER_CACHE_PATH: /app/data/cache/report-renders.dev.json
+      COMMULINGO_DRILLS_CACHE_PATH: /app/data/cache/drills.dev.json
+      # Passed through only when the caller set it.
+      COMMULINGO_PREVIEW_DIR:
+    volumes:
+      # The image holds dependencies only, so the working tree is the code.
+      - ${FRONTEND_DIR}:/app
+      # The empty tmpfs hides the host's node_modules (installed by the host's
+      # node) and lets Node fall through to the image's /node_modules.
+      - type: tmpfs
+        target: /app/node_modules
+    # The admin MCP (mcp/main.js) runs beside the site on the container's
+    # unpublished port 3100, without pipeline ticks; reach it with docker exec.
+    command: ["sh", "-c", "node --watch mcp/main.js & exec node --watch server.js"]
+    networks:
+      - leninbot
+      - leninbot_ipv6
+
+networks:
+  # Postgres and Redis.
+  leninbot:
+    external: true
+    name: ${DEV_DOCKER_NETWORK}
+  leninbot_ipv6:
+    external: true
+    name: ${DEV_DOCKER_IPV6_NETWORK}
