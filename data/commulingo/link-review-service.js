@@ -24,7 +24,67 @@ const fail = (message, status = 400, code) => { const error = new Error(message)
 // The corpus moved between a preview and its save (another write landed).
 const REVISION_CHANGED = '미리보기 이후 데이터나 연결 정책이 변경됐습니다. 다시 확인하세요.';
 const isRevisionChanged = err => err?.code === 'revision_changed';
+// The corpus revision is a fingerprint the database computes (about 0.3 s):
+// per table the row count and the sum of a 64-bit hash of every row, over
+// every table the three dictionary stores are built from, the reviews, the
+// small registries and the public reports. It replaced hashing the loaded
+// state in this process (124 MB turned into a string, 1.3 s) and, being cheap,
+// lets loadState keep the state it last built while the fingerprint stands:
+// a save then reads nothing again when no write landed since its preview
+// (2026-12-27; an apply was two 5.5 s loads). Documents come from the docs
+// store's current copy, as before, and are hashed here.
+// A save changes only the reviews, so the fingerprint is read in two parts:
+// while the rest stands, the next load re-reads the reviews alone.
+let revisionSql = null;
+function revisionTables() {
+    return [...new Set([
+        ...require('./terms-store').signatureTables, ...require('./history-events-store').signatureTables,
+        ...require('./people-store').signatureTables, 'commulingo_link_reviews', 'commulingo_link_blocklist',
+        'commulingo_generic_aliases', 'commulingo_term_categories', 'commulingo_term_regions',
+    ])].sort();
+}
+async function revisionParts(client = db) {
+    revisionSql ||= `${revisionTables().map(table => `SELECT '${table}' AS t, count(*) AS n, COALESCE(sum(hashtextextended(x::text, 0)::numeric), 0)::text AS h FROM ${table} x`).join(' UNION ALL ')
+    } UNION ALL SELECT 'research_documents', count(*), COALESCE(sum(hashtextextended(slug || chr(10) || markdown, 0)::numeric), 0)::text
+        FROM research_documents WHERE status = 'public' ORDER BY 1`;
+    const rows = (await client.query(revisionSql)).rows.map(row => [row.t, String(row.n), row.h]);
+    const docs = listCommuLingoDocs().map(doc => [doc, doc.bodySha256]);
+    return { reviews: hash(rows.filter(row => row[0] === 'commulingo_link_reviews')),
+        rest: hash([rows.filter(row => row[0] !== 'commulingo_link_reviews'), docs]) };
+}
+async function corpusRevision(client = db) {
+    const parts = await revisionParts(client);
+    return hash([parts.rest, parts.reviews]);
+}
+// The state last built, kept while the fingerprint stands (ten minutes at
+// most: what the stores compose from outside these tables).
+const STATE_TTL_MS = 10 * 60000;
+let kept = null;
 async function loadState(client = db) {
+    for (let attempt = 1; ; attempt++) {
+        const before = await revisionParts(client);
+        const fresh = kept && kept.rest === before.rest && Date.now() - kept.at < STATE_TTL_MS ? kept : null;
+        if (fresh && fresh.reviews === before.reviews) return fresh.state;
+        const state = await readState(client, hash([before.rest, before.reviews]), fresh && fresh.state);
+        // A write that landed while reading: the state may hold it under the
+        // old fingerprint, so read again (the label must name what was read).
+        const after = await revisionParts(client);
+        if (after.rest === before.rest && after.reviews === before.reviews) {
+            kept = { ...before, at: fresh ? fresh.at : Date.now(), state };
+            return state;
+        }
+        if (attempt >= 3) return { ...state, revision: hash([state.revision, 'moving', Date.now()]) };
+    }
+}
+// base: a kept state whose dictionaries and reports still stand (only the reviews moved).
+async function readReviews(client) {
+    return reviewMap((await client.query('SELECT * FROM commulingo_link_reviews ORDER BY kind, entity_id, lang, expression')).rows);
+}
+async function readState(client, revision, base) {
+    if (base) {
+        const reviews = await readReviews(client);
+        return { ...base, reviews, rows: catalogue(base.records, reviews), revision };
+    }
     const [term, event] = await Promise.all([
         loadCommuLingoTerms({ fresh: true }), loadCommuLingoHistoryEvents({ fresh: true }),
     ]);
@@ -32,12 +92,9 @@ async function loadState(client = db) {
     const [people, reportsResult] = await Promise.all([loadCommuLingoPeople({ fresh: true }),
         client.query("SELECT slug, markdown FROM research_documents WHERE status = 'public' ORDER BY slug")]);
     const records = { term, event, doc: listCommuLingoDocs(), personNames: personNameRows(people.data) };
-    const reviews = reviewMap((await client.query('SELECT * FROM commulingo_link_reviews ORDER BY kind, entity_id, lang, expression')).rows);
+    const reviews = await readReviews(client);
     const rows = catalogue(records, reviews);
-    const docVersions = records.doc.map(doc => [doc.id, doc.bodySha256]);
-    const reports = reportsResult.rows;
-    const revision = hash([records, [...reviews.values()], people.data, reports, docVersions]);
-    return { records, reviews, rows, revision, people: people.data, reports };
+    return { records, reviews, rows, revision, people: people.data, reports: reportsResult.rows };
 }
 // The admin list runs on every search and page turn. loadState forces fresh
 // pulls of every dictionary and hashes them with people and reports (about
@@ -335,4 +392,4 @@ async function rejectExpression(input, actor) {
     return { kind, id, lang, text, removed: true };
 }
 
-module.exports = { isRevisionChanged, loadState, listReviews, rejectExpression, previewLinks, saveReview, previewReviews, saveReviews, buildIndexes };
+module.exports = { isRevisionChanged, loadState, corpusRevision, revisionTables, listReviews, rejectExpression, previewLinks, saveReview, previewReviews, saveReviews, buildIndexes };

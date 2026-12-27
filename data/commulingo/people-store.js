@@ -356,13 +356,16 @@ function rowsToPeopleData(rows) {
     };
 }
 
+// The tables this store is built from (the refresh gate; link-review-service.js
+// fingerprints them for the corpus revision).
+const SIGNATURE_TABLES = ['commulingo_id_redirects', 'commulingo_media', 'commulingo_media_uses', 'commulingo_office_rows', 'commulingo_offices', 'commulingo_people', 'commulingo_people_groups', 'commulingo_person_aliases', 'commulingo_person_collection_members', 'commulingo_person_collections', 'commulingo_person_career_entries', 'commulingo_person_patronymics', 'commulingo_person_scenes', 'commulingo_person_sections'];
 const store = createDictionarySnapshotStore({
     label: 'commulingo people',
     refreshMs: Number.parseInt(process.env.COMMULINGO_PEOPLE_REFRESH_MS || '60000', 10),
     snapshotPath: process.env.COMMULINGO_PEOPLE_SNAPSHOT
         || path.join(__dirname, 'people-snapshot.json'),
     fetchData: async () => rowsToPeopleData(await fetchRows()),
-    signatureTables: ['commulingo_id_redirects', 'commulingo_media', 'commulingo_media_uses', 'commulingo_office_rows', 'commulingo_offices', 'commulingo_people', 'commulingo_people_groups', 'commulingo_person_aliases', 'commulingo_person_collection_members', 'commulingo_person_collections', 'commulingo_person_career_entries', 'commulingo_person_patronymics', 'commulingo_person_scenes', 'commulingo_person_sections'],
+    signatureTables: SIGNATURE_TABLES,
     isEmpty: data => !data.people.length,
     emptyErrorMessage: 'commulingo_people has no rows',
     emptyErrorCode: 'COMMULINGO_PEOPLE_EMPTY',
@@ -401,6 +404,7 @@ function redirectTarget(data, entityType, id) {
 }
 
 module.exports = {
+    signatureTables: SIGNATURE_TABLES,
     loadCommuLingoPeople,
     snapshotCommuLingoPeople,
     clearCommuLingoPeopleCache,

@@ -217,13 +217,16 @@ async function fetchTerms() {
     }));
 }
 
+// The tables this store is built from (the refresh gate; link-review-service.js
+// fingerprints them for the corpus revision).
+const SIGNATURE_TABLES = ['commulingo_history_events', 'commulingo_people', 'commulingo_term_aliases', 'commulingo_term_events', 'commulingo_term_people', 'commulingo_term_relations', 'commulingo_terms', 'commulingo_works', 'commulingo_media', 'commulingo_media_uses'];
 const store = createDictionarySnapshotStore({
     label: 'commulingo terms',
     refreshMs: Number.parseInt(process.env.COMMULINGO_TERMS_CACHE_MS || '60000', 10),
     snapshotPath: process.env.COMMULINGO_TERMS_SNAPSHOT
         || path.join(__dirname, 'terms-snapshot.json'),
     fetchData: fetchTerms,
-    signatureTables: ['commulingo_history_events', 'commulingo_people', 'commulingo_term_aliases', 'commulingo_term_events', 'commulingo_term_people', 'commulingo_term_relations', 'commulingo_terms', 'commulingo_works', 'commulingo_media', 'commulingo_media_uses'],
+    signatureTables: SIGNATURE_TABLES,
     isEmpty: data => !data.length,
     emptyErrorMessage: 'commulingo_terms has no rows',
     emptyErrorCode: 'COMMULINGO_TERMS_EMPTY',
@@ -236,6 +239,7 @@ async function loadCommuLingoTerms(options = {}) {
 }
 
 module.exports = {
+    signatureTables: SIGNATURE_TABLES,
     loadCommuLingoTerms,
     SNAPSHOT_PATH: store.snapshotPath,
 };

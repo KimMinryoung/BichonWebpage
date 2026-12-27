@@ -163,9 +163,8 @@ async function runLinkReviewManifest(manifest, { apply = false, actor, hooks = {
     // corpus revision and saveReviews refuses (2026-11-14: 14 refusals in one
     // day of parallel jobs). saveReviews re-validates every decision against
     // the state it locks, so the preview is simply redone on the new revision.
-    // Each loadState costs about 4 s, so the state read for the preflight is
-    // reused when this run wrote no expressions, the preview takes the state
-    // just read, and the final check uses the rows saveReviews locked.
+    // loadState keeps the state it built while the corpus fingerprint stands
+    // (link-review-service.js), so the loads below read again only what moved.
     let saved = 0, pendingCount = 0, savedRows = null;
     for (let attempt = 1; ; attempt++) {
         const current = attempt === 1 && !addedRecords.size ? state : await service.loadState();

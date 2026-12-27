@@ -130,13 +130,16 @@ async function fetchEvents() {
     })));
 }
 
+// The tables this store is built from (the refresh gate; link-review-service.js
+// fingerprints them for the corpus revision).
+const SIGNATURE_TABLES = ['commulingo_history_event_people', 'commulingo_history_events', 'commulingo_media', 'commulingo_media_uses', 'commulingo_people'];
 const store = createDictionarySnapshotStore({
     label: 'commulingo events',
     refreshMs: Number.parseInt(process.env.COMMULINGO_HISTORY_EVENTS_CACHE_MS || '60000', 10),
     snapshotPath: process.env.COMMULINGO_HISTORY_EVENTS_SNAPSHOT
         || path.join(__dirname, 'history-events-snapshot.json'),
     fetchData: fetchEvents,
-    signatureTables: ['commulingo_history_event_people', 'commulingo_history_events', 'commulingo_media', 'commulingo_media_uses', 'commulingo_people'],
+    signatureTables: SIGNATURE_TABLES,
     isEmpty: data => !data.length,
     emptyErrorMessage: 'commulingo_history_events has no rows',
     emptyErrorCode: 'COMMULINGO_EVENTS_EMPTY',
@@ -216,6 +219,7 @@ async function loadCommuLingoPersonHistoryEvents(personId, options = {}) {
 }
 
 module.exports = {
+    signatureTables: SIGNATURE_TABLES,
     loadCommuLingoHistoryEvents,
     loadCommuLingoPersonHistoryEvents,
     sortEventsByDate,
