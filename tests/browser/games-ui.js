@@ -18,7 +18,7 @@ async function main() {
         const choices = page.locator('.game-cta');
         // The strike game and the nonogram are hidden from the catalogue for now
         // (games.ejs showUnfinishedGames); their pages stay open.
-        assert.equal(await choices.count(), 2);
+        assert.equal(await choices.count(), 3);   // the two wars and the armored train
         assert.equal(await page.locator('.strike-preview, .puzzle-preview').count(), 0);
         // With four games the list runs past one phone screen; the first
         // screen only has to offer a game to start.

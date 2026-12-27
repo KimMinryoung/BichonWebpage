@@ -58,5 +58,5 @@
 
 ## 6. 남은 일
 
-- 게임 목록(`/games/`) 카드와 메인 소개 문구: 비숑이 해 보고 정한다.
+- 게임 목록(`/games/`)에는 2026-12-27 카드를 넣었다(문구는 `data/war/pages.json`의 `games.page.train.*`, 그림 `public/images/armored-train/card-v1.webp`은 게임 화면을 찍은 것, 영어 목록에서는 뺀다). 메인의 게임 소개 문구(`home.gameDesc`)는 그대로다.
 - 사람 기준 난이도 조정, 영어 화면, 플레이 기록 수집(`/games/plays`는 전쟁 게임 전용).
