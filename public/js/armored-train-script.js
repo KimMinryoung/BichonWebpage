@@ -121,7 +121,87 @@
         { type: 'bark', s: 4150, say: 'lastLeg' },
         { type: 'station', s: 4400, scene: 'outro', final: true, name: '포크롭스코예' },
     ];
-    const api = { cast, scenes, barks, endings, supplies, acts, level, length: 4400 };
+    // 화면이 쓰는 말({0}·{1}에 값이 들어간다).
+    const words = {
+        fuse: '철교 폭파 {0}초', blocked: '기병이 수리를 막는다', repair: '선로 수리', station: '역 진입',
+        ahead: '앞에 {0} {1}m', block: '통나무 장애물', bridge: '끊긴 철교', gap: '끊긴 선로', act: '{0}막 · {1}',
+        won: '포크롭스코예 도착', coal: '석탄이 떨어졌다', lost: '열차를 잃었다',
+        stats: '시간 {0} · 장갑 {1} · 포탄 {2}', best: '최고 기록 {0} {1}',
+    };
+    // English (/en/games/armored-train/): the same keys, line for line. Kutasov is dry and calls Amelin "Dima";
+    // Amelin is quiet and plain; the sailor's speech is bookish and ornate; Uno's is clipped; Karpushonok's is rough.
+    const en = {
+        cast: {
+            kutasov: { name: 'Kutasov', role: 'division commander' },
+            amelin: { name: 'Amelin', role: 'division commissar' },
+            koltsov: { name: 'Volodya the sailor', role: 'commander of the Red Varyag' },
+            uno: { name: 'Uno Parts', role: 'Estonian soldier' },
+            karpushonok: { name: 'Karpushonok', role: 'Belarusian soldier' },
+            fortunatov: { name: 'Fortunatov', role: 'White cavalry captain' },
+        },
+        scenes: {
+            intro: [
+                line('kutasov', 'The armored train Red Varyag takes the rail bridge and crosses the river. The Whites will think that is our main blow.'),
+                line('amelin', 'And the real offensive goes in somewhere else. …Then what happens to the men on the train?'),
+                line('kutasov', 'They hold as long as they can. This is war, Dima.'),
+                line('amelin', 'Then I am going on that train.'),
+                line('koltsov', 'Commissar, inside the train I am master. I have set up a dazzling naval order there.'),
+            ],
+            station1: [
+                line('uno', 'Water stop. We stand only while tank fills.'),
+                line('amelin', 'We can load one thing only. Choose.'),
+            ],
+            after1: [
+                line('amelin', 'The snowy forest ends here. There is no cover in the river fields, and the bridge lies beyond the White batteries.'),
+            ],
+            station2: [
+                line('amelin', 'We are across the river. From here it is Kolchak\'s land: steppe and mining villages.'),
+                line('uno', 'Last water. Pick one.'),
+            ],
+            after2: [
+                line('koltsov', 'Commissar, why are there no reinforcements? Your Kutasov should have his head torn off for this!'),
+                line('amelin', '…The Whites are closing in on us from every side. We push on to Pokrovskoye.'),
+            ],
+            outro: [
+                line('koltsov', 'Now I understand. The reinforcements were never coming. Kutasov, that wolfhound…'),
+                line('amelin', 'Do you hear the guns upriver? The division is crossing.'),
+                line('koltsov', 'Then we were the key. The key that opened the stiff door to victory.'),
+            ],
+        },
+        barks: {
+            start: [line('koltsov', 'Engine room, ahead! Raise the lever. We have just enough coal to get there.')],
+            breakAhead: [line('uno', 'Track broken ahead. Slow down early, stop before it.')],
+            repairStart: [line('karpushonok', 'Ties down, rails down! Train don\'t budge till we\'re done.')],
+            repairBlocked: [line('karpushonok', 'Horsemen on us, we can\'t get down!')],
+            nestAhead: [line('koltsov', 'A machine gun in the trench! Press where to shoot and the guns fire there.')],
+            cavAhead: [line('amelin', 'Kolchak\'s cavalry! The machine guns take them up close. Scatter them with the guns while they are far.')],
+            blockAhead: [line('uno', 'Logs on track. Break with guns, or push slow.')],
+            gunAhead: [line('amelin', 'A White battery! When a red mark shows on the track, change speed to get clear.')],
+            firstHit: [line('koltsov', 'We are hit! When the armor is gone, so is the Varyag.')],
+            lowHp: [line('amelin', 'Little armor left. The next shell must miss.')],
+            lowCoal: [line('uno', 'Coal near bottom. Hurry.')],
+            noAmmo: [line('koltsov', 'We are out of shells!')],
+            derail: [line('uno', 'Derailed. Long work to put back.')],
+            bridgeAhead: [line('uno', 'Fuse on bridge! They hang charges. Full speed, get close, shoot!')],
+            bridgeSaved: [line('koltsov', 'The sappers are down! The bridge stands.')],
+            bridgeBlown: [line('karpushonok', 'Bridge snapped like a straw… a long job to lay it again.')],
+            bossAhead: [line('koltsov', 'An armored train of the officer regiment on the next track!'), line('fortunatov', 'Judases! Your dog\'s life has ten days left!'), line('koltsov', 'We shall answer with the guns.')],
+            bossDown: [line('koltsov', 'The enemy train is burning! The hungry have beaten the well-fed!')],
+            lastLeg: [line('amelin', 'I can see the water tower of the Pokrovskoye mine. A little further!')],
+        },
+        endings: {
+            armor: line('koltsov', 'The Varyag does not surrender to the enemy. Do not strike the flag.'),
+            coal: line('uno', 'Fire is out. This far.'),
+        },
+        acts: ['Departure', 'The Bridge', 'The Decoy'],
+        words: {
+            fuse: 'Bridge blows in {0}s', blocked: 'Horsemen block the repair', repair: 'Mending the track', station: 'Entering the station',
+            ahead: '{0} ahead {1}m', block: 'Log barricade', bridge: 'Broken bridge', gap: 'Broken track', act: 'Act {0} · {1}',
+            won: 'Pokrovskoye reached', coal: 'Out of coal', lost: 'The train is lost',
+            stats: 'Time {0} · Armor {1} · Shells {2}', best: 'Best {0} {1}',
+        },
+    };
+    const api = { cast, scenes, barks, endings, supplies, acts, level, words, en, length: 4400 };
     // In the page `this` is the window; under require() it is the module's exports.
     root.ArmoredTrainScript = api;
 })(this);

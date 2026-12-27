@@ -1,7 +1,10 @@
 <!DOCTYPE html>
 <html lang="<%= lang %>">
 <head>
-  <%- include('../partials/head', { pageTitle: '장갑열차', pageDescription: '1919년 내전, 장갑열차 「붉은 바랴크」를 몰아 철교를 빼앗고 강 건너로 밀고 들어가는 3D 게임', pagePath: '/games/armored-train/', hasEnglishVersion: false }) %>
+  <%# The page's words in both languages; the lines of the play are in armored-train-script.js. %>
+  <% const T = (lang === 'en' ? {"title": "Armored Train", "desc": "A 3D game of the Civil War, 1919: drive the armored train Red Varyag, seize the rail bridge and push on across the river", "noscript": "Turn on JavaScript in your browser to play.", "canvas": "A snowy plain with the armored train running across it", "armor": "Armor", "coal": "Coal", "ammo": "Shells", "sound": "Sound", "boss": "White armored train", "lever": "Speed lever", "speed": "Speed now", "fast": "Fast", "slow": "Slow", "stop": "Stop", "back": "Back", "supply": "Supplies", "plate": "Armor plates", "crate": "Shell crates", "kicker": "Early spring 1919 · Eastern Front", "lead": "Seize the rail bridge with the Red Varyag and push on across the river.", "how": "Set the speed with the lever and press where to shoot.", "keys": " Keyboard: W and S.", "go": "Depart", "noWebgl": "This browser cannot turn on 3D graphics.", "again": "Again", "rules": "Rules", "rule": [["Speed.", "Fast, slow, stop, back. Coal burns even at a stand, and the run ends when it is gone."], ["Guns.", "A shell flies to where you press. There are two turrets, and each reloads for a moment after a shot. The machine guns deal with horsemen up close on their own."], ["Enemy fire.", "A red mark on the track means a shell lands there 4 seconds later. Change speed to get clear."], ["Broken track.", "Stop before it and the repair gang mends it. Reach it still moving and the train derails."], ["Logs.", "Break them with two shells, or ram through."], ["Stations.", "Load one of armor, shells or coal."], ["Stars.", "Arriving, half the armor or more, under 5 minutes 30 seconds."]], "note": "The people, the train and the operation come from the second story of the film <a href=\"/commulingo/terms/red-square-film-1970\"><em>Red Square</em> (1970)</a>. The stations and the White armored train are the game's own."}
+    : {"title": "장갑열차", "desc": "1919년 내전, 장갑열차 「붉은 바랴크」를 몰아 철교를 빼앗고 강 건너로 밀고 들어가는 3D 게임", "noscript": "플레이하려면 브라우저에서 JavaScript를 켜 주세요.", "canvas": "장갑열차가 달리는 눈 덮인 평원", "armor": "장갑", "coal": "석탄", "ammo": "포탄", "sound": "소리", "boss": "백군 장갑열차", "lever": "속도 레버", "speed": "지금 속도", "fast": "빠르게", "slow": "천천히", "stop": "멈춤", "back": "뒤로", "supply": "보급", "plate": "장갑판 수리", "crate": "포탄 상자", "kicker": "1919년 이른 봄 · 동부 전선", "lead": "「붉은 바랴크」로 철교를 빼앗고 강 건너로 밀고 들어간다.", "how": "레버로 속도를 정하고, 쏠 곳을 누른다.", "keys": " 키보드는 W·S.", "go": "출발", "noWebgl": "이 브라우저에서는 3D 그래픽을 켤 수 없습니다.", "again": "다시", "rules": "규칙", "rule": [["속도.", "빠르게·천천히·멈춤·뒤로. 석탄은 서 있어도 줄고, 다 떨어지면 끝난다."], ["포격.", "누른 자리로 포탄이 날아간다. 포탑은 둘이고 한 발 쏘면 잠깐 장전한다. 붙은 기병은 기관총이 알아서 쏜다."], ["적 포격.", "선로에 붉은 표적이 뜨면 4초 뒤 그 자리에 떨어진다. 속도를 바꾸면 벗어난다."], ["끊긴 선로.", "그 앞에 서면 수리반이 잇는다. 달리는 채로 닿으면 탈선한다."], ["통나무.", "포 두 발로 부수거나 들이받고 지나간다."], ["역.", "장갑·포탄·석탄 가운데 하나를 싣는다."], ["별.", "도착, 장갑 절반 이상, 5분 30초 안."]], "note": "인물과 열차, 작전은 영화 <a href=\"/commulingo/terms/red-square-film-1970\">〈붉은 광장〉(1970)</a>의 둘째 이야기에서 가져왔다. 역과 백군 장갑열차는 게임이 보탠 것이다."}); %>
+  <%- include('../partials/head', { pageTitle: T.title, pageDescription: T.desc, pagePath: '/games/armored-train/', hasEnglishVersion: true }) %>
   <link rel="stylesheet" href="/css/games.css?v=<%= assetVersion %>">
   <link rel="stylesheet" href="/css/armored-train.css?v=<%= assetVersion %>">
   <link rel="modulepreload" href="/js/vendor/three-0.188.0.module.min.js" integrity="sha384-svC8Paxz3LiW+B5FW+v0EvPH/aRqhqD9gjvKV6HzTrOv68qlq1+J73XhHx0icetR">
@@ -15,60 +18,54 @@
   }; %>
   <%- include('../partials/nav') %>
   <main class="ui-page-shell games-shell at-shell">
-    <%- include('../partials/games-crumb', { current: '장갑열차' }) %>
-    <noscript><p>플레이하려면 브라우저에서 JavaScript를 켜 주세요.</p></noscript>
+    <%- include('../partials/games-crumb', { current: T.title }) %>
+    <noscript><p><%= T.noscript %></p></noscript>
     <div id="atStage" class="at-stage" data-dev="<%= locals.devPreview ? '1' : '0' %>">
-      <canvas id="atCanvas" aria-label="장갑열차가 달리는 눈 덮인 평원"></canvas>
+      <canvas id="atCanvas" aria-label="<%= T.canvas %>"></canvas>
       <div id="atFlash" class="at-flash" aria-hidden="true"></div>
       <div class="at-hud">
-        <div id="atHp" class="at-meter at-meter-hp"><span class="at-tag"><%- atIcon.armor %><small>장갑</small></span><i><b></b></i></div>
-        <div id="atCoal" class="at-meter at-meter-coal"><span class="at-tag"><%- atIcon.coal %><small>석탄</small></span><i><b></b></i></div>
-        <div class="at-count"><span class="at-tag"><%- atIcon.ammo %><small>포탄</small></span><strong id="atAmmo">40</strong><span id="atPips" class="at-pips" aria-hidden="true"><i></i><i></i></span></div>
-        <button id="atSound" type="button" class="at-sound" aria-label="소리" aria-pressed="true">♪</button>
+        <div id="atHp" class="at-meter at-meter-hp"><span class="at-tag"><%- atIcon.armor %><small><%= T.armor %></small></span><i><b></b></i></div>
+        <div id="atCoal" class="at-meter at-meter-coal"><span class="at-tag"><%- atIcon.coal %><small><%= T.coal %></small></span><i><b></b></i></div>
+        <div class="at-count"><span class="at-tag"><%- atIcon.ammo %><small><%= T.ammo %></small></span><strong id="atAmmo">40</strong><span id="atPips" class="at-pips" aria-hidden="true"><i></i><i></i></span></div>
+        <button id="atSound" type="button" class="at-sound" aria-label="<%= T.sound %>" aria-pressed="true">♪</button>
         <div class="at-route" aria-hidden="true"><i id="atRouteDot"></i><b class="at-route-stop at-route-stop-1"></b><b class="at-route-stop at-route-stop-2"></b><b class="at-route-stop at-route-end"></b></div>
       </div>
-      <div id="atBoss" class="at-meter at-boss" hidden><span>백군 장갑열차</span><i><b></b></i></div>
+      <div id="atBoss" class="at-meter at-boss" hidden><span><%= T.boss %></span><i><b></b></i></div>
       <div id="atAlert" class="at-alert" role="status" hidden><span></span><i hidden><b></b></i></div>
       <p id="atAct" class="at-act" aria-live="polite"></p>
       <div id="atTalk" class="at-talk" hidden><img id="atFace" alt="" width="72" height="72"><div><p class="at-talk-who"><strong id="atWho"></strong> <span id="atRole"></span></p><p id="atLine" class="at-talk-line"></p></div><span class="at-talk-next" aria-hidden="true">▶</span></div>
-      <div id="atLever" class="at-lever" role="group" aria-label="속도 레버">
-        <p class="at-speed" aria-label="지금 속도"><strong id="atSpeed">0</strong><span>km/h</span></p>
-        <button type="button" data-level="2">빠르게</button><button type="button" data-level="1">천천히</button><button type="button" data-level="0">멈춤</button><button type="button" data-level="-1">뒤로</button>
+      <div id="atLever" class="at-lever" role="group" aria-label="<%= T.lever %>">
+        <p class="at-speed" aria-label="<%= T.speed %>"><strong id="atSpeed">0</strong><span>km/h</span></p>
+        <button type="button" data-level="2"><%= T.fast %></button><button type="button" data-level="1"><%= T.slow %></button><button type="button" data-level="0"><%= T.stop %></button><button type="button" data-level="-1"><%= T.back %></button>
       </div>
-      <div id="atSupply" class="at-supply" role="group" aria-label="보급" hidden>
-        <button type="button" data-supply="armor"><strong>장갑판 수리</strong><span aria-label="장갑 +35"><%- atIcon.armor %> +35</span></button>
-        <button type="button" data-supply="ammo"><strong>포탄 상자</strong><span aria-label="포탄 +25"><%- atIcon.ammo %> +25</span></button>
-        <button type="button" data-supply="coal"><strong>석탄</strong><span aria-label="석탄 +40"><%- atIcon.coal %> +40</span></button>
+      <div id="atSupply" class="at-supply" role="group" aria-label="<%= T.supply %>" hidden>
+        <button type="button" data-supply="armor"><strong><%= T.plate %></strong><span aria-label="<%= T.armor %> +35"><%- atIcon.armor %> +35</span></button>
+        <button type="button" data-supply="ammo"><strong><%= T.crate %></strong><span aria-label="<%= T.ammo %> +25"><%- atIcon.ammo %> +25</span></button>
+        <button type="button" data-supply="coal"><strong><%= T.coal %></strong><span aria-label="<%= T.coal %> +40"><%- atIcon.coal %> +40</span></button>
       </div>
       <section id="atStart" class="at-cover">
-        <p class="games-kicker">1919년 이른 봄 · 동부 전선</p>
-        <h1>장갑열차</h1>
-        <p>「붉은 바랴크」로 철교를 빼앗고 강 건너로 밀고 들어간다.</p>
-        <p class="at-cover-how">레버로 속도를 정하고, 쏠 곳을 누른다.<span class="at-keys"> 키보드는 W·S.</span></p>
-        <button type="button" class="at-primary" data-at-start>출발</button>
+        <p class="games-kicker"><%= T.kicker %></p>
+        <h1><%= T.title %></h1>
+        <p><%= T.lead %></p>
+        <p class="at-cover-how"><%= T.how %><span class="at-keys"><%= T.keys %></span></p>
+        <button type="button" class="at-primary" data-at-start><%= T.go %></button>
         <p id="atStartBest" class="at-cover-best" hidden></p>
-        <p id="atNoWebgl" class="at-cover-best" hidden>이 브라우저에서는 3D 그래픽을 켤 수 없습니다.</p>
+        <p id="atNoWebgl" class="at-cover-best" hidden><%= T.noWebgl %></p>
       </section>
       <section id="atEnd" class="at-cover" hidden>
         <h2 id="atEndTitle"></h2>
         <p id="atEndStars" class="at-stars"></p>
         <div id="atEndTalk" class="at-talk" hidden><img id="atEndFace" alt="" width="72" height="72"><div><p class="at-talk-who"><strong id="atEndWho"></strong> <span id="atEndRole"></span></p><p id="atEndLine" class="at-talk-line"></p></div></div>
         <p id="atEndStats" class="at-cover-how"></p>
-        <button type="button" class="at-primary" data-at-start>다시</button>
+        <button type="button" class="at-primary" data-at-start><%= T.again %></button>
         <p id="atEndBest" class="at-cover-best" hidden></p>
       </section>
     </div>
-    <details class="at-rules"><summary>규칙</summary>
+    <details class="at-rules"><summary><%= T.rules %></summary>
       <ul>
-        <li><strong>속도.</strong> 빠르게·천천히·멈춤·뒤로. 석탄은 서 있어도 줄고, 다 떨어지면 끝난다.</li>
-        <li><strong>포격.</strong> 누른 자리로 포탄이 날아간다. 포탑은 둘이고 한 발 쏘면 잠깐 장전한다. 붙은 기병은 기관총이 알아서 쏜다.</li>
-        <li><strong>적 포격.</strong> 선로에 붉은 표적이 뜨면 4초 뒤 그 자리에 떨어진다. 속도를 바꾸면 벗어난다.</li>
-        <li><strong>끊긴 선로.</strong> 그 앞에 서면 수리반이 잇는다. 달리는 채로 닿으면 탈선한다.</li>
-        <li><strong>통나무.</strong> 포 두 발로 부수거나 들이받고 지나간다.</li>
-        <li><strong>역.</strong> 장갑·포탄·석탄 가운데 하나를 싣는다.</li>
-        <li><strong>별.</strong> 도착, 장갑 절반 이상, 5분 30초 안.</li>
+        <% T.rule.forEach(([name, text]) => { %><li><strong><%= name %></strong> <%= text %></li><% }) %>
       </ul>
-      <p class="games-note">인물과 열차, 작전은 영화 <a href="/commulingo/terms/red-square-film-1970">〈붉은 광장〉(1970)</a>의 둘째 이야기에서 가져왔다. 역과 백군 장갑열차는 게임이 보탠 것이다.</p>
+      <p class="games-note"><%- T.note %></p>
     </details>
   </main>
   <%- include('../partials/footer') %>

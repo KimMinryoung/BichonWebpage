@@ -59,6 +59,8 @@ function isKoreanOnlyPath(path) {
     const bare = String(path || '').split('?')[0];
     if (!inKoreanOnlyMenu(bare)) return false;
     if (/^\/games\/?$/.test(bare)) return !englishGames().length;
+    // 「장갑열차」 has its English in its own page and script (views/public/armored-train.ejs).
+    if (/^\/games\/armored-train\/?$/.test(bare)) return false;
     const war = WAR_PAGE.exec(bare);
     return !(war && englishOffered(war[1]));
 }

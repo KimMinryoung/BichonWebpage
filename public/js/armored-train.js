@@ -3,7 +3,9 @@
 // 모형은 모두 코드로 만든 상자·원기둥 조합이다(외부 모델·텍스처 없음).
 import * as THREE from './vendor/three-0.188.0.module.min.js';
 
-const G = window.ArmoredTrain, S = window.ArmoredTrainScript, K = G.K;
+// The script in the page's language: the English one lays its words over the Korean (same keys, same line counts).
+const G = window.ArmoredTrain, S = document.documentElement.lang === 'en' ? Object.assign({}, window.ArmoredTrainScript, window.ArmoredTrainScript.en) : window.ArmoredTrainScript, K = G.K;
+const say = (name, ...values) => S.words[name].replace(/\{(\d)\}/g, (m, i) => values[i]);
 const $ = id => document.getElementById(id);
 const stage = $('atStage');
 const dev = stage.dataset.dev === '1';
@@ -501,7 +503,7 @@ function stationModel(e) {
     const r = rngOf(e.s), n = e.final ? 16 : 6;
     for (let i = 0; i < n; i += 1) { const f = figure([M.coat, M.khaki, M.grey, M.wood2][i % 4], i % 3 ? M.black : M.red, i % 2 === 0); f.position.set(-22 + r() * 46, 0.84, 6 + r() * 2.6); f.rotation.y = -Math.PI / 2 + (r() - 0.5); f.userData.arm.rotation.x = 0; g.add(f); people.push(f); }
     if (e.final) {
-        const sign = label('СТЕПНАЯ', 7, 1.1, '#1b1b1d', '#e9e4d4'); sign.position.set(-6, 4.5, 12.94); g.add(sign);
+        const sign = label('ПОКРОВСКОЕ', 7, 1.1, '#1b1b1d', '#e9e4d4'); sign.position.set(-6, 4.5, 12.94); g.add(sign);
         [-16, 16].forEach(x => cyl(0.1, 5.4, M.wood2, x * 0.55 + 6, 3.5, 9.9, g));
         const ban = label('ВСЯ ВЛАСТЬ СОВЕТАМ!', 16, 1.5, '#f4efe0', '#b3202c'); ban.position.set(6, 5.6, 9.9); g.add(ban);
         const works = pit(); works.position.set(-10, 0, -120); g.add(works);
@@ -831,9 +833,9 @@ function syncPanels(repairing) {
     const sap = state.ents.find(e => e.type === 'sappers' && e.awake && e.hp > 0), ahead = G.obstacle(state);
     let text = '', danger = false, bar = -1;
     if (state.phase === 'run') {
-        if (sap) { text = `철교 폭파 ${Math.ceil(sap.fuse)}초`; danger = true; } else if (state.repair) { text = state.repair.blocked ? '기병이 수리를 막는다' : '선로 수리'; bar = state.repair.part; danger = state.repair.blocked; } else if (state.auto) text = '역 진입'; else if (ahead && ahead.s - state.pos < 320) {
+        if (sap) { text = say('fuse', Math.ceil(sap.fuse)); danger = true; } else if (state.repair) { text = say(state.repair.blocked ? 'blocked' : 'repair'); bar = state.repair.part; danger = state.repair.blocked; } else if (state.auto) text = say('station'); else if (ahead && ahead.s - state.pos < 320) {
             const gap = Math.max(0, Math.round(ahead.s - state.pos - K.front));
-            text = `앞에 ${ahead.type === 'block' ? '통나무 장애물' : ahead.bridge ? '끊긴 철교' : '끊긴 선로'} ${gap}m`;
+            text = say('ahead', say(ahead.type === 'block' ? 'block' : ahead.bridge ? 'bridge' : 'gap'), gap);
             danger = ahead.type === 'break' && state.speed > 4 && state.speed * state.speed / (2 * K.brake) + 10 > gap;
         }
     }
@@ -848,7 +850,7 @@ function syncPanels(repairing) {
         if (speech) { const l = speech[3], who = S.cast[l.who]; ui.talk.className = 'at-talk is-' + speech[0]; ui.who.textContent = who.name; ui.role.textContent = who.role; ui.line.textContent = l.text; if (faces[l.who]) { ui.face.src = faces[l.who]; ui.face.hidden = false; } else ui.face.hidden = true; }
     }
     ui.supply.hidden = state.phase !== 'halt';
-    if (state.act !== actShown && state.phase === 'run') { actShown = state.act; ui.act.textContent = `${state.act}막 · ${S.acts[state.act - 1] || ''}`; ui.act.classList.remove('is-shown'); void ui.act.offsetWidth; ui.act.classList.add('is-shown'); }
+    if (state.act !== actShown && state.phase === 'run') { actShown = state.act; ui.act.textContent = say('act', state.act, S.acts[state.act - 1] || ''); ui.act.classList.remove('is-shown'); void ui.act.offsetWidth; ui.act.classList.add('is-shown'); }
     stage.classList.toggle('is-waiting', state.phase === 'scene' || state.phase === 'halt');
 }
 
@@ -856,14 +858,14 @@ function finish() {
     const won = state.phase === 'won', stars = G.stars(state);
     let best = null; try { best = JSON.parse(localStorage.getItem('armoredTrainBest') || 'null'); } catch (error) { best = null; }
     if (won && !jumped && (!best || stars > best.stars || (stars === best.stars && state.t < best.t))) { best = { stars, t: Math.round(state.t) }; localStorage.setItem('armoredTrainBest', JSON.stringify(best)); }
-    $('atEndTitle').textContent = won ? '포크롭스코예 도착' : state.reason === 'coal' ? '석탄이 떨어졌다' : '열차를 잃었다';
+    $('atEndTitle').textContent = say(won ? 'won' : state.reason === 'coal' ? 'coal' : 'lost');
     $('atEndStars').textContent = won ? '★'.repeat(stars) + '☆'.repeat(3 - stars) : '';
     $('atEndStars').hidden = !won;
     const ending = won ? null : S.endings[state.reason];
     $('atEndTalk').hidden = !ending;
     if (ending) { const who = S.cast[ending.who]; $('atEndWho').textContent = who.name; $('atEndRole').textContent = who.role; $('atEndLine').textContent = ending.text; $('atEndFace').hidden = !faces[ending.who]; if (faces[ending.who]) $('atEndFace').src = faces[ending.who]; }
-    $('atEndStats').textContent = won ? `시간 ${clockText(state.t)} · 장갑 ${Math.round(state.hp)} · 포탄 ${state.ammo}` : `${Math.round(state.pos)}m / ${S.length}m`;
-    $('atEndBest').textContent = best ? `최고 기록 ${'★'.repeat(best.stars)} ${clockText(best.t)}` : ''; $('atEndBest').hidden = !best;
+    $('atEndStats').textContent = won ? say('stats', clockText(state.t), Math.round(state.hp), state.ammo) : `${Math.round(state.pos)}m / ${S.length}m`;
+    $('atEndBest').textContent = best ? say('best', '★'.repeat(best.stars), clockText(best.t)) : ''; $('atEndBest').hidden = !best;
     ui.end.hidden = false; stage.classList.remove('is-playing'); ui.talk.hidden = true; talkKey = '';
 }
 
@@ -1004,7 +1006,7 @@ function boot() {
         if (k === 'w' || k === 'arrowup') { lever(state.throttle + 1); event.preventDefault(); } else if (k === 's' || k === 'arrowdown') { lever(state.throttle - 1); event.preventDefault(); } else if (k === ' ') { lever(0); event.preventDefault(); }
     });
     let best = null; try { best = JSON.parse(localStorage.getItem('armoredTrainBest') || 'null'); } catch (error) { best = null; }
-    if (best) { $('atStartBest').textContent = `최고 기록 ${'★'.repeat(best.stars)} ${clockText(best.t)}`; $('atStartBest').hidden = false; }
+    if (best) { $('atStartBest').textContent = say('best', '★'.repeat(best.stars), clockText(best.t)); $('atStartBest').hidden = false; }
     last = performance.now(); requestAnimationFrame(frame);
 }
 boot();

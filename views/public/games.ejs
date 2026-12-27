@@ -27,13 +27,10 @@
         <%- include('../partials/games-war-battles', { war: wars['great-patriotic-war'] }) %>
       </article>
       <% } %>
-      <%# 「장갑열차」 has no English screen: the English list leaves it out. %>
-      <% if (lang !== 'en') { %>
       <article class="ui-card game-card">
         <a class="game-art" href="/games/armored-train/" tabindex="-1" aria-hidden="true"><img src="/images/armored-train/card-v1.webp" alt="" width="740" height="320" decoding="async" loading="lazy"></a>
         <div class="game-card-copy"><p class="games-kicker"><%- wt('games.page.train.p') %></p><h2><a href="/games/armored-train/"><%- wt('games.page.train.a') %></a></h2><p><%- wt('games.page.train.p#2') %></p><div class="game-card-actions ui-link-group"><%- wt('games.page.train.div') %></div></div>
       </article>
-      <% } %>
       <% if (showUnfinishedGames) { %>
       <article class="ui-card game-card">
         <div class="game-preview strike-preview" aria-hidden="true"><img src="/images/strike/picket-v1.webp" alt="" width="370" height="330"><span><%- wt('games.page.span#2') %></span></div>

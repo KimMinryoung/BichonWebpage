@@ -16,6 +16,7 @@ const open = englishGames().length > 0;
 for (const path of ['/games/strike/', '/nonogram/']) assert.ok(isKoreanOnlyPath(path), path);
 for (const id of ['civil-war', 'great-patriotic-war']) assert.strictEqual(isKoreanOnlyPath(`/games/${id}/`), !englishOffered(id), id);
 assert.strictEqual(isKoreanOnlyPath('/games/'), !open, '/games/');
+assert.strictEqual(isKoreanOnlyPath('/games/armored-train/'), false, 'the armored train has an English page');
 // Reference documents left 'none' on 2026-10-16: a published original is their English page.
 assert.strictEqual(MENU_ENGLISH['commulingo.docs'], 'per-item');
 for (const path of ['/', '/commulingo', '/commulingo/people/stalin', '/reports', '/search', '/commulingo/docs', '/commulingo/docs/manifesto?p=2']) {

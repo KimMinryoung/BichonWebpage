@@ -193,7 +193,8 @@ for (const [path, view] of [['/games/', 'games'], ['/games/strike/', 'strike'], 
             if (path === '/games/' && res.locals.lang === 'en') await Promise.all(warText.englishGames().map(id => warPeople.ready(id, scenarioIn(id, 'en'), 'en')));
             res.render('public/' + view, gameLocals[path] ? await gameLocals[path](res.locals.lang, path)
                 : path === '/games/' ? listLocals(res.locals.lang)
-                    : { pagePath: path, hasEnglishVersion: false, canonicalUrl: res.locals.siteOrigin + path });
+                    // 「장갑열차」 has its English in its own view and script; the strike game is Korean only.
+                    : { pagePath: path, hasEnglishVersion: view === 'armored-train', canonicalUrl: res.locals.siteOrigin + (view === 'armored-train' ? englishPrefix(req) : '') + path });
         } catch (error) { next(error); }
     }));
 }

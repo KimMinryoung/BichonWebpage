@@ -99,4 +99,18 @@ const idle = g.create(script, 1);
 while (idle.phase === 'scene') g.step(idle, script, { advance: true });
 for (let i = 0; i < 3000 / K.dt && idle.phase === 'run'; i += 1) g.step(idle, script, {});
 assert.equal(idle.phase, 'lost'); assert.equal(idle.reason, 'coal');
+// The English script: the same people, scenes and passing words, line for line (the engine counts lines), and the same words of the screen.
+{
+    const S = require('../../public/js/armored-train-script.js').ArmoredTrainScript;
+    const keys = o => Object.keys(o).sort();
+    assert.deepEqual(keys(S.en.cast), keys(S.cast));
+    for (const part of ['scenes', 'barks']) {
+        assert.deepEqual(keys(S.en[part]), keys(S[part]));
+        for (const k of keys(S[part])) assert.deepEqual(S.en[part][k].map(l => l.who), S[part][k].map(l => l.who), `en ${part}.${k}`);
+    }
+    assert.deepEqual(keys(S.en.endings), keys(S.endings));
+    assert.equal(S.en.acts.length, S.acts.length);
+    assert.deepEqual(keys(S.en.words), keys(S.words));
+    assert.ok(!/[가-힣]/.test(JSON.stringify(S.en)), 'no Korean in the English script');
+}
 console.log('armored train: ok');
