@@ -260,8 +260,8 @@ function scar(car, half, side, y0, y1, seed) {
 }
 const RED = [M.hull, M.hull2], WHITE = [M.white, M.white2];
 const train = [
-    { car: flatCar(), at: 18 }, { car: gunCar(RED, 'КРАСНАЯ ЗАРЯ'), at: 8.5, turret: 0 }, { car: engineCar(RED, [M.red]), at: -1.5 },
-    { car: tenderCar(RED), at: -9 }, { car: gunCar(RED, 'КРАСНАЯ ЗАРЯ'), at: -17, turret: 1 },
+    { car: flatCar(), at: 18 }, { car: gunCar(RED, 'КРАСНЫЙ ВАРЯГ'), at: 8.5, turret: 0 }, { car: engineCar(RED, [M.red]), at: -1.5 },
+    { car: tenderCar(RED), at: -9 }, { car: gunCar(RED, 'КРАСНЫЙ ВАРЯГ'), at: -17, turret: 1 },
 ];
 train.forEach(t => scene.add(t.car));
 scar(train[1].car, 4.3, 1.55, 1.7, 3.1, 11); scar(train[2].car, 4, 1.56, 1.9, 3.7, 12); scar(train[3].car, 2, 1.5, 1.7, 3.2, 13); scar(train[4].car, 4.3, 1.55, 1.7, 3.1, 14);
@@ -614,20 +614,52 @@ function portraits() {
     let small;
     try { small = new THREE.WebGLRenderer({ antialias: true, preserveDrawingBuffer: true }); } catch (error) { return out; }
     small.setSize(160, 160, false);
-    const cam = new THREE.OrthographicCamera(-1.2, 1.2, 1.5, -0.9, 0.1, 20); cam.position.set(1.3, 0.6, 5); cam.lookAt(0, 0.25, 0);
+    const cam = new THREE.OrthographicCamera(-1.2, 1.2, 1.28, -1.12, 0.1, 20); cam.position.set(1.3, 0.6, 5); cam.lookAt(0, 0.25, 0);
     const P = (c, x, y, z, w, h, d, parent, rot) => { const o = box(w, h, d, mat(c), x, y, z, parent); if (rot) o.rotation.z = rot; return o; };
+    // As the screenplay draws them: Kutasov in a tunic with crimson tabs across the chest and field glasses; Amelin thin
+    // and pale after the hospitals, hair cropped; the sailor with trimmed black wings of a moustache under his ribboned cap;
+    // Uno neat and rosy with his pipe; Karpushonok grinning in a new English tunic; the White captain in blue shoulder boards.
+    const cap = (g, crown, band, badge) => { P(crown, 0, 0.94, 0, 0.94, 0.2, 0.88, g); P(band, 0, 0.8, 0, 0.92, 0.12, 0.86, g); P(0x15171a, 0, 0.74, 0.5, 0.62, 0.06, 0.3, g); if (badge) P(badge, 0, 0.84, 0.44, 0.15, 0.15, 0.04, g, Math.PI / 4); };
+    const collar = (g, c) => [-1, 1].forEach(k => P(c, k * 0.3, -0.42, 0.3, 0.4, 0.2, 0.2, g, k * 0.5));
     const specs = {
-        kutasov: { bg: 0x4a4436, coat: 0x6b6853, hair: 0x4a3a2c, skin: 0xd9a986, make(g) { P(0x6b6853, 0, 0.94, 0, 0.94, 0.2, 0.88, g); P(0x5a5746, 0, 0.8, 0, 0.92, 0.12, 0.86, g); P(0x15171a, 0, 0.74, 0.5, 0.62, 0.06, 0.3, g); P(0xc8242e, 0, 0.84, 0.44, 0.15, 0.15, 0.04, g, Math.PI / 4); P(0x4a3a2c, 0, 0.17, 0.4, 0.4, 0.08, 0.1, g); P(0x4a3f33, 0.35, -0.6, 0.38, 0.1, 0.9, 0.05, g, 0.5); } },
-        amelin: { bg: 0x8f2a2a, coat: 0x2f2a27, hair: 0x3a2a20, skin: 0xe0b08e, make(g) { P(0x2a2522, 0, 0.9, 0, 0.9, 0.24, 0.84, g); P(0x1b1816, 0, 0.8, 0.5, 0.62, 0.06, 0.3, g); P(0xc8242e, 0, 0.92, 0.43, 0.14, 0.14, 0.04, g, Math.PI / 4); P(0x3a2a20, 0, 0.5, -0.3, 0.84, 0.5, 0.2, g); P(0x3d3733, -0.3, -0.42, 0.3, 0.4, 0.2, 0.2, g, -0.5); P(0x3d3733, 0.3, -0.42, 0.3, 0.4, 0.2, 0.2, g, 0.5); } },
-        koltsov: { bg: 0x2f4a66, coat: 0x1c1e24, hair: 0xb98a4a, skin: 0xe2b28f, make(g) { P(0x17181c, 0, 0.9, 0, 1.0, 0.16, 0.94, g); P(0x17181c, 0, 0.8, 0, 0.84, 0.1, 0.78, g); P(0xc9a54a, 0, 0.8, 0.4, 0.5, 0.05, 0.02, g); P(0x17181c, 0.5, 0.55, -0.4, 0.07, 0.5, 0.05, g, 0.2); P(0xb98a4a, 0, 0.7, 0.34, 0.5, 0.1, 0.06, g); [-0.42, -0.54, -0.66].forEach((y, i) => P(i % 2 ? 0xf0f0ea : 0x2f4a86, 0, y, 0.34, 0.5, 0.12, 0.1, g)); } },
-        driver: { bg: 0x3d4a57, coat: 0x3b3f45, hair: 0xb9b9b4, skin: 0xcf9d7c, make(g) { P(0x23262b, 0, 0.88, 0, 0.9, 0.2, 0.84, g); P(0x15171a, 0, 0.8, 0.5, 0.62, 0.06, 0.3, g); P(0xc9c9c4, 0, -0.08, 0.3, 0.74, 0.46, 0.26, g); P(0xc9c9c4, 0, 0.17, 0.4, 0.46, 0.1, 0.1, g); P(0xc9c9c4, -0.42, 0.25, 0.05, 0.08, 0.5, 0.5, g); P(0xc9c9c4, 0.42, 0.25, 0.05, 0.08, 0.5, 0.5, g); } },
-        worker: { bg: 0x4f5d49, coat: 0x5b5f52, hair: 0x8a5a36, skin: 0xe2b190, make(g) { P(0xb3202c, 0, 0.72, -0.05, 0.94, 0.5, 0.86, g); P(0xb3202c, -0.44, 0.25, 0, 0.1, 0.7, 0.6, g); P(0xb3202c, 0.44, 0.25, 0, 0.1, 0.7, 0.6, g); P(0xb3202c, 0, -0.16, 0.36, 0.22, 0.16, 0.1, g); P(0x8a5a36, 0, 0.6, 0.34, 0.6, 0.12, 0.06, g); } },
-        colonel: { bg: 0x2c3040, coat: 0x6c7466, hair: 0x2a2320, skin: 0xd6a685, make(g) { P(0x5f6b55, 0, 0.94, 0, 0.94, 0.2, 0.88, g); P(0x26324d, 0, 0.8, 0, 0.92, 0.12, 0.86, g); P(0x111111, 0, 0.74, 0.5, 0.62, 0.06, 0.3, g); P(0xf0f0ea, 0, 0.82, 0.44, 0.12, 0.12, 0.04, g); P(0x2a2320, 0, 0.17, 0.4, 0.5, 0.1, 0.1, g); P(0xc9a54a, -0.6, -0.28, 0, 0.42, 0.08, 0.5, g); P(0xc9a54a, 0.6, -0.28, 0, 0.42, 0.08, 0.5, g); } },
+        kutasov: { bg: 0x4a4436, coat: 0x77714f, hair: 0x4a3a2c, skin: 0xd9a986, make(g) {
+            cap(g, 0x77714f, 0x5f5a41, 0xc8242e); P(0x77714f, 0, -0.36, 0.06, 0.5, 0.14, 0.44, g);
+            [-0.5, -0.64, -0.78].forEach(y => P(0xa81f2b, 0, y, 0.38, 0.96, 0.08, 0.04, g));
+            [-0.14, 0.14].forEach(x => P(0x15171a, x, -0.74, 0.5, 0.2, 0.26, 0.18, g)); P(0x2a2420, 0, -0.5, 0.44, 0.03, 0.3, 0.03, g);
+            P(0x4a3f33, 0.52, -0.6, 0.38, 0.09, 0.9, 0.05, g, 0.5);
+        } },
+        amelin: { bg: 0x8f2a2a, coat: 0x7b796e, hair: 0x8a6a48, skin: 0xe8c9ae, w: 0.7, make(g) {
+            cap(g, 0x6e6a52, 0x615d48, 0xc8242e); collar(g, 0x6c6a60);
+            [-1, 1].forEach(k => { P(0x8a6a48, k * 0.36, 0.6, 0.02, 0.04, 0.2, 0.5, g); P(0xd3ad92, k * 0.25, 0.14, 0.352, 0.1, 0.24, 0.02, g); P(0xcfa893, k * 0.19, 0.36, 0.352, 0.14, 0.04, 0.02, g); });
+            P(0xa3202a, -0.3, -0.42, 0.42, 0.16, 0.1, 0.03, g, -0.5); P(0xa3202a, 0.3, -0.42, 0.42, 0.16, 0.1, 0.03, g, 0.5);
+        } },
+        koltsov: { bg: 0x2f4a66, coat: 0x1c1e24, hair: 0x15120f, skin: 0xe2b28f, make(g) {
+            P(0x17181c, 0, 0.9, 0, 1.0, 0.16, 0.94, g); P(0x17181c, 0, 0.8, 0, 0.84, 0.1, 0.78, g); P(0xc9a54a, 0, 0.8, 0.4, 0.5, 0.05, 0.02, g);
+            P(0x17181c, 0.5, 0.5, -0.4, 0.07, 0.6, 0.05, g, 0.25); P(0x17181c, 0.62, 0.52, -0.4, 0.07, 0.5, 0.05, g, 0.5);
+            P(0x15120f, -0.13, 0.17, 0.4, 0.24, 0.07, 0.06, g, 0.3); P(0x15120f, 0.13, 0.17, 0.4, 0.24, 0.07, 0.06, g, -0.3);
+            [-0.42, -0.54, -0.66].forEach((y, i) => P(i % 2 ? 0xf0f0ea : 0x2f4a86, 0, y, 0.34, 0.5, 0.12, 0.1, g)); collar(g, 0x26282f);
+        } },
+        uno: { bg: 0x4f5d49, coat: 0x7b796e, hair: 0xd8c27c, skin: 0xebb89c, make(g) {
+            cap(g, 0x6e6a52, 0x615d48, 0xc8242e); collar(g, 0x6c6a60);
+            [-1, 1].forEach(k => { P(0xe59a8c, k * 0.26, 0.2, 0.352, 0.16, 0.1, 0.02, g); P(0xd8c27c, k * 0.36, 0.58, 0.02, 0.04, 0.22, 0.5, g); });
+            P(0x3a2a20, 0.14, 0.04, 0.5, 0.06, 0.06, 0.3, g); P(0x5a3a26, 0.14, 0.1, 0.68, 0.14, 0.18, 0.14, g);
+        } },
+        karpushonok: { bg: 0x5a5040, coat: 0x80754a, hair: 0x6a4a30, skin: 0xdcaa88, make(g) {
+            P(0x8d8a80, 0, 0.92, 0, 0.98, 0.42, 0.92, g); P(0x7c7970, 0, 0.74, 0, 1.0, 0.1, 0.94, g);
+            P(0xc09474, 0, 0.0, 0.352, 0.74, 0.3, 0.02, g); P(0xf2ede2, 0, 0.07, 0.38, 0.36, 0.08, 0.04, g);
+            [-1, 1].forEach(k => { P(0xf4f0e8, k * 0.19, 0.44, 0.353, 0.18, 0.15, 0.02, g); P(0x6f6641, k * 0.44, -0.62, 0.38, 0.36, 0.26, 0.03, g); P(0x80754a, k * 0.2, -0.4, 0.3, 0.3, 0.16, 0.2, g, k * 0.4); });
+        } },
+        fortunatov: { bg: 0x2c3040, coat: 0x6c7466, hair: 0x2a2320, skin: 0xd6a685, make(g) {
+            cap(g, 0x6c7466, 0x3a4a3a); P(0xf0f0ea, 0, 0.82, 0.44, 0.1, 0.13, 0.04, g); P(0xd9822a, 0, 0.82, 0.46, 0.05, 0.07, 0.03, g);
+            P(0x2a2320, 0, 0.17, 0.4, 0.32, 0.05, 0.06, g); P(0x6c7466, 0, -0.36, 0.06, 0.5, 0.14, 0.44, g);
+            [-1, 1].forEach(k => { P(0xf0f0ea, k * 0.6, -0.39, 0, 0.46, 0.04, 0.6, g); P(0x2f4f9a, k * 0.6, -0.36, 0, 0.4, 0.05, 0.52, g); });
+            P(0x4a3f33, -0.52, -0.6, 0.38, 0.09, 0.9, 0.05, g, -0.5);
+        } },
     };
     Object.keys(specs).forEach(who => {
         const sp = specs[who], sc = new THREE.Scene(), g = new THREE.Group(); sc.background = new THREE.Color(sp.bg);
         sc.add(new THREE.HemisphereLight(0xffffff, 0x666677, 1.6)); const key = new THREE.DirectionalLight(0xfff0dd, 2.2); key.position.set(2, 3, 4); sc.add(key);
-        P(sp.coat, 0, -0.85, 0, 1.6, 0.9, 0.74, g); P(sp.skin, 0, -0.26, 0, 0.36, 0.3, 0.34, g); P(sp.skin, 0, 0.35, 0, 0.8, 0.88, 0.7, g);
+        P(sp.coat, 0, -0.85, 0, 1.6, 0.9, 0.74, g); P(sp.skin, 0, -0.26, 0, 0.36, 0.3, 0.34, g); P(sp.skin, 0, 0.35, 0, sp.w || 0.8, 0.88, 0.7, g);
         [-0.19, 0.19].forEach(x => { P(0x1d1a18, x, 0.44, 0.36, 0.1, 0.09, 0.05, g); P(sp.hair, x, 0.57, 0.36, 0.22, 0.05, 0.05, g); });
         P(0xb98363, 0, 0.3, 0.4, 0.1, 0.22, 0.12, g); P(0x7a4a40, 0, 0.07, 0.36, 0.24, 0.045, 0.04, g);
         sp.make(g); sc.add(g); small.render(sc, cam); out[who] = small.domElement.toDataURL('image/png');
@@ -657,7 +689,7 @@ function begin(at) {
     lastPos = state.pos;
     state.ents.forEach(seen);
     ui.start.hidden = true; ui.end.hidden = true; stage.classList.add('is-playing');
-    if (dev) window.__armoredTrain = { state, G, S, press: input => Object.assign(pending, input) };
+    if (dev) window.__armoredTrain = { state, G, S, faces, press: input => Object.assign(pending, input) };
 }
 
 function muzzle(car) { return car.userData.turret.localToWorld(new THREE.Vector3(4.6, 0.55, 0)); }
@@ -824,7 +856,7 @@ function finish() {
     const won = state.phase === 'won', stars = G.stars(state);
     let best = null; try { best = JSON.parse(localStorage.getItem('armoredTrainBest') || 'null'); } catch (error) { best = null; }
     if (won && !jumped && (!best || stars > best.stars || (stars === best.stars && state.t < best.t))) { best = { stars, t: Math.round(state.t) }; localStorage.setItem('armoredTrainBest', JSON.stringify(best)); }
-    $('atEndTitle').textContent = won ? '스텝나야 도착' : state.reason === 'coal' ? '석탄이 떨어졌다' : '열차를 잃었다';
+    $('atEndTitle').textContent = won ? '포크롭스코예 도착' : state.reason === 'coal' ? '석탄이 떨어졌다' : '열차를 잃었다';
     $('atEndStars').textContent = won ? '★'.repeat(stars) + '☆'.repeat(3 - stars) : '';
     $('atEndStars').hidden = !won;
     const ending = won ? null : S.endings[state.reason];

@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="<%= lang %>">
 <head>
-  <%- include('../partials/head', { pageTitle: '장갑열차', pageDescription: '1919년 내전, 포위된 분기역까지 포탄을 실어 나르는 장갑열차를 모는 3D 게임', pagePath: '/games/armored-train/', hasEnglishVersion: false }) %>
+  <%- include('../partials/head', { pageTitle: '장갑열차', pageDescription: '1919년 내전, 장갑열차 「붉은 바랴크」를 몰아 철교를 빼앗고 강 건너로 밀고 들어가는 3D 게임', pagePath: '/games/armored-train/', hasEnglishVersion: false }) %>
   <link rel="stylesheet" href="/css/games.css?v=<%= assetVersion %>">
   <link rel="stylesheet" href="/css/armored-train.css?v=<%= assetVersion %>">
   <link rel="modulepreload" href="/js/vendor/three-0.188.0.module.min.js" integrity="sha384-svC8Paxz3LiW+B5FW+v0EvPH/aRqhqD9gjvKV6HzTrOv68qlq1+J73XhHx0icetR">
@@ -41,9 +41,9 @@
         <button type="button" data-supply="coal"><strong>석탄</strong><span aria-label="석탄 +40"><%- atIcon.coal %> +40</span></button>
       </div>
       <section id="atStart" class="at-cover">
-        <p class="games-kicker">1919 · 남부 전선</p>
+        <p class="games-kicker">1919 · 동부 전선</p>
         <h1>장갑열차</h1>
-        <p>포위된 스텝나야 분기역까지 포탄을 실어 나른다.</p>
+        <p>「붉은 바랴크」로 철교를 빼앗고 강 건너로 밀고 들어간다.</p>
         <p class="at-cover-how">레버로 속도를 정하고, 쏠 곳을 누른다.<span class="at-keys"> 키보드는 W·S.</span></p>
         <button type="button" class="at-primary" data-at-start>출발</button>
         <p id="atStartBest" class="at-cover-best" hidden></p>
@@ -68,7 +68,7 @@
         <li><strong>역.</strong> 장갑·포탄·석탄 가운데 하나를 싣는다.</li>
         <li><strong>별.</strong> 도착, 장갑 절반 이상, 5분 30초 안.</li>
       </ul>
-      <p class="games-note">인물 이름은 영화 <a href="/commulingo/terms/red-square-film-1970">〈붉은 광장〉(1970)</a>에서 빌렸다. 역과 전투는 꾸며 낸 것이다.</p>
+      <p class="games-note">인물과 열차, 작전은 영화 <a href="/commulingo/terms/red-square-film-1970">〈붉은 광장〉(1970)</a>의 둘째 이야기에서 가져왔다. 역과 백군 장갑열차는 게임이 보탠 것이다.</p>
     </details>
   </main>
   <%- include('../partials/footer') %>
