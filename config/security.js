@@ -1,5 +1,5 @@
 // Security headers. Every library is served from this origin
-// (public/js/vendor/: marked and DOMPurify for the chat and report pages,
+// (public/js/vendor/: marked and DOMPurify for the chat and report pages, Three.js for the armored train game,
 // @simplewebauthn/browser for the passkey pages). The CSP allows
 // Cloudflare Web Analytics (the beacon Cloudflare injects, and the endpoint it
 // reports to) and the asset host for images; everything else is same-origin.

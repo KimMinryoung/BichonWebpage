@@ -168,7 +168,7 @@ router.get('/games/:scenario/battle/:battle', asyncHandler(async (req, res, next
     } catch (error) { next(error); }
 }));
 
-for (const [path, view] of [['/games/', 'games'], ['/games/strike/', 'strike'], ['/games/civil-war/', 'civil-war'], ['/games/great-patriotic-war/', 'great-patriotic-war']]) {
+for (const [path, view] of [['/games/', 'games'], ['/games/strike/', 'strike'], ['/games/armored-train/', 'armored-train'], ['/games/civil-war/', 'civil-war'], ['/games/great-patriotic-war/', 'great-patriotic-war']]) {
     router.get(path, asyncHandler(async (req, res, next) => {
         setNoStore(res);
         if (!req.path.endsWith('/')) {

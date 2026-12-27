@@ -1,0 +1,96 @@
+/* 「장갑열차」: the picture fills the stage, the panels sit on its edges.
+   Panels are paper with a dark edge (no grey buttons, no rounded corners). */
+.at-stage { position: relative; height: min(calc(100dvh - 142px), 760px); min-height: 420px; margin-top: 8px; overflow: hidden; border: 1px solid var(--border); background: #c9d6e2; user-select: none; -webkit-user-select: none; -webkit-tap-highlight-color: transparent; }
+.at-stage.is-playing { touch-action: none; }
+.at-stage canvas { display: block; width: 100%; height: 100%; cursor: crosshair; }
+.at-stage.is-waiting canvas { cursor: pointer; }
+.at-flash { position: absolute; inset: 0; pointer-events: none; opacity: 0; box-shadow: inset 0 0 120px 40px #c2121f; }
+.at-stage :is(.at-hud, .at-boss, .at-alert, .at-talk, .at-lever, .at-supply, .at-act) { display: none; }
+.at-stage.is-playing .at-hud { display: grid; }
+.at-stage.is-playing :is(.at-boss, .at-alert, .at-talk, .at-lever, .at-supply, .at-act) { display: flex; }
+
+.at-hud { position: absolute; inset: 8px 8px auto 8px; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) auto auto; gap: 6px 8px; align-items: center; padding: 6px 8px; background: var(--bg-surface); border: 1px solid var(--border); color: var(--text-primary); font-size: var(--text-sm); pointer-events: none; }
+.at-meter { display: flex; align-items: center; gap: 6px; min-width: 0; font-weight: 700; }
+.at-meter > span { flex: 0 0 auto; }
+.at-meter > i { flex: 1 1 auto; height: 12px; border: 1px solid var(--border); min-width: 30px; }
+.at-meter > i > b { display: block; height: 100%; width: 100%; background: var(--text-primary); }
+.at-meter-hp > i > b, .at-boss > i > b { background: #c2121f; }
+.at-meter.is-low > span { color: #ff5a64; }
+.at-meter.is-hit > i { outline: 2px solid #ff5a64; }
+.at-count { display: flex; align-items: center; gap: 6px; font-weight: 700; }
+.at-count strong { font-size: var(--text-base); min-width: 2ch; text-align: right; font-variant-numeric: tabular-nums; }
+.at-count.is-low strong { color: #ff5a64; }
+.at-pips { display: inline-flex; gap: 3px; }
+.at-pips i { width: 8px; height: 12px; border: 1px solid var(--border); }
+.at-pips i.is-ready { background: #c2121f; border-color: #c2121f; }
+.games-shell .at-sound { pointer-events: auto; min-height: 32px; width: 32px; padding: 0; background: var(--bg-surface); border: 1px solid var(--border); color: var(--text-primary); font-weight: 700; }
+.games-shell .at-sound[aria-pressed="false"] { text-decoration: line-through; opacity: .6; }
+.at-route { grid-column: 1 / -1; position: relative; height: 8px; border-bottom: 2px solid var(--border); }
+.at-route i { position: absolute; bottom: -5px; width: 12px; height: 8px; margin-left: -6px; background: #c2121f; }
+.at-route-stop { position: absolute; bottom: -2px; width: 2px; height: 8px; background: var(--text-primary); }
+.at-route-stop-1 { left: 28.6%; } .at-route-stop-2 { left: 65%; } .at-route-end { right: 0; width: 4px; }
+
+.at-boss { position: absolute; top: 78px; left: 50%; transform: translateX(-50%); width: min(300px, 70%); padding: 5px 8px; background: var(--bg-surface); border: 1px solid var(--border); color: var(--text-primary); font-size: var(--text-sm); pointer-events: none; }
+.at-alert { position: absolute; left: 50%; bottom: 14px; transform: translateX(-50%); flex-direction: column; gap: 4px; padding: 7px 14px; background: var(--bg-surface); border: 2px solid var(--border); color: var(--text-primary); font-weight: 700; font-size: var(--text-base); white-space: nowrap; pointer-events: none; font-variant-numeric: tabular-nums; }
+.at-alert.is-danger { background: #a21e2a; border-color: #a21e2a; color: #fff; }
+.at-alert i { display: block; height: 8px; border: 1px solid currentColor; }
+.at-alert i b { display: block; height: 100%; background: currentColor; }
+.at-stage :is(.at-boss, .at-alert, .at-talk, .at-supply)[hidden], .at-stage .at-alert i[hidden] { display: none; }
+
+.at-act { position: absolute; top: 34%; left: 0; right: 0; margin: 0; justify-content: center; color: #fff; font-size: clamp(1.6rem, 5vw, 2.6rem); font-weight: 800; letter-spacing: .04em; text-shadow: 0 2px 0 #14110d, 0 0 18px #14110d; opacity: 0; pointer-events: none; }
+.at-act.is-shown { animation: at-act 2.6s ease-out both; }
+@keyframes at-act { 0% { opacity: 0; transform: translateY(10px); } 15%, 70% { opacity: 1; transform: none; } 100% { opacity: 0; } }
+
+.at-talk { position: absolute; left: 8px; right: 8px; gap: 10px; align-items: center; padding: 8px 10px; background: var(--bg-surface); border: 2px solid var(--border); color: var(--text-primary); pointer-events: none; }
+.at-talk img { flex: 0 0 auto; width: 72px; height: 72px; border: 1px solid var(--border); image-rendering: auto; }
+.at-talk p { margin: 0; line-height: var(--leading-snug, 1.4); }
+.at-talk-who { font-size: var(--text-sm); }
+.at-talk-who span { color: var(--text-secondary); }
+.at-talk-line { font-size: var(--text-base); word-break: keep-all; }
+.at-talk-next { margin-left: auto; align-self: flex-end; color: #ff5a64; animation: at-next 1s steps(2) infinite; }
+@keyframes at-next { 50% { opacity: .2; } }
+.at-talk.is-bark { top: 78px; right: auto; max-width: min(460px, calc(100% - 16px)); }
+.at-talk.is-bark img { width: 44px; height: 44px; }
+.at-talk.is-bark .at-talk-next { display: none; }
+.at-talk.is-bark .at-talk-line { font-size: var(--text-sm); }
+.at-talk.is-scene { bottom: 14px; max-width: 720px; margin-inline: auto; }
+.at-stage.is-playing:has(#atBoss:not([hidden])) .at-talk.is-bark { top: 114px; }
+
+.at-lever { position: absolute; right: 8px; bottom: 14px; flex-direction: column; gap: 0; }
+.games-shell .at-lever button { min-height: 44px; min-width: 64px; padding: 6px 12px; margin-top: -2px; background: var(--bg-surface); border: 2px solid var(--border); color: var(--text-primary); font-weight: 700; }
+.games-shell .at-lever button.is-on { background: #a21e2a; border-color: #a21e2a; color: #fff; position: relative; }
+.at-stage.is-waiting :is(.at-lever, .at-alert) { visibility: hidden; }
+
+.at-supply { position: absolute; left: 50%; bottom: 16px; transform: translateX(-50%); gap: 8px; width: min(560px, calc(100% - 16px)); }
+.games-shell .at-supply button { flex: 1 1 0; display: flex; flex-direction: column; gap: 2px; align-items: center; padding: 10px 6px; background: var(--bg-surface); border: 2px solid var(--border); color: var(--text-primary); box-shadow: 3px 3px 0 #a21e2a; }
+.games-shell .at-supply button:hover { background: #a21e2a; border-color: #a21e2a; color: #fff; }
+.at-supply button span { font-size: var(--text-sm); }
+
+.at-cover { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 10px; padding: 20px; text-align: center; color: #fff; background: #14110dcc; }
+.at-cover[hidden] { display: none; }
+.at-cover :is(h1, h2) { margin: 0; font-size: clamp(2.2rem, 8vw, 3.6rem); letter-spacing: -.02em; line-height: 1.1; color: #fff; }
+.at-cover p { margin: 0; word-break: keep-all; }
+.at-cover .games-kicker { color: #f3d9a6; }
+.at-cover-how, .at-cover-best { font-size: var(--text-sm); color: #f3e9d2; }
+.at-stars { font-size: 2rem; color: #f2c14e; letter-spacing: .1em; }
+.games-shell .at-primary { min-width: 160px; min-height: 48px; margin-top: 8px; background: #a21e2a; border: 2px solid #a21e2a; color: #fff; font-weight: 700; font-size: var(--text-base); box-shadow: 4px 4px 0 #fff; }
+.games-shell .at-primary:hover { filter: brightness(1.12); }
+.games-shell .at-primary:active { transform: translate(3px, 3px); box-shadow: 1px 1px 0 #fff; }
+@media (pointer: coarse) { .at-keys { display: none; } }
+
+.at-rules { margin: 14px 0 0; color: var(--text-secondary); font-size: var(--text-sm); line-height: var(--leading-relaxed); }
+.at-rules summary { cursor: pointer; padding: 10px 0; color: var(--text-primary); font-weight: 700; }
+.at-rules ul { margin: 0 0 8px; padding-left: 20px; }
+.at-rules a { color: var(--link); }
+
+@media (max-width: 560px) {
+  .at-stage { height: calc(100dvh - 140px); min-height: 380px; margin-top: 6px; }
+  .at-hud { inset: 6px 6px auto 6px; padding: 5px 6px; gap: 5px 6px; font-size: var(--text-xs); }
+  .at-talk.is-bark { top: 70px; }
+  .at-boss { top: 70px; }
+  .at-stage.is-playing:has(#atBoss:not([hidden])) .at-talk.is-bark { top: 104px; }
+  .at-alert { left: 8px; transform: none; font-size: var(--text-sm); padding: 6px 10px; }
+  .at-talk.is-scene { bottom: 10px; }
+  .at-talk img { width: 56px; height: 56px; }
+  .games-shell .at-lever button { min-width: 58px; }
+}

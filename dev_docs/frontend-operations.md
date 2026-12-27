@@ -101,7 +101,7 @@ Admin은 passkey-only이고 /admin/*와 `/commulingo/admin/api`는 ADMIN_ALLOWED
 - 인라인 스크립트는 해시로만 허용한다. `config/csp-inline.js`가 시작할 때 `views/`와 `public/*.html`의 `src` 없는 `<script>`(JSON 데이터 블록 제외, 링크 미리 받기 규칙 `speculationrules` 포함)를 모두 읽어 SHA-256을 헤더에 넣는다.
 - 그래서 **인라인 스크립트 안에는 템플릿 태그(`<% %>`)를 쓸 수 없다.** 값이 바뀌면 해시가 달라져 막힌다. 값은 옆의 `<script type="application/json">` 블록, `<meta>`, `data-` 속성으로 넘긴다(예: `views/partials/commulingo-strings.ejs`, 로그인·계정 화면의 `#page-strings`).
 - 인라인 이벤트 속성(`onclick="…"`)과 `javascript:` 주소는 쓰지 않는다. 카드 안 링크의 전파 차단은 `data-stop-click`(`public/js/common.js`)으로 한다.
-- 라이브러리는 모두 이 원본에서 낸다(`public/js/vendor/`: marked, DOMPurify, simplewebauthn). 파일 이름에 버전이 있고 `integrity`가 붙는다.
+- 라이브러리는 모두 이 원본에서 낸다(`public/js/vendor/`: marked, DOMPurify, simplewebauthn, 장갑열차 게임의 Three.js). 파일 이름에 버전이 있고 `integrity`가 붙는다.
 - 새 인라인 스크립트는 서버를 다시 띄워야 헤더에 들어간다(배포가 한다). `tests/unit/csp-inline.js`가 세 규칙과 헤더를 검사한다. 화면 확인은 브라우저 콘솔의 CSP 위반으로 본다.
 - `style-src`의 `'unsafe-inline'`은 그대로다.
 

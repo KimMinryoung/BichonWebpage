@@ -25,6 +25,7 @@
 | 대조국전쟁 게임 「조국 전선」 | [전선·시기·갈림길·전투·적의 힘 맞추기](great-patriotic-war-game.md), [판 15 이후 변경 기록](great-patriotic-war-game-editions.md) |
 | 전쟁 게임 공통 엔진·새 전쟁 시나리오 | [모듈·시나리오 스키마·조건 언어·저장 세대·골든 마스터](war-engine.md) |
 | 전쟁 게임 개선 TO-DO | [두 게임의 남은 일·보류 모음](war-games-todo.md) |
+| 장갑열차 게임(Three.js) | [규칙·파일·화면·봇 검사](armored-train-game.md) |
 | 노노그램 | [화면·입력·저장](nonogram.md) |
 
 ## CommuLingo 구조·기준

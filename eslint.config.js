@@ -42,6 +42,12 @@ module.exports = [
         rules,
     },
     {
+        // The one ES module among the browser files: it imports Three.js (public/js/vendor/).
+        files: ['public/js/armored-train.js'],
+        languageOptions: { ecmaVersion: 2022, sourceType: 'module', globals: browserGlobals },
+        rules,
+    },
+    {
         files: ['server.js', 'routes/**/*.js', 'services/**/*.js', 'middleware/**/*.js', 'utils/**/*.js', 'config/**/*.js', 'data/**/*.js', 'scripts/**/*.js', 'tests/**/*.js', 'eslint.config.js'],
         languageOptions: { ecmaVersion: 2022, sourceType: 'commonjs', globals: nodeGlobals },
         rules,
