@@ -258,7 +258,7 @@ const tools = [
         description: 'Reference documents whose body links (people, terms, events, docs) moved since the link audit their last write recorded: '
             + 'a dictionary change (new person, alias, blocklist line, link review) moves links without touching the document. '
             + 'Per document { id, since, added: ["person:id", ...], removed: [...] }; baseline: true when none was recorded yet. '
-            + 'Read-only; scripts/commulingo-docs link-drift --record stores the current set after checking. Up to 10 ids a call (each body is re-linked).',
+            + 'scripts/commulingo-docs link-drift --record stores the current set after checking. Up to 10 ids a call (each body is re-linked).',
         inputSchema: object({ ids: { ...arr('Document ids (1-10)', 10), items: { type: 'string' }, minItems: 1 } }, ['ids']),
         async handler({ ids }) {
             const { docLinkDrift } = require('../../data/commulingo/docs-db');

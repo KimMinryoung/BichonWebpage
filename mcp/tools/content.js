@@ -126,7 +126,7 @@ const tools = [
     {
         scope: 'read',
         name: 'registry_get',
-        description: 'Registry rows without an Admin screen: collections (정치적 입장 모음 with member counts), collection_members '
+        description: 'Registry rows: collections (정치적 입장 모음 with member counts), collection_members '
             + '(q = a collection id or a person id), blocklist (auto-link exceptions; q = substring), generic_aliases (q = substring), '
             + 'event_link_exceptions (events with no_auto_link, term_links, person_links or event_links; q = event id), '
             + 'page_link_exceptions (terms and people with no_auto_link, person_links, term_links or event_links; q = term or person id). Edit them with registry_edit.',
@@ -198,7 +198,7 @@ const tools = [
     {
         scope: 'edit',
         name: 'doc_put',
-        description: 'Create or change one reference document (the store scripts/commulingo-docs put uses): entry replaces the manifest '
+        description: 'Create or change one reference document: entry replaces the manifest '
             + 'entry (the stored fields only: title, kind, date, summary, aliases, people, terms, events, excerpts, anchors, noAutoLink, termLinks ([{text, termId, reason}]: a word linked to one glossary entry in this document only), eventLinks ([{text, eventId, reason}]: the same for an event), bibliography (the 번역·편집 정보 as fields, data/commulingo/docs/README.md), …; '
             + 'not the served id/original/revision), entryPatch changes top-level entry keys (null removes one; on top of entry when both are sent, and by itself the whole entry of a new document), body or bodyPath (an .html '
             + 'under content/) replaces the HTML, which is sanitized like an import. An existing document needs expectedRevision from doc_get. Returns the written revision and '
@@ -446,7 +446,7 @@ const tools = [
     {
         scope: 'edit',
         name: 'data_document_put',
-        description: 'Change one data document (validated like scripts/commulingo-data put): content replaces it, or patches '
+        description: 'Change one data document: content replaces it, or patches '
             + '[{op: set|remove, path: JSON Pointer, value?}] edit parts ("-" appends to an array); specPath reads either from a file '
             + '(a JSON object = content, a JSON array = patches). expectedRevision from data_document_get is required for an existing '
             + 'document. Patches built on an older revision are re-applied to the current one when no write since then touched the '
@@ -511,8 +511,8 @@ const tools = [
         scope: 'edit',
         name: 'link_reviews_apply',
         description: 'Check and apply a link-review manifest {decisions: [{kind, id, lang, text, role, policy, note, sourceSignature?, added?}]} '
-            + '(the scripts/reviews/ format, same checks as scripts/review-commulingo-links.js: projected catalogue, renderer regressions, '
-            + 'qualified and context expressions). apply: false (default) is the preflight; true writes added expressions and saves the reviews. '
+            + '(the scripts/reviews/ format). '
+            + 'apply: false (default) is the preflight; true writes added expressions and saves the reviews. '
             + 'New glossary terms and renamed event titles need this in the same job, or they never auto-link. The result lists under '
             + 'unreviewed (with a warning) every other expression of the same entries still unreviewed after the manifest, such as the '
             + 'generated forms of a title; decide those in the same job.',
@@ -592,7 +592,7 @@ const tools = [
             + 'expected: null, fields: {title_ko, title_en, start_year…end_day, blurb_ko, blurb_en, summary_*, outcome_*, body_*, timeline, sources, locations, countries, relations, no_auto_link, link_expressions, focus, sides}, '
             + 'sections, people}]}), with that script\'s checks (body_ko/body_en equal to the rendered sections, ≥10 https sources, ≥12 timeline rows, one main marker, '
             + '≥6 sections, people exist, no duplicate title, and the editorial_store event checks; question_ko/en optional, blurb_ko/blurb_en required: ' + BLURB_GUIDE + ') apply: false (default) '
-            + 'runs every insert and rolls back, so it fails where the real run would. Each new event and event-person row leaves a revision row recorded as changedBy. An id that already exists must match the spec '
+            + 'runs every insert and rolls back, so it fails where the real run would. An id that already exists must match the spec '
             + 'exactly (reported unchanged) and is never overwritten; change existing events with editorial_store. People cards go first (people_upsert); approve the new titles with link_reviews_apply.',
         inputSchema: object({ spec: obj('Batch spec'), specPath: specPathArg, apply: bool('Write (default false: preflight)'), changedBy }),
         audit: ({ specPath, apply, changedBy: actor }, client) => ({ command: apply ? 'apply' : 'preflight', targetType: 'history_event',
@@ -607,7 +607,7 @@ const tools = [
     {
         scope: 'edit',
         name: 'registry_edit',
-        description: 'Registry rows without an Admin screen, in one transaction (replaces hand SQL under scripts/migrations/data/). ops, in order: '
+        description: 'Registry rows, in one transaction. ops, in order: '
             + 'collection_upsert {id, fields {title {ko,en}, intro {ko,en}, icon, sortOrder, termIds}} (a new collection needs title, intro, icon); '
             + 'office_blurb_set {officeId, trackId?, blurb {ko,en}} (the text of an office, or of one of its lines); '
             + 'term_relation_add / term_relation_remove {termId, relatedId} (the related terms shown on both pages; undirected, one row per pair; '
@@ -617,18 +617,17 @@ const tools = [
             + 'and joining one clears it); person_checked_empty_set {personId, field: citizenship|nationalOrigin|wikidataId|birthDate|deathDate|career, value, note} '
             + '(true: researched, nothing to record — note says what was searched; only an empty field; filling the field clears it); blocklist_add {kind: phrase|alias|term-phrase|term-alias|term-headword|event-phrase|event-alias, lang, phrase, note} / blocklist_remove {kind, lang, phrase}; '
             + 'generic_alias_add {lang, phrase, note} / generic_alias_remove {lang, phrase}; '
-            + 'event_no_auto_link_set {eventId, phrases[]} and event_term_links_set {eventId, termLinks [{lang, text, termId, reason}]} (each replaces the '
-            + 'whole list: read it with registry_get event_link_exceptions first); term_term_links_set {termId, termLinks} and person_term_links_set {personId, termLinks} '
-            + '(the same on a term or person page: a word that is no proper name, kept search-only in the corpus, links on that page to the entry it means there; '
-            + 'replace the whole list: read it with registry_get page_link_exceptions first); event_event_links_set {eventId, eventLinks [{lang, text, eventId, reason}]}, '
+            + 'event_no_auto_link_set {eventId, phrases[]} and event_term_links_set {eventId, termLinks [{lang, text, termId, reason}]}; '
+            + 'term_term_links_set {termId, termLinks} and person_term_links_set {personId, termLinks} '
+            + '(the same on a term or person page: a word that is no proper name, kept search-only in the corpus, links on that page to the entry it means there); '
+            + 'event_event_links_set {eventId, eventLinks [{lang, text, eventId, reason}]}, '
             + 'term_event_links_set {termId, eventLinks} and person_event_links_set {personId, eventLinks} (the same for a name several events share: on that page exactly `text` '
-            + 'links to that event; each replaces the whole list); term_no_auto_link_set {termId, phrases[]} and '
-            + 'person_no_auto_link_set {personId, phrases[]} (strings that must not auto-link on that term or person page, both languages; '
-            + 'replace the whole list: read it with registry_get page_link_exceptions first); '
+            + 'links to that event); term_no_auto_link_set {termId, phrases[]} and '
+            + 'person_no_auto_link_set {personId, phrases[]} (strings that must not auto-link on that term or person page, both languages); '
             + 'event_person_links_set {eventId, personLinks [{lang, text, personId, reason}]}, term_person_links_set {termId, personLinks} and '
             + 'person_person_links_set {personId, personLinks} (on that page exactly `text` links to personId ahead of the namesake, shared-surname '
-            + 'and surname-only rules — e.g. a bare name two qualified cards share; the page\'s own no_auto_link still wins and a text listed there is refused; '
-            + 'each replaces the whole list: read it with registry_get event_link_exceptions / page_link_exceptions first); id_redirect_add {entityType: person|office|role-category|term, fromId, toId, note} (a term toId may be event:<id> or person:<id>; a term redirect is normally set by the term delete); '
+            + 'and surname-only rules — e.g. a bare name two qualified cards share; the page\'s own no_auto_link still wins and a text listed there is refused); '
+            + 'id_redirect_add {entityType: person|office|role-category|term, fromId, toId, note} (a term toId may be event:<id> or person:<id>; a term redirect is normally set by the term delete); '
             + 'term_category_upsert {id, label {ko,en}, sortOrder} (glossary kind chips; a new one needs both, reorder by upserting each moved row; '
             + 'current rows: dataset_rows term_categories); term_category_assign {category, termIds[]} (moves terms into an existing category; only the category column changes). '
             + 'term_person_relation_set {termId, personId, relation {ko,en} | null, note? {ko,en}} (what a person already in the term\'s people has to do with the entry: '
@@ -636,12 +635,12 @@ const tools = [
             + 'read them with term_get peopleRelations; only what the entry\'s own text or a cited source says); '
             + 'term_work_set (work.plot [{part: n (1-based place in parts) | title {ko, en}, summary {ko, en}}] is the plot by episode or stretch, printed folded on the page; summaries may run to paragraphs parted by a blank line) {termId, work: {kind: film|series|animation|documentary|literature|stage|art|architecture|photo|music|song|game, creators [{role: author|director|screenwriter|composer|lyricist|artist|photographer|choreographer|performer|architect|developer, '
             + 'personId} or {role, name {ko,en}}], parts [{title {ko,en}, original?, year?, links[]}], links [{provider: "youtube", id, channel, official, checked: "YYYY-MM-DD"} or '
-            + '{provider: "url", url, channel, official, checked}; either takes lang?: ko|en|ru|zh|de|fr|ja|ka|uk|lt|silent, the language of that copy]}} (makes a glossary entry a work and replaces its whole record: read it with term_get work first; a person with a card is credited by personId, '
+            + '{provider: "url", url, channel, official, checked}; either takes lang?: ko|en|ru|zh|de|fr|ja|ka|uk|lt|silent, the language of that copy]}} (makes a glossary entry a work; a person with a card is credited by personId, '
             + 'channel is who published the copy and official whether that is the rights holder) / term_work_remove {termId} (the entry stays an ordinary term). '
             + 'media_upsert {media: {id, file: "<32 hex of sha256>.<jpg|png|webp>", width, height, caption {ko,en}, credit, sourceUrl, license: public-domain|cc0|cc-by|cc-by-sa}} '
             + '(a picture; the file must already be public under https://assets.cyber-lenin.com/commulingo/media/ — put it in scripts/content/media/files/ and scripts/sync-media-r2 uploads it) / '
-            + 'media_remove {id} / media_use_set {entityType: term|event|person, entityId, mediaIds[]} (the pictures of one glossary, event or person page in order; replaces the whole list). '
-            + 'Each change leaves a revision row. Pass ops inline or specPath to a file with {ops: [...]} or the list. dryRun defaults to true.',
+            + 'media_remove {id} / media_use_set {entityType: term|event|person, entityId, mediaIds[]} (the pictures of one glossary, event or person page in order). '
+            + 'Every …_set op that takes a list or record replaces the whole of it: read the stored one first (registry_get event_link_exceptions for events, page_link_exceptions for terms and people, term_get work). Each change leaves a revision row. Pass ops inline or specPath to a file with {ops: [...]} or the list. dryRun defaults to true.',
         inputSchema: object({
             ops: arr('Registry edits', 500),
             specPath: specPathArg,

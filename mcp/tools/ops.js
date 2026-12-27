@@ -124,9 +124,8 @@ module.exports = [
         readOnly: true,
         name: 'sql_read',
         description: 'One read-only SQL statement against the production database (SELECT/WITH/EXPLAIN), for checks no typed read tool '
-            + 'covers. Runs as a single prepared statement in a READ ONLY transaction on its own connection as the read-only role '
-            + '(leninbot_ro, when DB_RO_PASSWORD is configured; role says which login ran it), 10 s timeout, rows capped. '
-            + 'Prefer the typed tools (person_get, registry_get, aliases_lookup, dataset_rows); this never writes.',
+            + 'covers. One statement, run as the read-only role when it is configured (the result\'s role says which login ran it), 10 s timeout, rows capped. '
+            + 'Prefer the typed tools (person_get, registry_get, aliases_lookup, dataset_rows).',
         inputSchema: object({
             sql: str('One SELECT/WITH/EXPLAIN statement; $1… placeholders for params', { maxLength: 20000 }),
             params: arr('Placeholder values', 50),

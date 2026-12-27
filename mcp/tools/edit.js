@@ -129,9 +129,9 @@ const EVIDENCE_RULES = 'Sources must be external (books, archives, other encyclo
 const tools = [
     {
         name: 'editorial_store',
-        description: EVIDENCE_RULES + 'Direct editorial store call (as the Admin screens do). command submit: request {action: create|update|delete, id, fields '
+        description: EVIDENCE_RULES + 'Direct editorial store call. command submit: request {action: create|update|delete, id, fields '
             + '(updates need fields.expectedRevision from person_get/term_get), sources, confidence?, directApply?} — returns approved with the '
-            + 'value, or pending (HTTP-202-like) when review is required. review: {suggestionId, approve, note}. enrichment: {id, topic, status, '
+            + 'value, or pending when review is required. review: {suggestionId, approve, note}. enrichment: {id, topic, status, '
             + 'reason, sources, expectedRevision}. note: {id, note, jobRef?}. Terms always stage as pending; a term period is '
             + '{start: [year, month?, day?], end?, startQual?, endQual?, ongoing?, label?: {ko, en}} (null when undated; label only for what '
             + 'the numbers cannot say, and a remark about the dates goes in the body); a term takes definition {ko, en}, the summary after the blurb '
@@ -142,7 +142,7 @@ const tools = [
             + 'A term or person_section update adds its sources to the stored ones and can drop wrongly stored ones with fields.removeSources [strings] '
             + '(for a term, refused while the text or recorded evidence still cites one). A term delete (merging an entry into another term or an event) takes no sources and fields {expectedRevision, reason, redirectTo?: term id | event:<id> | person:<id>}; it is refused while '
             + 'anything still names the term (child terms, event term_links, offices, position collections, document entries, /commulingo/terms/<id> links in text or data documents), drops its link approvals and sets the redirect. A history_event update takes title {ko, en} (then carry its link reviews with link_reviews_carry), '
-            + 'period {start, end?}, summary/outcome {ko, en}, ' + BLURB_GUIDE + ' question {ko, en} is no longer shown on the site; sources, locations [{lat, lng, label {ko, en}, kind: main|place|geo}] (exactly one main), countries [country codes] (replaces the list; timeline row countries must be in it), '
+            + 'period {start, end?}, summary/outcome {ko, en}, ' + BLURB_GUIDE + ' It also takes sources, locations [{lat, lng, label {ko, en}, kind: main|place|geo}] (exactly one main), countries [country codes] (replaces the list; timeline row countries must be in it), '
             + 'focus {ko, en} or sides [{id, label}] (not both; null clears), relations {parent?: event id, related?: [event ids]} (replaces the stored object; send back the ids already there) and timeline; history_event timeline rows carry period in the same shape, plus optional geo ({kind: point, lat, lng, label {ko, en}} or {kind: arrow, points, actor?, variant?}) and country (country codes); a timeline update replaces the whole list, so send back every row with its geo and country. History events and office rows '
             + '(history_event update; history_event_section create/update {heading, body, after?} / delete {heading}; history_event_person create/update '
             + '{personId, relationKind, relation, note, side?, sortOrder?}; office_row create (id = office id; fields period, body = formal post title, personId or name, note, trackId from the office tracks, seat state|government|empty) / update / delete (id = row id)) '
@@ -151,8 +151,8 @@ const tools = [
             + 'A small correction need not resend a whole text: an update may carry request.textEdits [{field: "body.ko", find, replace}] '
             + '(term: term|blurb|definition|body; person: bio|epithet; person_section: heading|body with fields.slug; history_event: '
             + 'title|blurb|question|summary|outcome; history_event_section: body with fields.heading {ko, en}); each find must occur exactly once in the '
-            + 'stored text, and the stored text is read and written back in one transaction. A history_event update may carry request.timelineEdits '
-            + '[{index, set: {country: [...]}}] (null removes a key) instead of the whole timeline. Evidence and revision rules are unchanged. '
+            + 'stored text. A history_event update may carry request.timelineEdits '
+            + '[{index, set: {country: [...]}}] (null removes a key) instead of the whole timeline. '
             + 'A person, person_section or term update that only rewords stored text (spelling, transcription, sentence order) and states no new fact may carry '
             + 'request.wordingOnly: "<what the fix is>" instead of sources and evidence; it covers the textEdits fields alone and is open to the clients in COMMULINGO_MCP_WORDING_FIXERS. '
             + 'History event targets take request.expectedUpdatedAt (updated_at from event_raw): the write is refused with a revision_conflict when the '
@@ -236,7 +236,7 @@ const tools = [
     },
     {
         name: 'editorial_pipeline',
-        description: 'Idempotent editorial pipeline (data/commulingo/editorial-pipeline-service.js). Mutating commands need request.idempotencyKey; '
+        description: 'Idempotent editorial pipeline. Mutating commands need request.idempotencyKey; '
             + 'a repeated key with the same request returns the stored receipt. validate is a dry run of submit. publish stages and approves in one '
             + 'transaction and requires approvedPatchHash plus an evidence-based review {decision: approve, reason, checks[]}.',
         inputSchema: object({
@@ -280,8 +280,8 @@ const tools = [
     },
     {
         name: 'people_upsert',
-        description: 'Create or update people (with optional sections) in one transaction through the Admin store validation. Each person is the '
-            + 'Admin create payload plus optional sections[]; an existing id is updated against its current revision. Spec format: '
+        description: 'Create or update people (with optional sections) in one transaction. Each person is the '
+            + 'person create fields plus optional sections[]; an existing id is updated against its current revision. Spec format: '
             + 'scripts/commulingo-people-upsert.js. Pass people inline or specPath to a spec file (a list or {people, changedBy?}). dryRun defaults to true.',
         inputSchema: object({
             people: arr('Person payloads', 100),
