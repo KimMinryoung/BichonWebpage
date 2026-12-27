@@ -12,7 +12,7 @@
         hp: 100, coal: 100, ammo: 40,
         range: 130, reload: 1.6, turrets: [8.5, -17], splash: 8,
         mgRange: 34, mgEvery: 0.8,
-        gunRange: 125, gunAim: 4.2, gunReload: 6.5, gunHit: 12,
+        gunRange: 125, gunAim: 4.2, gunReload: 6.5, gunHit: 12, gunLull: 2,
         nestRange: 48, nestDps: 4,
         riderSpeed: 14, riderDps: 1.5,
         derail: 30, railing: 4, repairReach: 30,
@@ -183,7 +183,9 @@
             } else if (e.type === 'nest' && e.firing) { e.firing = false; emit(state, 'nestOff', { id: e.id }); }
             if (e.type === 'gun' && Math.abs(e.s - state.pos) < K.gunRange) {
                 e.cool -= K.dt;
-                if (e.cool <= 0) { e.cool = K.gunReload; lay(state, e, { s: e.s, d: e.d }); }
+                // One shell at a time: guns side by side wait until the last mark has landed and a breath after it,
+                // so getting clear of one shell (by stopping, say) does not leave the train under the next.
+                if (e.cool <= 0 && !(state.lull > 0)) { e.cool = K.gunReload; state.lull = K.gunAim + K.gunLull; lay(state, e, { s: e.s, d: e.d }); }
             }
             if (e.type === 'rider') {
                 const ts = state.pos + e.slot + state.speed * 0.4, td = e.side * 3.5;
@@ -258,7 +260,7 @@
             return state;
         }
         if (state.phase !== 'run') return state;
-        state.t += K.dt;
+        state.t += K.dt; if (state.lull > 0) state.lull -= K.dt;
         const station = state.ents.find(e => e.type === 'station' && !e.done);
         if (station && !state.auto && state.pos >= station.s - K.stationReach) { state.auto = station; emit(state, 'approach', { id: station.id }); }
         drive(state, script, input);

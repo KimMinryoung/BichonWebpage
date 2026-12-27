@@ -86,13 +86,19 @@ for (const seed of [1, 2, 3, 4, 5]) {
     assert.equal(run.phase, 'won', `reader, seed ${seed}: ${summary(run)}`);
     assert.ok(run.hp >= 40, `reader keeps armor, seed ${seed}: ${summary(run)}`);
 }
-// What the game asks for is needed: without dodging or without gunnery the train does not arrive.
-// (Never braking derails at every break and arrives, if at all, on its last plates.)
-for (const [name, skill] of [['no dodge', { brake: true, shoot: true }], ['no gun', { brake: true, dodge: true }], ['lever only', {}]]) {
+// What the game asks for is needed: without gunnery the train does not arrive.
+// (Never braking derails at every break and arrives, if at all, on its last plates. Never dodging
+// arrives on its last plates too since the guns fire one shell at a time, 2026-12-27: the second act
+// was too hard for a person, who got clear of one shell only to sit under the next.)
+for (const [name, skill] of [['no gun', { brake: true, dodge: true }], ['lever only', {}]]) {
     for (const seed of [1, 2, 3]) {
         const run = play(skill, seed);
         assert.equal(run.phase, 'lost', `${name}, seed ${seed}: ${summary(run)}`);
     }
+}
+for (const seed of [1, 2, 3]) {
+    const run = play({ brake: true, shoot: true }, seed);
+    assert.ok(run.phase === 'lost' || run.hp < 30, `no dodge keeps no armor, seed ${seed}: ${summary(run)}`);
 }
 // Standing still runs out of coal.
 const idle = g.create(script, 1);
