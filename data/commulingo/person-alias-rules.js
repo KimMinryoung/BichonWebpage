@@ -9,7 +9,9 @@
 //     the name itself.
 //   - Not a Korean headword with its syllables apart (Park Chung-hee).
 //   - Not the headword, the headword with its patronymic, or the bare one-word
-//     family name — the dictionary already searches and links those.
+//     family name — the dictionary already searches and links those. A write
+//     that repeats one stores the rest and says which it left out
+//     (keptPersonAliases, 2026-12-27); the audit still reports a stored one.
 // Storage syntax (NFC, spaces, length, duplicates) stays in headword-validation.js.
 
 const { familyNameOf } = require('./family-name');
@@ -28,17 +30,20 @@ function aliasProblem(alias, lang, names = {}) {
         if (!/\p{Script=Latin}/u.test(value) || !EN_ALLOWED.test(value)) return 'English aliases are written in Latin script only (no native script, parentheses or quotes)';
         if (EN_LABEL.test(value)) return 'an alias is the name alone, without labels like "born"';
     }
-    // Exact match: an English case variant (Macarthur) is its own link form.
-    // The family name is redundant only where the linker offers it by itself:
-    // one word it trusts (not de Gaulle, not Mil, which reads as a numeral).
-    const family = /\s/.test(names.family || '') ? '' : familyNameOf({ names: { family: names.family } });
-    const own = [names.name, names.full, family].filter(Boolean);
-    if (own.includes(value.trim())) return 'the headword and its bare family name are already searched and linked; do not repeat them as aliases';
+    if (repeatsOwnName(value, names)) return 'the headword and its bare family name are already searched and linked; do not repeat them as aliases';
     if (lang === 'en' && names.joinedGiven && /[- ]/.test(value)
         && joined(value) === joined(names.name)) {
         return 'the headword with its syllables apart (Park Chung-hee) is computed by the linker and search; do not store it';
     }
     return '';
+}
+
+// Exact match: an English case variant (Macarthur) is its own link form.
+// The family name is redundant only where the linker offers it by itself:
+// one word it trusts (not de Gaulle, not Mil, which reads as a numeral).
+function repeatsOwnName(alias, names = {}) {
+    const family = /\s/.test(names.family || '') ? '' : familyNameOf({ names: { family: names.family } });
+    return [names.name, names.full, family].filter(Boolean).includes(String(alias || '').trim());
 }
 
 function joined(value) {
@@ -60,4 +65,20 @@ function assertPersonAliases(aliases, namesByLang) {
     }
 }
 
-module.exports = { aliasProblem, assertPersonAliases };
+// The aliases to store: those that repeat the person's own name are left out
+// and listed in `dropped` ([{lang, alias}]); every other rule still refuses.
+function keptPersonAliases(aliases, namesByLang) {
+    const kept = {}, dropped = [];
+    for (const [lang, values] of Object.entries(aliases || {})) {
+        if (!Array.isArray(values)) { kept[lang] = values; continue; }
+        kept[lang] = values.filter(alias => {
+            if (typeof alias !== 'string' || !repeatsOwnName(alias, namesByLang[lang] || {})) return true;
+            dropped.push({ lang, alias: alias.trim() });
+            return false;
+        });
+    }
+    assertPersonAliases(kept, namesByLang);
+    return { aliases: kept, dropped };
+}
+
+module.exports = { aliasProblem, assertPersonAliases, keptPersonAliases };

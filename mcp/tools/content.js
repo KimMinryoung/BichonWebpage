@@ -200,7 +200,7 @@ const tools = [
         name: 'doc_put',
         description: 'Create or change one reference document (the store scripts/commulingo-docs put uses): entry replaces the manifest '
             + 'entry (the stored fields only: title, kind, date, summary, aliases, people, terms, events, excerpts, anchors, noAutoLink, termLinks ([{text, termId, reason}]: a word linked to one glossary entry in this document only), eventLinks ([{text, eventId, reason}]: the same for an event), bibliography (the 번역·편집 정보 as fields, data/commulingo/docs/README.md), …; '
-            + 'not the served id/original/revision), entryPatch changes top-level entry keys (null removes one), body or bodyPath (an .html '
+            + 'not the served id/original/revision), entryPatch changes top-level entry keys (null removes one; on top of entry when both are sent, and by itself the whole entry of a new document), body or bodyPath (an .html '
             + 'under content/) replaces the HTML, which is sanitized like an import. An existing document needs expectedRevision from doc_get. Returns the written revision and '
             + 'the person-link audit (mentions, warnings) to check before applying. original sets the source-language text the translation '
             + 'was made from (stored beside it, served at /docs/<id>/original only when public); removeOriginal drops it. dryRun defaults to '
@@ -230,7 +230,6 @@ const tools = [
         async handler({ id, entry, entryPatch: givenPatch, entryPatchPath, body, bodyPath, expectedRevision, original, removeOriginal, fullAudit, allowStructureIssues, dryRun = true, note, changedBy: given }, { client }) {
             if (givenPatch && entryPatchPath) throw badRequest('pass entryPatch or entryPatchPath, not both');
             const entryPatch = entryPatchPath ? readSpecJson(entryPatchPath) : givenPatch;
-            if (entry && entryPatch) throw badRequest('pass entry or entryPatch, not both');
             if (body !== undefined && bodyPath) throw badRequest('pass body or bodyPath, not both');
             if (original && removeOriginal) throw badRequest('pass original or removeOriginal, not both');
             if (original && original.body !== undefined && original.bodyPath) throw badRequest('pass original.body or original.bodyPath, not both');
@@ -238,8 +237,10 @@ const tools = [
             const { canonicalEntry } = require('../../data/commulingo/docs-import');
             const row = await readDocRow(id);
             if (row && expectedRevision === undefined) throw badRequest('expectedRevision is required for an existing document (doc_get returns it)');
-            let next = entry || (row ? row.entry : null);
-            if (!next) throw badRequest('a new document needs entry and body');
+            // The patch goes on top of entry, else of the stored entry; for a
+            // new document a patch alone is the whole entry.
+            let next = entry || (row ? row.entry : entryPatch ? {} : null);
+            if (!next) throw badRequest(`document ${id} is not stored (docs_list has the ids); a new document needs entry (or entryPatch/entryPatchPath holding the whole entry) and body`);
             if (entryPatch) {
                 next = { ...next };
                 for (const [key, value] of Object.entries(entryPatch)) {
@@ -249,7 +250,7 @@ const tools = [
             }
             canonicalEntry({ id, ...next });
             const html = bodyPath ? readSpecFile(bodyPath) : body;
-            if (!row && html === undefined) throw badRequest('a new document needs a body');
+            if (!row && html === undefined) throw badRequest(`document ${id} is not stored (docs_list has the ids); a new document needs a body (body or bodyPath)`);
             // writeDocs sanitizes a changed body and canonicalizes the entry.
             const upsert = { id, entry: storedEntry(next), expectedRevision: row ? expectedRevision : 0,
                 body: html !== undefined && (!row || sha256(html) !== row.body_sha256) ? html : undefined };

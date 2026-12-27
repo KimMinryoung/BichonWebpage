@@ -46,7 +46,8 @@ function summary(value) {
     if (!value || typeof value !== 'object') return value ?? null;
     const { status, suggestionId, reasons, topic, wouldStage, patchHash, dryRun } = value;
     const revision = value.revision ?? value.value?.revision;
-    return { status, suggestionId, reasons, topic, wouldStage, patchHash, dryRun, ...(revision ? { revision } : {}) };
+    return { status, suggestionId, reasons, topic, wouldStage, patchHash, dryRun, ...(revision ? { revision } : {}),
+        ...(value.notices ? { notices: value.notices } : {}) };
 }
 
 // In a batch, a later edit of a person or term an earlier item already

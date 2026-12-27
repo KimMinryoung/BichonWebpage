@@ -46,7 +46,8 @@ function assertIdentityEvidence(payload, parts) {
 function sourcesFor(payload, options = {}) {
     const sources = payload.sources ?? options.sources;
     if (!Array.isArray(sources) || !sources.length || sources.some(s => typeof s !== 'string' || !s.trim())) {
-        throw badRequest('sources must be a non-empty list of references for this edit');
+        throw badRequest('sources must be a non-empty list of references for this edit — request.sources (or fields.sources; a people_upsert person\'s sources): '
+            + 'the works read for it, also for a wording fix');
     }
     if (sources.some(s => /https?:\/\/(?:www\.)?cyber-lenin\.com(?:[/:\s]|$)/i.test(s))) throw badRequest('cite external sources, not this dictionary');
     // A task, prompt or earlier pipeline step is not a source (2026-11-22:
@@ -61,7 +62,13 @@ function validateEditorial(payload, options = {}, section = false) {
     const allowed = new Set(section
         ? ['slug','heading','body','sortOrder','sources','evidence','reviewFlags','expectedRevision','createdAt','updatedAt','revision']
         : ['id','group','groupId','sortOrder','initial','name','givenName','familyName','nameQualifier','patronymic','cyrillic','cyrillicPatronymic','nativeName','nativePatronymic','nativeScriptOverride','years','lifeDates','wikidataId','epithet','moment','bio','citizenship','nationalOrigin','origin','role','activities','fate','aliases','scenes','career','aliasEdits','careerEdits','sceneEdits','linkExpressions','sources','evidence','reviewFlags','expectedRevision']);
-    for (const key of Object.keys(payload)) if (!allowed.has(key)) throw badRequest(`unknown person field ${key}`);
+    const unknown = Object.keys(payload).filter(key => !allowed.has(key));
+    if (unknown.length) {
+        // careerEvidence and the like: evidence is one list whose items name their field.
+        const hints = unknown.filter(key => /Evidence$/.test(key)).map(key => `${key}: put those items in evidence with field '${key.replace(/Evidence$/, '')}'`);
+        throw badRequest(`unknown person field ${unknown.join(', ')}${hints.length ? ` (${hints.join('; ')})` : ''}; `
+            + `allowed: ${[...allowed].filter(key => !['createdAt', 'updatedAt', 'revision'].includes(key)).join(', ')}`);
+    }
     if (payload.sortOrder !== undefined && !Number.isInteger(payload.sortOrder)) throw badRequest('sortOrder must be an integer');
     const sources = sourcesFor(payload, options);
     for (const [field, limits] of Object.entries(LIMITS)) {
@@ -81,7 +88,8 @@ function validateEditorial(payload, options = {}, section = false) {
     // leninbot does not write them).
     const required = [...FACT_FIELDS, 'lifeDates'].filter(field => payload[field] !== undefined && !(field === 'lifeDates' && payload[field] === null));
     const edited = Object.keys(payload).filter(key => !['sources', 'evidence', 'reviewFlags', 'expectedRevision', 'id', 'slug'].includes(key));
-    assertEvidence(evidence, { sources, required, allowed: field => Object.hasOwn(payload, field) || FACT_FIELDS.includes(field),
+    assertEvidence(evidence, { sources, required, // careerEdits changes the career, so its evidence may say `career` (aliases, scenes alike).
+        allowed: field => Object.hasOwn(payload, field) || Object.hasOwn(payload, `${field}Edits`) || FACT_FIELDS.includes(field),
         allowedLabel: `the fields this edit sends (${edited.join(', ') || 'none'}) or the facts ${FACT_FIELDS.join(', ')}` },
     missing => missing ? `evidence must identify the claim and page/section supporting ${missing}` : 'evidence problems');
     const flags = payload.reviewFlags ?? [];

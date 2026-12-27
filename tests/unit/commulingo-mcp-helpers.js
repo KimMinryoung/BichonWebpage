@@ -167,7 +167,7 @@ const { readSpecJson } = require('../../mcp/spec');
     // Courses are operator-only: the leninbot client has edit scope but no course work.
     await assert.rejects(tool('data_document_put').handler({ key: 'course/capital-vol1', patches: [] }, { client: 'leninbot' }), /may not write learning courses/);
     await assert.rejects(tool('data_document_restore').handler({ key: 'course/capital-vol1', revision: 1 }, { client: 'leninbot' }), /may not write learning courses/);
-    await assert.rejects(tool('doc_put').handler({ id: 'd', entry: {}, entryPatch: {} }, ctx), /entry or entryPatch/);
+    await assert.rejects(tool('doc_put').handler({ id: 'd', entryPatch: {}, entryPatchPath: 'content/x.json' }, ctx), /entryPatch or entryPatchPath/);
     await assert.rejects(tool('doc_put').handler({ id: 'd', original: { lang: 'de', body: '<p>x</p>' }, removeOriginal: true }, ctx), /original or removeOriginal/);
     await assert.rejects(tool('doc_put').handler({ id: 'd', original: { lang: 'de', body: '<p>x</p>', bodyPath: 'content/x.html' } }, ctx), /original.body or original.bodyPath/);
     await assert.rejects(tool('doc_entries_patch').handler({ patchesPath: 'content/no-such-job/patches.json' }, ctx));

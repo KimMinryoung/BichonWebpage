@@ -80,6 +80,13 @@ leninbot은 CommuLingo 테이블을 SQL로 건드리지 않는다(2026-10-05 W5)
 - **미승인 형 경고**: `link_reviews_apply` 결과(preflight·apply 모두)가 manifest가 다룬 항목의 다른 표현 중 적용 뒤에도 미승인으로 남는 것을 `unreviewed`(`{kind, id, lang, text, source, sourceSignature, collisions}`)와 `warning`으로 알린다. 사건 등록 때 「The …」 제목만 승인하고 관사 뺀 영어 형, 문헌의 낫표·맨 별칭을 빠뜨려 2026-11-14 대기 32건이 쌓였다. 별칭 하나만 고치는 작업을 막지 않도록 거부하지 않고 경고만 한다.
 - **`site_activity`(ops)**: 최근 N일(한국 날짜) 메뉴별 방문(언어별), 많이 본 경로, 사이트 스크립트 브라우저 오류(`site_client_errors`), 거부·실패한 MCP 쓰기 호출(사유별)을 한 번에 준다. 6단계의 남은 일(최근 오류 로그·메뉴 방문 집계)을 이것으로 닫는다.
 
+2026-12-27 거부 감사(최근 30일 `commulingo_mcp_audit` 6,902회: `people_upsert` 648회 중 168회, `doc_put` 628회 중 100회, `editorial_batch` 1,935회 중 236회 거부)로 더한 것:
+
+- **표제어와 겹치는 인물 별칭은 빼고 저장**: 표제어·부칭 넣은 표제어·한 단어 성을 별칭으로 보내면(30일 84건 거부) 거부하지 않고 그 별칭만 뺀다. 뺀 것은 결과의 `notices`(`people_upsert`는 인물 행마다, `editorial_store`·`editorial_batch`는 `brief` 요약에도)에 나온다. 한글·로마자·꼬리표 규칙은 그대로 거부한다(`person-alias-rules.js` `keptPersonAliases`).
+- **없는 필드 오류**: 인물·용어 편집이 모르는 필드를 모두 대고 허용 필드 목록을 붙인다. `careerEvidence`처럼 `…Evidence`로 끝나는 필드(30일 76건)는 `evidence` 목록에 `field: 'career'`로 넣으라고 알려 준다. `careerEdits`·`aliasEdits`·`sceneEdits`를 보내는 수정의 근거는 `field`를 `career`·`aliases`·`scenes`로 적어도 된다.
+- **출처 빠짐 오류**(30일 항목 270건): 어디에 넣는지(`request.sources`, `fields.sources`, `people_upsert` 인물의 `sources`)와 문구 수정에도 필요함을 말한다. 규칙은 그대로다.
+- **`doc_put`**: `entry`와 `entryPatch`를 함께 보내면 `entry` 위에 patch를 얹는다(전에는 거부, 21건). 없는 문헌에 `entryPatch`만 보내면 그것을 새 문헌의 entry 전체로 본다. 없는 id에 본문만 보낸 호출(39건)은 그 id가 저장돼 있지 않다는 것을 먼저 말한다.
+
 ## 단계
 
 | 단계 | 저장소 | 내용 | 상태 |

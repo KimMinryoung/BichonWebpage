@@ -37,3 +37,14 @@ const park = { name: 'Park Chunghee', family: 'Park', full: 'Park Chunghee', joi
 assert.match(aliasProblem('Park Chung-hee', 'en', park), /syllables apart/);
 assert.equal(aliasProblem('Pak Chŏng-hŭi', 'en', park), '');
 assert.equal(aliasProblem('Park Chung-hee', 'en', { ...park, joinedGiven: false }), '');
+
+// A write leaves out an alias that repeats the person's own name and says so;
+// every other rule still refuses.
+const { keptPersonAliases } = require('../../data/commulingo/person-alias-rules');
+const own = { ko: { name: '박정희', family: '박', full: '박정희' }, en: park };
+assert.deepEqual(keptPersonAliases({ ko: ['박정희', '다카키 마사오'], en: ['Park Chunghee', 'Pak Chŏng-hŭi'] }, own), {
+    aliases: { ko: ['다카키 마사오'], en: ['Pak Chŏng-hŭi'] },
+    dropped: [{ lang: 'ko', alias: '박정희' }, { lang: 'en', alias: 'Park Chunghee' }],
+});
+assert.throws(() => keptPersonAliases({ ko: ['박정희', 'Park'], en: [] }, own), /Hangul only/);
+console.log('ok aliases repeating the headword are left out');

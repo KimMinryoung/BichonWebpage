@@ -51,7 +51,8 @@ async function submitPersonEdit(request, options = {}) {
         }
         const reasons = reviewReasons(target, action, written, before);
         const pending = !options.reviewed && (request.directApply === false || reasons.length > 0);
-        const writeOptions = { client, changedBy: actor, sources, requireRevision: true, reviewed: true, expectedRevision: fields.expectedRevision };
+        const notices = [];
+        const writeOptions = { client, changedBy: actor, sources, requireRevision: true, reviewed: true, expectedRevision: fields.expectedRevision, notices };
         await client.query('SAVEPOINT editorial_validation');
         let value;
         if (target === 'person') {
@@ -66,7 +67,8 @@ async function submitPersonEdit(request, options = {}) {
         const docHolds = target === 'person' && action === 'create' ? await docHoldsForPerson(client, value) : [];
         if (pending || request.dryRun) await client.query('ROLLBACK TO SAVEPOINT editorial_validation');
         await client.query('RELEASE SAVEPOINT editorial_validation');
-        if (request.dryRun) return { status: 'validated', wouldStage: pending, reasons, docHolds };
+        const noted = notices.length ? { notices } : {};
+        if (request.dryRun) return { status: 'validated', wouldStage: pending, reasons, docHolds, ...noted };
         const status = pending ? 'pending' : 'approved';
         let suggestionId = options.suggestionId;
         if (!suggestionId) {
@@ -80,7 +82,7 @@ async function submitPersonEdit(request, options = {}) {
             await client.query(`UPDATE commulingo_agent_suggestions SET status='approved', reviewer=$2,
                 review_note=$3, reviewed_at=NOW() WHERE id=$1`, [suggestionId, actor, options.note || 'reviewed through shared store']);
         }
-        return { status, suggestionId, reasons, docHolds, ...(pending ? {} : { value }) };
+        return { status, suggestionId, reasons, docHolds, ...noted, ...(pending ? {} : { value }) };
     });
 }
 

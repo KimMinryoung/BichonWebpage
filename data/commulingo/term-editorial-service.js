@@ -65,7 +65,8 @@ async function readTermEditorial(id, options = {}) {
 
 function validateFields(fields, current, action, sources) {
     if (Object.hasOwn(fields, 'periodNote')) throw badRequest('periodNote was removed (2026-11-27): write a fact about the dates in the body; period.label only replaces numbers that cannot say it');
-    for (const key of Object.keys(fields)) if (!allowed.has(key)) throw badRequest(`unknown term field ${key}`);
+    const unknown = Object.keys(fields).filter(key => !allowed.has(key));
+    if (unknown.length) throw badRequest(`unknown term field ${unknown.join(', ')}; allowed: ${[...allowed].join(', ')}`);
     const merged = { ...(current || {}), ...fields };
     for (const field of contract.localized) {
         const value = fields[field];

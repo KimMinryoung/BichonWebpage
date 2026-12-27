@@ -10,7 +10,7 @@ const db = require('../../config/database');
 const { normalizeFateLabel } = require('./people-standard');
 const { composeFromParts, personName, personNames } = require('./person-name');
 const { requiresSurname } = require('./native-script');
-const { assertPersonAliases } = require('./person-alias-rules');
+const { keptPersonAliases } = require('./person-alias-rules');
 const { periodColumns, periodFromRow, formatBoth, PERIOD_COLUMNS, periodValues } = require('./career-period');
 const { t, localized, contentLocalized, badRequest, parseLifeYears, requireId } = require('./people-admin-fields');
 const { withTransaction, writeRevision } = require('./admin-tx');
@@ -199,9 +199,14 @@ async function ownNames(client, personId) {
     }));
 }
 
-async function replaceAliases(client, personId, aliases) {
-    assertAliases(aliases);
-    assertPersonAliases(aliases, await ownNames(client, personId));
+// An alias that repeats the person's own name is not stored; the caller hears
+// of it through options.notices (the editorial service returns them).
+async function replaceAliases(client, personId, given, options = {}) {
+    assertAliases(given);
+    const { aliases, dropped } = keptPersonAliases(given, await ownNames(client, personId));
+    for (const { lang, alias } of dropped) {
+        options.notices?.push(`aliases.${lang} '${alias}' left out: the headword and its bare family name are already searched and linked`);
+    }
     await client.query('DELETE FROM commulingo_person_aliases WHERE person_id = $1', [personId]);
     for (const lang of ['ko', 'en']) {
         const values = Array.isArray(aliases[lang]) ? aliases[lang] : [];
@@ -415,7 +420,7 @@ async function createPersonAdmin(rawPayload, options = {}) {
             await client.query('UPDATE commulingo_people SET wikidata_id = $2 WHERE id = $1', [id, await uniqueWikidataId(client, payload.wikidataId, id)]);
         }
         await replacePatronymic(client, id, patronymicState);
-        await replaceAliases(client, id, payload.aliases || { ko: [], en: [] });
+        await replaceAliases(client, id, payload.aliases || { ko: [], en: [] }, options);
         await replaceScenes(client, id, payload.scenes || []);
         await replaceCareer(client, id, payload.career || []);
         if (payload.activities !== undefined) {
@@ -623,7 +628,7 @@ async function updatePersonAdmin(personId, rawPayload, options = {}) {
             );
         }
         if (patronymicState.touched) await replacePatronymic(client, id, patronymicState);
-        if (payload.aliases !== undefined) await replaceAliases(client, id, payload.aliases);
+        if (payload.aliases !== undefined) await replaceAliases(client, id, payload.aliases, options);
         if (payload.scenes !== undefined) await replaceScenes(client, id, payload.scenes);
         if (payload.career !== undefined) await replaceCareer(client, id, payload.career, before.career);
         if (payload.activities !== undefined) {
@@ -632,7 +637,7 @@ async function updatePersonAdmin(personId, rawPayload, options = {}) {
             validateActivities(payload.activities, payload.sources || options.sources || [], { officeIds: await officeIdSet(client) });
             await client.query('UPDATE commulingo_people SET activities=$2::jsonb, updated_at=NOW() WHERE id=$1', [id, JSON.stringify(payload.activities)]);
         }
-        if (collections.aliases !== undefined) await replaceAliases(client, id, collections.aliases);
+        if (collections.aliases !== undefined) await replaceAliases(client, id, collections.aliases, options);
         if (collections.scenes !== undefined) await replaceScenes(client, id, collections.scenes);
         await applyCareerEdits(client, id, collections.career);
         const after = await getPersonAdmin(id, { client });
