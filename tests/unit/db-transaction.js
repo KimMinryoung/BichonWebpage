@@ -25,6 +25,12 @@ function fakePool({ failOn } = {}) {
     assert.deepEqual(pool.log, ['connect', 'BEGIN', "SET LOCAL lock_timeout = '3s'",
         'SELECT pg_advisory_xact_lock(hashtext($1)) a', 'SELECT pg_advisory_xact_lock(hashtext($1)) b', 'W', 'COMMIT', 'release']);
 
+    // lockWait: the advisory locks get the long wait, the rest the short one.
+    pool = fakePool();
+    await transaction(async c => c.query('W'), { pool, lock: 'a', lockTimeout: '3s', lockWait: '45s' });
+    assert.deepEqual(pool.log, ['connect', 'BEGIN', "SET LOCAL lock_timeout = '45s'",
+        'SELECT pg_advisory_xact_lock(hashtext($1)) a', "SET LOCAL lock_timeout = '3s'", 'W', 'COMMIT', 'release']);
+
     pool = fakePool();
     await transaction(async c => c.query('W'), { pool, dryRun: true });
     assert.deepEqual(pool.log, ['connect', 'BEGIN', 'W', 'ROLLBACK', 'release']);

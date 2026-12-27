@@ -4,6 +4,8 @@
 //       client,       // join this caller's transaction instead (locks still taken)
 //       lock,         // advisory lock name(s), held until the transaction ends
 //       lockTimeout,  // SET LOCAL lock_timeout, e.g. '3s'
+//       lockWait,     // a longer lock_timeout for the advisory locks alone: writers queue
+//                     // on the named lock, then row locks get lockTimeout
 //       dryRun,       // run everything, then roll back
 //       snapshot,     // a read-only REPEATABLE READ transaction
 //       pool,         // default config/database (loaded on first use)
@@ -23,7 +25,9 @@ function serialClient(client) {
     return Object.create(client, { query: { value: query } });
 }
 
-async function transaction(fn, { client, lock, lockTimeout, dryRun = false, snapshot = false, pool } = {}) {
+const setting = value => String(value).replace(/[^\w ]/g, '');
+
+async function transaction(fn, { client, lock, lockTimeout, lockWait, dryRun = false, snapshot = false, pool } = {}) {
     const locks = [].concat(lock || []);
     const takeLocks = async c => {
         for (const name of locks) await c.query('SELECT pg_advisory_xact_lock(hashtext($1))', [name]);
@@ -36,8 +40,14 @@ async function transaction(fn, { client, lock, lockTimeout, dryRun = false, snap
     let broken = false;
     try {
         await own.query(snapshot ? 'BEGIN ISOLATION LEVEL REPEATABLE READ READ ONLY' : 'BEGIN');
-        if (lockTimeout) await own.query(`SET LOCAL lock_timeout = '${String(lockTimeout).replace(/[^\w ]/g, '')}'`);
-        await takeLocks(own);
+        if (lockWait && locks.length) {
+            await own.query(`SET LOCAL lock_timeout = '${setting(lockWait)}'`);
+            await takeLocks(own);
+            await own.query(`SET LOCAL lock_timeout = '${setting(lockTimeout || 0)}'`);
+        } else {
+            if (lockTimeout) await own.query(`SET LOCAL lock_timeout = '${setting(lockTimeout)}'`);
+            await takeLocks(own);
+        }
         const result = await fn(serialClient(own));
         await own.query(dryRun ? 'ROLLBACK' : 'COMMIT');
         return result;

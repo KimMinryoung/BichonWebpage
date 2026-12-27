@@ -15,8 +15,10 @@ const { updateDocMeta } = require('./docs-import');
 const { key, normalize, reviewMap } = require('./link-review-policy');
 const { transaction } = require('../../utils/db-transaction');
 const previews = new Map();
-// Review writes wait at most 3 s for a lock and serialize on one advisory lock.
-const REVIEW_TX = { pool: db, lockTimeout: '3s', lock: 'commulingo-link-review' };
+// Review writes serialize on one advisory lock, queueing up to 45 s for it (a
+// save holds it for 5–10 s; with a 3 s wait, parallel applies failed with a
+// lock timeout — 17 in the month to 2026-12-27), then wait at most 3 s for a row lock.
+const REVIEW_TX = { pool: db, lockTimeout: '3s', lockWait: '45s', lock: 'commulingo-link-review' };
 const hash = value => createHash('sha256').update(JSON.stringify(value)).digest('hex');
 const fail = (message, status = 400, code) => { const error = new Error(message); error.status = status; if (code) error.code = code; throw error; };
 // The corpus moved between a preview and its save (another write landed).

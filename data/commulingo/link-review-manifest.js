@@ -148,7 +148,7 @@ async function runLinkReviewManifest(manifest, { apply = false, actor, hooks = {
     if (!apply) return { applied: false, preflight: 'passed', ...summary, samples };
     if (hooks.onBackup) hooks.onBackup({ reviews: [...state.reviews.values()], records: state.records, manifest });
     const addedRecords = new Set(decisions.filter(d => d.added).map(recordKey));
-    await transaction(async client => {
+    if (addedRecords.size) await transaction(async client => {
         for (const id of addedRecords) {
             const [kind, entityId] = id.split(':');
             const table = kind === 'term' ? 'commulingo_terms' : 'commulingo_history_events';
@@ -158,7 +158,7 @@ async function runLinkReviewManifest(manifest, { apply = false, actor, hooks = {
             const expressions = future.records[kind].find(r => r.id === entityId).linkExpressions;
             await client.query(`UPDATE ${table} SET link_expressions=$2::jsonb, updated_at=NOW() WHERE id=$1`, [entityId, JSON.stringify(expressions)]);
         }
-    }, { pool: db, lockTimeout: '3s', lock: 'commulingo-editorial-write' });
+    }, { pool: db, lockTimeout: '3s', lockWait: '45s', lock: 'commulingo-editorial-write' });
     // Preview and save take 20–50 s; a write elsewhere in that window moves the
     // corpus revision and saveReviews refuses (2026-11-14: 14 refusals in one
     // day of parallel jobs). saveReviews re-validates every decision against
@@ -187,7 +187,7 @@ async function runLinkReviewManifest(manifest, { apply = false, actor, hooks = {
             savedRows = result.rows;
             break;
         } catch (err) {
-            if (!service.isRevisionChanged(err) || attempt >= 3) throw err;
+            if (!service.isRevisionChanged(err) || attempt >= 5) throw err;
             log({ phase: 'retry', reason: 'corpus changed during preview', attempt });
         }
     }

@@ -86,6 +86,9 @@ leninbot은 CommuLingo 테이블을 SQL로 건드리지 않는다(2026-10-05 W5)
 - **없는 필드 오류**: 인물·용어 편집이 모르는 필드를 모두 대고 허용 필드 목록을 붙인다. `careerEvidence`처럼 `…Evidence`로 끝나는 필드(30일 76건)는 `evidence` 목록에 `field: 'career'`로 넣으라고 알려 준다. `careerEdits`·`aliasEdits`·`sceneEdits`를 보내는 수정의 근거는 `field`를 `career`·`aliases`·`scenes`로 적어도 된다.
 - **출처 빠짐 오류**(30일 항목 270건): 어디에 넣는지(`request.sources`, `fields.sources`, `people_upsert` 인물의 `sources`)와 문구 수정에도 필요함을 말한다. 규칙은 그대로다.
 - **`doc_put`**: `entry`와 `entryPatch`를 함께 보내면 `entry` 위에 patch를 얹는다(전에는 거부, 21건). 없는 문헌에 `entryPatch`만 보내면 그것을 새 문헌의 entry 전체로 본다. 없는 id에 본문만 보낸 호출(39건)은 그 id가 저장돼 있지 않다는 것을 먼저 말한다.
+- **링크 승인 잠금 대기**: 승인 저장은 advisory lock 하나(`commulingo-link-review`)에 줄을 서는데 대기 한도가 3초였고 저장 하나가 그 잠금을 5~10초 쥐므로, 병렬 `link_reviews_apply`가 `lock timeout` 500으로 실패했다(30일 17건, 2026-12-13 하루 9건). 이름 붙은 잠금은 45초까지 기다리고(`utils/db-transaction.js` `lockWait`) 행 잠금은 그대로 3초다. 기다린 뒤에는 코퍼스 리비전이 바뀌어 있으므로 미리보기 재시도를 5번까지로 늘렸다. 표현을 더하지 않는 manifest는 편집 잠금(`commulingo-editorial-write`) 트랜잭션을 열지 않는다.
+- **링크 승인 소요 시간 측정**(2026-12-27, 평균 13초·p95 27초): `loadState` 한 번이 5.5초(용어 1.2, 사건 1.0, 인물 1.7 새로 읽기, 목록 0.3, 리비전 해시 1.3 — 124MB를 문자열로 만들어 해시)이고 apply 한 번에 두 번(사전 점검, 저장 잠금 안) 돈다. 나머지는 색인 2.3초, 투영 1.4초, 미리보기 0.4초. 더 줄이려면 리비전을 전체 해시가 아닌 DB 쪽 값으로 바꿔야 한다(미착수).
+- **용어의 없는 인물·사건 id**: `people`·`events`에 없는 id를 보내면 외래 키 오류(500, 배치가 그 항목에서 멈춤, 30일 5건) 대신 400으로 그 id를 대고 배치의 다른 항목 검사를 계속한다.
 
 ## 단계
 

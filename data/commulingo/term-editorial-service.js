@@ -208,6 +208,12 @@ async function save(client, id, fields, current, action, actor, sources) {
     for (const [field,table,column] of [['people','commulingo_term_people','person_id'],['events','commulingo_term_events','event_id']]) {
         if (fields[field]===undefined) continue;
         const others = [...new Set(fields[field])];
+        // An id that does not exist is the caller's to fix (it used to surface
+        // as a foreign-key failure, a 500 that stopped a batch at that item).
+        const source = field === 'people' ? 'commulingo_people' : 'commulingo_history_events';
+        const known = new Set((await client.query(`SELECT id FROM ${source} WHERE id = ANY($1::text[])`, [others])).rows.map(row => row.id));
+        const absent = others.filter(other => !known.has(other));
+        if (absent.length) throw badRequest(`${field}: no such ${field === 'people' ? 'person' : 'event'} id ${absent.join(', ')}`);
         // A person who stays keeps the row: the relation text (migration 403)
         // is not part of this list and must survive a reorder.
         const keep = field === 'people';
