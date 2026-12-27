@@ -17,6 +17,11 @@ const clamp = (x, a, b) => Math.max(a, Math.min(b, x));
 const zc = s => 14 * Math.sin(s / 260) + 6 * Math.sin(s / 97 + 1);
 const dz = s => 14 / 260 * Math.cos(s / 260) + 6 / 97 * Math.cos(s / 97 + 1);
 const yaw = s => -Math.atan(dz(s));
+// The country changes with the stations: snowy forest, then river and fields, then the dry steppe of the pits.
+const sstep = (a, b, x) => { const k = clamp((x - a) / (b - a), 0, 1); return k * k * (3 - 2 * k); };
+const biome = s => sstep(1180, 1420, s) + sstep(2780, 3020, s);
+const LAND = [[0.957, 0.969, 0.984], [0.85, 0.82, 0.72], [0.71, 0.64, 0.44]];
+const land = b => { const i = Math.min(1, Math.floor(b)), k = b - i; return LAND[i].map((x, j) => x + (LAND[i + 1][j] - x) * k); };
 const put = (o, s, d, y) => { o.position.set(s, y || 0, zc(s) + (d || 0)); return o; };
 
 // ── Shapes and paints.
@@ -30,6 +35,7 @@ const M = {
     plaster: mat(0xc9b79a), logs: mat(0x6a4a35), ice: mat(0x5d7b93), plank: mat(0x8a7357), crater: mat(0x35312e),
     pine: mat(0xffffff, { vertexColors: true }), birch: mat(0xe6e1d6), twig: mat(0x9a8e84), bush: mat(0x55493f),
     lamp: new THREE.MeshLambertMaterial({ color: 0x55492a, emissive: 0xffc55a, emissiveIntensity: 0 }),
+    ground: mat(0xf4f7fb), thatch: mat(0xb08d4a), hut: mat(0xe9e4d6), straw: mat(0xc8a650), poplar: mat(0xc9a13a), slag: mat(0x3d3936), brick: mat(0x7a4032), tuft: mat(0x9c8a4e), kurgan: mat(0xa3925f), roofIron: mat(0x6b3f33), tint: mat(0xffffff), green: mat(0x2f8a4a),
     gold: mat(0xc9a54a), blue: mat(0x2f4a86), flagWhite: mat(0xe9e9e4),
 };
 const unitBox = new THREE.BoxGeometry(1, 1, 1);
@@ -78,7 +84,7 @@ const sun = new THREE.DirectionalLight(0xfff1dc, 2.6);
 scene.add(hemi, sun, sun.target);
 scene.fog = new THREE.Fog(0xc9d6e2, 150, 520);
 scene.background = new THREE.Color(0xc9d6e2);
-const ground = new THREE.Mesh(new THREE.PlaneGeometry(1800, 1800).rotateX(-Math.PI / 2), M.snow);
+const ground = new THREE.Mesh(new THREE.PlaneGeometry(1800, 1800).rotateX(-Math.PI / 2), M.ground);
 ground.receiveShadow = true; scene.add(ground);
 const blast = [0, 1].map(() => { const l = new THREE.PointLight(0xffa040, 0, 90, 1.6); scene.add(l); return l; });
 const firebox = new THREE.PointLight(0xff7a30, 30, 16, 1.8); scene.add(firebox);
@@ -153,15 +159,16 @@ const puffs = (() => {
     return { add, update, material };
 })();
 const R = Math.random;
+let dust = [0.96, 0.98, 1];   // what wheels, hooves and shells throw up: snow, then the dust of the steppe
 const spread = n => (R() - 0.5) * 2 * n;
-const FIRE = [1, 0.72, 0.28], EMBER = [0.9, 0.3, 0.1], SOOT = [0.16, 0.15, 0.15], SNOWC = [0.96, 0.98, 1], EARTH = [0.3, 0.26, 0.22];
+const FIRE = [1, 0.72, 0.28], EMBER = [0.9, 0.3, 0.1], SOOT = [0.16, 0.15, 0.15], EARTH = [0.3, 0.26, 0.22];
 function smoke(x, y, z, n, big, dark) {
     for (let i = 0; i < n; i += 1) puffs.add({ p: [x + spread(0.6), y, z + spread(0.6)], v: [spread(1.2) - 1.5, 2.5 + R() * 2.5, spread(1.2) + 1], max: 2.2 + R() * 2.4, s0: 1.4 * big, s1: 7 * big, c0: dark ? SOOT : [0.42, 0.42, 0.44], c1: dark ? [0.4, 0.4, 0.42] : [0.82, 0.84, 0.88], a: 0.7, drag: 0.985 });
 }
 function burst(x, y, z, power, snowy) {
     for (let i = 0; i < 10 * power; i += 1) puffs.add({ p: [x + spread(1), y + R(), z + spread(1)], v: [spread(7), 3 + R() * 9, spread(7)], max: 0.35 + R() * 0.45, s0: 5 * power, s1: 1.5, c0: FIRE, c1: EMBER, a: 1, drag: 0.93 });
     for (let i = 0; i < 9 * power; i += 1) puffs.add({ p: [x + spread(1.5), y + 1, z + spread(1.5)], v: [spread(4), 4 + R() * 5, spread(4)], max: 1.8 + R() * 2, s0: 3 * power, s1: 10 * power, c0: SOOT, c1: [0.5, 0.5, 0.52], a: 0.75, drag: 0.96 });
-    for (let i = 0; i < 14 * power; i += 1) puffs.add({ p: [x + spread(1.5), y + 0.3, z + spread(1.5)], v: [spread(11), 6 + R() * 12, spread(11)], max: 0.9 + R() * 0.8, s0: 1.6, s1: 0.9, c0: snowy ? SNOWC : EARTH, c1: snowy ? SNOWC : EARTH, a: 1, g: -26, drag: 0.99 });
+    for (let i = 0; i < 14 * power; i += 1) puffs.add({ p: [x + spread(1.5), y + 0.3, z + spread(1.5)], v: [spread(11), 6 + R() * 12, spread(11)], max: 0.9 + R() * 0.8, s0: 1.6, s1: 0.9, c0: snowy ? dust : EARTH, c1: snowy ? dust : EARTH, a: 1, g: -26, drag: 0.99 });
 }
 function sparks(x, y, z, n) {
     for (let i = 0; i < n; i += 1) puffs.add({ p: [x, y, z], v: [spread(9), 2 + R() * 8, spread(9)], max: 0.3 + R() * 0.4, s0: 0.9, s1: 0.3, c0: [1, 0.9, 0.5], c1: EMBER, a: 1, g: -22 });
@@ -173,7 +180,7 @@ const snowfall = (() => {
     const dot = document.createElement('canvas'); dot.width = dot.height = 32; const dx = dot.getContext('2d'); dx.fillStyle = '#fff'; dx.beginPath(); dx.arc(16, 16, 13, 0, 7); dx.fill();
     const points = new THREE.Points(geo, new THREE.PointsMaterial({ color: 0xffffff, size: 0.5, map: new THREE.CanvasTexture(dot), transparent: true, opacity: 0.8, depthWrite: false }));
     points.frustumCulled = false; scene.add(points);
-    return { update(dt, cx, cz, moved) {
+    return { points, update(dt, cx, cz, moved) {
         for (let i = 0; i < N; i += 1) {
             let x = p[i * 3] - (moved + 5 * dt), y = p[i * 3 + 1] - (7 + (i % 5)) * dt, z = p[i * 3 + 2] + 2 * dt;
             if (y < 0) y += 70; if (x < -150) x += 300; if (x > 150) x -= 300; if (z > 110) z -= 220;
@@ -327,10 +334,27 @@ function logPile() {
     box(1.6, 0.14, 4.2, M.snow, 0, 2.5, 0, g);
     return g;
 }
-function house(r) {
+// kind 0: a log izba under snow; 1: the same under straw; 2: a whitewashed hut of the steppe.
+function house(r, kind) {
     const g = new THREE.Group(), w = 5 + r() * 3, d = 4.5 + r() * 2;
-    box(w, 3, d, M.logs, 0, 1.5, 0, g); mesh(unitRoof, M.snow, w + 1.2, 2.4, d + 1.2, 0, 4.2, 0, g);
+    box(w, 3, d, kind === 2 ? M.hut : M.logs, 0, 1.5, 0, g); mesh(unitRoof, kind ? M.thatch : M.snow, w + 1.2, kind === 2 ? 3 : 2.4, d + 1.2, 0, kind === 2 ? 4.5 : 4.2, 0, g);
+    if (kind === 2) { box(0.5, 1.1, 0.12, M.blue, 0, 1.7, d / 2 + 0.05, g); }
     box(0.7, 1.4, 0.7, M.plaster, w * 0.25, 4.4, 0, g); mesh(unitBox, M.lamp, 0.9, 0.9, 0.1, -w * 0.2, 1.7, d / 2 + 0.03, g); mesh(unitBox, M.lamp, 0.9, 0.9, 0.1, w * 0.22, 1.7, d / 2 + 0.03, g);
+    return g;
+}
+function windmill() {
+    const g = new THREE.Group();
+    mesh(unitCyl, M.wood, 2.4, 8, 2.4, 0, 4, 0, g); cone(3, 2.4, M.wood2, 0, 9.2, 0, g);
+    const sails = new THREE.Group(); sails.position.set(0, 7.6, 2.7); g.add(sails);
+    for (let i = 0; i < 4; i += 1) { const arm = new THREE.Group(); arm.rotation.z = i * Math.PI / 2; box(0.25, 6.6, 0.12, M.wood2, 0, 3.5, 0, arm); box(1.3, 5, 0.06, M.plank, 0.7, 4, 0, arm); sails.add(arm); }
+    g.userData.sails = sails; return g;
+}
+function pit() {
+    const g = new THREE.Group();
+    [[-2, -2], [2, -2], [-2, 2], [2, 2]].forEach(([x, z]) => { const leg = box(0.4, 15, 0.4, M.steel, x * 0.8, 7.2, z * 0.8, g); leg.rotation.z = -x * 0.05; leg.rotation.x = z * 0.05; });
+    box(4.4, 0.4, 4.4, M.steel, 0, 14.6, 0, g); across(cyl(1.7, 0.3, M.iron, 0, 16.2, 0, g)); const stay = box(0.4, 18, 0.4, M.steel, 6, 7.2, 0, g); stay.rotation.z = 0.62;
+    box(9, 5, 7, M.brick, -8, 2.5, 0, g); mesh(unitRoof, M.roofIron, 10, 2, 8, -8, 6, 0, g); cyl(1.1, 22, M.brick, -14, 11, 3, g);
+    cone(34, 19, M.slag, 30, 9.5, -40, g); cone(22, 12, M.slag, -34, 6, -50, g);
     return g;
 }
 function church() {
@@ -352,12 +376,12 @@ const _m = new THREE.Matrix4(), _q = new THREE.Quaternion(), _e = new THREE.Eule
 function instances(geo, material, list, parent, cast) {
     if (!list.length) return null;
     const im = new THREE.InstancedMesh(geo, material, list.length);
-    list.forEach((it, i) => { _e.set(it.rx || 0, it.ry || 0, it.rz || 0); _q.setFromEuler(_e); _p.set(it.p[0], it.p[1], it.p[2]); _s.set(it.s[0], it.s[1], it.s[2]); im.setMatrixAt(i, _m.compose(_p, _q, _s)); });
+    list.forEach((it, i) => { _e.set(it.rx || 0, it.ry || 0, it.rz || 0); _q.setFromEuler(_e); _p.set(it.p[0], it.p[1], it.p[2]); _s.set(it.s[0], it.s[1], it.s[2]); im.setMatrixAt(i, _m.compose(_p, _q, _s)); if (it.c) im.setColorAt(i, cA.setRGB(it.c[0], it.c[1], it.c[2], THREE.SRGBColorSpace)); });
     im.castShadow = cast !== false; im.receiveShadow = true; parent.add(im); return im;
 }
 const bedMat = mat(0xffffff, { vertexColors: true });
 function trackBed(s0, s1, d, parent, lists) {
-    const pos = [], col = [], dark = [0.36, 0.33, 0.31], lite = [0.9, 0.93, 0.97];
+    const pos = [], col = [], dark = [0.36, 0.33, 0.31], lite = land(biome((s0 + s1) / 2)).map(x => x * 0.95);
     const at = (s, off, y) => { const k = dz(s), n = Math.hypot(1, k); return [s - k / n * off, y, zc(s) + d + off / n]; };
     const quad = (a, b, c, e, ca, cb) => { pos.push(...a, ...b, ...c, ...a, ...c, ...e); col.push(...ca, ...cb, ...cb, ...ca, ...cb, ...ca); };
     for (let s = s0; s < s1 - 0.01; s += 6) {
@@ -379,7 +403,8 @@ function trackBed(s0, s1, d, parent, lists) {
 const CH = 120, chunks = new Map(), wireMat = new THREE.LineBasicMaterial({ color: 0x2a2a2e });
 function buildChunk(c) {
     const g = new THREE.Group(), r = rngOf(c * 7919 + 13), s0 = c * CH, s1 = s0 + CH;
-    const L = { ties: [], rails: [], trunks: [], cones: [], birch: [], crown: [], mounds: [], bushes: [], poles: [], arms: [], posts: [] };
+    const L = { ties: [], rails: [], trunks: [], cones: [], birch: [], crown: [], mounds: [], bushes: [], poles: [], arms: [], posts: [], fields: [], tufts: [], kurgans: [], poplars: [], hay: [] };
+    const b = biome(s0 + CH / 2), open = s => !bridges.some(x => s > x.s - 50 && s < x.s + x.len + 50) && !stations.some(x => Math.abs(s - x.s) < 60);
     trackBed(s0, s1, 0, g, L);
     sidings.forEach(x => { const a = Math.max(s0, x.s), b = Math.min(s1, x.s + x.len); if (b > a) trackBed(a, b, x.d, g, L); });
     const wire = [[], []];
@@ -389,32 +414,46 @@ function buildChunk(c) {
         wire[0].push(new THREE.Vector3(s, 6.7, zc(s) - 7.7)); wire[1].push(new THREE.Vector3(s, 6.7, zc(s) - 6.3));
     }
     wire.forEach(w => { if (w.length > 1) { const line = new THREE.Line(new THREE.BufferGeometry().setFromPoints(w), wireMat); line.userData.own = true; g.add(line); } });
-    const wood = 0.5 + 0.5 * Math.sin(c * 1.3 + 0.7), trees = 8 + wood * 38;
+    const wood = 0.5 + 0.5 * Math.sin(c * 1.3 + 0.7), trees = (8 + wood * 38) * (b < 1 ? lerp(1, 0.22, b) : lerp(0.22, 0.05, b - 1));
     for (let i = 0; i < trees; i += 1) {
         const s = s0 + r() * CH, far = r() < 0.74, d = far ? -(12 + r() * r() * 200) : 26 + r() * 26, k = 0.8 + r() * 0.7, z = zc(s) + d;
         if (blocked(s, d)) continue;
-        if (r() < 0.72) {
+        if (r() < 0.72 * (1 - b * 0.45)) {
             L.trunks.push({ p: [s, 0.8 * k, z], s: [0.26 * k, 1.6 * k, 0.26 * k] });
             for (let j = 0; j < 3; j += 1) L.cones.push({ p: [s, (2.6 + j * 2) * k, z], s: [(2.5 - j * 0.6) * k, 3.2 * k, (2.5 - j * 0.6) * k], ry: r() * 6 });
         } else {
             L.birch.push({ p: [s, 3 * k, z], s: [0.15 * k, 6 * k, 0.15 * k] }); L.crown.push({ p: [s, 6.4 * k, z], s: [2 * k, 2.6 * k, 2 * k], ry: r() * 6 });
         }
     }
-    for (let i = 0; i < 14; i += 1) { const s = s0 + r() * CH, d = r() < 0.6 ? -(12 + r() * 150) : 12 + r() * 44; if (!blocked(s, d)) L.mounds.push({ p: [s, 0, zc(s) + d], s: [4 + r() * 9, 0.5 + r() * 0.9, 3 + r() * 6], ry: r() * 3 }); }
+    for (let i = 0; i < 14 * Math.max(0, 1 - b * 1.5); i += 1) { const s = s0 + r() * CH, d = r() < 0.6 ? -(12 + r() * 150) : 12 + r() * 44; if (!blocked(s, d)) L.mounds.push({ p: [s, 0, zc(s) + d], s: [4 + r() * 9, 0.5 + r() * 0.9, 3 + r() * 6], ry: r() * 3 }); }
     for (let i = 0; i < 8; i += 1) { const s = s0 + r() * CH, d = r() < 0.6 ? -(11 + r() * 60) : 11 + r() * 40; if (!blocked(s, d)) L.bushes.push({ p: [s, 0.5, zc(s) + d], s: [1 + r(), 0.7 + r() * 0.5, 1 + r()], ry: r() * 3 }); }
+    if (b > 0.45 && b < 1.6) {
+        // Fields: plough, stubble and winter corn in strips, haystacks, a row of poplars along a lane.
+        const paint = [[0.36, 0.29, 0.22], [0.79, 0.67, 0.36], [0.5, 0.56, 0.34], [0.66, 0.6, 0.45]];
+        for (let i = 0; i < 5; i += 1) { const s = s0 + r() * CH, d = r() < 0.6 ? -(26 + r() * 150) : 16 + r() * 34; if (open(s)) L.fields.push({ p: [s, 0.03 + i * 0.012, zc(s) + d], s: [34 + r() * 50, 0.04, d < 0 ? 24 + r() * 40 : 14 + r() * 12], ry: yaw(s), c: paint[Math.floor(r() * 4)] }); }
+        for (let i = 0; i < 3; i += 1) { const s = s0 + r() * CH, d = r() < 0.6 ? -(16 + r() * 90) : 15 + r() * 30; if (!blocked(s, d)) L.hay.push({ p: [s, 1.5, zc(s) + d], s: [2.3 + r(), 3 + r(), 2.3 + r()] }); }
+        if (((c * 97) >>> 0) % 3 !== 0) { const s = s0 + 20 + r() * 80; for (let i = 0; i < 8; i += 1) { const d = -(16 + i * 9); if (!blocked(s, d)) { L.trunks.push({ p: [s, 1.5, zc(s) + d], s: [0.22, 3, 0.22] }); L.poplars.push({ p: [s, 7.5, zc(s) + d], s: [1.2, 6, 1.2], ry: i }); } } }
+    }
+    if (b > 0.6) for (let i = 0; i < 80 * Math.min(1, b - 0.5); i += 1) { const s = s0 + r() * CH, d = (r() < 0.5 ? -1 : 1) * (6 + r() * r() * 110); L.tufts.push({ p: [s, 0.4, zc(s) + d], s: [0.35 + r() * 0.4, 0.7 + r() * 0.6, 0.35 + r() * 0.4], ry: r() * 6 }); }
+    if (b > 1.5 && r() < 0.55) { const s = s0 + r() * CH, d = -(70 + r() * 110); L.kurgans.push({ p: [s, 0, zc(s) + d], s: [16 + r() * 12, 4 + r() * 4, 14 + r() * 10] }); }
     const village = ((c * 2654435761) >>> 0) % 4 === 1, sv = s0 + 60;
     if (village && !stations.some(x => Math.abs(x.s - sv) < 160) && !bridges.some(b => Math.abs(b.s + b.len / 2 - sv) < 140)) {
         const n = 4 + Math.floor(r() * 4), side = -1;
         for (let i = 0; i < n; i += 1) {
             const s = sv + (i - n / 2) * 13 + r() * 5, d = side * (34 + r() * 46);
             if (blocked(s, d)) continue;
-            const h = house(r); put(h, s, d); h.rotation.y = yaw(s) + (r() - 0.5) * 0.5; g.add(h);
+            const h = house(r, Math.round(b)); put(h, s, d); h.rotation.y = yaw(s) + (r() - 0.5) * 0.5; g.add(h);
             for (let j = 0; j < 5; j += 1) L.posts.push({ p: [s - 5 + j * 2.4, 0.5, zc(s) + d + side * -6], s: [0.14, 1, 0.14] });
         }
-        if (((c * 40503) >>> 0) % 3 === 0 && side < 0) { const ch = church(); put(ch, sv + 8, -110); g.add(ch); }
+        if (((c * 40503) >>> 0) % 3 === 0 && b < 1.5) { const ch = church(); put(ch, sv + 8, -110); g.add(ch); }
+        if (b > 0.5 && b < 1.5) { const wm = windmill(); put(wm, sv - 44, -58); g.userData.sails = wm.userData.sails; g.add(wm); }
+    }
+    if (b > 1.5 && ((c * 2654435761) >>> 0) % 4 === 3 && open(sv)) {
+        const p = pit(); put(p, sv, -120); p.rotation.y = yaw(sv); g.add(p);
     }
     instances(unitBox, M.wood2, L.ties, g, false); instances(unitBox, M.iron, L.rails, g, false);
     instances(unitCyl, M.wood2, L.trunks, g); instances(pineCone, M.pine, L.cones, g); instances(unitCyl, M.birch, L.birch, g); instances(unitBall, M.twig, L.crown, g);
+    instances(unitBox, M.tint, L.fields, g, false); instances(unitCone, M.tuft, L.tufts, g, false); instances(unitBall, M.kurgan, L.kurgans, g, false); instances(unitBall, M.poplar, L.poplars, g); instances(unitCone, M.straw, L.hay, g);
     instances(unitBall, M.drift, L.mounds, g, false); instances(unitBall, M.bush, L.bushes, g); instances(unitCyl, M.wood2, L.poles, g); instances(unitBox, M.wood2, L.arms, g); instances(unitBox, M.wood, L.posts, g);
     scene.add(g); return g;
 }
@@ -424,7 +463,7 @@ function ensureChunks(pos) {
     for (const [c, g] of chunks) if (c < a || c > b) { scene.remove(g); g.traverse(o => { if (o.isInstancedMesh) o.dispose(); else if (o.userData.own) o.geometry.dispose(); }); chunks.delete(c); }
 }
 // Far hills behind the line.
-(() => { const r = rngOf(5); const hills = []; for (let s = -600; s < S.length + 900; s += 150) hills.push({ p: [s + r() * 90, 0, zc(s) - 380 - r() * 160], s: [110 + r() * 110, 26 + r() * 46, 90 + r() * 80], ry: r() * 6 }); instances(unitCone, mat(0xd3dbe6), hills, scene, false); })();
+(() => { const r = rngOf(5); const hills = []; for (let s = -600; s < S.length + 900; s += 150) { const b = biome(s), flat = b > 1 ? lerp(1, 0.3, b - 1) : 1; hills.push({ p: [s + r() * 90, 0, zc(s) - 380 - r() * 160], s: [110 + r() * 110, (26 + r() * 46) * flat, 90 + r() * 80], ry: r() * 6, c: land(b).map(x => x * 0.88) }); } instances(unitCone, M.tint, hills, scene, false); })();
 
 // ── What the level puts on and beside the rails.
 const vis = new Map();
@@ -432,7 +471,7 @@ const fires = [];
 function bridgeModel(e) {
     const g = new THREE.Group(), mid = e.s + e.len / 2;
     const river = box(e.len - 6, 0.06, 900, M.ice, mid, 0.04, zc(mid), g); river.castShadow = false;
-    const r = rngOf(e.s); for (let i = 0; i < 26; i += 1) box(3 + r() * 6, 0.12, 2 + r() * 5, M.snow, e.s + 6 + r() * (e.len - 14), 0.09, zc(mid) + (r() - 0.5) * 500, g).rotation.y = r() * 3;
+    const r = rngOf(e.s); for (let i = 0; i < 26; i += 1) box(3 + r() * 6, 0.12, 2 + r() * 5, M.flagWhite, e.s + 6 + r() * (e.len - 14), 0.09, zc(mid) + (r() - 0.5) * 500, g).rotation.y = r() * 3;
     const panels = [];
     for (let s = e.s; s < e.s + e.len - 0.1; s += 8) {
         const p = new THREE.Group(); put(p, s + 4, 0); p.rotation.y = yaw(s + 4);
@@ -444,12 +483,12 @@ function bridgeModel(e) {
     scene.add(g); return { g, panels };
 }
 function stationModel(e) {
-    const g = new THREE.Group(); put(g, e.s, 0); g.rotation.y = yaw(e.s);
-    box(52, 0.8, 5.5, M.plank, 2, 0.4, 7.4, g); box(52, 0.14, 5.5, M.snow, 2, 0.84, 7.4, g).castShadow = false;
-    box(15, 5, 8, M.plaster, -6, 2.5, 17, g); mesh(unitRoof, M.snow, 17.5, 3.2, 10.5, -6, 6.6, 17, g); box(1.6, 2.6, 0.2, M.wood2, -6, 1.3, 12.95, g);
+    const g = new THREE.Group(), snowy = biome(e.s) < 0.5, roof = snowy ? M.snow : M.roofIron; put(g, e.s, 0); g.rotation.y = yaw(e.s);
+    box(52, 0.8, 5.5, M.plank, 2, 0.4, 7.4, g); if (snowy) box(52, 0.14, 5.5, M.snow, 2, 0.84, 7.4, g).castShadow = false;
+    box(15, 5, 8, M.plaster, -6, 2.5, 17, g); mesh(unitRoof, roof, 17.5, 3.2, 10.5, -6, 6.6, 17, g); box(1.6, 2.6, 0.2, M.wood2, -6, 1.3, 12.95, g);
     [-11, -8.5, -3.5, -1].forEach(x => mesh(unitBox, M.lamp, 1.2, 1.5, 0.12, x, 2.9, 12.96, g));
     [-10.5, -7.5, -10.5, -7.5].forEach((x, i) => box(0.5, 9, 0.5, M.wood2, x + (i > 1 ? 0 : 0), 4.5, -11 + (i > 1 ? 3 : 0), g));
-    cyl(3, 3.8, M.wood, -9, 10.6, -9.5, g); cone(3.4, 1.8, M.snow, -9, 13.4, -9.5, g); box(4, 0.25, 0.25, M.steel, -6, 9, -8.2, g);
+    cyl(3, 3.8, M.wood, -9, 10.6, -9.5, g); cone(3.4, 1.8, roof, -9, 13.4, -9.5, g); box(4, 0.25, 0.25, M.steel, -6, 9, -8.2, g);
     [-18, 0, 18].forEach(x => { cyl(0.1, 4.6, M.steel, x, 2.9, 5.2, g); mesh(unitBox, M.lamp, 0.5, 0.5, 0.5, x, 5.3, 5.2, g); });
     cyl(0.12, 8, M.steel, 27, 4, -5, g); box(2.2, 0.4, 0.14, M.red, 27.9, 7.4, -5, g).rotation.z = 0.5;
     const people = [];
@@ -459,9 +498,10 @@ function stationModel(e) {
         const sign = label('СТЕПНАЯ', 7, 1.1, '#1b1b1d', '#e9e4d4'); sign.position.set(-6, 4.5, 12.94); g.add(sign);
         [-16, 16].forEach(x => cyl(0.1, 5.4, M.wood2, x * 0.55 + 6, 3.5, 9.9, g));
         const ban = label('ВСЯ ВЛАСТЬ СОВЕТАМ!', 16, 1.5, '#f4efe0', '#b3202c'); ban.position.set(6, 5.6, 9.9); g.add(ban);
+        const works = pit(); works.position.set(-10, 0, -120); g.add(works);
         const bag = new THREE.Group(); bag.position.set(30, 0, 6); sandbags(bag, 3.4, -1.6, 1.6, 3); g.add(bag);
         [[40, -46], [8, -58], [-30, -50], [62, 30], [-48, -78]].forEach(([x, z], i) => {
-            const h = house(r); h.position.set(x, 0, z); h.rotation.y = r(); g.add(h);
+            const h = house(r, 2); h.position.set(x, 0, z); h.rotation.y = r(); g.add(h);
             if (i < 3) fires.push({ s: e.s + x, d: z, y: 3.5, big: 1.5 });
         });
     }
@@ -471,16 +511,19 @@ function breakModel(e) {
     const g = new THREE.Group(); put(g, e.s + 2.5, 0); g.rotation.y = yaw(e.s);
     const torn = new THREE.Group(), mended = new THREE.Group(); g.add(torn, mended);
     if (e.bridge) box(9, 0.9, 5.4, M.black, 0, 0.5, 0, torn);
-    else { const hole = cyl(3.6, 0.5, M.crater, 0, 0.62, 0, torn); hole.scale.z = 2.6; cyl(4.6, 0.3, M.drift, 0, 0.4, 0, torn).scale.z = 3.4; }
+    else { const hole = cyl(3.6, 0.5, M.crater, 0, 0.62, 0, torn); hole.scale.z = 2.6; cyl(4.6, 0.3, biome(e.s) < 0.5 ? M.drift : M.kurgan, 0, 0.4, 0, torn).scale.z = 3.4; }
     [-1.05, 1.05].forEach((z, i) => { const rail = box(4.4, 0.2, 0.14, M.iron, -2.6, 1.7, z, torn); rail.rotation.z = 0.5 + i * 0.2; rail.rotation.y = i ? 0.3 : -0.2; });
     for (let i = 0; i < 4; i += 1) box(0.36, 0.2, 3.3, M.wood2, -3 + i * 2.1, 1.0, (i % 2 - 0.5) * 2.6, torn).rotation.set(0.3 * i, i, 0.4);
     cyl(0.08, 3.4, M.wood2, -6, 1.7, 4.6, torn); const sign = box(1.3, 1.3, 0.1, M.red, -6, 3.6, 4.6, torn); sign.rotation.z = Math.PI / 4;
     const ring = new THREE.Mesh(new THREE.RingGeometry(5.2, 5.9, 28).rotateX(-Math.PI / 2), glow(0xd2222d, { transparent: true, opacity: 0.7, depthWrite: false })); ring.position.y = 1.02; torn.add(ring);
-    for (let i = 0; i < 6; i += 1) box(0.4, 0.24, 3.4, M.fresh, -3.4 + i * 1.5, 0.66, 0, mended);
-    [-1.05, 1.05].forEach(z => box(9.4, 0.22, 0.16, M.iron, 0, 0.84, z, mended));
-    if (e.bridge) box(9, 0.3, 5, M.fresh, 0, 0.45, 0, mended);
-    const crew = [0, 1, 2, 3].map(i => { const f = figure(M.coat, M.black); f.position.set(-3 + i * 2, 0.5, i % 2 ? 2.2 : -2.2); f.rotation.y = i % 2 ? Math.PI / 2 : -Math.PI / 2; g.add(f); return f; });
-    scene.add(g); return { g, torn, mended, crew, ring };
+    const ties = [0, 1, 2, 3, 4, 5].map(i => box(0.4, 0.24, 3.4, M.fresh, -3.4 + i * 1.5, 0.66, 0, mended));
+    const rails = [-1.05, 1.05].map(z => box(9.4, 0.22, 0.16, M.iron, 0, 0.84, z, mended));
+    const deck = e.bridge ? box(9, 0.3, 5, M.fresh, 0, 0.45, 0, mended) : null;
+    // Mended: a green flag where the red sign stood.
+    const flag = new THREE.Group(); flag.position.set(-6, 0, 4.6); cyl(0.08, 3.6, M.wood2, 0, 1.8, 0, flag); box(1.3, 0.8, 0.08, M.green, 0.7, 3.1, 0, flag); g.add(flag);
+    // The repair gang: they get down from the flat car, run to the break, lay ties and rails, cheer and run back.
+    const crew = [0, 1, 2, 3].map(i => { const f = figure(i % 2 ? M.coat : M.khaki, i === 0 ? M.red : M.black); f.visible = false; scene.add(f); return { f, s: 0, d: 0, at: false }; });
+    scene.add(g); return { g, torn, mended, ties, rails, deck, flag, crew, ring, cheer: 0, mendedAtStart: e.done, extra: crew.map(c => c.f) };
 }
 function trainModel(pal, banner) {
     const cars = [{ car: gunCar(pal), at: 12 }, { car: engineCar(pal, banner), at: 1.5 }, { car: gunCar(pal), at: -10 }];
@@ -595,7 +638,7 @@ const setBar = (el, part) => { const w = Math.round(clamp(part, 0, 1) * 100) + '
 const clockText = t => `${Math.floor(t / 60)}:${String(Math.floor(t % 60)).padStart(2, '0')}`;
 
 function begin(at) {
-    vis.forEach(v => { (v.cars ? v.cars.map(c => c.car) : [v.g]).forEach(o => o && scene.remove(o)); if (v.tr) scene.remove(v.tr); });
+    vis.forEach(v => { (v.cars ? v.cars.map(c => c.car) : [v.g]).concat(v.extra || []).forEach(o => o && scene.remove(o)); if (v.tr) scene.remove(v.tr); });
     vis.clear(); pointers.forEach(sp => scene.remove(sp)); pointers.clear(); fires.length = 0; marks.length = 0; flying.length = 0; markPool.forEach(m => { m.g.visible = false; }); shellPool.forEach(o => { o.visible = false; }); scorchPool.forEach(o => { o.visible = false; });
     state = G.create(S, Math.floor(R() * 1e9)); pending = {}; travelled = 0; tilt = 0; aimAt = null; endT = 0; actShown = 0; talkKey = '';
     jumped = Boolean(at);
@@ -654,7 +697,7 @@ function handle(ev) {
         const v = vis.get(ev.id), p = at(ev.s, ev.d, 0.5);
         if (ev.kind === 'gun' && v) { v.g.userData.piece.rotation.z = 0.5; v.g.userData.piece.position.y = 0.3; v.g.userData.crew.forEach((c, i) => topple(c, i ? 1 : -1)); fires.push({ s: ev.s, d: ev.d, y: 1, big: 0.7, ttl: 14 }); }
         if (ev.kind === 'nest' && v) { v.g.children.forEach((c, i) => { if (c.material === M.sand && i % 2) { c.position.multiplyScalar(1.5); c.rotation.z = i; } }); v.g.userData.crew.forEach((c, i) => topple(c, i ? 1 : -1)); v.g.userData.flash.visible = false; v.tr.visible = false; fires.push({ s: ev.s, d: ev.d, y: 1, big: 0.5, ttl: 8 }); }
-        if (ev.kind === 'rider' && v) { v.down = 0.01; for (let i = 0; i < 6; i += 1) puffs.add({ p: [p.x, 1, p.z], v: [spread(4), 2 + R() * 3, spread(4)], max: 0.8, s0: 2, s1: 3, c0: SNOWC, c1: SNOWC, a: 0.9, g: -12 }); }
+        if (ev.kind === 'rider' && v) { v.down = 0.01; for (let i = 0; i < 6; i += 1) puffs.add({ p: [p.x, 1, p.z], v: [spread(4), 2 + R() * 3, spread(4)], max: 0.8, s0: 2, s1: 3, c0: dust, c1: dust, a: 0.9, g: -12 }); }
         if (ev.kind === 'sappers' && v) { v.men.forEach((c, i) => topple(c, i % 2 ? 1 : -1)); v.spark.visible = false; audio.chime(); }
         if (ev.kind === 'block' && v) { v.g.visible = false; for (let i = 0; i < 16; i += 1) puffs.add({ p: [p.x, 1.4, p.z], v: [spread(10), 4 + R() * 9, spread(10)], max: 1.2, s0: 1.3, s1: 1, c0: [0.45, 0.31, 0.2], c1: [0.45, 0.31, 0.2], a: 1, g: -24 }); }
         if (ev.kind === 'boss' && v) { v.dead = 0.01; fires.push({ s: ev.s, d: ev.d, y: 3, big: 1.6, boss: ev.id }); audio.boom(0.9); shake = 1.5; }
@@ -681,12 +724,31 @@ function syncEntities(dt) {
         if (Math.abs(e.s - state.pos) > 520 && e.type !== 'bridge' && e.type !== 'station') return;
         const v = seen(e); if (!v) return;
         if (e.type === 'break') {
-            v.torn.visible = !e.done; v.mended.visible = e.done; v.ring.scale.setScalar(1 + 0.12 * Math.sin(clock * 5));
-            const working = state.repair && state.repair.id === e.id && !state.repair.blocked;
-            v.crew.forEach((f, i) => { f.visible = Boolean(working); if (working) { f.userData.arm.rotation.z = -1.2 + Math.abs(Math.sin(clock * 7 + i)) * 1.6; } });
-            if (working) { nearestRepair = e; if (Math.floor(clock * 3.5) !== Math.floor((clock - dt) * 3.5)) audio.hammer(); }
+            const part = e.done ? 1 : e.progress / e.time, working = Boolean(state.repair && state.repair.id === e.id && !state.repair.blocked);
+            v.torn.visible = !e.done; v.flag.visible = e.done; v.ring.scale.setScalar(1 + 0.12 * Math.sin(clock * 5));
+            v.ties.forEach((tie, i) => { tie.visible = e.done || part > (i + 1) / 8; });
+            v.rails.forEach((rail, i) => { rail.visible = e.done || part > 0.8 + i * 0.1; });
+            if (v.deck) v.deck.visible = e.done || part > 0.4;
+            if (e.done && !v.mendedAtStart && !v.cheered) { v.cheered = true; v.cheer = 1.8; }
+            v.cheer = Math.max(0, v.cheer - dt);
+            const out = working || v.cheer > 0;
+            v.crew.forEach((c, i) => {
+                const hs = state.pos + 15 + i * 1.6, hd = i % 2 ? 2.4 : -2.4;
+                if (!c.f.visible) { if (!out) return; c.f.visible = true; c.s = hs; c.d = hd; }
+                const ts = out ? e.s - 1.1 + i * 2.2 : hs, td = out ? (i % 2 ? 2.5 : -2.5) : hd;
+                const ds = ts - c.s, dd = td - c.d, far = Math.hypot(ds, dd), step = Math.min(far, 13 * dt);
+                if (far > 0.05) { c.s += ds / far * step; c.d += dd / far * step; }
+                c.at = far < 0.4;
+                put(c.f, c.s, c.d, 0.5 + (c.at ? 0 : Math.abs(Math.sin(clock * 16 + i)) * 0.2));
+                c.f.rotation.y = c.at ? yaw(c.s) + (c.d > 0 ? Math.PI / 2 : -Math.PI / 2) : Math.atan2(-dd, ds);
+                c.f.userData.arm.rotation.z = !c.at ? Math.sin(clock * 16 + i) * 0.7 : v.cheer > 0 ? 2.7 + Math.sin(clock * 14 + i) * 0.35 : working ? -1.2 + Math.abs(Math.sin(clock * 7 + i)) * 1.7 : 0;
+                if (working && c.at && R() < 0.05) sparks(c.f.position.x, 1, zc(c.s) + c.d * 0.5, 2);
+                if (!out && c.at) c.f.visible = false;
+            });
+            if (working) { nearestRepair = e; if (v.crew[0].at && Math.floor(clock * 3.5) !== Math.floor((clock - dt) * 3.5)) audio.hammer(); }
         }
         if (e.type === 'gun' || e.type === 'nest') point(e, v.g.position.x, 5.2, v.g.position.z, e.hp > 0 && Math.abs(e.s - state.pos) < 230);
+        if (e.type === 'block') point(e, v.g.position.x, 5.5, v.g.position.z, e.hp > 0 && e.s - state.pos < 320 && e.s > state.pos);
         if (e.type === 'sappers') point(e, v.g.position.x, 6, v.g.position.z, e.hp > 0 && e.awake);
         if (e.type === 'gun' && e.hp > 0) { const want = Math.atan2(-(zc(state.pos) - v.g.position.z), state.pos - e.s); v.g.rotation.y += (want - v.g.rotation.y) * Math.min(1, dt * 2); }
         if (e.type === 'nest') {
@@ -705,7 +767,7 @@ function syncEntities(dt) {
             const ph = clock * 13 + v.g.userData.phase, k = Math.min(1, speed / 9);
             v.g.userData.legs.forEach((leg, i) => { leg.rotation.z = Math.sin(ph + (i < 2 ? 0 : Math.PI) + (i % 2) * 0.6) * 0.8 * k; });
             v.g.userData.body.position.y = Math.abs(Math.sin(ph)) * 0.25 * k; v.g.userData.body.rotation.z = Math.sin(ph) * 0.06 * k;
-            if (k > 0.5 && R() < 0.25) puffs.add({ p: [v.g.position.x, 0.2, v.g.position.z], v: [spread(1.5), 1 + R() * 1.5, spread(1.5)], max: 0.7, s0: 1.2, s1: 3, c0: SNOWC, c1: SNOWC, a: 0.6 });
+            if (k > 0.5 && R() < 0.25) puffs.add({ p: [v.g.position.x, 0.2, v.g.position.z], v: [spread(1.5), 1 + R() * 1.5, spread(1.5)], max: 0.7, s0: 1.2, s1: 3, c0: dust, c1: dust, a: 0.6 });
         }
         if (e.type === 'sappers' && e.hp > 0 && e.awake) { v.spark.visible = Math.sin(clock * 30) > -0.3; if (R() < 0.3) sparks(v.g.position.x + 2.4, 1.3, v.g.position.z, 1); }
         if (e.type === 'boss') {
@@ -731,9 +793,9 @@ function syncPanels(repairing) {
     const sap = state.ents.find(e => e.type === 'sappers' && e.awake && e.hp > 0), ahead = G.obstacle(state);
     let text = '', danger = false, bar = -1;
     if (state.phase === 'run') {
-        if (sap) { text = `철교 폭파 ${Math.ceil(sap.fuse)}초`; danger = true; } else if (state.repair) { text = state.repair.blocked ? '기병이 수리를 막는다' : '선로 수리'; bar = state.repair.part; danger = state.repair.blocked; } else if (state.auto) text = '역 진입'; else if (ahead && ahead.s - state.pos < 420) {
+        if (sap) { text = `철교 폭파 ${Math.ceil(sap.fuse)}초`; danger = true; } else if (state.repair) { text = state.repair.blocked ? '기병이 수리를 막는다' : '선로 수리'; bar = state.repair.part; danger = state.repair.blocked; } else if (state.auto) text = '역 진입'; else if (ahead && ahead.s - state.pos < 320) {
             const gap = Math.max(0, Math.round(ahead.s - state.pos - K.front));
-            text = `${ahead.type === 'block' ? '통나무' : ahead.bridge ? '끊긴 철교' : '끊긴 선로'} ${gap}m`;
+            text = `앞에 ${ahead.type === 'block' ? '통나무 장애물' : ahead.bridge ? '끊긴 철교' : '끊긴 선로'} ${gap}m`;
             danger = ahead.type === 'break' && state.speed > 4 && state.speed * state.speed / (2 * K.brake) + 10 > gap;
         }
     }
@@ -797,7 +859,7 @@ function frame(now) {
     const loco = train[2].car; loco.updateMatrixWorld();
     const stack = tmp.copy(loco.userData.stack).applyMatrix4(loco.matrixWorld), work = state && state.phase === 'run' ? Math.abs(speed) / 20 + (state.throttle > 0 ? 0.4 : 0.1) : 0.15;
     if (R() < work * 1.2) smoke(stack.x, stack.y, stack.z, 1, 0.9 + work * 0.6, state && state.throttle === 2);
-    if (Math.abs(speed) > 6 && R() < 0.5) puffs.add({ p: [p + spread(20), 0.4, zc(p) + (R() < 0.5 ? -1.8 : 1.8)], v: [-speed * 0.2, 1 + R(), spread(2)], max: 0.7, s0: 1.2, s1: 3.5, c0: SNOWC, c1: SNOWC, a: 0.5 });
+    if (Math.abs(speed) > 6 && R() < 0.5) puffs.add({ p: [p + spread(20), 0.4, zc(p) + (R() < 0.5 ? -1.8 : 1.8)], v: [-speed * 0.2, 1 + R(), spread(2)], max: 0.7, s0: 1.2, s1: 3.5, c0: dust, c1: dust, a: 0.5 });
     const worn = state ? 1 - state.hp / K.hp : 0, shown = Math.round(worn * scars.length);
     scars.forEach((sc, i) => { sc.g.visible = i < shown; });
     M.hull.color.copy(hullClean[0]).lerp(hullBurnt, worn * 0.6); M.hull2.color.copy(hullClean[1]).lerp(hullBurnt, worn * 0.6);
@@ -843,6 +905,10 @@ function frame(now) {
     sun.target.position.set(p + 20, 0, cz); sun.position.set(p + 20 - 70, high, cz + 60);
     ground.position.set(Math.round(p / 50) * 50, 0, 0); horizon.position.set(S.length + 380, 60, zc(S.length)); horizon.material.opacity = clamp((p / S.length - 0.6) * 3, 0, 1) * 0.9;
     disc.position.set(p + 260, 40 + high * 1.5, cz - 620); disc.lookAt(camera.position);
+    const here = biome(p + 30), tone = land(here);
+    M.ground.color.setRGB(tone[0], tone[1], tone[2], THREE.SRGBColorSpace); dust = here < 0.5 ? [0.96, 0.98, 1] : tone.map(x => Math.min(1, x * 1.12));
+    snowfall.points.material.opacity = lerp(0.8, 0.22, here / 2);
+    chunks.forEach(g => { if (g.userData.sails) g.userData.sails.rotation.z += dt * 0.5; });
     snowfall.update(dt, p + lead + 20, cz - 10, moved);
     ensureChunks(p);
     if (state) syncPanels(repairing);

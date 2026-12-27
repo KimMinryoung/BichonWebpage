@@ -95,9 +95,10 @@
 @media (max-width: 560px) {
   .at-stage { height: calc(100dvh - 140px); min-height: 380px; margin-top: 6px; }
   .at-hud { inset: 6px 6px auto 6px; padding: 5px 6px; gap: 5px 6px; font-size: var(--text-xs); }
-  .at-talk.is-bark { top: 82px; }
+  /* Upright phones look along the rails: what is ahead is at the top, so a passing word sits low, beside the lever. */
+  .at-talk.is-bark { top: auto; bottom: 56px; right: 92px; max-width: none; }
   .at-boss { top: 82px; }
-  .at-stage.is-playing:has(#atBoss:not([hidden])) .at-talk.is-bark { top: 116px; }
+  .at-stage.is-playing:has(#atBoss:not([hidden])) .at-talk.is-bark { top: auto; }
   .at-alert { left: 8px; transform: none; font-size: var(--text-sm); padding: 6px 10px; }
   .at-talk.is-scene { bottom: 10px; }
   .at-talk img { width: 56px; height: 56px; }
