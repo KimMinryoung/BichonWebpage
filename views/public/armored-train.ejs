@@ -21,9 +21,9 @@
       <canvas id="atCanvas" aria-label="장갑열차가 달리는 눈 덮인 평원"></canvas>
       <div id="atFlash" class="at-flash" aria-hidden="true"></div>
       <div class="at-hud">
-        <div id="atHp" class="at-meter at-meter-hp" role="img" aria-label="장갑"><%- atIcon.armor %><i><b></b></i></div>
-        <div id="atCoal" class="at-meter at-meter-coal" role="img" aria-label="석탄"><%- atIcon.coal %><i><b></b></i></div>
-        <div class="at-count" aria-label="포탄"><%- atIcon.ammo %><strong id="atAmmo">40</strong><span id="atPips" class="at-pips" aria-hidden="true"><i></i><i></i></span></div>
+        <div id="atHp" class="at-meter at-meter-hp"><span class="at-tag"><%- atIcon.armor %><small>장갑</small></span><i><b></b></i></div>
+        <div id="atCoal" class="at-meter at-meter-coal"><span class="at-tag"><%- atIcon.coal %><small>석탄</small></span><i><b></b></i></div>
+        <div class="at-count"><span class="at-tag"><%- atIcon.ammo %><small>포탄</small></span><strong id="atAmmo">40</strong><span id="atPips" class="at-pips" aria-hidden="true"><i></i><i></i></span></div>
         <button id="atSound" type="button" class="at-sound" aria-label="소리" aria-pressed="true">♪</button>
         <div class="at-route" aria-hidden="true"><i id="atRouteDot"></i><b class="at-route-stop at-route-stop-1"></b><b class="at-route-stop at-route-stop-2"></b><b class="at-route-stop at-route-end"></b></div>
       </div>
@@ -32,6 +32,7 @@
       <p id="atAct" class="at-act" aria-live="polite"></p>
       <div id="atTalk" class="at-talk" hidden><img id="atFace" alt="" width="72" height="72"><div><p class="at-talk-who"><strong id="atWho"></strong> <span id="atRole"></span></p><p id="atLine" class="at-talk-line"></p></div><span class="at-talk-next" aria-hidden="true">▶</span></div>
       <div id="atLever" class="at-lever" role="group" aria-label="속도 레버">
+        <p class="at-speed" aria-label="지금 속도"><strong id="atSpeed">0</strong><span>km/h</span></p>
         <button type="button" data-level="2">빠르게</button><button type="button" data-level="1">천천히</button><button type="button" data-level="0">멈춤</button><button type="button" data-level="-1">뒤로</button>
       </div>
       <div id="atSupply" class="at-supply" role="group" aria-label="보급" hidden>

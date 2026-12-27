@@ -589,7 +589,7 @@ function portraits() {
 
 // ── The run, the panels around the picture, and the hands on it.
 let state = null, jumped = false, pending = {}, faces = {}, clock = 0, last = 0, acc = 0, travelled = 0, lastPos = 0, tilt = 0, aimAt = null, aimT = 0, chuffAt = 0, hitT = 0, endT = 0, actShown = 0, talkKey = '';
-const ui = { hp: $('atHp'), coal: $('atCoal'), ammo: $('atAmmo'), pips: [...document.querySelectorAll('#atPips i')], dot: $('atRouteDot'), alert: $('atAlert'), boss: $('atBoss'), talk: $('atTalk'), face: $('atFace'), who: $('atWho'), role: $('atRole'), line: $('atLine'), supply: $('atSupply'), act: $('atAct'), flash: $('atFlash'), start: $('atStart'), end: $('atEnd'), lever: [...document.querySelectorAll('#atLever button')], sound: $('atSound') };
+const ui = { hp: $('atHp'), coal: $('atCoal'), ammo: $('atAmmo'), speed: $('atSpeed'), pips: [...document.querySelectorAll('#atPips i')], dot: $('atRouteDot'), alert: $('atAlert'), boss: $('atBoss'), talk: $('atTalk'), face: $('atFace'), who: $('atWho'), role: $('atRole'), line: $('atLine'), supply: $('atSupply'), act: $('atAct'), flash: $('atFlash'), start: $('atStart'), end: $('atEnd'), lever: [...document.querySelectorAll('#atLever button')], sound: $('atSound') };
 const setText = (el, text) => { if (el.textContent !== text) el.textContent = text; };
 const setBar = (el, part) => { const w = Math.round(clamp(part, 0, 1) * 100) + '%'; const b = el.querySelector('b'); if (b.style.width !== w) b.style.width = w; el.classList.toggle('is-low', part < 0.3); };
 const clockText = t => `${Math.floor(t / 60)}:${String(Math.floor(t % 60)).padStart(2, '0')}`;
@@ -722,6 +722,7 @@ function syncEntities(dt) {
 function syncPanels(repairing) {
     setBar(ui.hp, state.hp / K.hp); setBar(ui.coal, state.coal / K.coal); setText(ui.ammo, String(state.ammo));
     ui.ammo.parentNode.classList.toggle('is-low', state.ammo === 0);
+    setText(ui.speed, String(Math.round(Math.abs(state.speed) * 3.6)));
     ui.pips.forEach((pip, i) => pip.classList.toggle('is-ready', state.cool[i] <= 0 && state.ammo > 0));
     ui.dot.style.left = clamp(state.pos / S.length, 0, 1) * 100 + '%';
     ui.lever.forEach(b => b.classList.toggle('is-on', Number(b.dataset.level) === state.throttle));
