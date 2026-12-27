@@ -52,6 +52,7 @@ const { listCommuLingoDocs } = require('./docs-store');
 const { loadCommuLingoCatalog } = require('./shards');
 const { normalizeCommuLingoPeople } = require('./people-standard');
 const { loadLinkBlocklist, blocklistRef, blockedPhrases } = require('./link-blocklist');
+const { getDataDocument } = require('./data-documents');
 
 // Historical pass order; cross-dictionary collisions still require review.
 const KIND_ORDER = ['doc', 'event', 'term', 'topic', 'person'];
@@ -202,9 +203,12 @@ function standardizedFor(data, fullCatalog, lang) {
     // personIndex is built from the blocklist, so a changed blocklist is a
     // changed index — the same reason the data and catalog references are here.
     const blocklist = blocklistRef();
+    // Activity and affiliation labels on every card come from the activity
+    // catalog, a new object after each write to it.
+    const activityCatalog = getDataDocument('activity-catalog');
     if (stdMemo.dataRef !== data || stdMemo.catalogRef !== catalog
-        || stdMemo.blocklistRef !== blocklist) {
-        stdMemo = { dataRef: data, catalogRef: catalog, blocklistRef: blocklist, byLang: {} };
+        || stdMemo.blocklistRef !== blocklist || stdMemo.activityCatalogRef !== activityCatalog) {
+        stdMemo = { dataRef: data, catalogRef: catalog, blocklistRef: blocklist, activityCatalogRef: activityCatalog, byLang: {} };
     }
     let entry = stdMemo.byLang[lang];
     if (!entry) {
