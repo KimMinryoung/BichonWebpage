@@ -28,17 +28,27 @@ const out = render(prose + cast);
 assert.strictEqual(count(out, 'stalin'), 2);
 assert.strictEqual(count(out, 'zhukov'), 2);
 assert.strictEqual(count(out, 'rokossovsky'), 1);
-// Within the table a name still links once.
-assert.strictEqual(count(render(cast.replace('무명 병사', '이오시프 스탈린')), 'stalin'), 1);
+// A cell that is the name links in every row that carries it; a name inside a sentence of the table links once.
+assert.strictEqual(count(render(cast.replace('무명 병사', '이오시프 스탈린')), 'stalin'), 2);
+assert.strictEqual(count(render(cast.replace('<td>병</td>', '<td>이오시프 스탈린의 부하, 이오시프 스탈린의 벗</td>')), 'stalin'), 1);
+// Its own row links although a note in a row above named it first, with or without a parenthesis after the name;
+// this holds in any table, for any kind of entry (headsCell).
+const roster = '<table><tbody><tr><td>갑</td><td>게오르기 주코프가 세웠다.</td></tr>'
+    + '<tr><td>게오르기 주코프</td><td>을</td></tr><tr><td>콘스탄틴 텔레긴(위원)</td><td>이오시프 스탈린이 임명</td></tr></tbody></table>';
+const listed = render(prose + '<p>콘스탄틴 텔레긴도 있다.</p>' + roster);
+assert.strictEqual(count(listed, 'zhukov'), 2);
+assert.match(listed, /<td><a [^>]*zhukov[^>]*>게오르기 주코프<\/a><\/td>/);
+assert.match(listed, /<td><a [^>]*telegin[^>]*>콘스탄틴 텔레긴<\/a>\(위원\)<\/td>/);
+assert.strictEqual(count(listed, 'stalin'), 1);
 // A single row, or names only inside sentences: or names only inside sentences: first mention rules.
 const notes = '<table><tbody><tr><td>이오시프 스탈린이 말했다.</td></tr><tr><td>게오르기 주코프가 답했다.</td></tr>'
     + '<tr><td>콘스탄틴 텔레긴이 적었다.</td></tr></tbody></table>';
 assert.strictEqual(count(render(prose + notes), 'stalin'), 1);
 const small = '<table><tbody><tr><td>이오시프 스탈린</td></tr></tbody></table>';
-// Two named rows are a list.
+// Two named rows are a list; a lone name cell links too, being a cell of its own.
 const pair = '<table><tbody><tr><td>이오시프 스탈린</td></tr><tr><td>게오르기 주코프</td></tr></tbody></table>';
 assert.strictEqual(count(render(prose + pair), 'stalin'), 2);
-assert.strictEqual(count(render(prose + small), 'stalin'), 1);
+assert.strictEqual(count(render(prose + small), 'stalin'), 2);
 
 // tableCells skips header rows and numbers nested tables in document order; an inner table's text is its own.
 assert.deepStrictEqual(tableCells('<table><tr><th>a</th></tr><tr><td> x &amp; y </td><td><table><tr><td>in</td></tr></table></td></tr></table>'),

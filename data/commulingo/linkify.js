@@ -330,6 +330,12 @@ function topicStrings(topic) {
 // the dictionary pages and by the surface on reports and diaries: it may
 // refuse a surname the page's years rule out, or settle a shared surname on
 // the one bearer the page lists.
+// True when the match is all of its table cell, or all but a parenthesis
+// after it: 「프랑스 공산당」, 「독일 공산당(KPD)」.
+function headsCell(cell, at, length) {
+    return !cell.slice(0, at).trim() && /^\s*(?:\([^()]*\))?\s*$/.test(cell.slice(at + length));
+}
+
 function createLinker(indexes, options = {}) {
     const surface = SURFACES[options.surface];
     if (!surface) throw new Error('linkify: unknown surface ' + options.surface);
@@ -496,7 +502,14 @@ function createLinker(indexes, options = {}) {
             // the table keeps its own first-mention set for people, so a name
             // linked in the prose above still links in its row.
             const rowSeen = kind === 'person' && context.table !== undefined && peopleTables && peopleTables.get(context.table);
-            if (rowSeen) {
+            // A table cell that is the entry's name (its own row in a list of
+            // parties, sections or works) always links, whatever kind it is:
+            // a note in a row above that mentioned it first does not take the
+            // link away from the row a reader looks for.
+            if (context.table !== undefined && headsCell(context.text, context.offset + offset, match.length)) {
+                if (rowSeen) rowSeen.add(key);
+                seen.add(key);
+            } else if (rowSeen) {
                 if (rowSeen.has(key)) return kept(match, pass);
                 rowSeen.add(key);
                 seen.add(key);
