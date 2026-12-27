@@ -43,11 +43,28 @@ function assertIdentityEvidence(payload, parts) {
     }
 }
 
+// The wording exception (owner, 2026-12-27): an update that only rewords
+// stored text (spelling, transcription, sentence order) and states no new
+// fact may carry fields.wordingOnly: "<what the fix is>" instead of sources
+// and evidence. It covers the text fields alone; the reason stays in the
+// suggestion row's patch. Which clients may use it is the MCP's to say.
+const WORDING_FIELDS = { person: ['bio', 'epithet'], person_section: ['heading', 'body'], term: ['term', 'blurb', 'definition', 'body'] };
+function wordingOnly(fields, target, action) {
+    if (!fields || fields.wordingOnly === undefined) return null;
+    if (action !== 'update') throw badRequest('wordingOnly applies to updates only');
+    if (typeof fields.wordingOnly !== 'string' || !fields.wordingOnly.trim()) throw badRequest('wordingOnly must say what the wording fix is');
+    const covered = WORDING_FIELDS[target];
+    const extra = Object.keys(fields).filter(key => !['wordingOnly', 'expectedRevision', 'slug', 'id', ...covered].includes(key)
+        && !(key === 'sources' && Array.isArray(fields.sources) && !fields.sources.length));
+    if (extra.length) throw badRequest(`wordingOnly covers ${covered.join(', ')} alone; ${extra.join(', ')} go in an edit of their own with sources`);
+    return fields.wordingOnly.trim();
+}
+
 function sourcesFor(payload, options = {}) {
     const sources = payload.sources ?? options.sources;
     if (!Array.isArray(sources) || !sources.length || sources.some(s => typeof s !== 'string' || !s.trim())) {
         throw badRequest('sources must be a non-empty list of references for this edit — request.sources (or fields.sources; a people_upsert person\'s sources): '
-            + 'the works read for it, also for a wording fix');
+            + 'the works read for it; an update that only rewords stored text may say request.wordingOnly: "<what the fix is>" instead');
     }
     if (sources.some(s => /https?:\/\/(?:www\.)?cyber-lenin\.com(?:[/:\s]|$)/i.test(s))) throw badRequest('cite external sources, not this dictionary');
     // A task, prompt or earlier pipeline step is not a source (2026-11-22:
@@ -60,8 +77,8 @@ function sourcesFor(payload, options = {}) {
 
 function validateEditorial(payload, options = {}, section = false) {
     const allowed = new Set(section
-        ? ['slug','heading','body','sortOrder','sources','evidence','reviewFlags','expectedRevision','createdAt','updatedAt','revision']
-        : ['id','group','groupId','sortOrder','initial','name','givenName','familyName','nameQualifier','patronymic','cyrillic','cyrillicPatronymic','nativeName','nativePatronymic','nativeScriptOverride','years','lifeDates','wikidataId','epithet','moment','bio','citizenship','nationalOrigin','origin','role','activities','fate','aliases','scenes','career','aliasEdits','careerEdits','sceneEdits','linkExpressions','sources','evidence','reviewFlags','expectedRevision']);
+        ? ['slug','heading','body','sortOrder','sources','evidence','reviewFlags','expectedRevision','createdAt','updatedAt','revision','wordingOnly']
+        : ['id','group','groupId','sortOrder','initial','name','givenName','familyName','nameQualifier','patronymic','cyrillic','cyrillicPatronymic','nativeName','nativePatronymic','nativeScriptOverride','years','lifeDates','wikidataId','epithet','moment','bio','citizenship','nationalOrigin','origin','role','activities','fate','aliases','scenes','career','aliasEdits','careerEdits','sceneEdits','linkExpressions','wordingOnly','sources','evidence','reviewFlags','expectedRevision']);
     const unknown = Object.keys(payload).filter(key => !allowed.has(key));
     if (unknown.length) {
         // careerEvidence and the like: evidence is one list whose items name their field.
@@ -70,7 +87,9 @@ function validateEditorial(payload, options = {}, section = false) {
             + `allowed: ${[...allowed].filter(key => !['createdAt', 'updatedAt', 'revision'].includes(key)).join(', ')}`);
     }
     if (payload.sortOrder !== undefined && !Number.isInteger(payload.sortOrder)) throw badRequest('sortOrder must be an integer');
-    const sources = sourcesFor(payload, options);
+    // The stores call this for updates and creates alike; a create never carries the key (the service refuses it).
+    const wording = wordingOnly(payload, section ? 'person_section' : 'person', 'update');
+    const sources = wording ? [] : sourcesFor(payload, options);
     for (const [field, limits] of Object.entries(LIMITS)) {
         const input = field === 'fate_label' ? payload.fate?.label : payload[field];
         if ((field === 'body') !== section || input === undefined || input === null) continue;
@@ -86,7 +105,7 @@ function validateEditorial(payload, options = {}, section = false) {
     const evidence = payload.evidence ?? [];
     // Exact dates are a fact like the years (not in the shared contract's list:
     // leninbot does not write them).
-    const required = [...FACT_FIELDS, 'lifeDates'].filter(field => payload[field] !== undefined && !(field === 'lifeDates' && payload[field] === null));
+    const required = wording ? [] : [...FACT_FIELDS, 'lifeDates'].filter(field => payload[field] !== undefined && !(field === 'lifeDates' && payload[field] === null));
     const edited = Object.keys(payload).filter(key => !['sources', 'evidence', 'reviewFlags', 'expectedRevision', 'id', 'slug'].includes(key));
     assertEvidence(evidence, { sources, required, // careerEdits changes the career, so its evidence may say `career` (aliases, scenes alike).
         allowed: field => Object.hasOwn(payload, field) || Object.hasOwn(payload, `${field}Edits`) || FACT_FIELDS.includes(field),
@@ -139,4 +158,4 @@ async function recordEvidence(client, personId, sectionSlug, payload, options, r
     [personId, sectionSlug || '', e.field, e.claim, e.source, e.locator, e.excerpt || '', e.stance || 'supports', options.changedBy || 'commulingo-admin-api', revision]);
 }
 
-module.exports = { assertIdentityEvidence, LIMITS, sourcesFor, validateEditorial, reviewReasons, recordEvidence };
+module.exports = { assertIdentityEvidence, LIMITS, sourcesFor, validateEditorial, reviewReasons, recordEvidence, wordingOnly, WORDING_FIELDS };

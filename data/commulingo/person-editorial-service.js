@@ -3,7 +3,7 @@ const { readSnapshot } = require('./read-snapshot');
 const { badRequest, requireId } = require('./people-admin-fields');
 const { getPersonAdmin, createPersonAdmin, updatePersonAdmin, deletePersonAdmin } = require('./people-admin-store');
 const { listPersonSectionsAdmin, upsertPersonSectionAdmin, deletePersonSectionAdmin } = require('./people-sections-store');
-const { sourcesFor, reviewReasons } = require('./person-editorial-policy');
+const { sourcesFor, reviewReasons, wordingOnly } = require('./person-editorial-policy');
 const { assertExpectedRevision } = require('./people-edit-version');
 const { listEditorialNotes, saveEditorialNote } = require('./editorial-notes');
 const { docHoldsForPerson } = require('./doc-person-holds');
@@ -24,7 +24,7 @@ async function submitPersonEdit(request, options = {}) {
     if (!['person', 'person_section'].includes(target) || !['create', 'update', 'delete'].includes(action)) throw badRequest('invalid editorial target/action');
     const id = requireId(request.id, 'person id');
     const fields = { ...(request.fields || {}) };
-    const sources = sourcesFor({ sources: request.sources ?? fields.sources });
+    const sources = wordingOnly(fields, target, action) ? [] : sourcesFor({ sources: request.sources ?? fields.sources });
     fields.sources = sources;
     const { removeSources, ...written } = fields;
     if (removeSources !== undefined) {

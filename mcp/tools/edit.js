@@ -78,6 +78,21 @@ async function chainRevision(request, target, client) {
     request.fields = { ...request.fields, expectedRevision: current?.revision };
 }
 
+// The wording exception (person-editorial-policy.js wordingOnly): a submit may
+// carry request.wordingOnly "<what the fix is>" in place of sources and
+// evidence. Only the clients named in COMMULINGO_MCP_WORDING_FIXERS (default:
+// operator) may use it — an enrichment agent must not excuse itself from
+// citing. It travels in fields, so a staged edit keeps it for its review.
+function admitWordingOnly(command, target = 'person', request, clientName) {
+    const reason = request?.wordingOnly ?? request?.fields?.wordingOnly;
+    if (reason === undefined) return request;
+    const fixers = String(process.env.COMMULINGO_MCP_WORDING_FIXERS || 'operator').split(',').map(name => name.trim()).filter(Boolean);
+    if (!fixers.includes(clientName)) throw badRequest(`client ${clientName} may not use wordingOnly; send sources (and evidence) with the edit`, 403);
+    if (command !== 'submit' || !TARGETS.includes(target)) throw badRequest('wordingOnly applies to person, person_section and term updates (events need no sources for a text fix)');
+    const { wordingOnly: moved, ...rest } = request;
+    return { ...rest, fields: { ...(rest.fields || {}), wordingOnly: reason } };
+}
+
 // One store command, inside the caller's transaction when client is given.
 // A term submit with directApply: true is staged and approved in the same
 // transaction (terms otherwise always wait for review), as the batch scripts
@@ -138,6 +153,8 @@ const tools = [
             + 'title|blurb|question|summary|outcome; history_event_section: body with fields.heading {ko, en}); each find must occur exactly once in the '
             + 'stored text, and the stored text is read and written back in one transaction. A history_event update may carry request.timelineEdits '
             + '[{index, set: {country: [...]}}] (null removes a key) instead of the whole timeline. Evidence and revision rules are unchanged. '
+            + 'A person, person_section or term update that only rewords stored text (spelling, transcription, sentence order) and states no new fact may carry '
+            + 'request.wordingOnly: "<what the fix is>" instead of sources and evidence; it covers the textEdits fields alone and is open to the clients in COMMULINGO_MCP_WORDING_FIXERS. '
             + 'History event targets take request.expectedUpdatedAt (updated_at from event_raw): the write is refused with a revision_conflict when the '
             + 'event changed since that read. brief: true returns '
             + 'only {status, suggestionId, revision} instead of the whole stored entry.',
@@ -152,7 +169,7 @@ const tools = [
         audit: ({ command, target, request, changedBy: actor }, client) => ({ command, targetType: target,
             targetId: String(request.id || request.suggestionId || ''), actor: actor || request.changedBy || `mcp:${client}` }),
         async handler({ command, target, request, brief, changedBy: given }, { client }) {
-            const value = await storeEdit(command, target, request, actorOf(given || request.changedBy, client));
+            const value = await storeEdit(command, target, admitWordingOnly(command, target, request, client), actorOf(given || request.changedBy, client));
             return brief ? summary(value) : value;
         },
         summarize: summary,
@@ -187,7 +204,7 @@ const tools = [
                     if (!['submit', 'review'].includes(command)) throw badRequest('command must be submit or review');
                     if (![...TARGETS, ...CONTENT_TARGETS].includes(target)) throw badRequest('target is not an editorial target');
                     if (!request || typeof request !== 'object' || Array.isArray(request)) throw badRequest('request must be an object');
-                    const { dryRun: ignored, ...clean } = request;
+                    const { dryRun: ignored, ...clean } = admitWordingOnly(command, target, request, client);
                     await chainRevision(clean, target, own);
                     results.push({ index: i, target, id: String(clean.id || clean.suggestionId || ''),
                         ...summary(await storeEdit(command, target, clean, actor, own)) });

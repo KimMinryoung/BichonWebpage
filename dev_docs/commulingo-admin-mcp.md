@@ -90,6 +90,7 @@ leninbot은 CommuLingo 테이블을 SQL로 건드리지 않는다(2026-10-05 W5)
 - **링크 승인 소요 시간 측정**(2026-12-27, 평균 13초·p95 27초): `loadState` 한 번이 5.5초(용어 1.2, 사건 1.0, 인물 1.7 새로 읽기, 목록 0.3, 리비전 해시 1.3 — 124MB를 문자열로 만들어 해시)이고 apply 한 번에 두 번(사전 점검, 저장 잠금 안) 돈다. 나머지는 색인 2.3초, 투영 1.4초, 미리보기 0.4초. 더 줄이려면 리비전을 전체 해시가 아닌 DB 쪽 값으로 바꿔야 한다(미착수).
 - **용어의 없는 인물·사건 id**: `people`·`events`에 없는 id를 보내면 외래 키 오류(500, 배치가 그 항목에서 멈춤, 30일 5건) 대신 400으로 그 id를 대고 배치의 다른 항목 검사를 계속한다.
 - **모든 호출의 일 단위 집계**(마이그레이션 406 `commulingo_mcp_calls_daily`): 조회·운영 도구 호출은 컨테이너 로그에만 남아 배포 때마다 사라졌다(2026-12-27에는 하루치뿐). 호출마다 한국 날짜·클라이언트·도구·결과별로 횟수, 합계·최장 시간을 메모리에 모아 30초마다와 종료 때 쓴다(`mcp/audit.js` `countCall`·`flushCalls`). 인자는 저장하지 않고 180일 지난 행은 지운다. `site_activity`의 `mcpCalls`가 클라이언트·도구별로 보여 준다.
+- **문구 수정 예외 `wordingOnly`**(2026-12-27 비숑 결정): 인물·인물 절·용어 update가 저장된 글의 표기·맞춤법·문장 순서만 고치고 새 사실을 말하지 않으면 `request.wordingOnly: "<무엇을 고쳤나>"`를 `sources`·`evidence` 대신 낼 수 있다(출처 빠짐 거부가 30일 270건). `textEdits`가 닿는 글 필드만 된다(인물 bio·epithet, 절 heading·body, 용어 term·blurb·definition·body). 다른 필드나 출처·근거가 섞이면 거부하고 따로 보내라고 한다. 저장된 출처는 그대로 남고 사유는 제안 행의 patch에 남는다. `COMMULINGO_MCP_WORDING_FIXERS`(기본 `operator`)의 클라이언트만 쓸 수 있다: 보강 일꾼(leninbot)이 스스로 출처를 면제하지 못하게 한 것이다. `people_upsert`와 사건 대상에는 없다(사건의 글 수정은 원래 출처를 요구하지 않는다). 검사는 `person-editorial-policy.js` `wordingOnly`, 권한은 `mcp/tools/edit.js` `admitWordingOnly`.
 
 ## 단계
 

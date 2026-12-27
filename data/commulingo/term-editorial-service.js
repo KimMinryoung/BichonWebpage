@@ -2,7 +2,7 @@ const { createHash } = require('node:crypto');
 const { withTransaction, writeRevision } = require('./admin-tx');
 const { readSnapshot } = require('./read-snapshot');
 const { badRequest, requireId } = require('./people-admin-fields');
-const { sourcesFor } = require('./person-editorial-policy');
+const { sourcesFor, wordingOnly } = require('./person-editorial-policy');
 const { assertExpectedRevision } = require('./people-edit-version');
 const contract = require('./term-editorial-contract.json');
 const { listEditorialNotes, saveEditorialNote } = require('./editorial-notes');
@@ -25,7 +25,7 @@ const columns = {
 // summary after it; the two never overlap (term-blurb.js).
 const localized = { term: 'term', blurb: 'blurb', definition: 'definition', body: 'body' };
 const allowed = new Set([...Object.keys(columns), ...Object.keys(localized), 'period',
-    'id', 'sources', 'removeSources', 'aliases', 'people', 'peopleRelations', 'events', 'evidence', 'expectedRevision', 'carryLinkReviews']);
+    'id', 'sources', 'removeSources', 'aliases', 'people', 'peopleRelations', 'events', 'evidence', 'expectedRevision', 'carryLinkReviews', 'wordingOnly']);
 
 async function readTermEditorial(id, options = {}) {
     if (!options.client) return readSnapshot(client => readTermEditorial(id, { client }));
@@ -134,7 +134,9 @@ function validateFields(fields, current, action, sources) {
     const blurbUpdate = action === 'update' && Object.hasOwn(fields, 'blurb');
     const descriptionChanged = touchesDescription && !blurbUpdate;
     const sends = field => Object.hasOwn(fields, field) || (field === 'definition' && Object.hasOwn(fields, 'blurb'));
-    const required = contract.factFields.filter(field => (field === 'definition' ? descriptionChanged : Object.hasOwn(fields, field)));
+    // A wording fix states no new fact (person-editorial-policy.js wordingOnly).
+    const required = wordingOnly(fields, 'term', action) ? []
+        : contract.factFields.filter(field => (field === 'definition' ? descriptionChanged : Object.hasOwn(fields, field)));
     require('./evidence-check').assertEvidence(evidence, { sources, required,
         allowed: sends, allowedLabel: `only the fields this edit sends (${edited.concat(sends('definition') && !edited.includes('definition') ? ['definition'] : []).join(', ') || 'none'})` },
     missing => (missing ? `evidence required for ${missing}` : 'invalid field evidence'));
@@ -308,7 +310,7 @@ async function submitTermEdit(request, options = {}) {
     if (!['create','update','delete'].includes(request.action)) throw badRequest('term action must be create/update/delete');
     const fields = request.fields || {};
     // A delete removes text instead of asserting it, so it cites nothing.
-    const sources = request.action==='delete' ? [] : sourcesFor({ sources:request.sources });
+    const sources = request.action==='delete' || wordingOnly(fields, 'term', request.action) ? [] : sourcesFor({ sources:request.sources });
     const actor = request.changedBy || options.changedBy || 'commulingo-editorial';
     return withTransaction(options,async client => {
         const current = await readTermEditorial(id,{client});
