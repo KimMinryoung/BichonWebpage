@@ -30,10 +30,10 @@
             line('amelin', '실을 수 있는 건 하나뿐입니다. 고르십시오.'),
         ],
         after1: [
-            line('amelin', '숲이 끝납니다. 벌판에서는 숨을 데가 없고, 철교는 백군 포대 너머에 있습니다.'),
+            line('amelin', '눈 덮인 숲이 끝납니다. 강가 들판에서는 숨을 데가 없고, 철교는 백군 포대 너머에 있습니다.'),
         ],
         station2: [
-            line('amelin', '강을 건넜습니다. 여기서부터는 콜차크의 땅입니다.'),
+            line('amelin', '강을 건넜습니다. 여기서부터는 콜차크의 땅, 스텝과 광산 마을입니다.'),
             line('uno', '마지막 급수. 하나 골라라.'),
         ],
         after2: [
@@ -65,7 +65,7 @@
         bridgeBlown: [line('karpushonok', '다리가 지푸라기처럼 부러졌다… 다시 놓으려면 한참이다.')],
         bossAhead: [line('koltsov', '옆 선로에 장교 연대의 장갑열차요!'), line('fortunatov', '유다 같은 놈들! 너희 개 같은 목숨은 열흘도 안 남았다!'), line('koltsov', '답은 포로 하겠소.')],
         bossDown: [line('koltsov', '적 열차가 불타오! 굶주린 자가 배부른 자를 이겼소!')],
-        lastLeg: [line('amelin', '포크롭스코예의 급수탑이 보입니다. 조금만 더!')],
+        lastLeg: [line('amelin', '포크롭스코예 광산의 급수탑이 보입니다. 조금만 더!')],
     };
     const endings = {
         armor: line('koltsov', '바랴크는 적에게 항복하지 않소. 깃발은 내리지 마시오.'),
