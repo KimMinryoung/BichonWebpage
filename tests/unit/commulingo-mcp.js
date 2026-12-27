@@ -35,7 +35,9 @@ const tools = [
 (async () => {
     const realError = console.error;
     console.error = () => {};
-    const server = createMcpApp({ clients, tools, log: line => logs.push(line), recordAudit: async row => audited.push(row) }).listen(0);
+    const counted = [];
+    const server = createMcpApp({ clients, tools, log: line => logs.push(line), recordAudit: async row => audited.push(row),
+        countCall: row => counted.push(row) }).listen(0);
     await new Promise(resolve => server.once('listening', resolve));
     const url = `http://127.0.0.1:${server.address().port}/mcp`;
     let id = 0;
@@ -105,6 +107,9 @@ const tools = [
 
         // Audit lines carry client, tool, outcome and an argument hash, never the arguments.
         const audits = logs.map(line => JSON.parse(line.replace(/^\[mcp-audit\] /, '')));
+        // Every audited call is counted too (commulingo_mcp_calls_daily), with a known tool name or one label.
+        assert.equal(counted.length, audits.length);
+        assert.ok(counted.every(row => row.client && row.outcome && (row.tool === '(unknown)' || tools.some(t => t.name === row.tool))));
         assert.ok(audits.some(a => a.client === 'reader' && a.tool === 'status' && a.outcome === 'denied'));
         assert.ok(audits.some(a => a.tool === 'boom' && a.outcome === 'error'));
         assert.ok(audits.every(a => /^[0-9a-f]{16}$/.test(a.args)));

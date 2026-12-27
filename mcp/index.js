@@ -1,7 +1,7 @@
 // Starts the CommuLingo admin MCP listener when COMMULINGO_MCP_CLIENTS is set.
 const { parseClients } = require('./auth');
 const { createMcpApp } = require('./server');
-const { recordAudit } = require('./audit');
+const { recordAudit, countCall } = require('./audit');
 
 const { outPathArg } = require('./spec');
 
@@ -19,7 +19,7 @@ function startMcpServer({ ready } = {}) {
     const clients = parseClients(process.env.COMMULINGO_MCP_CLIENTS);
     if (!clients.length) return null;
     const port = Number.parseInt(process.env.MCP_PORT || '3100', 10);
-    const server = createMcpApp({ clients, tools, recordAudit, ready }).listen(port, () => {
+    const server = createMcpApp({ clients, tools, recordAudit, countCall, ready }).listen(port, () => {
         console.log(`[mcp] listening on ${port} for ${clients.map(c => c.name).join(', ')}`);
     });
     server.on('error', err => console.error('[mcp] listen failed:', err.code || '', err.message));

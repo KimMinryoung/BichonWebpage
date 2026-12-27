@@ -39,6 +39,7 @@ function shutdown(signal) {
     server.closeIdleConnections();
     server.close(async () => {
         try {
+            await require('./audit').flushCalls();
             await db.end();
             if (redisClient.isOpen) await redisClient.quit();
             process.exit(0);

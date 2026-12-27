@@ -41,13 +41,15 @@ function failure(err) {
 // (recordAudit) naming the target and actor the tool reports via tool.audit.
 // Clients are authenticated owner tools, so store messages (revision
 // conflicts, validation failures) go back verbatim as the old RPC did.
-async function callTool(tools, client, params, { log, recordAudit }) {
+async function callTool(tools, client, params, { log, recordAudit, countCall }) {
     const name = params && params.name;
     const tool = allowedTools(tools, client).find(t => t.name === name);
     const started = Date.now();
     const entry = { client: client.name, tool: String(name || '').slice(0, 80), args: argsHash(params && params.arguments) };
     if (!tool) {
         audit(log, { ...entry, outcome: 'denied', ms: 0 });
+        // An unknown name is the caller's text: counted under one label.
+        countCall({ client: client.name, tool: '(unknown)', outcome: 'denied', ms: 0 });
         return { error: { code: -32602, message: `unknown tool: ${entry.tool}` } };
     }
     let args, outcome, value, problem;
@@ -68,6 +70,7 @@ async function callTool(tools, client, params, { log, recordAudit }) {
     }
     const ms = Date.now() - started;
     audit(log, { ...entry, outcome, ms });
+    countCall({ client: client.name, tool: tool.name, outcome, ms });
     if (tool.scope === 'edit' && args) {
         let described = {};
         try { described = tool.audit ? tool.audit(args, client.name) : {}; } catch { /* audit is best effort */ }
@@ -110,7 +113,7 @@ async function handleMessage(message, client, tools, context) {
     return rpcError(id, -32601, `method not found: ${method}`);
 }
 
-function createMcpApp({ clients, tools, log = console.log, recordAudit = async () => {}, ready }) {
+function createMcpApp({ clients, tools, log = console.log, recordAudit = async () => {}, countCall = () => {}, ready }) {
     const app = express();
     app.disable('x-powered-by');
     // Process checks for scripts/deploy; they carry no data.
@@ -126,7 +129,7 @@ function createMcpApp({ clients, tools, log = console.log, recordAudit = async (
     });
     app.post('/mcp', express.json({ limit: '25mb' }), async (req, res) => {
         if (Array.isArray(req.body)) return res.status(400).json(rpcError(null, -32600, 'batch requests are not supported'));
-        const response = await handleMessage(req.body, req.mcpClient, tools, { log, recordAudit });
+        const response = await handleMessage(req.body, req.mcpClient, tools, { log, recordAudit, countCall });
         if (!response) return res.status(202).end();
         res.setHeader('Cache-Control', 'no-store');
         res.json(response);

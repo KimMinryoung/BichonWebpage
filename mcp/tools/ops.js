@@ -61,7 +61,7 @@ module.exports = [
         description: 'Recent site activity over the last `days` Korean days (default 7): views per menu (site_menu_views, both '
             + 'languages and per language), the most viewed paths (site_page_views), browser errors from the site\'s own scripts '
             + '(site_client_errors, by source and message), the searches that found nothing (site_search_misses, by query, language and scope), the sites readers came from (site_referrers, by host with the menus they landed on) and the MCP edit calls that were rejected or failed (commulingo_mcp_audit, '
-            + 'by tool and message). Use it instead of hand SQL for "what broke lately / what do readers open / what did they look for and not find".',
+            + 'by tool and message) and every MCP call, reads included, per client and tool (mcpCalls from commulingo_mcp_calls_daily: calls, rejected, failed, average and longest time). Use it instead of hand SQL for "what broke lately / what do readers open / what did they look for and not find".',
         inputSchema: object({
             days: int('Korean days to cover, today included (default 7)', 1, 90),
             top: int('Rows per list (default 20)', 1, 200),
@@ -69,7 +69,7 @@ module.exports = [
         async handler({ days = 7, top = 20 }) {
             const db = require('../../config/database');
             const since = `(now() AT TIME ZONE 'Asia/Seoul')::date - ($1::int - 1)`;
-            const [menus, paths, errors, rejected, misses, referrers] = await Promise.all([
+            const [menus, paths, errors, rejected, misses, referrers, calls] = await Promise.all([
                 db.query(`SELECT menu, SUM(views)::int AS views,
                                  SUM(views) FILTER (WHERE lang = 'ko')::int AS ko, SUM(views) FILTER (WHERE lang = 'en')::int AS en
                             FROM site_menu_views WHERE day >= ${since} GROUP BY menu ORDER BY views DESC`, [days]),
@@ -90,8 +90,15 @@ module.exports = [
                                          SUM(views) FILTER (WHERE lang = 'ko') AS ko, SUM(views) FILTER (WHERE lang = 'en') AS en
                                     FROM site_referrers WHERE day >= ${since} GROUP BY host, menu) r
                            GROUP BY host ORDER BY views DESC LIMIT $2`, [days, top]),
+                db.query(`SELECT client, tool, SUM(calls)::int AS calls,
+                                 COALESCE(SUM(calls) FILTER (WHERE outcome = 'rejected'), 0)::int AS rejected,
+                                 COALESCE(SUM(calls) FILTER (WHERE outcome IN ('error', 'denied')), 0)::int AS failed,
+                                 ROUND(SUM(total_ms)::numeric / NULLIF(SUM(calls), 0))::int AS avg_ms, MAX(max_ms)::int AS max_ms
+                            FROM commulingo_mcp_calls_daily WHERE day >= ${since}
+                           GROUP BY client, tool ORDER BY calls DESC LIMIT $2`, [days, top]),
             ]);
-            return { days, menuViews: menus.rows, topPaths: paths.rows, clientErrors: errors.rows, mcpRejections: rejected.rows, searchMisses: misses.rows, referrers: referrers.rows };
+            return { days, menuViews: menus.rows, topPaths: paths.rows, clientErrors: errors.rows, mcpRejections: rejected.rows, mcpCalls: calls.rows,
+                searchMisses: misses.rows, referrers: referrers.rows };
         },
     },
     {
