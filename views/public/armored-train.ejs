@@ -7,6 +7,12 @@
   <link rel="modulepreload" href="/js/vendor/three-0.188.0.module.min.js" integrity="sha384-svC8Paxz3LiW+B5FW+v0EvPH/aRqhqD9gjvKV6HzTrOv68qlq1+J73XhHx0icetR">
 </head>
 <body>
+  <%# The three stores as pictures: armor a shield, coal a lump, shells a shell. The words stay for screen readers. %>
+  <% const atIcon = {
+    armor: '<svg class="at-icon" viewBox="0 0 16 16" aria-hidden="true"><path fill="currentColor" d="M8 1 14 3.2v4.4c0 3.5-2.4 6-6 7.4-3.6-1.4-6-3.9-6-7.4V3.2z"/></svg>',
+    coal: '<svg class="at-icon" viewBox="0 0 16 16" aria-hidden="true"><path fill="currentColor" d="M2 10.5 4.5 5l4.2-2.5L13 5.5l1.5 5-3 3.5h-7z"/><path fill="none" stroke="var(--bg-surface)" stroke-width="1" d="M4.5 5 7 8.5l6-3M7 8.5 6 14"/></svg>',
+    ammo: '<svg class="at-icon" viewBox="0 0 16 16" aria-hidden="true"><path fill="currentColor" d="M8 .8c2 2 3 4.4 3 6.8V12H5V7.6C5 5.2 6 2.8 8 .8zM5 13h6v2.2H5z"/></svg>',
+  }; %>
   <%- include('../partials/nav') %>
   <main class="ui-page-shell games-shell at-shell">
     <%- include('../partials/games-crumb', { current: '장갑열차' }) %>
@@ -15,9 +21,9 @@
       <canvas id="atCanvas" aria-label="장갑열차가 달리는 눈 덮인 평원"></canvas>
       <div id="atFlash" class="at-flash" aria-hidden="true"></div>
       <div class="at-hud">
-        <div id="atHp" class="at-meter at-meter-hp"><span>장갑</span><i><b></b></i></div>
-        <div id="atCoal" class="at-meter at-meter-coal"><span>석탄</span><i><b></b></i></div>
-        <div class="at-count"><span>포탄</span><strong id="atAmmo">40</strong><span id="atPips" class="at-pips" aria-hidden="true"><i></i><i></i></span></div>
+        <div id="atHp" class="at-meter at-meter-hp" role="img" aria-label="장갑"><%- atIcon.armor %><i><b></b></i></div>
+        <div id="atCoal" class="at-meter at-meter-coal" role="img" aria-label="석탄"><%- atIcon.coal %><i><b></b></i></div>
+        <div class="at-count" aria-label="포탄"><%- atIcon.ammo %><strong id="atAmmo">40</strong><span id="atPips" class="at-pips" aria-hidden="true"><i></i><i></i></span></div>
         <button id="atSound" type="button" class="at-sound" aria-label="소리" aria-pressed="true">♪</button>
         <div class="at-route" aria-hidden="true"><i id="atRouteDot"></i><b class="at-route-stop at-route-stop-1"></b><b class="at-route-stop at-route-stop-2"></b><b class="at-route-stop at-route-end"></b></div>
       </div>
@@ -26,12 +32,12 @@
       <p id="atAct" class="at-act" aria-live="polite"></p>
       <div id="atTalk" class="at-talk" hidden><img id="atFace" alt="" width="72" height="72"><div><p class="at-talk-who"><strong id="atWho"></strong> <span id="atRole"></span></p><p id="atLine" class="at-talk-line"></p></div><span class="at-talk-next" aria-hidden="true">▶</span></div>
       <div id="atLever" class="at-lever" role="group" aria-label="속도 레버">
-        <button type="button" data-level="2">전속</button><button type="button" data-level="1">서행</button><button type="button" data-level="0">정지</button><button type="button" data-level="-1">후진</button>
+        <button type="button" data-level="2">빠르게</button><button type="button" data-level="1">천천히</button><button type="button" data-level="0">멈춤</button><button type="button" data-level="-1">뒤로</button>
       </div>
       <div id="atSupply" class="at-supply" role="group" aria-label="보급" hidden>
-        <button type="button" data-supply="armor"><strong>장갑판 수리</strong><span>장갑 +35</span></button>
-        <button type="button" data-supply="ammo"><strong>포탄 상자</strong><span>포탄 +25</span></button>
-        <button type="button" data-supply="coal"><strong>석탄</strong><span>석탄 +40</span></button>
+        <button type="button" data-supply="armor"><strong>장갑판 수리</strong><span aria-label="장갑 +35"><%- atIcon.armor %> +35</span></button>
+        <button type="button" data-supply="ammo"><strong>포탄 상자</strong><span aria-label="포탄 +25"><%- atIcon.ammo %> +25</span></button>
+        <button type="button" data-supply="coal"><strong>석탄</strong><span aria-label="석탄 +40"><%- atIcon.coal %> +40</span></button>
       </div>
       <section id="atStart" class="at-cover">
         <p class="games-kicker">1919 · 남부 전선</p>
@@ -45,7 +51,7 @@
       <section id="atEnd" class="at-cover" hidden>
         <h2 id="atEndTitle"></h2>
         <p id="atEndStars" class="at-stars"></p>
-        <p id="atEndLine"></p>
+        <div id="atEndTalk" class="at-talk" hidden><img id="atEndFace" alt="" width="72" height="72"><div><p class="at-talk-who"><strong id="atEndWho"></strong> <span id="atEndRole"></span></p><p id="atEndLine" class="at-talk-line"></p></div></div>
         <p id="atEndStats" class="at-cover-how"></p>
         <button type="button" class="at-primary" data-at-start>다시</button>
         <p id="atEndBest" class="at-cover-best" hidden></p>
@@ -53,7 +59,7 @@
     </div>
     <details class="at-rules"><summary>규칙</summary>
       <ul>
-        <li><strong>속도.</strong> 전속·서행·정지·후진. 석탄은 서 있어도 줄고, 다 떨어지면 끝난다.</li>
+        <li><strong>속도.</strong> 빠르게·천천히·멈춤·뒤로. 석탄은 서 있어도 줄고, 다 떨어지면 끝난다.</li>
         <li><strong>포격.</strong> 누른 자리로 포탄이 날아간다. 포탑은 둘이고 한 발 쏘면 잠깐 장전한다. 붙은 기병은 기관총이 알아서 쏜다.</li>
         <li><strong>적 포격.</strong> 선로에 붉은 표적이 뜨면 4초 뒤 그 자리에 떨어진다. 속도를 바꾸면 벗어난다.</li>
         <li><strong>끊긴 선로.</strong> 그 앞에 서면 수리반이 잇는다. 달리는 채로 닿으면 탈선한다.</li>

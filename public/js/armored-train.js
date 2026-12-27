@@ -237,12 +237,29 @@ function flatCar() {
     [-2.7, 2.7].forEach(x => [-1.05, 1.05].forEach(z => wheel(0.55, M.steel, x, z, car)));
     return car;
 }
+// The armor shows on the train itself: burnt, holed plates appear car by car as it goes
+// (and go again when a station mends it), then smoke, then fire.
+const scars = [];
+const scorchMat = mat(0x141312), emberMat = glow(0xff6a1e);
+function scar(car, half, side, y0, y1, seed) {
+    const r = rngOf(seed);
+    for (let i = 0; i < 7; i += 1) {
+        const g = new THREE.Group(), w = 0.9 + r() * 1.3, h = 0.5 + r() * 0.7, front = i % 2 ? 1 : -1;
+        box(w, h, 0.08, scorchMat, 0, 0, 0, g).rotation.z = (r() - 0.5) * 0.8; box(w * 0.55, h * 0.5, 0.1, scorchMat, w * 0.3, h * 0.3, 0, g).rotation.z = r();
+        if (i > 3) box(w * 0.3, h * 0.3, 0.12, emberMat, 0, 0, 0, g);
+        g.position.set((r() - 0.5) * 2 * half, lerp(y0, y1, r()), front * (side + 0.03)); g.visible = false; car.add(g);
+        scars.push({ g, rank: r() });
+    }
+}
 const RED = [M.hull, M.hull2], WHITE = [M.white, M.white2];
 const train = [
     { car: flatCar(), at: 18 }, { car: gunCar(RED, 'КРАСНАЯ ЗАРЯ'), at: 8.5, turret: 0 }, { car: engineCar(RED, [M.red]), at: -1.5 },
     { car: tenderCar(RED), at: -9 }, { car: gunCar(RED, 'КРАСНАЯ ЗАРЯ'), at: -17, turret: 1 },
 ];
 train.forEach(t => scene.add(t.car));
+scar(train[1].car, 4.3, 1.55, 1.7, 3.1, 11); scar(train[2].car, 4, 1.56, 1.9, 3.7, 12); scar(train[3].car, 2, 1.5, 1.7, 3.2, 13); scar(train[4].car, 4.3, 1.55, 1.7, 3.1, 14);
+scars.sort((a, b) => a.rank - b.rank);
+const hullClean = [M.hull.color.clone(), M.hull2.color.clone()], hullBurnt = new THREE.Color(0x2a2c27);
 train[4].car.userData.rest = Math.PI;
 function rollCar(car, s, d, travelled, tilt) {
     put(car, s, d); car.rotation.set(tilt || 0, yaw(s), 0);
@@ -742,7 +759,8 @@ function finish() {
     $('atEndStars').textContent = won ? '★'.repeat(stars) + '☆'.repeat(3 - stars) : '';
     $('atEndStars').hidden = !won;
     const ending = won ? null : S.endings[state.reason];
-    $('atEndLine').textContent = ending ? `${S.cast[ending.who].name}: ${ending.text}` : ''; $('atEndLine').hidden = !ending;
+    $('atEndTalk').hidden = !ending;
+    if (ending) { const who = S.cast[ending.who]; $('atEndWho').textContent = who.name; $('atEndRole').textContent = who.role; $('atEndLine').textContent = ending.text; $('atEndFace').hidden = !faces[ending.who]; if (faces[ending.who]) $('atEndFace').src = faces[ending.who]; }
     $('atEndStats').textContent = won ? `시간 ${clockText(state.t)} · 장갑 ${Math.round(state.hp)} · 포탄 ${state.ammo}` : `${Math.round(state.pos)}m / ${S.length}m`;
     $('atEndBest').textContent = best ? `최고 기록 ${'★'.repeat(best.stars)} ${clockText(best.t)}` : ''; $('atEndBest').hidden = !best;
     ui.end.hidden = false; stage.classList.remove('is-playing'); ui.talk.hidden = true; talkKey = '';
@@ -779,6 +797,10 @@ function frame(now) {
     const stack = tmp.copy(loco.userData.stack).applyMatrix4(loco.matrixWorld), work = state && state.phase === 'run' ? Math.abs(speed) / 20 + (state.throttle > 0 ? 0.4 : 0.1) : 0.15;
     if (R() < work * 1.2) smoke(stack.x, stack.y, stack.z, 1, 0.9 + work * 0.6, state && state.throttle === 2);
     if (Math.abs(speed) > 6 && R() < 0.5) puffs.add({ p: [p + spread(20), 0.4, zc(p) + (R() < 0.5 ? -1.8 : 1.8)], v: [-speed * 0.2, 1 + R(), spread(2)], max: 0.7, s0: 1.2, s1: 3.5, c0: SNOWC, c1: SNOWC, a: 0.5 });
+    const worn = state ? 1 - state.hp / K.hp : 0, shown = Math.round(worn * scars.length);
+    scars.forEach((sc, i) => { sc.g.visible = i < shown; });
+    M.hull.color.copy(hullClean[0]).lerp(hullBurnt, worn * 0.6); M.hull2.color.copy(hullClean[1]).lerp(hullBurnt, worn * 0.6);
+    if (state && state.phase !== 'lost' && worn > 0.4 && R() < (worn - 0.3) * 0.9) { const c = train[1 + Math.floor(R() * 4)].car; smoke(c.position.x + spread(3), 3.8, c.position.z, 1, 0.8, true); if (worn > 0.7 && R() < 0.6) puffs.add({ p: [c.position.x + spread(3), 3.6, c.position.z + spread(1)], v: [spread(1), 2 + R() * 2, spread(1)], max: 0.5 + R() * 0.4, s0: 2.6, s1: 0.8, c0: FIRE, c1: EMBER, a: 0.9 }); }
     firebox.position.set(loco.position.x - 2, 3, loco.position.z); firebox.intensity = (22 + Math.sin(clock * 9) * 5) * (0.4 + night);
     loco.userData.beam.material.opacity = night * 0.06;
     chuffAt += Math.abs(speed) * dt / 4.2; if (chuffAt >= 1) { chuffAt -= 1; audio.chuff(0.1 + Math.abs(speed) / 20 * 0.1); }

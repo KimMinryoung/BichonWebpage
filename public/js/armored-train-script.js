@@ -54,7 +54,7 @@
         lowCoal: [line('driver', '석탄이 바닥을 보이오. 서두르시오.')],
         noAmmo: [line('koltsov', '포탄이 떨어졌다!')],
         derail: [line('driver', '탈선이오! 다시 올리려면 한참 걸리오.')],
-        bridgeAhead: [line('amelin', '철교에 폭약을 달고 있습니다! 전속으로 다가가 쏘십시오!')],
+        bridgeAhead: [line('amelin', '철교에 폭약을 달고 있습니다! 전속력으로 다가가 쏘십시오!')],
         bridgeSaved: [line('koltsov', '공병을 잡았다! 다리는 무사하다.')],
         bridgeBlown: [line('driver', '다리가 내려앉았소. 다시 놓으려면 오래 걸리오.')],
         bossAhead: [line('koltsov', '옆 선로에 백군 장갑열차다!'), line('colonel', '붉은 열차에 알린다. 기관을 멈추고 백기를 올려라.'), line('koltsov', '답은 포로 해 주지.')],
