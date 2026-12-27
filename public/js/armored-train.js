@@ -20,7 +20,7 @@ const yaw = s => -Math.atan(dz(s));
 // The country changes with the stations: snowy forest, then river and fields, then the dry steppe of the pits.
 const sstep = (a, b, x) => { const k = clamp((x - a) / (b - a), 0, 1); return k * k * (3 - 2 * k); };
 const biome = s => sstep(1180, 1420, s) + sstep(2780, 3020, s);
-const LAND = [[0.957, 0.969, 0.984], [0.85, 0.82, 0.72], [0.71, 0.64, 0.44]];
+const LAND = [[0.957, 0.969, 0.984], [0.56, 0.63, 0.40], [0.71, 0.64, 0.44]];
 const land = b => { const i = Math.min(1, Math.floor(b)), k = b - i; return LAND[i].map((x, j) => x + (LAND[i + 1][j] - x) * k); };
 const put = (o, s, d, y) => { o.position.set(s, y || 0, zc(s) + (d || 0)); return o; };
 
@@ -35,7 +35,7 @@ const M = {
     plaster: mat(0xc9b79a), logs: mat(0x6a4a35), ice: mat(0x5d7b93), plank: mat(0x8a7357), crater: mat(0x35312e),
     pine: mat(0xffffff, { vertexColors: true }), birch: mat(0xe6e1d6), twig: mat(0x9a8e84), bush: mat(0x55493f),
     lamp: new THREE.MeshLambertMaterial({ color: 0x55492a, emissive: 0xffc55a, emissiveIntensity: 0 }),
-    ground: mat(0xf4f7fb), thatch: mat(0xb08d4a), hut: mat(0xe9e4d6), straw: mat(0xbfa466), poplar: mat(0xa89a52), slag: mat(0x3d3936), brick: mat(0x7a4032), tuft: mat(0x8f8250), kurgan: mat(0xa3925f), roofIron: mat(0x6b3f33), tint: mat(0xffffff), green: mat(0x2f8a4a),
+    fir: mat(0x2f4f34), ground: mat(0xf4f7fb), thatch: mat(0xb08d4a), hut: mat(0xe9e4d6), straw: mat(0xbfa466), poplar: mat(0xa89a52), slag: mat(0x3d3936), brick: mat(0x7a4032), tuft: mat(0x8f8250), kurgan: mat(0xa3925f), roofIron: mat(0x6b3f33), tint: mat(0xffffff), green: mat(0x2f8a4a),
     gold: mat(0xc9a54a), blue: mat(0x2f4a86), flagWhite: mat(0xe9e9e4),
 };
 const unitBox = new THREE.BoxGeometry(1, 1, 1);
@@ -404,7 +404,7 @@ const len3 = c => (((c * 131) >>> 0) % 3 + 0.5) * 40 - 2.5;   // a lane between 
 const CH = 120, chunks = new Map(), wireMat = new THREE.LineBasicMaterial({ color: 0x2a2a2e });
 function buildChunk(c) {
     const g = new THREE.Group(), r = rngOf(c * 7919 + 13), s0 = c * CH, s1 = s0 + CH;
-    const L = { ties: [], rails: [], trunks: [], cones: [], birch: [], crown: [], mounds: [], bushes: [], poles: [], arms: [], posts: [], fields: [], tufts: [], kurgans: [], poplars: [], hay: [] };
+    const L = { ties: [], rails: [], trunks: [], cones: [], birch: [], crown: [], mounds: [], bushes: [], poles: [], arms: [], posts: [], fields: [], green: [], tufts: [], kurgans: [], poplars: [], hay: [] };
     const b = biome(s0 + CH / 2), open = s => !bridges.some(x => s > x.s - 50 && s < x.s + x.len + 50) && !stations.some(x => Math.abs(s - x.s) < 60);
     trackBed(s0, s1, 0, g, L);
     sidings.forEach(x => { const a = Math.max(s0, x.s), b = Math.min(s1, x.s + x.len); if (b > a) trackBed(a, b, x.d, g, L); });
@@ -421,7 +421,7 @@ function buildChunk(c) {
         if (blocked(s, d)) continue;
         if (r() < 0.72 * (1 - b * 0.45)) {
             L.trunks.push({ p: [s, 0.8 * k, z], s: [0.26 * k, 1.6 * k, 0.26 * k] });
-            for (let j = 0; j < 3; j += 1) L.cones.push({ p: [s, (2.6 + j * 2) * k, z], s: [(2.5 - j * 0.6) * k, 3.2 * k, (2.5 - j * 0.6) * k], ry: r() * 6 });
+            for (let j = 0; j < 3; j += 1) (b < 0.5 ? L.cones : L.green).push({ p: [s, (2.6 + j * 2) * k, z], s: [(2.5 - j * 0.6) * k, 3.2 * k, (2.5 - j * 0.6) * k], ry: r() * 6 });
         } else {
             L.birch.push({ p: [s, 3 * k, z], s: [0.15 * k, 6 * k, 0.15 * k] }); L.crown.push({ p: [s, 6.4 * k, z], s: [2 * k, 2.6 * k, 2 * k], ry: r() * 6 });
         }
@@ -429,17 +429,14 @@ function buildChunk(c) {
     for (let i = 0; i < 14 * Math.max(0, 1 - b * 1.5); i += 1) { const s = s0 + r() * CH, d = r() < 0.6 ? -(12 + r() * 150) : 12 + r() * 44; if (!blocked(s, d)) L.mounds.push({ p: [s, 0, zc(s) + d], s: [4 + r() * 9, 0.5 + r() * 0.9, 3 + r() * 6], ry: r() * 3 }); }
     for (let i = 0; i < 8; i += 1) { const s = s0 + r() * CH, d = r() < 0.6 ? -(11 + r() * 60) : 11 + r() * 40; if (!blocked(s, d)) L.bushes.push({ p: [s, 0.5, zc(s) + d], s: [1 + r(), 0.7 + r() * 0.5, 1 + r()], ry: r() * 3 }); }
     if (b > 0.45 && b < 1.6) {
-        // Fields: plots side by side in rows along the line, in the quiet colours of late autumn
-        // (stubble, plough, winter corn), with lanes between them. Nothing overlaps.
-        const paint = [[0.80, 0.75, 0.60], [0.58, 0.51, 0.42], [0.66, 0.69, 0.54]];
-        [[-28, -62], [-70, -112], [15, 38]].forEach(([d0, d1], row) => {
-            const plots = row === 2 ? 2 : 3, len = CH / plots;
-            for (let i = 0; i < plots; i += 1) {
-                const s = s0 + (i + 0.5) * len;
-                if (!open(s) || r() < 0.2) continue;
-                L.fields.push({ p: [s, 0.03, zc(s) + (d0 + d1) / 2], s: [len - 5, 0.04, Math.abs(d1 - d0)], ry: yaw(s), c: paint[Math.floor(r() * 3)] });
-            }
-        });
+        // Meadow and fields: no straight edges. Each patch is a few low discs of one colour laid over one another,
+        // so its outline is uneven; the colours are grass tones with some stubble and a little plough.
+        const paint = [[0.47, 0.56, 0.33], [0.66, 0.70, 0.42], [0.74, 0.68, 0.44], [0.50, 0.42, 0.31], [0.62, 0.67, 0.46]];
+        for (let i = 0; i < 7; i += 1) {
+            const s = s0 + r() * CH, d = r() < 0.65 ? -(24 + r() * 150) : 16 + r() * 26, k = Math.floor(r() * paint.length), size = d < 0 ? 14 + r() * 22 : 8 + r() * 8;
+            if (!open(s)) continue;
+            for (let j = 0; j < 4; j += 1) L.fields.push({ p: [s + (r() - 0.5) * size * 1.6, 0.03 + k * 0.012, zc(s) + d + (r() - 0.5) * size * 0.9], s: [size * (0.6 + r() * 0.7), 0.04, size * (0.35 + r() * 0.4)], ry: r() * 3, c: paint[k] });
+        }
         for (let i = 0; i < 3; i += 1) { const s = s0 + r() * CH, d = -(18 + r() * 8); if (!blocked(s, d)) L.hay.push({ p: [s, 0.9, zc(s) + d], s: [2.2 + r() * 0.6, 2.4 + r() * 0.5, 2.2 + r() * 0.6] }); }
         if (((c * 97) >>> 0) % 3 !== 0) { const s = s0 + len3(c); for (let i = 0; i < 8; i += 1) { const d = -(16 + i * 9); if (!blocked(s, d)) { L.trunks.push({ p: [s, 1.5, zc(s) + d], s: [0.22, 3, 0.22] }); L.poplars.push({ p: [s, 7.5, zc(s) + d], s: [1.2, 6, 1.2], ry: i }); } } }
     }
@@ -461,8 +458,8 @@ function buildChunk(c) {
         const p = pit(); put(p, sv, -120); p.rotation.y = yaw(sv); g.add(p);
     }
     instances(unitBox, M.wood2, L.ties, g, false); instances(unitBox, M.iron, L.rails, g, false);
-    instances(unitCyl, M.wood2, L.trunks, g); instances(pineCone, M.pine, L.cones, g); instances(unitCyl, M.birch, L.birch, g); instances(unitBall, M.twig, L.crown, g);
-    instances(unitBox, M.tint, L.fields, g, false); instances(unitBall, M.tuft, L.tufts, g, false); instances(unitBall, M.kurgan, L.kurgans, g, false); instances(unitBall, M.poplar, L.poplars, g); instances(unitBall, M.straw, L.hay, g);
+    instances(unitCyl, M.wood2, L.trunks, g); instances(pineCone, M.pine, L.cones, g); instances(unitCone, M.fir, L.green, g); instances(unitCyl, M.birch, L.birch, g); instances(unitBall, M.twig, L.crown, g);
+    instances(unitCyl, M.tint, L.fields, g, false); instances(unitBall, M.tuft, L.tufts, g, false); instances(unitBall, M.kurgan, L.kurgans, g, false); instances(unitBall, M.poplar, L.poplars, g); instances(unitBall, M.straw, L.hay, g);
     instances(unitBall, M.drift, L.mounds, g, false); instances(unitBall, M.bush, L.bushes, g); instances(unitCyl, M.wood2, L.poles, g); instances(unitBox, M.wood2, L.arms, g); instances(unitBox, M.wood, L.posts, g);
     scene.add(g); return g;
 }
