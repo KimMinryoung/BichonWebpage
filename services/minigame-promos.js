@@ -16,7 +16,7 @@ const GAMES = [
         id: 'underground-press', words: 'press',
         terms: ['nina-press'],
         // The cast of public/js/underground-press-script.js that the people dictionary holds.
-        people: ['leonid-krasin', 'trifon-yenukidze', 'avel-yenukidze', 'prokofy-dzhaparidze', 'lenin', 'nadezhda-krupskaya', 'gorky'],
+        people: ['leonid-krasin', 'trifon-yenukidze', 'avel-yenukidze', 'prokofy-dzhaparidze', 'lenin', 'nadezhda-krupskaya', 'gorky', 'vera-komissarzhevskaya'],
     },
 ];
 

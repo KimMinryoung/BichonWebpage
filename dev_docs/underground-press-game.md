@@ -94,4 +94,4 @@ Three.js는 장갑열차와 같은 파일(`public/js/vendor/three-0.188.0.module
 
 ## 사전에서 게임으로
 
-게임이 다루는 용어와 대사를 하는 인물의 페이지에 게임 카드가 뜬다(`services/minigame-promos.js`의 `GAMES`: 게임마다 `terms`·`people` id 목록). 카드의 글과 그림은 게임 목록의 것(`data/war/pages.json`의 `games.page.<train|press>.*`, `card-v1.webp`)이고, 전쟁 게임 카드와 같은 틀(`views/partials/war-promo.ejs`, `war-person-games.ejs`)에 `card.mini`로 그린다. 용어 페이지에는 전쟁 게임 카드와 합쳐 둘까지다. 이 게임은 용어 `nina-press`와, 등장인물 가운데 인물 사전에 있는 일곱 명(크라신·두 예누키제·자파리제·레닌·크룹스카야·고리키)에 뜬다. 코미사르젭스카야와 스투루아는 인물 사전에 없다.
+게임이 다루는 용어와 대사를 하는 인물의 페이지에 게임 카드가 뜬다(`services/minigame-promos.js`의 `GAMES`: 게임마다 `terms`·`people` id 목록). 카드의 글과 그림은 게임 목록의 것(`data/war/pages.json`의 `games.page.<train|press>.*`, `card-v1.webp`)이고, 전쟁 게임 카드와 같은 틀(`views/partials/war-promo.ejs`, `war-person-games.ejs`)에 `card.mini`로 그린다. 용어 페이지에는 전쟁 게임 카드와 합쳐 둘까지다. 이 게임은 용어 `nina-press`와, 등장인물 가운데 인물 사전에 있는 여덟 명(크라신·두 예누키제·자파리제·레닌·크룹스카야·고리키·코미사르젭스카야)에 뜬다. 스투루아는 인물 사전에 없다.
