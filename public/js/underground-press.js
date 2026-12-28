@@ -23,7 +23,7 @@ const M = {
     soil: mat(0x6b5139), soil2: mat(0x7a6045), sand: mat(0xb39a6c), cement: mat(0x8f8c84), oak: mat(0x7d5c38), oak2: mat(0x5d4329),
     floor: mat(0x8a6b48), plaster: mat(0xd9cdb4), plaster2: mat(0xc4b69a), stone: mat(0xa89c86), cobble: mat(0x6f6a62), yard: mat(0x8d7c5e),
     iron: mat(0x23282b), iron2: mat(0x38423c), steel: mat(0x9aa0a4), brass: mat(0xc9a54a), ink: mat(0x16171a),
-    paper: mat(0xf2ecdb), ream: mat(0xb89a6a), wood: mat(0x6e4c33), wood2: mat(0x4a3424), cloth: mat(0x7b2f2a), cloth2: mat(0x3f5a6a),
+    paper: mat(0xf2ecdb), ream: mat(0xd6b67e), wood: mat(0x6e4c33), wood2: mat(0x4a3424), cloth: mat(0x7b2f2a), cloth2: mat(0x3f5a6a),
     hay: mat(0xc9aa55), sack: mat(0xb9a988), horse: mat(0x5a3d2a), horse2: mat(0x2b2422), hood: mat(0x1d1d20), skin: mat(0xd9a784), boots: mat(0x1f1c1a),
     blouse: mat(0x6f7f8c), apron: mat(0x3b3f45), cap: mat(0x2c2f36), police: mat(0x15171c), cord: mat(0xd9822a), papakha: mat(0x2a2522), coatCab: mat(0x4a3d5a),
     eye: glow(0xffe9b0), roof: mat(0x9c8f78), dark: mat(0x1c2030), red: mat(0xa21e2a), derrick: mat(0x8a7a66), derrick2: mat(0x5a4d42),
@@ -291,17 +291,19 @@ const sheetTexture = title => {
     for (let col = 0; col < 2; col += 1) for (let y = 102; y < 244; y += 7) x.fillRect(16 + col * 116, y, 96 + ((y * 7 + col * 13) % 14), 2);
     const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; return t;
 };
-// A pile one can count: a hundred sheets to a bundle, bundles side by side in `cols` columns; `band` ties each with a strip.
-function stack(x, z, w, d, m, parent, cols = 1, max = 6, band = null) {
+// A pile one can count: a hundred sheets to a bundle tied with a strip, bundles side by side in `cols` columns,
+// on a mat of its own colour that marks the place while it is empty.
+function stack(x, z, w, d, m, parent, cols, max, band, mat) {
     const g = new THREE.Group(); g.position.set(x, 0.08, z); parent.add(g);
-    const cw = w / cols, H = 0.24, GAP = 0.04, slabs = [];
-    for (let i = 0; i < max; i += 1) { const cx = (i % cols - (cols - 1) / 2) * cw; slabs.push({ s: box(cw - 0.06, H, d, m, cx, 0, 0, g), b: band && box(0.1, H, d + 0.02, band, cx, 0, 0, g), layer: Math.floor(i / cols) }); }
-    const top = new THREE.Mesh(new THREE.PlaneGeometry(cw - 0.06, d), new THREE.MeshLambertMaterial({ color: 0xffffff })); top.rotation.x = -Math.PI / 2; top.position.x = -(cols - 1) / 2 * cw; g.add(top);
-    const pile = { g, top, height: 0, set(n) {
-        const on = n > 0.01; g.visible = on; pile.height = 0; if (!on) return;
+    if (mat) box(w + 0.36, 0.05, d + 0.36, mat, x, 0.085, z, parent);
+    const cw = w / cols, H = 0.3, GAP = 0.045, slabs = [];
+    for (let i = 0; i < max; i += 1) { const cx = (i % cols - (cols - 1) / 2) * cw; slabs.push({ s: box(cw - 0.06, H, d, m, cx, 0, 0, g), b: box(0.12, H, d + 0.03, band, cx, 0, 0, g), layer: Math.floor(i / cols) }); }
+    const top = new THREE.Mesh(new THREE.PlaneGeometry(cw - 0.06, d), new THREE.MeshLambertMaterial({ color: 0xffffff })); top.rotation.x = -Math.PI / 2; top.position.x = -(cols - 1) / 2 * cw; top.visible = false; g.add(top);
+    const pile = { g, top, set(n) {
+        const on = n > 0.01; g.visible = on; if (!on) return;
         slabs.forEach((o, i) => {
-            const f = clamp(n - i, 0, 1), y = o.layer * (H + GAP); o.s.visible = f > 0.01; if (o.b) o.b.visible = f > 0.5;
-            if (f > 0.01) { o.s.scale.y = H * f; o.s.position.y = y + H * f / 2; if (o.b) { o.b.scale.y = H * f + 0.01; o.b.position.y = o.s.position.y; } pile.height = Math.max(pile.height, y + H * f); if (i % cols === 0) top.position.y = y + H * f + 0.005; }
+            const f = clamp(n - i, 0, 1), y = o.layer * (H + GAP); o.s.visible = f > 0.01; o.b.visible = f > 0.3;
+            if (f > 0.01) { o.s.scale.y = H * f; o.s.position.y = y + H * f / 2; o.b.scale.y = H * f + 0.012; o.b.position.y = o.s.position.y; if (i % cols === 0) top.position.y = y + H * f + 0.006; }
         });
     } };
     return pile;
@@ -437,10 +439,10 @@ const carriers = [0, 0.5];
 const ui = {
     clock: $('upClock'), nightBar: $('upNight'), sent: $('upSent'), sentBar: $('upSentBar'), sus: $('upSus'), alert: $('upAlert'), talk: $('upTalk'), face: $('upFace'), who: $('upWho'), role: $('upRole'), line: $('upLine'),
     act: $('upAct'), flash: $('upFlash'), dread: $('upDread'), env: $('upEnv'), forme: $('upForme'), place: $('upPlace'), start: $('upStart'), end: $('upEnd'), lever: [...document.querySelectorAll('#upLever button')], hatch: $('upHatch'), door: $('upDoor'), sound: $('upSound'),
-    tags: ['upTagPaper', 'upTagPile', 'upTagOut', 'upTagReams'].map($),
+    tags: ['upTagPaper', 'upTagPile', 'upTagOut', 'upTagReams'].map($), go: [...document.querySelectorAll('[data-up-go]')],
 };
 const setText = (el, text) => { if (el.textContent !== text) el.textContent = text; };
-const pileWord = ui.tags[1].firstElementChild.textContent;
+const pileWord = ui.tags[1].querySelector('span').textContent;
 const hourText = t => { const m = Math.floor(22 * 60 + clamp(t / K.nightLen, 0, 1) * 7 * 60); return `${String(Math.floor(m / 60) % 24).padStart(2, '0')}:${String(m % 60).padStart(2, '0')}`; };
 
 function begin(night) {
@@ -571,7 +573,7 @@ function syncPanels() {
     if (formeOn) { setText(ui.forme, state.forme > 0 ? say('formeBusy') : say('forme', S.langs[(state.lang + 1) % tongues][0])); ui.forme.classList.toggle('is-wait', state.forme > 0 || state.hatch < 0.98 || state.rpm >= 0.05); }
     const env = run ? [state.wind > 0 ? say('wind') : '', state.fire > 0 ? say('fire') : ''].filter(Boolean).join('  ·  ') : ''; ui.env.hidden = !env; if (env) { setText(ui.env, env); ui.env.classList.toggle('is-danger', state.fire > 0); }
     // On a night of several tongues the piles carry the tongue's own heading, and the pile by the machine its name.
-    if (run && state.lang !== shownLang) { shownLang = state.lang; sheets[1].top.material.map = sheetTexture(night.sheets[state.lang] || night.sheets[0]); sheets[1].top.material.needsUpdate = true; if (tongues > 1) setText(ui.tags[1].firstElementChild, S.langs[state.lang][0]); }
+    if (run && state.lang !== shownLang) { shownLang = state.lang; sheets[1].top.material.map = sheetTexture(night.sheets[state.lang] || night.sheets[0]); sheets[1].top.material.needsUpdate = true; if (tongues > 1) setText(ui.tags[1].querySelector('span'), S.langs[state.lang][0]); }
     const outLang = tongues > 1 ? state.doneBy.indexOf(Math.max(...state.doneBy)) : 0;
     if (run && outLang !== shownOut) { shownOut = outLang; sheets[2].top.material.map = sheetTexture(night.sheets[outLang] || night.sheets[0]); sheets[2].top.material.needsUpdate = true; }
     ui.sus.firstElementChild.style.width = clamp(state.sus / K.susRaid, 0, 1) * 100 + '%'; ui.sus.parentNode.classList.toggle('is-low', state.sus > 55);
@@ -599,26 +601,19 @@ function syncPanels() {
     }
     if (run && state.night !== shownNight) {
         shownNight = state.night; const [name, date] = nightName(state.night); ui.act.textContent = say('night', date, name); ui.act.classList.remove('is-shown'); void ui.act.offsetWidth; ui.act.classList.add('is-shown');
-        shownLang = -1; shownOut = -1; setText(ui.tags[1].firstElementChild, pileWord);
+        shownLang = -1; shownOut = -1; setText(ui.tags[1].querySelector('span'), pileWord);
         ui.nightBar.querySelectorAll('u').forEach(u => u.remove()); night.visits.filter(x => x.type === 'cab').forEach(x => { const u = document.createElement('u'); u.style.left = x.t / K.nightLen * 100 + '%'; ui.nightBar.appendChild(u); });
     }
     stage.classList.toggle('is-waiting', state.phase === 'scene');
-    // The counts ride on their stacks.
-    const w = stage.clientWidth, h = stage.clientHeight;
-    // The gauge under each count: how full the place is (what waits to go out is measured against one language's share, or the night's).
-    const full = [K.paperCap, K.pileCap, Math.max(300, G.share(S.nights[state.night])), K.houseCap], placed = [];
-    [[2, P.houseStack, state.houseDone], [3, P.houseReams, state.housePaper], [1, P.pile, state.pile], [0, P.reams, state.paper]].forEach(([i, at, n]) => {
-        const tag = ui.tags[i], pile = sheets[i]; tmp.set(at[0], pile.g.position.y + pile.height + 0.9, at[1]).project(camera);
-        const tw = tag.offsetWidth, th = tag.offsetHeight, x = clamp(Math.round((tmp.x + 1) / 2 * w), tw / 2 + 2, w - tw / 2 - 2); let y = Math.round((1 - tmp.y) / 2 * h);
-        // No tag covers another: the later one moves up clear of those already placed (what is to go out is placed first).
-        const hits = o => Math.abs(x - o.x) < (tw + o.w) / 2 + 2 && y > o.y - o.h - 2 && y - th < o.y + 2, roof = (w < h ? 100 : 60) + th;
-        for (let pass = 0; pass < 3; pass += 1) for (const o of placed) if (hits(o)) y = o.y - o.h - 3;
-        if (y < roof) { y = roof; for (let pass = 0; pass < 3; pass += 1) for (const o of placed) if (hits(o)) y = o.y + th + 3; }   // under the panels there is no room: go below instead
-        placed.push({ x, y, w: tw, h: th });
-        tag.style.transform = `translate(-50%, -100%) translate(${x}px, ${y}px)`;
-        setText(tag.querySelector('strong'), String(Math.round(n))); tag.querySelector('b').style.width = clamp(n / full[i], 0, 1) * 100 + '%';
+    // The row of counts, in the order the paper travels: house paper, machine-room paper, printed, to go out.
+    // Each gauge shows how full the place is (what waits to go out is measured against one language's share, or the night's).
+    const full = [K.paperCap, K.pileCap, Math.max(300, G.share(S.nights[state.night])), K.houseCap];
+    [state.paper, state.pile, state.houseDone, state.housePaper].forEach((n, i) => {
+        const tag = ui.tags[i]; setText(tag.querySelector('strong'), String(Math.round(n))); tag.querySelector('b').style.width = clamp(n / full[i], 0, 1) * 100 + '%';
         tag.classList.toggle('is-brim', i === 1 && n >= K.pileCap - 1); tag.classList.toggle('is-out', (i === 0 || i === 3) && n < 1); tag.classList.toggle('is-ready', i === 2 && n >= full[2]);
     });
+    const ajar = run && state.hatch > 0.98, moving = [ajar && state.housePaper > 0 && state.paper < K.paperCap - 1, run && state.rpm > 0.05 && state.paper > 0 && state.pile < K.pileCap - 1, ajar && state.pile > 0];
+    ui.go.forEach((el, i) => el.classList.toggle('is-on', moving[i]));
 }
 function finish() {
     const won = state.phase === 'won', stars = G.stars(state, S), total = Math.round(G.delivered(state));
@@ -647,7 +642,7 @@ function resize() {
     // On a tall screen the far end of the stables and the deep earth are left out, so the rooms come out larger.
     const x1 = tall ? 9.9 : BOX.x1, yb = tall ? -2.4 : BOX.y0, yt = tall ? 3.4 : BOX.y1;
     const dir = new THREE.Vector3(Math.sin(az) * Math.cos(el), Math.sin(el), Math.cos(az) * Math.cos(el)), look = new THREE.Vector3((BOX.x0 + x1) / 2, -0.6, (BOX.z0 + BOX.z1) / 2);
-    const top = 1 - 2 * (tall ? 108 : 70) / h, bottom = -1 + 2 * (tall ? 104 : 70) / h;
+    const top = 1 - 2 * (tall ? 118 : 96) / h, bottom = -1 + 2 * (tall ? 104 : 70) / h;
     const corners = []; [BOX.x0, x1].forEach(x => [yb, yt].forEach(y => [BOX.z0, BOX.z1].forEach(z => corners.push(new THREE.Vector3(x, y, z)))));
     let near = 8, farD = 320;
     for (let i = 0; i < 22; i += 1) {
@@ -722,8 +717,9 @@ function boot() {
     Object.assign(moon.shadow.camera, { left: -26, right: 26, top: 22, bottom: -22, near: 1, far: 90 }); moon.shadow.camera.updateProjectionMatrix(); moon.shadow.bias = -0.0005; moon.shadow.normalBias = 0.05;
     built = {}; buildEarth(); buildLane(); buildYard(); buildTown();
     Object.assign(built, { house: buildHouse(), press: buildStables(), callers: buildPeople() });
-    sheets = [stack(P.reams[0], P.reams[1], 0.9, 1.2, M.ream, world, 1, 6), stack(P.pile[0], P.pile[1], 0.9, 1.0, M.paper, world, 1, 5, M.cloth), stack(P.houseStack[0], P.houseStack[1], 1.5, 1.3, M.paper, world, 2, 12, M.cloth), stack(P.houseReams[0], P.houseReams[1], 1.6, 1.4, M.ream, world, 2, 16)];
-    ui.tags.forEach((tag, i) => { tag.insertAdjacentHTML('beforeend', '<i class="up-tag-bar"><b></b></i>'); tag.classList.toggle('up-tag-out', i === 2); });
+    const tan = mat(0x8a6a3c), red = mat(0xa21e2a), string = mat(0x3a2a1c);
+    sheets = [stack(P.reams[0], P.reams[1], 1.0, 1.2, M.ream, world, 1, 6, string, tan), stack(P.pile[0], P.pile[1], 0.9, 1.0, M.paper, world, 1, 5, red, null), stack(P.houseStack[0], P.houseStack[1], 1.8, 1.4, M.paper, world, 2, 12, red, red), stack(P.houseReams[0], P.houseReams[1], 1.9, 1.5, M.ream, world, 2, 16, string, tan)];
+    sheets[1].top.visible = sheets[2].top.visible = true;
     sheets.forEach(s => { s.g.position.y = s === sheets[0] ? 0.1 : s === sheets[1] ? 0.76 : 0.06; });
     faces = portraits();
     gestures();
