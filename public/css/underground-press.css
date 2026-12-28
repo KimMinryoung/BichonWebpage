@@ -47,6 +47,7 @@
 
 .up-alert { position: absolute; left: 50%; bottom: 14px; transform: translateX(-50%); margin: 0; padding: 7px 14px; background: var(--bg-surface); border: 2px solid var(--border); color: var(--text-primary); font-weight: 700; font-size: var(--text-base); white-space: nowrap; pointer-events: none; font-variant-numeric: tabular-nums; }
 .up-alert.is-danger { background: #a21e2a; border-color: #a21e2a; color: #fff; }
+.up-alert.is-friend { background: #e2c88e; border-color: #14110d; color: #14110d; }
 .up-stage :is(.up-alert, .up-env, .up-talk, .up-door, .up-forme, .up-talk-place)[hidden] { display: none; }
 /* What the town is doing: the wind, a well on fire. */
 .up-env { position: absolute; right: 8px; top: 64px; margin: 0; padding: 4px 10px; background: var(--bg-surface); border: 1px solid var(--border); color: var(--text-primary); font-weight: 700; font-size: var(--text-sm); white-space: nowrap; pointer-events: none; }

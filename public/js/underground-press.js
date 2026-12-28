@@ -25,7 +25,7 @@ const M = {
     iron: mat(0x23282b), iron2: mat(0x38423c), steel: mat(0x9aa0a4), brass: mat(0xc9a54a), ink: mat(0x16171a),
     paper: mat(0xf2ecdb), ream: mat(0xd6b67e), wood: mat(0x6e4c33), wood2: mat(0x4a3424), cloth: mat(0x7b2f2a), cloth2: mat(0x3f5a6a),
     hay: mat(0xc9aa55), sack: mat(0xb9a988), horse: mat(0x5a3d2a), horse2: mat(0x2b2422), hood: mat(0x1d1d20), skin: mat(0xd9a784), boots: mat(0x1f1c1a),
-    blouse: mat(0x6f7f8c), apron: mat(0x3b3f45), cap: mat(0x2c2f36), police: mat(0x15171c), cord: mat(0xd9822a), papakha: mat(0x2a2522), coatCab: mat(0x4a3d5a),
+    blouse: mat(0x6f7f8c), apron: mat(0x3b3f45), cap: mat(0x2c2f36), police: mat(0x15171c), cord: mat(0xd9822a), papakha: mat(0xefe6d2), coatCab: mat(0xd2bc8c), beard: mat(0x18130f), sash: mat(0xa21e2a),
     eye: glow(0xffe9b0), roof: mat(0x9c8f78), dark: mat(0x1c2030), red: mat(0xa21e2a), derrick: mat(0x8a7a66), derrick2: mat(0x5a4d42),
     lampWarm: new THREE.MeshLambertMaterial({ color: 0x55492a, emissive: 0xffb84a, emissiveIntensity: 1.6 }),
     lampWhite: new THREE.MeshLambertMaterial({ color: 0x889088, emissive: 0xeaffe0, emissiveIntensity: 2 }),
@@ -263,8 +263,8 @@ function buildPeople() {
         box(0.05, 0.5, 0.05, M.cord, 0.2, 1.3, 0.24, g).rotation.z = 0.5; box(0.06, 1.0, 0.06, M.steel, -0.4, 0.7, -0.1, g).rotation.x = 0.3; box(0.1, 0.08, 0.04, M.cord, 0, 1.98, 0.19, g);
     });
     cop.scale.setScalar(1.28);
-    const lantern = box(0.2, 0.28, 0.2, M.lampWarm, 0.46, 0.95, 0.2, cop); const copLight = new THREE.PointLight(0xffb040, 26, 11, 1.6); copLight.position.copy(lantern.position); cop.add(copLight);
-    const beam = new THREE.Mesh(new THREE.ConeGeometry(1.5, 6, 20, 1, true).rotateX(-Math.PI / 2).translate(0, 0, 3), glow(0xffc870, { transparent: true, opacity: 0.16, depthWrite: false, side: THREE.DoubleSide, blending: THREE.AdditiveBlending }));
+    const lantern = box(0.2, 0.28, 0.2, M.lampWarm, 0.46, 0.95, 0.2, cop); const copLight = new THREE.PointLight(0xcfe0ff, 26, 11, 1.6); copLight.position.copy(lantern.position); cop.add(copLight);
+    const beam = new THREE.Mesh(new THREE.ConeGeometry(1.5, 6, 20, 1, true).rotateX(-Math.PI / 2).translate(0, 0, 3), glow(0xcfe0ff, { transparent: true, opacity: 0.2, depthWrite: false, side: THREE.DoubleSide, blending: THREE.AdditiveBlending }));
     beam.position.set(0.46, 0.95, 0.3); beam.rotation.x = 0.14; cop.add(beam); cop.userData.beam = beam;
     cop.visible = false; world.add(cop);
     // The cab: a hooded phaeton and its horse, the cabman in a papakha.
@@ -275,10 +275,12 @@ function buildPeople() {
     const wheels = [wheel(0.6, -0.72, -0.6, body), wheel(0.6, 0.72, -0.6, body), wheel(0.42, -0.72, 0.8, body), wheel(0.42, 0.72, 0.8, body)]; wheels.forEach(w => { w.rotation.y = Math.PI / 2; });
     [-0.4, 0.4].forEach(x => box(0.06, 0.06, 2.2, M.wood2, x, 0.95, 2.1, body));
     const nag = horse(M.horse2); nag.rotation.y = -Math.PI / 2; nag.position.set(0, 0, 2.4); body.add(nag);
-    const cabLamp = box(0.14, 0.2, 0.14, M.lampWarm, 0.7, 1.5, 0.5, body); const cl = new THREE.PointLight(0xffc060, 8, 7, 1.8); cl.position.copy(cabLamp.position); body.add(cl);
-    const driver = figure(M.coatCab, M.papakha, g => { box(0.38, 0.2, 0.38, M.papakha, 0, 2.12, 0, g); box(0.26, 0.16, 0.06, M.papakha, 0, 1.62, 0.17, g); }); driver.position.set(0, 0.75, 0.85); body.add(driver);
-    const walker = figure(M.coatCab, M.papakha, g => { box(0.38, 0.2, 0.38, M.papakha, 0, 2.12, 0, g); box(0.26, 0.16, 0.06, M.papakha, 0, 1.62, 0.17, g); }); walker.visible = false; world.add(walker);
-    return { cop, cab, wheels, driver, walker };
+    const cabLamp = box(0.14, 0.2, 0.14, M.lampWarm, 0.7, 1.5, 0.5, body); const cl = new THREE.PointLight(0xffc060, 30, 10, 1.6); cl.position.copy(cabLamp.position); body.add(cl);
+    const driver = figure(M.coatCab, M.papakha, g => { box(0.38, 0.2, 0.38, M.papakha, 0, 2.12, 0, g); box(0.26, 0.16, 0.06, M.beard, 0, 1.62, 0.17, g); box(0.6, 0.12, 0.4, M.sash, 0, 1.0, 0, g); }); driver.position.set(0, 0.75, 0.85); body.add(driver);
+    const walker = figure(M.coatCab, M.papakha, g => { box(0.38, 0.2, 0.38, M.papakha, 0, 2.12, 0, g); box(0.26, 0.16, 0.06, M.beard, 0, 1.62, 0.17, g); box(0.6, 0.12, 0.4, M.sash, 0, 1.0, 0, g); barrel(0, 0.46, g, 0.86); }); walker.visible = false; world.add(walker);   // he stands at the door with a kerosene barrel in his arms
+    // A sheet of the paper floats over the friend, so nobody takes him for the constable.
+    const sheet = new THREE.Mesh(new THREE.PlaneGeometry(0.8, 0.8), new THREE.MeshBasicMaterial({ map: sheetTexture('ИСКРА'), side: THREE.DoubleSide })); sheet.visible = false; world.add(sheet);
+    return { cop, cab, wheels, driver, walker, sheet };
 }
 
 // ── The stacks: paper waiting, sheets printed, on both sides of the passage.
@@ -409,7 +411,7 @@ function portraits() {
         } },
         avel: { bg: 0x4a4a36, coat: 0x5a4a3a, hair: 0xb5683a, skin: 0xe8c0a2, w: 0.86, make(g) { hair(g, 0xb5683a); moustache(g, 0xb5683a, 0.2); [-1, 1].forEach(k => B(0xe2a590, k * 0.27, 0.2, 0.352, 0.14, 0.08, 0.02, g)); B(0xe9e3d2, 0, -0.6, 0.38, 0.3, 0.5, 0.02, g); [-1, 1].forEach(k => B(0x3a3028, k * 0.3, -0.62, 0.39, 0.34, 0.5, 0.03, g)); } },
         sturua: { bg: 0x3d4a44, coat: 0x6f7f8c, hair: 0x14110f, skin: 0xd9a986, w: 0.76, make(g) { hair(g, 0x14110f); moustache(g, 0x14110f, 0.18); B(0x3b3f45, 0, -0.7, 0.38, 0.9, 0.6, 0.03, g); [-1, 1].forEach(k => B(0x3b3f45, k * 0.3, -0.36, 0.3, 0.08, 0.3, 0.03, g, k * 0.3)); B(0x16171a, 0.3, 0.3, 0.36, 0.14, 0.06, 0.01, g, 0.4); } },
-        cabman: { bg: 0x40304a, coat: 0x4a3d5a, hair: 0x18130f, skin: 0xc9966e, make(g) { B(0x2a2522, 0, 1.0, 0, 0.96, 0.56, 0.9, g); B(0x39322e, 0, 0.76, 0, 1.0, 0.1, 0.94, g); moustache(g, 0x18130f, 0.3); B(0x18130f, 0, -0.08, 0.36, 0.7, 0.3, 0.06, g); B(0x18130f, 0, -0.28, 0.36, 0.44, 0.16, 0.06, g); [-0.5, -0.64, -0.78].forEach(y => B(0xc9a54a, 0, y, 0.38, 0.1, 0.05, 0.03, g)); } },
+        cabman: { bg: 0x40304a, coat: 0xd2bc8c, hair: 0x18130f, skin: 0xc9966e, make(g) { B(0xefe6d2, 0, 1.0, 0, 0.96, 0.56, 0.9, g); B(0xd9cdb4, 0, 0.76, 0, 1.0, 0.1, 0.94, g); moustache(g, 0x18130f, 0.3); B(0x18130f, 0, -0.08, 0.36, 0.7, 0.3, 0.06, g); B(0x18130f, 0, -0.28, 0.36, 0.44, 0.16, 0.06, g); [-0.5, -0.64, -0.78].forEach(y => B(0xc9a54a, 0, y, 0.38, 0.1, 0.05, 0.03, g)); } },
         police: { bg: 0x0d0e14, coat: 0x0f1014, hair: 0x0c0b0b, skin: 0x5a4a44, w: 0.9, make(g) { cap(g, 0x0f1014, 0x0f1014); B(0x0f1014, 0, 0.72, 0.56, 0.86, 0.06, 0.42, g); B(0xd9822a, 0, 0.8, 0.44, 0.92, 0.04, 0.02, g); B(0xc9c9c0, 0, 0.92, 0.45, 0.12, 0.14, 0.03, g); B(0x08080a, 0, 0.5, 0.36, 0.8, 0.3, 0.02, g); [-0.19, 0.19].forEach(x => B(0xffe9b0, x, 0.44, 0.4, 0.07, 0.04, 0.02, g)); moustache(g, 0x0c0b0b, 0.4); B(0x0c0b0b, 0, 0.13, 0.4, 0.5, 0.06, 0.06, g); B(0x15171c, 0, -0.36, 0.06, 0.5, 0.14, 0.44, g); B(0xd9822a, 0.3, -0.62, 0.38, 0.06, 0.6, 0.03, g, 0.5); [-0.5, -0.66, -0.82].forEach(y => B(0xc9c9c0, 0, y, 0.38, 0.07, 0.07, 0.03, g)); } },
     };
     Object.keys(specs).forEach(who => {
@@ -473,7 +475,7 @@ const tmp = new THREE.Vector3();
 // Where a caller stands: the lane runs from behind the houses (z = -13) past the door to the near edge.
 function placeVisitor(dt) {
     const v = state && state.phase === 'run' ? state.visitor : null, cop = built.callers.cop, cab = built.callers.cab, walker = built.callers.walker;
-    cop.visible = Boolean(v && v.type !== 'cab'); cab.visible = Boolean(v && v.type === 'cab'); walker.visible = false; mark.visible = false;
+    cop.visible = Boolean(v && v.type !== 'cab'); cab.visible = Boolean(v && v.type === 'cab'); walker.visible = false; mark.visible = false; built.callers.sheet.visible = false;
     if (!v) return;
     const k = clamp(v.t / (v.stage === 'come' ? K.come[v.type] : v.stage === 'near' ? K.near[v.type] : v.stage === 'go' ? K.go : 1), 0, 1);
     let x = -18.6, z = -13, tx = x, tz = 0, walking = true;
@@ -499,7 +501,8 @@ function placeVisitor(dt) {
         const rolling = v.stage === 'come' || v.stage === 'go';
         if (rolling) { built.callers.wheels.forEach(w => { w.rotation.x += dt * 5; }); stepT -= dt; if (stepT <= 0) { stepT = 0.42; audio.hoof(); } }
         built.callers.driver.visible = rolling; walker.visible = !rolling;
-        if (!rolling) { face(walker, P.door[0], P.door[1] + 0.2, -10, P.door[1]); walker.position.y = 0.04; walker.userData.arms[1].rotation.x = v.stage === 'knock' ? -1.6 + Math.sin(clock * 10) * 0.4 : 0; }
+        const sheet = built.callers.sheet; sheet.visible = cab.visible; sheet.position.set(rolling ? -18.7 : P.door[0], (rolling ? 4.1 : 3.3) + Math.sin(clock * 3) * 0.12, rolling ? z + 0.6 : P.door[1] + 0.2); sheet.quaternion.copy(camera.quaternion);
+        if (!rolling) { face(walker, P.door[0], P.door[1] + 0.2, -10, P.door[1]); walker.position.y = 0.04; walker.userData.arms[1].rotation.x = v.stage === 'knock' ? -1.6 + Math.sin(clock * 10) * 0.4 : -1.1; walker.userData.arms[0].rotation.x = -1.1; }
         return;
     }
     cop.position.y = 0.04; face(cop, x, z, tx, tz); cop.visible = z < 2.6;
@@ -590,7 +593,7 @@ function syncPanels() {
             text = v.returned && v.stage === 'come' ? say('back') : say(v.type + v.stage[0].toUpperCase() + v.stage.slice(1), left); danger = v.type !== 'cab' && (v.type === 'police' || G.leak(state) > K.hear[v.type]);
         } else { const cab = state.visits.find(x => x.type === 'cab'); if (cab) text = say('next', hourText(cab.t)); }
     }
-    ui.alert.hidden = !text; if (text) { setText(ui.alert, text); ui.alert.classList.toggle('is-danger', danger); }
+    ui.alert.hidden = !text; if (text) { setText(ui.alert, text); ui.alert.classList.toggle('is-danger', danger); ui.alert.classList.toggle('is-friend', Boolean(v && v.type === 'cab' && v.stage !== 'go' && !danger)); }
     // The talk: a scene waits for a press, a passing word goes by itself.
     const speech = state.phase === 'scene' ? ['scene', state.scene.id, state.scene.i, S.scenes[state.scene.id][state.scene.i]] : state.bark && run ? ['bark', state.bark.id, state.bark.i, S.barks[state.bark.id][state.bark.i]] : null;
     const key = speech ? speech.slice(0, 3).join(':') : '';
