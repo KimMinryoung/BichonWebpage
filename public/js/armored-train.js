@@ -610,66 +610,6 @@ const audio = {
     chime() { this.tone(0.12, 0.4, 660, 660, 'triangle'); this.tone(0.12, 0.5, 880, 880, 'triangle', 0.12); },
 };
 
-// ── Faces: the same blocks as the figures, drawn once into pictures.
-function portraits() {
-    const out = {};
-    let small;
-    try { small = new THREE.WebGLRenderer({ antialias: true, preserveDrawingBuffer: true }); } catch (error) { return out; }
-    small.setSize(160, 160, false);
-    const cam = new THREE.OrthographicCamera(-1.2, 1.2, 1.28, -1.12, 0.1, 20); cam.position.set(1.3, 0.6, 5); cam.lookAt(0, 0.25, 0);
-    const P = (c, x, y, z, w, h, d, parent, rot) => { const o = box(w, h, d, mat(c), x, y, z, parent); if (rot) o.rotation.z = rot; return o; };
-    // As the screenplay draws them: Kutasov in a tunic with crimson tabs across the chest and field glasses; Amelin thin
-    // and pale after the hospitals, hair cropped; the sailor with trimmed black wings of a moustache under his ribboned cap;
-    // Uno neat and rosy with his pipe; Karpushonok grinning in a new English tunic; the White captain in blue shoulder boards.
-    const cap = (g, crown, band, badge) => { P(crown, 0, 0.94, 0, 0.94, 0.2, 0.88, g); P(band, 0, 0.8, 0, 0.92, 0.12, 0.86, g); P(0x15171a, 0, 0.74, 0.5, 0.62, 0.06, 0.3, g); if (badge) P(badge, 0, 0.84, 0.44, 0.15, 0.15, 0.04, g, Math.PI / 4); };
-    const collar = (g, c) => [-1, 1].forEach(k => P(c, k * 0.3, -0.42, 0.3, 0.4, 0.2, 0.2, g, k * 0.5));
-    const specs = {
-        kutasov: { bg: 0x4a4436, coat: 0x77714f, hair: 0x4a3a2c, skin: 0xd9a986, make(g) {
-            cap(g, 0x77714f, 0x5f5a41, 0xc8242e); P(0x77714f, 0, -0.36, 0.06, 0.5, 0.14, 0.44, g);
-            [-0.5, -0.64, -0.78].forEach(y => P(0xa81f2b, 0, y, 0.38, 0.96, 0.08, 0.04, g));
-            [-0.14, 0.14].forEach(x => P(0x15171a, x, -0.74, 0.5, 0.2, 0.26, 0.18, g)); P(0x2a2420, 0, -0.5, 0.44, 0.03, 0.3, 0.03, g);
-            P(0x4a3f33, 0.52, -0.6, 0.38, 0.09, 0.9, 0.05, g, 0.5);
-        } },
-        amelin: { bg: 0x8f2a2a, coat: 0x7b796e, hair: 0x8a6a48, skin: 0xe8c9ae, w: 0.7, make(g) {
-            cap(g, 0x6e6a52, 0x615d48, 0xc8242e); collar(g, 0x6c6a60);
-            [-1, 1].forEach(k => { P(0x8a6a48, k * 0.36, 0.6, 0.02, 0.04, 0.2, 0.5, g); P(0xd3ad92, k * 0.25, 0.14, 0.352, 0.1, 0.24, 0.02, g); P(0xcfa893, k * 0.19, 0.36, 0.352, 0.14, 0.04, 0.02, g); });
-            P(0xa3202a, -0.3, -0.42, 0.42, 0.16, 0.1, 0.03, g, -0.5); P(0xa3202a, 0.3, -0.42, 0.42, 0.16, 0.1, 0.03, g, 0.5);
-        } },
-        koltsov: { bg: 0x2f4a66, coat: 0x1c1e24, hair: 0x15120f, skin: 0xe2b28f, make(g) {
-            P(0x17181c, 0, 0.9, 0, 1.0, 0.16, 0.94, g); P(0x17181c, 0, 0.8, 0, 0.84, 0.1, 0.78, g); P(0xc9a54a, 0, 0.8, 0.4, 0.5, 0.05, 0.02, g);
-            P(0x17181c, 0.5, 0.5, -0.4, 0.07, 0.6, 0.05, g, 0.25); P(0x17181c, 0.62, 0.52, -0.4, 0.07, 0.5, 0.05, g, 0.5);
-            P(0x15120f, -0.13, 0.17, 0.4, 0.24, 0.07, 0.06, g, 0.3); P(0x15120f, 0.13, 0.17, 0.4, 0.24, 0.07, 0.06, g, -0.3);
-            [-0.42, -0.54, -0.66].forEach((y, i) => P(i % 2 ? 0xf0f0ea : 0x2f4a86, 0, y, 0.34, 0.5, 0.12, 0.1, g)); collar(g, 0x26282f);
-        } },
-        uno: { bg: 0x4f5d49, coat: 0x7b796e, hair: 0xd8c27c, skin: 0xebb89c, make(g) {
-            cap(g, 0x6e6a52, 0x615d48, 0xc8242e); collar(g, 0x6c6a60);
-            [-1, 1].forEach(k => { P(0xe59a8c, k * 0.26, 0.2, 0.352, 0.16, 0.1, 0.02, g); P(0xd8c27c, k * 0.36, 0.58, 0.02, 0.04, 0.22, 0.5, g); });
-            P(0x3a2a20, 0.14, 0.04, 0.5, 0.06, 0.06, 0.3, g); P(0x5a3a26, 0.14, 0.1, 0.68, 0.14, 0.18, 0.14, g);
-        } },
-        karpushonok: { bg: 0x5a5040, coat: 0x80754a, hair: 0x6a4a30, skin: 0xdcaa88, make(g) {
-            P(0x8d8a80, 0, 0.92, 0, 0.98, 0.42, 0.92, g); P(0x7c7970, 0, 0.74, 0, 1.0, 0.1, 0.94, g);
-            P(0xc09474, 0, 0.0, 0.352, 0.74, 0.3, 0.02, g); P(0xf2ede2, 0, 0.07, 0.38, 0.36, 0.08, 0.04, g);
-            [-1, 1].forEach(k => { P(0xf4f0e8, k * 0.19, 0.44, 0.353, 0.18, 0.15, 0.02, g); P(0x6f6641, k * 0.44, -0.62, 0.38, 0.36, 0.26, 0.03, g); P(0x80754a, k * 0.2, -0.4, 0.3, 0.3, 0.16, 0.2, g, k * 0.4); });
-        } },
-        fortunatov: { bg: 0x2c3040, coat: 0x6c7466, hair: 0x2a2320, skin: 0xd6a685, make(g) {
-            cap(g, 0x6c7466, 0x3a4a3a); P(0xf0f0ea, 0, 0.82, 0.44, 0.1, 0.13, 0.04, g); P(0xd9822a, 0, 0.82, 0.46, 0.05, 0.07, 0.03, g);
-            P(0x2a2320, 0, 0.17, 0.4, 0.32, 0.05, 0.06, g); P(0x6c7466, 0, -0.36, 0.06, 0.5, 0.14, 0.44, g);
-            [-1, 1].forEach(k => { P(0xf0f0ea, k * 0.6, -0.39, 0, 0.46, 0.04, 0.6, g); P(0x2f4f9a, k * 0.6, -0.36, 0, 0.4, 0.05, 0.52, g); });
-            P(0x4a3f33, -0.52, -0.6, 0.38, 0.09, 0.9, 0.05, g, -0.5);
-        } },
-    };
-    Object.keys(specs).forEach(who => {
-        const sp = specs[who], sc = new THREE.Scene(), g = new THREE.Group(); sc.background = new THREE.Color(sp.bg);
-        sc.add(new THREE.HemisphereLight(0xffffff, 0x666677, 1.6)); const key = new THREE.DirectionalLight(0xfff0dd, 2.2); key.position.set(2, 3, 4); sc.add(key);
-        P(sp.coat, 0, -0.85, 0, 1.6, 0.9, 0.74, g); P(sp.skin, 0, -0.26, 0, 0.36, 0.3, 0.34, g); P(sp.skin, 0, 0.35, 0, sp.w || 0.8, 0.88, 0.7, g);
-        [-0.19, 0.19].forEach(x => { P(0x1d1a18, x, 0.44, 0.36, 0.1, 0.09, 0.05, g); P(sp.hair, x, 0.57, 0.36, 0.22, 0.05, 0.05, g); });
-        P(0xb98363, 0, 0.3, 0.4, 0.1, 0.22, 0.12, g); P(0x7a4a40, 0, 0.07, 0.36, 0.24, 0.045, 0.04, g);
-        sp.make(g); sc.add(g); small.render(sc, cam); out[who] = small.domElement.toDataURL('image/png');
-    });
-    small.dispose(); small.forceContextLoss();
-    return out;
-}
-
 // ── The run, the panels around the picture, and the hands on it.
 let state = null, jumped = false, pending = {}, faces = {}, clock = 0, last = 0, acc = 0, travelled = 0, lastPos = 0, tilt = 0, aimAt = null, aimT = 0, chuffAt = 0, hitT = 0, endT = 0, actShown = 0, talkKey = '';
 const ui = { hp: $('atHp'), coal: $('atCoal'), ammo: $('atAmmo'), speed: $('atSpeed'), pips: [...document.querySelectorAll('#atPips i')], dot: $('atRouteDot'), alert: $('atAlert'), boss: $('atBoss'), talk: $('atTalk'), face: $('atFace'), who: $('atWho'), role: $('atRole'), line: $('atLine'), supply: $('atSupply'), act: $('atAct'), flash: $('atFlash'), start: $('atStart'), end: $('atEnd'), lever: [...document.querySelectorAll('#atLever button')], sound: $('atSound') };
@@ -991,7 +931,7 @@ function boot() {
     renderer.shadowMap.enabled = true; sun.castShadow = true;
     sun.shadow.mapSize.set(coarse ? 1024 : 2048, coarse ? 1024 : 2048);
     Object.assign(sun.shadow.camera, { left: -130, right: 130, top: 110, bottom: -110, near: 1, far: 420 }); sun.shadow.camera.updateProjectionMatrix(); sun.shadow.bias = -0.0004; sun.shadow.normalBias = 0.6;
-    faces = portraits();
+    faces = window.MinigamePortraits ? window.MinigamePortraits.paint('train') : {};   // minigame-portraits.js
     stage.addEventListener('pointerdown', event => { if (event.target.closest('button')) return; press(event); });
     ui.lever.forEach(b => b.addEventListener('click', () => lever(Number(b.dataset.level))));
     ui.supply.querySelectorAll('button').forEach(b => b.addEventListener('click', () => { pending.choice = b.dataset.supply; }));

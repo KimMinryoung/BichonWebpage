@@ -366,66 +366,6 @@ const audio = {
     dawn() { [392, 494, 587].forEach((f, i) => this.tone(0.1, 0.9, f, f, 'triangle', i * 0.18)); },
 };
 
-// ── Faces: the same blocks as the figures, drawn once into pictures.
-function portraits() {
-    const out = {};
-    let small;
-    try { small = new THREE.WebGLRenderer({ antialias: true, preserveDrawingBuffer: true }); } catch (error) { return out; }
-    small.setSize(160, 160, false);
-    const cam = new THREE.OrthographicCamera(-1.2, 1.2, 1.28, -1.12, 0.1, 20); cam.position.set(1.3, 0.6, 5); cam.lookAt(0, 0.25, 0);
-    const B = (c, x, y, z, w, h, d, parent, rot) => { const o = box(w, h, d, mat(c), x, y, z, parent); if (rot) o.rotation.z = rot; return o; };
-    const moustache = (g, c, w) => { B(c, -0.13, 0.17, 0.4, w || 0.24, 0.07, 0.06, g, 0.25); B(c, 0.13, 0.17, 0.4, w || 0.24, 0.07, 0.06, g, -0.25); };
-    const cap = (g, crown, band) => { B(crown, 0, 0.94, 0, 0.94, 0.2, 0.88, g); B(band, 0, 0.8, 0, 0.92, 0.12, 0.86, g); B(0x15171a, 0, 0.74, 0.5, 0.62, 0.06, 0.3, g); };
-    const hair = (g, c) => { B(c, 0, 0.84, -0.02, 0.84, 0.16, 0.74, g); [-1, 1].forEach(k => B(c, k * 0.4, 0.6, -0.04, 0.05, 0.4, 0.6, g)); };
-    // Krasin the engineer: collar and tie, pointed beard. Semyon in a worker's cap and blouse. Avel fair and reddish, in a waistcoat.
-    // Sturua young, in the printer's apron. The cabman in a tall sheepskin papakha. The constable in black with an orange cord.
-    const specs = {
-        lenin: { bg: 0x6a2a2a, coat: 0x2a2c33, hair: 0x9a5a34, skin: 0xe2b896, w: 0.78, make(g) {   // the high bald brow, reddish beard and moustache, collar and tie
-            [-1, 1].forEach(k => B(0x9a5a34, k * 0.4, 0.5, -0.06, 0.05, 0.3, 0.5, g)); B(0xe2b896, 0, 0.86, 0, 0.74, 0.1, 0.66, g);
-            moustache(g, 0x9a5a34); B(0x9a5a34, 0, -0.1, 0.36, 0.3, 0.18, 0.08, g); B(0x9a5a34, 0, -0.22, 0.38, 0.14, 0.12, 0.08, g);
-            [-1, 1].forEach(k => B(0xf2efe6, k * 0.14, -0.4, 0.34, 0.24, 0.2, 0.1, g, k * 0.5)); B(0x1c1c22, 0, -0.56, 0.4, 0.12, 0.34, 0.04, g);
-        } },
-        krupskaya: { bg: 0x3d4a52, coat: 0x34363c, hair: 0x4a3626, skin: 0xe8c6ac, w: 0.82, make(g) {   // hair drawn back into a knot, a high plain collar
-            B(0x4a3626, 0, 0.84, -0.04, 0.86, 0.18, 0.74, g); B(0x4a3626, 0, 0.9, -0.42, 0.4, 0.34, 0.3, g); [-1, 1].forEach(k => B(0x4a3626, k * 0.42, 0.56, -0.06, 0.05, 0.44, 0.56, g));
-            B(0x34363c, 0, -0.34, 0.04, 0.46, 0.2, 0.42, g); B(0xf2efe6, 0, -0.26, 0.2, 0.4, 0.05, 0.06, g);
-        } },
-        gorky: { bg: 0x4a4436, coat: 0x17181c, hair: 0x3a2c22, skin: 0xd9b090, w: 0.8, make(g) {   // long hair brushed back, a heavy moustache, the black high-collared blouse
-            B(0x3a2c22, 0, 0.86, -0.04, 0.9, 0.2, 0.8, g); [-1, 1].forEach(k => B(0x3a2c22, k * 0.44, 0.4, -0.08, 0.07, 0.8, 0.6, g));
-            B(0x3a2c22, -0.15, 0.14, 0.4, 0.3, 0.1, 0.07, g, 0.3); B(0x3a2c22, 0.15, 0.14, 0.4, 0.3, 0.1, 0.07, g, -0.3);
-            B(0x17181c, 0, -0.34, 0.04, 0.46, 0.2, 0.42, g); [-0.5, -0.64].forEach(y => B(0x8a8a80, -0.1, y, 0.38, 0.05, 0.05, 0.03, g));
-        } },
-        komissarzhevskaya: { bg: 0x5a3a4a, coat: 0xe6dfd0, hair: 0x2a1e18, skin: 0xf0d6c2, w: 0.7, make(g) {   // dark hair piled high, large dark eyes, a pale dress
-            B(0x2a1e18, 0, 0.92, -0.02, 0.86, 0.36, 0.78, g); B(0x2a1e18, 0, 1.14, -0.1, 0.5, 0.2, 0.5, g); [-1, 1].forEach(k => B(0x2a1e18, k * 0.38, 0.5, -0.08, 0.06, 0.5, 0.56, g));
-            [-0.17, 0.17].forEach(x => B(0x1a1412, x, 0.44, 0.365, 0.14, 0.13, 0.04, g)); B(0xb0504a, 0, 0.07, 0.365, 0.16, 0.05, 0.04, g);
-            B(0xf0d6c2, 0, -0.5, 0.36, 0.5, 0.2, 0.04, g); B(0x8a2a34, 0, -0.44, 0.4, 0.08, 0.08, 0.04, g);
-        } },
-        dzhaparidze: { bg: 0x34403a, coat: 0x30323a, hair: 0x17120f, skin: 0xd6a886, w: 0.78, make(g) {   // black hair, a short full beard, a student's buttoned jacket
-            hair(g, 0x17120f); moustache(g, 0x17120f, 0.26); B(0x17120f, 0, -0.06, 0.36, 0.72, 0.26, 0.06, g); B(0x17120f, 0, -0.22, 0.36, 0.5, 0.12, 0.06, g);
-            B(0x30323a, 0, -0.34, 0.04, 0.46, 0.2, 0.42, g); [-0.5, -0.64, -0.78].forEach(y => B(0xc9a54a, 0, y, 0.38, 0.07, 0.07, 0.03, g));
-        } },
-        semyon: { bg: 0x5a3a30, coat: 0x4b545c, hair: 0x1d1814, skin: 0xd6a582, make(g) { cap(g, 0x2c2f36, 0x23262c); moustache(g, 0x1d1814, 0.28); B(0x4b545c, 0, -0.36, 0.06, 0.5, 0.14, 0.44, g); [-0.5, -0.66].forEach(y => B(0xd9d2c0, 0.08, y, 0.38, 0.06, 0.06, 0.03, g)); } },
-        krasin: { bg: 0x2f3f52, coat: 0x23252b, hair: 0x2a211b, skin: 0xe0b89a, w: 0.74, make(g) {
-            hair(g, 0x2a211b); moustache(g, 0x2a211b); B(0x2a211b, 0, -0.1, 0.36, 0.34, 0.2, 0.08, g); B(0x2a211b, 0, -0.24, 0.38, 0.16, 0.14, 0.08, g);
-            [-1, 1].forEach(k => B(0xf2efe6, k * 0.14, -0.4, 0.34, 0.24, 0.2, 0.1, g, k * 0.5)); B(0x6b1f26, 0, -0.56, 0.4, 0.12, 0.34, 0.04, g);
-            [-1, 1].forEach(k => B(0x2e3138, k * 0.36, -0.6, 0.38, 0.3, 0.5, 0.04, g, k * -0.3));
-        } },
-        avel: { bg: 0x4a4a36, coat: 0x5a4a3a, hair: 0xb5683a, skin: 0xe8c0a2, w: 0.86, make(g) { hair(g, 0xb5683a); moustache(g, 0xb5683a, 0.2); [-1, 1].forEach(k => B(0xe2a590, k * 0.27, 0.2, 0.352, 0.14, 0.08, 0.02, g)); B(0xe9e3d2, 0, -0.6, 0.38, 0.3, 0.5, 0.02, g); [-1, 1].forEach(k => B(0x3a3028, k * 0.3, -0.62, 0.39, 0.34, 0.5, 0.03, g)); } },
-        sturua: { bg: 0x3d4a44, coat: 0x6f7f8c, hair: 0x14110f, skin: 0xd9a986, w: 0.76, make(g) { hair(g, 0x14110f); moustache(g, 0x14110f, 0.18); B(0x3b3f45, 0, -0.7, 0.38, 0.9, 0.6, 0.03, g); [-1, 1].forEach(k => B(0x3b3f45, k * 0.3, -0.36, 0.3, 0.08, 0.3, 0.03, g, k * 0.3)); B(0x16171a, 0.3, 0.3, 0.36, 0.14, 0.06, 0.01, g, 0.4); } },
-        cabman: { bg: 0x40304a, coat: 0xd2bc8c, hair: 0x18130f, skin: 0xc9966e, make(g) { B(0xefe6d2, 0, 1.0, 0, 0.96, 0.56, 0.9, g); B(0xd9cdb4, 0, 0.76, 0, 1.0, 0.1, 0.94, g); moustache(g, 0x18130f, 0.3); B(0x18130f, 0, -0.08, 0.36, 0.7, 0.3, 0.06, g); B(0x18130f, 0, -0.28, 0.36, 0.44, 0.16, 0.06, g); [-0.5, -0.64, -0.78].forEach(y => B(0xc9a54a, 0, y, 0.38, 0.1, 0.05, 0.03, g)); } },
-        police: { bg: 0x0d0e14, coat: 0x0f1014, hair: 0x0c0b0b, skin: 0x5a4a44, w: 0.9, make(g) { cap(g, 0x0f1014, 0x0f1014); B(0x0f1014, 0, 0.72, 0.56, 0.86, 0.06, 0.42, g); B(0xd9822a, 0, 0.8, 0.44, 0.92, 0.04, 0.02, g); B(0xc9c9c0, 0, 0.92, 0.45, 0.12, 0.14, 0.03, g); B(0x08080a, 0, 0.5, 0.36, 0.8, 0.3, 0.02, g); [-0.19, 0.19].forEach(x => B(0xffe9b0, x, 0.44, 0.4, 0.07, 0.04, 0.02, g)); moustache(g, 0x0c0b0b, 0.4); B(0x0c0b0b, 0, 0.13, 0.4, 0.5, 0.06, 0.06, g); B(0x15171c, 0, -0.36, 0.06, 0.5, 0.14, 0.44, g); B(0xd9822a, 0.3, -0.62, 0.38, 0.06, 0.6, 0.03, g, 0.5); [-0.5, -0.66, -0.82].forEach(y => B(0xc9c9c0, 0, y, 0.38, 0.07, 0.07, 0.03, g)); } },
-    };
-    Object.keys(specs).forEach(who => {
-        const sp = specs[who], sc = new THREE.Scene(), g = new THREE.Group(); sc.background = new THREE.Color(sp.bg);
-        sc.add(new THREE.HemisphereLight(0xffffff, 0x666677, 1.6)); const key = new THREE.DirectionalLight(0xfff0dd, 2.2); key.position.set(2, 3, 4); sc.add(key);
-        B(sp.coat, 0, -0.85, 0, 1.6, 0.9, 0.74, g); B(sp.skin, 0, -0.26, 0, 0.36, 0.3, 0.34, g); B(sp.skin, 0, 0.35, 0, sp.w || 0.8, 0.88, 0.7, g);
-        [-0.19, 0.19].forEach(x => { B(0x1d1a18, x, 0.44, 0.36, 0.1, 0.09, 0.05, g); B(sp.hair, x, 0.57, 0.36, 0.22, 0.05, 0.05, g); });
-        B(0xb98363, 0, 0.3, 0.4, 0.1, 0.22, 0.12, g); B(0x7a4a40, 0, 0.07, 0.36, 0.24, 0.045, 0.04, g);
-        sp.make(g); sc.add(g); small.render(sc, cam); out[who] = small.domElement.toDataURL('image/png');
-    });
-    small.dispose(); small.forceContextLoss();
-    return out;
-}
-
 // ── The run, the panels around the picture, and the hands on it.
 const tint = new THREE.Color();
 const dust = (() => {   // streaks of dust that the wind drives down the lots
@@ -724,7 +664,7 @@ function boot() {
     sheets = [stack(P.reams[0], P.reams[1], 1.0, 1.2, M.ream, world, 1, 6, string, tan), stack(P.pile[0], P.pile[1], 0.9, 1.0, M.paper, world, 1, 5, red, null), stack(P.houseStack[0], P.houseStack[1], 1.8, 1.4, M.paper, world, 2, 12, red, red), stack(P.houseReams[0], P.houseReams[1], 1.9, 1.5, M.ream, world, 2, 16, string, tan)];
     sheets[1].top.visible = sheets[2].top.visible = true;
     sheets.forEach(s => { s.g.position.y = s === sheets[0] ? 0.1 : s === sheets[1] ? 0.76 : 0.06; });
-    faces = portraits();
+    faces = window.MinigamePortraits ? window.MinigamePortraits.paint('press') : {};   // minigame-portraits.js
     gestures();
     ui.lever.forEach(b => b.addEventListener('click', () => lever(Number(b.dataset.level))));
     ui.hatch.addEventListener('click', () => { if (state && state.phase === 'run') pending.hatch = 'toggle'; });
