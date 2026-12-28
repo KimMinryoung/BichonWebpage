@@ -132,6 +132,7 @@ function buildHouse() {
     box(0.7, 0.02, 0.5, M.paper, -10.5, 0.86, -4.3, g);
     [-7.2, -5.9].forEach(z => { box(2.1, 0.5, 0.95, M.wood2, -14.3, 0.25, z, g); box(2.0, 0.14, 0.9, M.cloth2, -14.3, 0.57, z, g); box(0.45, 0.14, 0.6, M.paper, -15.05, 0.68, z, g); });
     box(0.5, 0.9, 0.5, M.iron, -6.0, 0.45, -7.3, g); cyl(0.09, 2.2, M.iron, -6.0, 2, -7.3, g);   // the stove
+    [[-14.9, -1.0], [-14.2, -0.8], [-14.7, -1.8]].forEach(([x, z]) => barrel(x, z, g));          // kerosene barrels by the door: paper comes in them, sheets go out
     const lamp = new THREE.PointLight(0xffb45a, 22, 12, 1.6); lamp.position.set(-10.9, 1.7, -4.4); g.add(lamp);
     // The wall cupboard: its floor is the trapdoor, a block of concrete that sinks into the cellar.
     const cup = new THREE.Group(); cup.position.set(-5.75, 0, -1.5); g.add(cup);
@@ -141,6 +142,11 @@ function buildHouse() {
     const leaves = [-1, 1].map(k => { const leaf = new THREE.Group(); leaf.position.set(-0.6, 0, k * 1.0); box(0.06, 2.3, 1.0, M.wood, 0, 1.2, -k * 0.5, leaf); cup.add(leaf); return leaf; });
     const hatch = box(1.06, 0.16, 1.9, M.cement, 0, -0.03, 0, cup);
     return { door, leaves, hatch, lamp };
+}
+function barrel(x, z, parent, y) {
+    const g = new THREE.Group(); g.position.set(x, y || 0.05, z); parent.add(g);
+    cyl(0.3, 0.8, M.oak, 0, 0.4, 0, g); [0.14, 0.4, 0.66].forEach(h => cyl(0.31, 0.05, M.iron, 0, h, 0, g));
+    return g;
 }
 function horse(m) {
     const g = new THREE.Group();
@@ -219,6 +225,15 @@ function buildTown() {
     const mn = new THREE.Group(); mn.position.set(-12.5, 0, -16.6); world.add(mn);
     cyl(0.6, 8, M.plaster, 0, 4, 0, mn); cyl(1.0, 0.25, M.stone, 0, 6.6, 0, mn); cyl(0.46, 1.4, M.plaster, 0, 8.6, 0, mn); cone(0.62, 1.5, M.cloth2, 0, 10, 0, mn); cyl(0.03, 0.7, M.brass, 0, 11, 0, mn);
     const dome = mesh(new THREE.SphereGeometry(1, 12, 8, 0, Math.PI * 2, 0, Math.PI / 2), M.cloth2, 2.4, 1.9, 2.4, -8.6, 4, -17.4, world); slab(-11, -6.2, 0, 4, -19.6, -15.6, M.plaster, world); dome.castShadow = false;
+    // The Maiden Tower of the old town, and one well that takes fire on some nights.
+    const tower = new THREE.Group(); tower.position.set(10.5, 0, -18.5); world.add(tower);
+    cyl(2.3, 9.5, M.stone, 0, 4.75, 0, tower); box(2, 8.6, 3.4, M.stone, 2.4, 4.3, 0, tower); for (let i = 0; i < 6; i += 1) cyl(2.34, 0.12, M.plaster2, 0, 1.4 + i * 1.4, 0, tower);
+    const blaze = new THREE.Group(); blaze.position.set(1.2, 12, -20); blaze.visible = false; world.add(blaze);
+    const flame = mesh(unitCone, glow(0xff8a2a, { transparent: true, opacity: 0.9 }), 1.6, 9, 1.6, 0, 4.5, 0, blaze); flame.castShadow = false;
+    const flame2 = mesh(unitCone, glow(0xffe08a, { transparent: true, opacity: 0.9 }), 0.8, 6, 0.8, 0, 3, 0, blaze); flame2.castShadow = false;
+    const smokeCol = mesh(unitCyl, glow(0x2a2422, { transparent: true, opacity: 0.6 }), 2.2, 10, 2.2, 0.8, 13, 0, blaze); smokeCol.castShadow = false;
+    const blazeLight = new THREE.PointLight(0xff5a20, 0, 80, 1.2); blazeLight.position.set(1.2, 16, -18); world.add(blazeLight);
+    built.blaze = { g: blaze, flame, flame2, light: blazeLight };
     [[-19.5, -18, 9], [-3, -17.5, 10.5], [1.2, -20, 12], [5.4, -17, 9.5], [9.6, -19.5, 11.5], [13, -17, 9], [-16, -22, 12], [-1, -24, 13], [8, -25, 14], [17, -22, 12], [-24, -21, 11]].forEach(([x, z, h]) => derrick(x, z, h, world));
 }
 
@@ -256,7 +271,7 @@ function buildPeople() {
     const cab = new THREE.Group(); cab.visible = false; world.add(cab);
     const body = new THREE.Group(); cab.add(body);
     box(1.2, 0.5, 2.2, M.hood, 0, 1.0, 0, body); box(1.1, 0.5, 0.7, M.cloth, 0, 1.3, -0.5, body); box(1.2, 1.0, 0.1, M.hood, 0, 1.75, -0.95, body); box(1.2, 0.08, 1.0, M.hood, 0, 2.25, -0.5, body);
-    box(1.0, 0.3, 0.5, M.wood2, 0, 1.45, 0.85, body);
+    box(1.0, 0.3, 0.5, M.wood2, 0, 1.45, 0.85, body); [-0.3, 0.3].forEach(x => barrel(x, -0.35, body, 1.25));
     const wheels = [wheel(0.6, -0.72, -0.6, body), wheel(0.6, 0.72, -0.6, body), wheel(0.42, -0.72, 0.8, body), wheel(0.42, 0.72, 0.8, body)]; wheels.forEach(w => { w.rotation.y = Math.PI / 2; });
     [-0.4, 0.4].forEach(x => box(0.06, 0.06, 2.2, M.wood2, x, 0.95, 2.1, body));
     const nag = horse(M.horse2); nag.rotation.y = -Math.PI / 2; nag.position.set(0, 0, 2.4); body.add(nag);
@@ -317,6 +332,12 @@ const audio = {
     knock(heavy) { for (let i = 0; i < (heavy ? 5 : 3); i += 1) { this.tone(heavy ? 0.6 : 0.2, heavy ? 0.22 : 0.08, heavy ? 80 : 190, heavy ? 38 : 120, 'triangle', i * (heavy ? 0.26 : 0.16)); if (heavy) this.hiss(0.3, 0.14, 900, 160, 'lowpass', i * 0.26); } },
     foot(near) { this.tone(0.1 + near * 0.22, 0.12, 70, 42, 'sine'); this.hiss(0.04 + near * 0.08, 0.06, 1400, 500, 'bandpass', 0.02); },
     heart(v) { this.tone(v, 0.1, 62, 40, 'sine'); this.tone(v * 0.7, 0.12, 54, 36, 'sine', 0.16); },
+    // The north wind: filtered noise that rises and falls.
+    wind(level) {
+        if (!this.ctx || !this.on) return;
+        if (!this.windGain) { const src = this.ctx.createBufferSource(), f = this.ctx.createBiquadFilter(), g = this.ctx.createGain(); src.buffer = this.noise; src.loop = true; f.type = 'bandpass'; f.frequency.value = 420; f.Q.value = 0.6; g.gain.value = 0; src.connect(f); f.connect(g); g.connect(this.out); src.start(); this.windGain = g; this.windFilter = f; }
+        this.windGain.gain.setTargetAtTime(level * 0.3, this.ctx.currentTime, 0.5); this.windFilter.frequency.setTargetAtTime(320 + level * 260 + Math.sin(this.ctx.currentTime * 0.9) * 120, this.ctx.currentTime, 0.3);
+    },
     // A low drone that swells while the constable is about.
     dread(level) {
         if (!this.ctx || !this.on) return;
@@ -346,6 +367,29 @@ function portraits() {
     // Krasin the engineer: collar and tie, pointed beard. Semyon in a worker's cap and blouse. Avel fair and reddish, in a waistcoat.
     // Sturua young, in the printer's apron. The cabman in a tall sheepskin papakha. The constable in black with an orange cord.
     const specs = {
+        lenin: { bg: 0x6a2a2a, coat: 0x2a2c33, hair: 0x9a5a34, skin: 0xe2b896, w: 0.78, make(g) {   // the high bald brow, reddish beard and moustache, collar and tie
+            [-1, 1].forEach(k => B(0x9a5a34, k * 0.4, 0.5, -0.06, 0.05, 0.3, 0.5, g)); B(0xe2b896, 0, 0.86, 0, 0.74, 0.1, 0.66, g);
+            moustache(g, 0x9a5a34); B(0x9a5a34, 0, -0.1, 0.36, 0.3, 0.18, 0.08, g); B(0x9a5a34, 0, -0.22, 0.38, 0.14, 0.12, 0.08, g);
+            [-1, 1].forEach(k => B(0xf2efe6, k * 0.14, -0.4, 0.34, 0.24, 0.2, 0.1, g, k * 0.5)); B(0x1c1c22, 0, -0.56, 0.4, 0.12, 0.34, 0.04, g);
+        } },
+        krupskaya: { bg: 0x3d4a52, coat: 0x34363c, hair: 0x4a3626, skin: 0xe8c6ac, w: 0.82, make(g) {   // hair drawn back into a knot, a high plain collar
+            B(0x4a3626, 0, 0.84, -0.04, 0.86, 0.18, 0.74, g); B(0x4a3626, 0, 0.9, -0.42, 0.4, 0.34, 0.3, g); [-1, 1].forEach(k => B(0x4a3626, k * 0.42, 0.56, -0.06, 0.05, 0.44, 0.56, g));
+            B(0x34363c, 0, -0.34, 0.04, 0.46, 0.2, 0.42, g); B(0xf2efe6, 0, -0.26, 0.2, 0.4, 0.05, 0.06, g);
+        } },
+        gorky: { bg: 0x4a4436, coat: 0x17181c, hair: 0x3a2c22, skin: 0xd9b090, w: 0.8, make(g) {   // long hair brushed back, a heavy moustache, the black high-collared blouse
+            B(0x3a2c22, 0, 0.86, -0.04, 0.9, 0.2, 0.8, g); [-1, 1].forEach(k => B(0x3a2c22, k * 0.44, 0.4, -0.08, 0.07, 0.8, 0.6, g));
+            B(0x3a2c22, -0.15, 0.14, 0.4, 0.3, 0.1, 0.07, g, 0.3); B(0x3a2c22, 0.15, 0.14, 0.4, 0.3, 0.1, 0.07, g, -0.3);
+            B(0x17181c, 0, -0.34, 0.04, 0.46, 0.2, 0.42, g); [-0.5, -0.64].forEach(y => B(0x8a8a80, -0.1, y, 0.38, 0.05, 0.05, 0.03, g));
+        } },
+        komissarzhevskaya: { bg: 0x5a3a4a, coat: 0xe6dfd0, hair: 0x2a1e18, skin: 0xf0d6c2, w: 0.7, make(g) {   // dark hair piled high, large dark eyes, a pale dress
+            B(0x2a1e18, 0, 0.92, -0.02, 0.86, 0.36, 0.78, g); B(0x2a1e18, 0, 1.14, -0.1, 0.5, 0.2, 0.5, g); [-1, 1].forEach(k => B(0x2a1e18, k * 0.38, 0.5, -0.08, 0.06, 0.5, 0.56, g));
+            [-0.17, 0.17].forEach(x => B(0x1a1412, x, 0.44, 0.365, 0.14, 0.13, 0.04, g)); B(0xb0504a, 0, 0.07, 0.365, 0.16, 0.05, 0.04, g);
+            B(0xf0d6c2, 0, -0.5, 0.36, 0.5, 0.2, 0.04, g); B(0x8a2a34, 0, -0.44, 0.4, 0.08, 0.08, 0.04, g);
+        } },
+        dzhaparidze: { bg: 0x34403a, coat: 0x30323a, hair: 0x17120f, skin: 0xd6a886, w: 0.78, make(g) {   // black hair, a short full beard, a student's buttoned jacket
+            hair(g, 0x17120f); moustache(g, 0x17120f, 0.26); B(0x17120f, 0, -0.06, 0.36, 0.72, 0.26, 0.06, g); B(0x17120f, 0, -0.22, 0.36, 0.5, 0.12, 0.06, g);
+            B(0x30323a, 0, -0.34, 0.04, 0.46, 0.2, 0.42, g); [-0.5, -0.64, -0.78].forEach(y => B(0xc9a54a, 0, y, 0.38, 0.07, 0.07, 0.03, g));
+        } },
         semyon: { bg: 0x5a3a30, coat: 0x4b545c, hair: 0x1d1814, skin: 0xd6a582, make(g) { cap(g, 0x2c2f36, 0x23262c); moustache(g, 0x1d1814, 0.28); B(0x4b545c, 0, -0.36, 0.06, 0.5, 0.14, 0.44, g); [-0.5, -0.66].forEach(y => B(0xd9d2c0, 0.08, y, 0.38, 0.06, 0.06, 0.03, g)); } },
         krasin: { bg: 0x2f3f52, coat: 0x23252b, hair: 0x2a211b, skin: 0xe0b89a, w: 0.74, make(g) {
             hair(g, 0x2a211b); moustache(g, 0x2a211b); B(0x2a211b, 0, -0.1, 0.36, 0.34, 0.2, 0.08, g); B(0x2a211b, 0, -0.24, 0.38, 0.16, 0.14, 0.08, g);
@@ -370,15 +414,24 @@ function portraits() {
 }
 
 // ── The run, the panels around the picture, and the hands on it.
+const tint = new THREE.Color();
+const dust = (() => {   // streaks of dust that the wind drives down the lots
+    const n = 160, pos = new Float32Array(n * 3); let seed = 5; const r = () => { seed = (seed * 16807) % 2147483647; return seed / 2147483647; };
+    for (let i = 0; i < n; i += 1) pos.set([-21 + r() * 34, 0.3 + r() * 3.4, -14 + r() * 17], i * 3);
+    const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(pos, 3));
+    const o = new THREE.Points(g, new THREE.PointsMaterial({ color: 0xd9c9a0, size: 0.24, transparent: true, opacity: 0, depthWrite: false })); o.visible = false; o.frustumCulled = false; world.add(o); return o;
+})();
+let gale = 0, glare = 0, shownLang = -1, shownOut = -1;
 let state = null, pending = {}, faces = {}, clock = 0, last = 0, acc = 0, phase = 0, endT = 0, shownNight = -1, talkKey = '', pulseT = 1, stepT = 0, flashT = 0, built = null, sheets = [], dread = 0, beat = 0, shake = 0;
 const camBase = new THREE.Vector3();
 const carriers = [0, 0.5];
 const ui = {
     clock: $('upClock'), nightBar: $('upNight'), sent: $('upSent'), sentBar: $('upSentBar'), sus: $('upSus'), alert: $('upAlert'), talk: $('upTalk'), face: $('upFace'), who: $('upWho'), role: $('upRole'), line: $('upLine'),
-    act: $('upAct'), flash: $('upFlash'), dread: $('upDread'), start: $('upStart'), end: $('upEnd'), lever: [...document.querySelectorAll('#upLever button')], hatch: $('upHatch'), door: $('upDoor'), sound: $('upSound'),
+    act: $('upAct'), flash: $('upFlash'), dread: $('upDread'), env: $('upEnv'), forme: $('upForme'), place: $('upPlace'), start: $('upStart'), end: $('upEnd'), lever: [...document.querySelectorAll('#upLever button')], hatch: $('upHatch'), door: $('upDoor'), sound: $('upSound'),
     tags: ['upTagPaper', 'upTagPile', 'upTagOut', 'upTagReams'].map($),
 };
 const setText = (el, text) => { if (el.textContent !== text) el.textContent = text; };
+const pileWord = ui.tags[1].firstElementChild.textContent;
 const hourText = t => { const m = Math.floor(22 * 60 + clamp(t / K.nightLen, 0, 1) * 7 * 60); return `${String(Math.floor(m / 60) % 24).padStart(2, '0')}:${String(m % 60).padStart(2, '0')}`; };
 
 function begin(night) {
@@ -399,6 +452,9 @@ function handle(ev) {
     else if (ev.type === 'heard') { audio.sting(); flashT = 0.5; shake = Math.max(shake, 0.4); }
     else if (ev.type === 'refuse') audio.tone(0.12, 0.2, 160, 120, 'square');
     else if (ev.type === 'dawn') audio.dawn();
+    else if (ev.type === 'forme') audio.slabMove();
+    else if (ev.type === 'formeSet') audio.chime();
+    else if (ev.type === 'fire') { audio.hiss(0.3, 1.6, 300, 60); shake = 0.6; }
     else if (ev.type === 'lost') { if (ev.reason !== 'dawn') audio.whistle(); flashT = 1; endT = 1.6; }
     else if (ev.type === 'won') { audio.dawn(); endT = 0.6; }
 }
@@ -485,15 +541,30 @@ function syncWorld(dt) {
     ring.visible = run && reach > 0.4; ring.scale.setScalar(Math.max(0.01, reach)); ring.material.color.setHex(heard ? 0xff3a44 : 0xffffff); ring.material.opacity = heard ? 0.95 : 0.4;
     pulseT += dt * (0.6 + rpm); if (pulseT > 1) pulseT = 0;
     pulse.visible = ring.visible; pulse.scale.setScalar(Math.max(0.01, reach * pulseT)); pulse.material.opacity = (1 - pulseT) * (heard ? 0.6 : 0.25); pulse.material.color.copy(ring.material.color);
+    // The town: dust on the north wind, a well burning beyond the roofs.
+    const windy = run && state.wind > 0, burning = run && state.fire > 0;
+    gale = lerp(gale, windy ? 1 : 0, Math.min(1, dt * 2)); audio.wind(gale); dust.visible = gale > 0.03; dust.material.opacity = gale * 0.75;
+    if (dust.visible) { const p = dust.geometry.attributes.position; for (let i = 0; i < p.count; i += 1) { let z = p.getZ(i) + dt * (14 + (i % 5) * 3); if (z > 3) z = -14; p.setZ(i, z); } p.needsUpdate = true; }
+    glare = lerp(glare, burning ? 1 : 0, Math.min(1, dt * 1.5)); built.blaze.g.visible = glare > 0.03; built.blaze.light.intensity = glare * (700 + Math.sin(clock * 17) * 160);
+    built.blaze.flame.scale.set(1.6 * glare, (8 + Math.sin(clock * 11) * 1.4) * glare, 1.6 * glare); built.blaze.flame2.scale.y = (5.4 + Math.sin(clock * 15) * 1.2) * glare;
     // The hour: night blue, then the sky pales towards five.
     const p = run ? clamp(state.t / K.nightLen, 0, 1) : 0, dawn = clamp((p - 0.72) / 0.28, 0, 1);
-    scene.background.setHex(0x0b1020).lerp(new THREE.Color(0x7a6a86), dawn * dawn); hemi.intensity = 0.9 + dawn * 0.9; moon.intensity = 1.1 + dawn * 0.6; 
+    scene.background.setHex(0x0b1020).lerp(tint.setHex(0x3a1410), glare * 0.6).lerp(tint.setHex(0x7a6a86), dawn * dawn); hemi.intensity = 0.9 + dawn * 0.9; moon.intensity = 1.1 + dawn * 0.6; 
 }
 function syncPanels() {
     const run = state.phase === 'run', night = S.nights[state.night], sent = Math.round(state.sent[state.night]);
     setText(ui.clock, hourText(run ? state.t : 0));
     ui.nightBar.firstElementChild.style.width = clamp(state.t / K.nightLen, 0, 1) * 100 + '%';
-    setText(ui.sent, say('sent', sent, night.quota)); ui.sentBar.firstElementChild.style.width = clamp(sent / night.quota, 0, 1) * 100 + '%'; ui.sentBar.classList.toggle('is-done', sent >= night.quota);
+    const tongues = night.langs || 1, by = state.sentBy[state.night], per = G.share(night);
+    if (tongues > 1) { setText(ui.sent, S.langs.slice(0, tongues).map((l, i) => `${l[1]} ${Math.round(by[i])}`).join(' · ') + say('each', per)); ui.sentBar.firstElementChild.style.width = clamp(Math.min(...by.slice(0, tongues)) / per, 0, 1) * 100 + '%'; } else { setText(ui.sent, say('sent', sent, night.quota)); ui.sentBar.firstElementChild.style.width = clamp(sent / night.quota, 0, 1) * 100 + '%'; }
+    ui.sentBar.classList.toggle('is-done', G.met(state, night));
+    const formeOn = run && tongues > 1 && (state.hatchWant === 1 || state.forme > 0); ui.forme.hidden = !formeOn;
+    if (formeOn) { setText(ui.forme, state.forme > 0 ? say('formeBusy') : say('forme', S.langs[(state.lang + 1) % tongues][0])); ui.forme.classList.toggle('is-wait', state.forme > 0 || state.hatch < 0.98 || state.rpm >= 0.05); }
+    const env = run ? [state.wind > 0 ? say('wind') : '', state.fire > 0 ? say('fire') : ''].filter(Boolean).join('  ·  ') : ''; ui.env.hidden = !env; if (env) { setText(ui.env, env); ui.env.classList.toggle('is-danger', state.fire > 0); }
+    // On a night of several tongues the piles carry the tongue's own heading, and the pile by the machine its name.
+    if (run && state.lang !== shownLang) { shownLang = state.lang; sheets[1].top.material.map = sheetTexture(night.sheets[state.lang] || night.sheets[0]); sheets[1].top.material.needsUpdate = true; if (tongues > 1) setText(ui.tags[1].firstElementChild, S.langs[state.lang][0]); }
+    const outLang = tongues > 1 ? state.doneBy.indexOf(Math.max(...state.doneBy)) : 0;
+    if (run && outLang !== shownOut) { shownOut = outLang; sheets[2].top.material.map = sheetTexture(night.sheets[outLang] || night.sheets[0]); sheets[2].top.material.needsUpdate = true; }
     ui.sus.firstElementChild.style.width = clamp(state.sus / K.susRaid, 0, 1) * 100 + '%'; ui.sus.parentNode.classList.toggle('is-low', state.sus > 55);
     ui.sus.parentNode.dataset.raids = String(state.raids);
     ui.lever.forEach(b => b.classList.toggle('is-on', Number(b.dataset.level) === state.throttle));
@@ -514,11 +585,12 @@ function syncPanels() {
     const key = speech ? speech.slice(0, 3).join(':') : '';
     if (key !== talkKey) {
         talkKey = key; ui.talk.hidden = !speech;
-        if (speech) { const l = speech[3], who = S.cast[l.who]; ui.talk.className = 'up-talk is-' + speech[0]; ui.who.textContent = who.name; ui.role.textContent = who.role; ui.line.textContent = l.text; if (faces[l.who]) { ui.face.src = faces[l.who]; ui.face.hidden = false; } else ui.face.hidden = true; }
+        if (speech) { const l = speech[3], who = S.cast[l.who]; ui.talk.className = 'up-talk is-' + speech[0];
+            let place = ''; if (speech[0] === 'scene') for (let i = speech[2]; i >= 0 && !place; i -= 1) place = S.scenes[speech[1]][i].place || ''; ui.place.textContent = place; ui.place.hidden = !place; ui.who.textContent = who.name; ui.role.textContent = who.role; ui.line.textContent = l.text; if (faces[l.who]) { ui.face.src = faces[l.who]; ui.face.hidden = false; } else ui.face.hidden = true; }
     }
     if (run && state.night !== shownNight) {
         shownNight = state.night; const [name, date] = nightName(state.night); ui.act.textContent = say('night', date, name); ui.act.classList.remove('is-shown'); void ui.act.offsetWidth; ui.act.classList.add('is-shown');
-        const tex = sheetTexture(night.sheet); [sheets[1], sheets[2]].forEach(s => { s.top.material.map = tex; s.top.material.needsUpdate = true; });
+        shownLang = -1; shownOut = -1; setText(ui.tags[1].firstElementChild, pileWord);
         ui.nightBar.querySelectorAll('u').forEach(u => u.remove()); night.visits.filter(x => x.type === 'cab').forEach(x => { const u = document.createElement('u'); u.style.left = x.t / K.nightLen * 100 + '%'; ui.nightBar.appendChild(u); });
     }
     stage.classList.toggle('is-waiting', state.phase === 'scene');
@@ -591,14 +663,15 @@ function boot() {
     if (!renderer) { $('upNoWebgl').hidden = false; ui.start.querySelector('button').disabled = true; return; }
     renderer.shadowMap.enabled = true; moon.castShadow = true; moon.shadow.mapSize.set(coarse ? 1024 : 2048, coarse ? 1024 : 2048);
     Object.assign(moon.shadow.camera, { left: -26, right: 26, top: 22, bottom: -22, near: 1, far: 90 }); moon.shadow.camera.updateProjectionMatrix(); moon.shadow.bias = -0.0005; moon.shadow.normalBias = 0.05;
-    buildEarth(); buildLane(); buildYard(); buildTown();
-    built = { house: buildHouse(), press: buildStables(), callers: buildPeople() };
+    built = {}; buildEarth(); buildLane(); buildYard(); buildTown();
+    Object.assign(built, { house: buildHouse(), press: buildStables(), callers: buildPeople() });
     sheets = [stack(P.reams[0], P.reams[1], 0.9, 1.2, M.ream, world), stack(P.pile[0], P.pile[1], 0.9, 1.0, M.paper, world), stack(P.houseStack[0], P.houseStack[1], 1.0, 1.4, M.paper, world), stack(P.houseReams[0], P.houseReams[1], 1.1, 1.5, M.ream, world)];
     sheets.forEach(s => { s.g.position.y = s === sheets[0] ? 0.1 : s === sheets[1] ? 0.76 : 0.06; });
     faces = portraits();
     stage.addEventListener('pointerdown', event => { audio.start(); if (event.target.closest('button')) return; if (state && state.phase === 'scene') pending.advance = true; });
     ui.lever.forEach(b => b.addEventListener('click', () => lever(Number(b.dataset.level))));
     ui.hatch.addEventListener('click', () => { if (state && state.phase === 'run') pending.hatch = 'toggle'; });
+    ui.forme.addEventListener('click', () => { if (state && state.phase === 'run') pending.forme = true; });
     ui.door.addEventListener('click', () => { if (state && state.phase === 'run') pending.door = true; });
     document.querySelectorAll('[data-up-start]').forEach(b => b.addEventListener('click', () => { audio.start(); begin(dev ? Number(new URLSearchParams(location.search).get('at')) || 0 : 0); }));
     ui.sound.setAttribute('aria-pressed', String(audio.on));
@@ -608,7 +681,7 @@ function boot() {
         const k = event.key.toLowerCase();
         if (state.phase === 'scene' && (k === ' ' || k === 'enter')) { pending.advance = true; event.preventDefault(); return; }
         if (state.phase !== 'run') return;
-        if (k === 'w' || k === 'arrowup') { lever(state.throttle + 1); event.preventDefault(); } else if (k === 's' || k === 'arrowdown') { lever(state.throttle - 1); event.preventDefault(); } else if (k === ' ') { pending.hatch = 'toggle'; event.preventDefault(); } else if (k === 'enter' || k === 'd') { pending.door = true; event.preventDefault(); }
+        if (k === 'f') { pending.forme = true; event.preventDefault(); } else if (k === 'w' || k === 'arrowup') { lever(state.throttle + 1); event.preventDefault(); } else if (k === 's' || k === 'arrowdown') { lever(state.throttle - 1); event.preventDefault(); } else if (k === ' ') { pending.hatch = 'toggle'; event.preventDefault(); } else if (k === 'enter' || k === 'd') { pending.door = true; event.preventDefault(); }
     });
     let best = null; try { best = JSON.parse(localStorage.getItem('undergroundPressBest') || 'null'); } catch (error) { best = null; }
     if (best) { $('upStartBest').textContent = say('best', '★'.repeat(best.stars), best.n); $('upStartBest').hidden = false; }

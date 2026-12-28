@@ -30,8 +30,17 @@ function play(skill, seed, limit) {
         if (skill.plan && cabIn < 1.2) hatch = false;
         if (aware && aware.stage !== 'go') {
             if (aware.type === 'cab') { if (skill.door) { hatch = false; if (aware.stage === 'knock' && g.shut(state)) input.door = true; } }
-            else if (skill.street) { hatch = false; if (aware.type === 'listen' && (aware.stage === 'near' || aware.t > K.come.listen - 2.5)) throttle = 1; }
+            else if (skill.street) { hatch = false; if (aware.type === 'listen' && state.wind < 1 && (aware.stage === 'near' || aware.t > K.come.listen - 2.5)) throttle = 1; }
             if (aware.type === 'police' && skill.door) { hatch = false; if (aware.stage !== 'come' || aware.t > K.come.police - 2.5) throttle = 1; if (aware.stage === 'knock' && g.shut(state) && g.leak(state) <= K.hear.police) input.door = true; }
+        }
+        // A night of several tongues: when this one has its share (and a margin), stop, open and change the forme.
+        const night = script.nights[state.night], langs = night.langs || 1;
+        if (langs > 1 && skill.forme !== false) {
+            const made = l => state.sentBy[state.night][l] + state.doneBy[l] + state.pileBy[l], per = g.share(night) + 40;
+            const lacking = [0, 1, 2].some(l => l !== state.lang && made(l) < per);
+            if (state.forme > 0) { throttle = 0; hatch = true; } else if (made(state.lang) >= per && lacking && !(state.visitor && state.visitor.stage !== 'go' && (state.visitor.type === 'cab' || state.visitor.type === 'police')) && !(next && (next.type === 'cab' || next.type === 'police') && nextIn < 6)) {   // a stopped machine makes no sound: a constable in the lane is no bar
+                throttle = 0; hatch = true; if (state.hatch > 0.98 && state.rpm < 0.05) input.forme = true;
+            }
         }
         input.throttle = throttle; input.hatch = hatch;
         g.step(state, script, input);
@@ -45,6 +54,7 @@ const PLAYERS = [
     ['no plan', { street: true, door: true }],
     ['open trapdoor', { door: true, plan: true }],
     ['deaf to knocks', { street: true, plan: true }],
+    ['one tongue', { street: true, door: true, plan: true, forme: false }],
     ['lever only', {}],
 ];
 if (process.argv.includes('--report')) {
@@ -61,7 +71,7 @@ for (const night of script.nights) {
     assert.equal(night.visits[night.visits.length - 1].type, 'cab', 'the last caller of a night is the cab');
     assert.ok(night.visits.every(v => v.t < K.nightLen - 8));
 }
-assert.ok(script.scenes.outro && ['start1', 'start2', 'start3', 'walk', 'listen', 'cab', 'police', 'raid', 'rule', 'back'].every(id => script.barks[id]));
+assert.ok(script.scenes.outro && ['start1', 'start2', 'start3', 'walk', 'listen', 'cab', 'police', 'raid', 'rule', 'back', 'wind', 'fire', 'formeRule'].every(id => script.barks[id]));
 
 // The same seed and the same hands make the same nights.
 assert.equal(JSON.stringify(play(PLAYERS[0][1], 7)), JSON.stringify(play(PLAYERS[0][1], 7)));
@@ -75,7 +85,7 @@ for (const seed of [1, 2, 3, 4, 5]) {
     assert.equal(slow.phase, 'won', `slow hands, seed ${seed}: ${summary(slow)}`);
 }
 // What the game asks for is needed.
-for (const name of ['open trapdoor', 'deaf to knocks', 'lever only']) {
+for (const name of ['open trapdoor', 'deaf to knocks', 'one tongue', 'lever only']) {
     for (const seed of [1, 2, 3]) {
         const run = play(Object.fromEntries(PLAYERS)[name], seed);
         assert.equal(run.phase, 'lost', `${name}, seed ${seed}: ${summary(run)}`);
@@ -99,6 +109,8 @@ for (const name of ['open trapdoor', 'deaf to knocks', 'lever only']) {
     }
     assert.deepEqual(keys(script.en.endings), keys(script.endings));
     assert.equal(script.en.nightNames.length, script.nights.length);
+    assert.equal(script.en.langs.length, script.langs.length);
+    for (const part of ['scenes']) for (const k of keys(script[part])) assert.deepEqual(script.en[part][k].map(l => Boolean(l.place)), script[part][k].map(l => Boolean(l.place)), `en ${part}.${k} places`);
     assert.deepEqual(keys(script.en.words), keys(script.words));
     assert.ok(!/[가-힣]/.test(JSON.stringify(script.en)), 'no Korean in the English script');
 }
