@@ -5,6 +5,7 @@
 // image. Built once from the published scenarios (services/war-map.js).
 const { SCENARIOS, scenarioIn, wordsVersion } = require('./war-map');
 const warText = require('./war-text');
+const Mini = require('./minigame-promos');
 const WarWords = require('../public/js/war/words');
 const Art = require('../public/js/war/art');
 const fs = require('fs');
@@ -120,17 +121,19 @@ function index(lang) {
 }
 
 // The cards for a CommuLingo page (kind: 'events', 'terms', 'people'): at
-// most two. An English page has the games offered in English.
+// most two, the war games' first and then the small games'
+// (services/minigame-promos.js). An English page has the games offered in English.
 function promosFor(kind, id, lang) {
     const all = index(lang);
     if (!all[kind] || kind === 'games') return [];
-    return (all[kind].get(id) || []).slice(0, MAX_CARDS);
+    return (all[kind].get(id) || []).concat(Mini.cardsFor(kind, id, lang)).slice(0, MAX_CARDS);
 }
 
 // A person's page: each game the person is in, with the face it draws and
-// every battle the person is in (the whole war when none).
+// every battle the person is in (the whole war when none), then the small
+// games the person speaks in.
 function gamesOf(personId, lang) {
-    return index(lang).games.get(personId) || [];
+    return (index(lang).games.get(personId) || []).concat(Mini.gamesOf(personId, lang));
 }
 
 // The cards for a page that shows more than one entry (an event with its

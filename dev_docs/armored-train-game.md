@@ -68,3 +68,8 @@
 
 - 게임 목록(`/games/`)에는 2026-12-27 카드를 넣었다(문구는 `data/war/pages.json`의 `games.page.train.*`, 그림 `public/images/armored-train/card-v1.webp`은 게임 화면을 찍은 것, 영어 목록에서는 뺀다). 메인의 게임 소개 문구(`home.gameDesc`)는 그대로다.
 - 사람 기준 난이도 조정, 영어 화면, 플레이 기록 수집(`/games/plays`는 전쟁 게임 전용).
+
+
+## 사전에서 게임으로
+
+게임이 다루는 용어와 대사를 하는 인물의 페이지에 게임 카드가 뜬다(`services/minigame-promos.js`의 `GAMES`: 게임마다 `terms`·`people` id 목록). 카드의 글과 그림은 게임 목록의 것(`data/war/pages.json`의 `games.page.<train|press>.*`, `card-v1.webp`)이고, 전쟁 게임 카드와 같은 틀(`views/partials/war-promo.ejs`, `war-person-games.ejs`)에 `card.mini`로 그린다. 용어 페이지에는 전쟁 게임 카드와 합쳐 둘까지다. 이 게임은 용어 `red-square-film-1970`·`armoured-train`에 뜬다. 인물은 모두 영화의 허구 인물이라 인물 페이지에는 없다.

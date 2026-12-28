@@ -1,18 +1,21 @@
 <%# Detail page → the war game that plays this entry (services/war-promos.js):
     the whole war on its events, a battle on its terms and events and on the
     people who command on its board. An English page has the games offered in English
-    (services/war-promos.js). The row is the link. %>
+    (services/war-promos.js). A small game's card (card.mini, services/minigame-promos.js)
+    has the game list's words. The row is the link. %>
 <% var promoCards = typeof cards !== 'undefined' && cards ? cards : []; %>
 <% if (promoCards.length) { %>
 <section class="commu-person-detail-section commu-section-wide commu-war-promo" aria-labelledby="war-promo">
-    <h2 id="war-promo"><%= kind === 'people' ? strings.warPromo.personBattles : strings.warPromo.play %></h2>
+    <h2 id="war-promo"><%= kind === 'people' ? strings.warPromo.personBattles : promoCards.every(function(c) { return c.mini; }) ? strings.warPromo.playMini : strings.warPromo.play %></h2>
     <ul class="commu-war-promo-list">
         <% promoCards.forEach(function(card) { %>
         <li><a class="commu-war-promo-card" href="<%= card.url %>">
             <% if (card.picture) { %><img src="<%= card.picture.src %>" alt="" width="<%= card.picture.w %>" height="<%= card.picture.h %>" loading="lazy" decoding="async"><% } %>
             <span class="commu-war-promo-text">
-                <small><%= strings.warPromo.game(card.game) %><% if (card.id) { %> · <%= strings.warPromo.oneBattle %><% if (card.turns) { %> · <%= strings.warPromo.turns(card.turns) %><% } %><% } else { %> · <%= strings.warPromo.wholeWar %><% } %></small>
-                <strong><%= card.id ? card.title : strings.warPromo.wholeWarTitle(card.title) %></strong>
+                <% if (card.mini) { %><small><%= card.kicker %></small>
+                <strong><%= card.title %></strong>
+                <% } else { %><small><%= strings.warPromo.game(card.game) %><% if (card.id) { %> · <%= strings.warPromo.oneBattle %><% if (card.turns) { %> · <%= strings.warPromo.turns(card.turns) %><% } %><% } else { %> · <%= strings.warPromo.wholeWar %><% } %></small>
+                <strong><%= card.id ? card.title : strings.warPromo.wholeWarTitle(card.title) %></strong><% } %>
                 <span><%= card.pitch %></span>
                 <em><%= card.id ? strings.warPromo.commandBattle : strings.warPromo.startGame %></em>
             </span>

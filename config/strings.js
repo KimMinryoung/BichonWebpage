@@ -324,6 +324,7 @@ const ko = {
     // war-person-games.ejs) and the games' context bar (games-crumb.ejs).
     warPromo: {
         play: '직접 지휘해 보기',
+        playMini: '게임으로 해 보기',
         personBattles: '이 인물이 나오는 전투',
         personGames: '이 인물이 나오는 게임',
         game: name => `게임 「${name}」`,
@@ -1123,6 +1124,7 @@ const en = {
 
     warPromo: {
         play: 'Take command yourself',
+        playMini: 'Play it as a game',
         personBattles: 'Battles this person is in',
         personGames: 'Games this person is in',
         game: name => `Game: ${name}`,

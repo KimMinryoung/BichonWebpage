@@ -17,8 +17,10 @@
         <li><a class="commu-war-promo-card" href="<%= card.url %>">
             <% if (card.picture) { %><img src="<%= card.picture.src %>" alt="" width="<%= card.picture.w %>" height="<%= card.picture.h %>" loading="lazy" decoding="async"><% } %>
             <span class="commu-war-promo-text">
-                <small><%= strings.warPromo.game(card.game) %><% if (card.id) { %> · <%= strings.warPromo.oneBattle %><% if (card.turns) { %> · <%= strings.warPromo.turns(card.turns) %><% } %><% } else { %> · <%= strings.warPromo.wholeWar %><% } %></small>
-                <strong><%= card.id ? card.title : strings.warPromo.wholeWarTitle(card.title) %></strong>
+                <% if (card.mini) { %><small><%= card.kicker %></small>
+                <strong><%= card.title %></strong>
+                <% } else { %><small><%= strings.warPromo.game(card.game) %><% if (card.id) { %> · <%= strings.warPromo.oneBattle %><% if (card.turns) { %> · <%= strings.warPromo.turns(card.turns) %><% } %><% } else { %> · <%= strings.warPromo.wholeWar %><% } %></small>
+                <strong><%= card.id ? card.title : strings.warPromo.wholeWarTitle(card.title) %></strong><% } %>
                 <span><%= card.pitch %></span>
                 <em><%= card.id ? strings.warPromo.commandBattle : strings.warPromo.startGame %></em>
             </span>

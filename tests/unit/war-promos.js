@@ -72,7 +72,7 @@ assert.equal(index.people.get('someone')[0].id, 'b');
 const zhukov = P.gamesOf('zhukov', 'ko');
 assert.ok(zhukov.length === 1 && zhukov[0].scenario === 'great-patriotic-war' && /<svg/.test(zhukov[0].face));
 assert.ok(zhukov[0].cards.length >= 2 && zhukov[0].cards.every(c => c.id), 'his battles');
-const lenin = P.gamesOf('lenin', 'ko');
+const lenin = P.gamesOf('lenin', 'ko').filter(g => !g.cards[0].mini);   // the small games come after (below)
 assert.ok(lenin.length === 1 && lenin[0].cards.length === 1 && lenin[0].cards[0].id === null, 'only in the seasons: the whole war');
 assert.ok(P.gamesOf('alexander-gorovets', 'ko')[0].cards.some(c => c.id === 'kursk'), 'an ace is in his battle');
 if (englishOffered('great-patriotic-war')) assert.ok(P.gamesOf('zhukov', 'en').length > 0, 'the games offered in English');
@@ -81,3 +81,20 @@ assert.equal(index.terms.get('t')[0].turns, 3);
 assert.equal(index.events.get('e')[0].id, null);
 
 console.log(`war promos: ${promoted.length} scenario(s), ${promoted.reduce((n, D) => n + Object.keys(D.promo.battles).length, 0)} battles offered`);
+
+// The small games (services/minigame-promos.js): a card on each term and person
+// they name, with the game list's words and a picture on disk, in both languages.
+const Mini = require('../../services/minigame-promos');
+for (const g of Mini.GAMES) {
+    for (const lang of ['ko', 'en']) {
+        for (const id of g.terms) {
+            const card = P.promosForAll([['terms', id]], lang).find(c => c.mini && c.scenario === g.id);
+            assert.ok(card, `${g.id}: a card on the term ${id} (${lang})`);
+            assert.ok(card.title && card.kicker && card.pitch && !/games\.page/.test(card.title + card.kicker + card.pitch), `${g.id}: the card's words (${lang})`);
+            assert.ok(onDisk(card.picture.src), card.picture.src);
+            assert.equal(card.url, `/games/${g.id}/`);
+        }
+        for (const id of g.people) assert.ok(P.gamesOf(id, lang).some(x => x.scenario === g.id && x.cards.length === 1), `${g.id}: on the person ${id} (${lang})`);
+    }
+}
+assert.deepEqual(Mini.cardsFor('terms', 'no-such-term', 'ko'), []);
