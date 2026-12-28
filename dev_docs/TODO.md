@@ -21,3 +21,28 @@
 | 항목 | 출처 |
 | --- | --- |
 | 2027-01-01 이후: 브레히트 노래 2곡(연대의 노래·통일전선의 노래) 등록. 브레히트가 1956년에 죽어 그날부터 가사를 실을 수 있다. 파일은 준비됨(등록 시험 통과): `editorial_batch` `content/revolutionary-songs-20261224/brecht/apply-batch.json` → `registry_edit` `…/brecht/apply-ops.json` → `link_reviews_apply` `…/brecht/apply-reviews.json` → `stores_refresh` | `scripts/content/revolutionary-songs-20261224/brecht/REPORT.md` |
+
+## 4. 이탈리아 1920~1940년대 참고 문헌 후보 (2026-12-28)
+
+같은 날 용어 43개와 사건 두 편(`fascist-regime-ethiopia-1926-1940`, `italian-resistance-republic-1943-1948`)을 올리면서 뽑은 후보다. 유입 기록에서 ChatGPT가 영어판 1차 사료 문헌으로 들어오므로 한국어·영어 둘 다 싣는다. 원문 소재와 한국어판 유무는 착수할 때 확인하고, 번역 목록은 착수 전에 비숑에게 보인다. 이미 있는 것(로마 테제, 리옹 테제, 그람시 문헌 9편, CLNAI 문서, 이탈리아 항복 문서, 그리스 통첩, 얄타 각서)은 뺐다.
+
+| 묶음 | 문헌 후보 | 잇는 항목 |
+| --- | --- | --- |
+| 독재 수립 | 마테오티의 1924년 5월 30일 하원 연설 | 사건 `matteotti-crisis-1924-1926` |
+| 독재 수립 | 무솔리니의 1925년 1월 3일 하원 연설 | 같은 사건 |
+| 독재 수립 | 파시스트 특별법 묶음(1925년 정부 수반 권한법, 1926년 국가 방위법) | 용어 `leggi-fascistissime`, `special-tribunal-defense-of-the-state` |
+| 독재 수립 | 젠틸레 「파시스트 지식인 선언」과 크로체 「반파시스트 지식인 선언」(1925) | 인물 젠틸레, 크로체 |
+| 체제 | 노동 헌장(1927) 전문 | 용어 `labour-charter-italy-1927`, `corporatism-fascist-italy` |
+| 체제 | 라테란 조약과 정교협약(1929) | 용어 `lateran-pacts-1929` |
+| 체제 | 비오 11세 회칙 「논 아비아모 비소뇨」(1931) | 인물 `pius-xi` |
+| 체제 | 무솔리니·젠틸레 「파시즘의 교리」(1932) | 용어 `fascism` |
+| 체제 | 「인종 선언」(1938)과 인종 보호법(1938년 11월 17일 칙령 제1728호) | 용어 `italian-racial-laws-1938` |
+| 제국과 대외 | 하일레 셀라시에의 국제연맹 연설(1936년 6월 30일) | 용어 `second-italo-ethiopian-war` |
+| 제국과 대외 | 강철 조약 전문과 비밀 의정서(1939) | 용어 `pact-of-steel`, `rome-berlin-axis` |
+| 반파시즘 | 사회당·공산당 통일행동협정(1934)과 「검은 셔츠 형제들에게」(1936) | 사건 `fascist-regime-ethiopia-1926-1940` |
+| 반파시즘 | 카를로 로셀리 「오늘은 스페인에서, 내일은 이탈리아에서」(1936) | 인물 `carlo-rosselli`, 용어 `giustizia-e-liberta` |
+| 붕괴와 내전 | 그란디 의안(1943년 7월 24일)과 바돌리오의 7월 25일·9월 8일 포고 | 용어 `fascist-grand-council`, `italian-armistice` |
+| 붕괴와 내전 | 베로나 선언(1943년 11월, 공화파시스트당 18개조) | 용어 `italian-social-republic` |
+| 붕괴와 내전 | 톨리아티의 1944년 4월 11일 나폴리 연설(살레르노 전환) | 용어 `salerno-turn` |
+| 공화국 | 톨리아티 사면령(1946년 6월 22일 대통령령 제4호) | 용어 `togliatti-amnesty` |
+| 공화국 | 이탈리아 공화국 헌법(1947년 12월 27일 공포) | 용어 `italian-referendum-and-constituent-assembly-1946` |
