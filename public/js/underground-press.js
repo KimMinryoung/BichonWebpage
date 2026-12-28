@@ -291,11 +291,20 @@ const sheetTexture = title => {
     for (let col = 0; col < 2; col += 1) for (let y = 102; y < 244; y += 7) x.fillRect(16 + col * 116, y, 96 + ((y * 7 + col * 13) % 14), 2);
     const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; return t;
 };
-function stack(x, z, w, d, m, parent) {
+// A pile one can count: a hundred sheets to a bundle, bundles side by side in `cols` columns; `band` ties each with a strip.
+function stack(x, z, w, d, m, parent, cols = 1, max = 6, band = null) {
     const g = new THREE.Group(); g.position.set(x, 0.08, z); parent.add(g);
-    const body = box(w, 1, d, m, 0, 0.5, 0, g);
-    const top = new THREE.Mesh(new THREE.PlaneGeometry(w, d), new THREE.MeshLambertMaterial({ color: 0xffffff })); top.rotation.x = -Math.PI / 2; g.add(top);
-    return { g, body, top, set(h) { const on = h > 0.01; g.visible = on; if (on) { body.scale.y = h; body.position.y = h / 2; top.position.y = h + 0.005; } } };
+    const cw = w / cols, H = 0.24, GAP = 0.04, slabs = [];
+    for (let i = 0; i < max; i += 1) { const cx = (i % cols - (cols - 1) / 2) * cw; slabs.push({ s: box(cw - 0.06, H, d, m, cx, 0, 0, g), b: band && box(0.1, H, d + 0.02, band, cx, 0, 0, g), layer: Math.floor(i / cols) }); }
+    const top = new THREE.Mesh(new THREE.PlaneGeometry(cw - 0.06, d), new THREE.MeshLambertMaterial({ color: 0xffffff })); top.rotation.x = -Math.PI / 2; top.position.x = -(cols - 1) / 2 * cw; g.add(top);
+    const pile = { g, top, height: 0, set(n) {
+        const on = n > 0.01; g.visible = on; pile.height = 0; if (!on) return;
+        slabs.forEach((o, i) => {
+            const f = clamp(n - i, 0, 1), y = o.layer * (H + GAP); o.s.visible = f > 0.01; if (o.b) o.b.visible = f > 0.5;
+            if (f > 0.01) { o.s.scale.y = H * f; o.s.position.y = y + H * f / 2; if (o.b) { o.b.scale.y = H * f + 0.01; o.b.position.y = o.s.position.y; } pile.height = Math.max(pile.height, y + H * f); if (i % cols === 0) top.position.y = y + H * f + 0.005; }
+        });
+    } };
+    return pile;
 }
 
 // ── What is heard: a ring on the ground as wide as the sound carries.
@@ -534,7 +543,7 @@ function syncWorld(dt) {
     ui.dread.style.opacity = String(dread * 0.9); built.house.lamp.intensity = lerp(22, 5, dread); audio.dread(dread);
     if (dread > 0.3) { beat -= dt * (1 + dread * 0.9 + (run ? state.sus / K.susRaid : 0)); if (beat <= 0) { beat = 1; audio.heart(0.2 + dread * 0.3); } }
     if (state) {
-        sheets[0].set(state.paper / K.paperCap * 1.3); sheets[1].set(state.pile / K.pileCap * 1.15); sheets[2].set(Math.min(1.7, state.houseDone / 700)); sheets[3].set(state.housePaper / K.houseCap * 1.5);
+        sheets[0].set(state.paper / 100); sheets[1].set(state.pile / 100); sheets[2].set(state.houseDone / 100); sheets[3].set(state.housePaper / 100);
     }
     // The ring of sound: white while nobody is there to hear, red when somebody is inside it.
     const reach = state ? G.leak(state) * 30 : 0, heard = run && state.hearing;
@@ -596,10 +605,19 @@ function syncPanels() {
     stage.classList.toggle('is-waiting', state.phase === 'scene');
     // The counts ride on their stacks.
     const w = stage.clientWidth, h = stage.clientHeight;
-    [[P.reams, state.paper, 1.6], [P.pile, state.pile, 1.5], [P.houseStack, state.houseDone, 2.0], [P.houseReams, state.housePaper, 1.9]].forEach(([at, n, y], i) => {
-        const tag = ui.tags[i]; tmp.set(at[0], y, at[1]).project(camera);
-        tag.style.transform = `translate(-50%, -100%) translate(${Math.round((tmp.x + 1) / 2 * w)}px, ${Math.round((1 - tmp.y) / 2 * h)}px)`;
-        setText(tag.lastElementChild, String(Math.round(n))); tag.classList.toggle('is-brim', i === 1 && n >= K.pileCap - 1); tag.classList.toggle('is-out', (i === 0 || i === 3) && n < 1);
+    // The gauge under each count: how full the place is (what waits to go out is measured against one language's share, or the night's).
+    const full = [K.paperCap, K.pileCap, Math.max(300, G.share(S.nights[state.night])), K.houseCap], placed = [];
+    [[2, P.houseStack, state.houseDone], [3, P.houseReams, state.housePaper], [1, P.pile, state.pile], [0, P.reams, state.paper]].forEach(([i, at, n]) => {
+        const tag = ui.tags[i], pile = sheets[i]; tmp.set(at[0], pile.g.position.y + pile.height + 0.9, at[1]).project(camera);
+        const tw = tag.offsetWidth, th = tag.offsetHeight, x = clamp(Math.round((tmp.x + 1) / 2 * w), tw / 2 + 2, w - tw / 2 - 2); let y = Math.round((1 - tmp.y) / 2 * h);
+        // No tag covers another: the later one moves up clear of those already placed (what is to go out is placed first).
+        const hits = o => Math.abs(x - o.x) < (tw + o.w) / 2 + 2 && y > o.y - o.h - 2 && y - th < o.y + 2, roof = (w < h ? 100 : 60) + th;
+        for (let pass = 0; pass < 3; pass += 1) for (const o of placed) if (hits(o)) y = o.y - o.h - 3;
+        if (y < roof) { y = roof; for (let pass = 0; pass < 3; pass += 1) for (const o of placed) if (hits(o)) y = o.y + th + 3; }   // under the panels there is no room: go below instead
+        placed.push({ x, y, w: tw, h: th });
+        tag.style.transform = `translate(-50%, -100%) translate(${x}px, ${y}px)`;
+        setText(tag.querySelector('strong'), String(Math.round(n))); tag.querySelector('b').style.width = clamp(n / full[i], 0, 1) * 100 + '%';
+        tag.classList.toggle('is-brim', i === 1 && n >= K.pileCap - 1); tag.classList.toggle('is-out', (i === 0 || i === 3) && n < 1); tag.classList.toggle('is-ready', i === 2 && n >= full[2]);
     });
 }
 function finish() {
@@ -618,26 +636,65 @@ function finish() {
 
 // The eye: from the front on a wide screen; on an upright phone from the lane end, looking along the lots.
 let viewW = 0, viewH = 0;
+// What the player's fingers add to the fitted view: turn (az, el), zoom, and a slide of the picture (world units along the camera's right and up).
+const view = { az: 0, el: 0, zoom: 1, px: 0, py: 0, dirty: false };
 function resize() {
-    const w = stage.clientWidth, h = stage.clientHeight; if (!w || !h || (w === viewW && h === viewH)) return;
-    viewW = w; viewH = h; renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, coarse ? 1.75 : 2)); renderer.setSize(w, h, false);
-    camera.aspect = w / h; camera.updateProjectionMatrix();
-    const wide = clamp((camera.aspect - 0.62) / 0.75, 0, 1), az = lerp(-1.42, 0, wide), el = lerp(0.72, 0.5, wide);
-    const dir = new THREE.Vector3(Math.sin(az) * Math.cos(el), Math.sin(el), Math.cos(az) * Math.cos(el)), look = new THREE.Vector3((BOX.x0 + BOX.x1) / 2, -0.6, (BOX.z0 + BOX.z1) / 2);
-    const top = 1 - 2 * (wide < 0.5 ? 96 : 70) / h, bottom = -1 + 2 * (wide < 0.5 ? 120 : 70) / h;
-    const corners = []; [BOX.x0, BOX.x1].forEach(x => [BOX.y0, BOX.y1].forEach(y => [BOX.z0, BOX.z1].forEach(z => corners.push(new THREE.Vector3(x, y, z)))));
-    let near = 8, farD = 260;
+    const w = stage.clientWidth, h = stage.clientHeight; if (!w || !h || (w === viewW && h === viewH && !view.dirty)) return;
+    viewW = w; viewH = h; view.dirty = false; renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, coarse ? 1.75 : 2)); renderer.setSize(w, h, false);
+    const wide = clamp((w / h - 0.62) / 0.75, 0, 1), tall = wide < 0.5;
+    camera.aspect = w / h; camera.fov = lerp(22, 30, wide); camera.updateProjectionMatrix();
+    const az = clamp(lerp(-1.42, 0, wide) + view.az, -1.56, 1.2), el = clamp(lerp(0.72, 0.5, wide) + view.el, 0.16, 1.45);
+    // On a tall screen the far end of the stables and the deep earth are left out, so the rooms come out larger.
+    const x1 = tall ? 9.9 : BOX.x1, yb = tall ? -2.4 : BOX.y0, yt = tall ? 3.4 : BOX.y1;
+    const dir = new THREE.Vector3(Math.sin(az) * Math.cos(el), Math.sin(el), Math.cos(az) * Math.cos(el)), look = new THREE.Vector3((BOX.x0 + x1) / 2, -0.6, (BOX.z0 + BOX.z1) / 2);
+    const top = 1 - 2 * (tall ? 108 : 70) / h, bottom = -1 + 2 * (tall ? 104 : 70) / h;
+    const corners = []; [BOX.x0, x1].forEach(x => [yb, yt].forEach(y => [BOX.z0, BOX.z1].forEach(z => corners.push(new THREE.Vector3(x, y, z)))));
+    let near = 8, farD = 320;
     for (let i = 0; i < 22; i += 1) {
         const d = (near + farD) / 2; camera.position.copy(look).addScaledVector(dir, d); camera.lookAt(look); camera.updateMatrixWorld();
-        let x0 = 9, x1 = -9, y0 = 9, y1 = -9; corners.forEach(c => { tmp.copy(c).project(camera); x0 = Math.min(x0, tmp.x); x1 = Math.max(x1, tmp.x); y0 = Math.min(y0, tmp.y); y1 = Math.max(y1, tmp.y); });
-        if (x1 - x0 <= 1.92 && y1 - y0 <= top - bottom) farD = d; else near = d;
+        let x0 = 9, xx = -9, y0 = 9, y1 = -9; corners.forEach(c => { tmp.copy(c).project(camera); x0 = Math.min(x0, tmp.x); xx = Math.max(xx, tmp.x); y0 = Math.min(y0, tmp.y); y1 = Math.max(y1, tmp.y); });
+        if (xx - x0 <= 1.94 && y1 - y0 <= top - bottom) farD = d; else near = d;
     }
     // Slide the picture between the panels above and below.
     camera.position.copy(look).addScaledVector(dir, farD); camera.lookAt(look); camera.updateMatrixWorld();
-    let x0 = 9, x1 = -9, y0 = 9, y1 = -9; corners.forEach(c => { tmp.copy(c).project(camera); x0 = Math.min(x0, tmp.x); x1 = Math.max(x1, tmp.x); y0 = Math.min(y0, tmp.y); y1 = Math.max(y1, tmp.y); });
-    const half = Math.tan(camera.fov * Math.PI / 360) * farD, shift = ((top + bottom) / 2 - (y0 + y1) / 2) * half, side = -(x0 + x1) / 2 * half * camera.aspect;
+    let x0 = 9, xx = -9, y0 = 9, y1 = -9; corners.forEach(c => { tmp.copy(c).project(camera); x0 = Math.min(x0, tmp.x); xx = Math.max(xx, tmp.x); y0 = Math.min(y0, tmp.y); y1 = Math.max(y1, tmp.y); });
+    const half = Math.tan(camera.fov * Math.PI / 360) * farD, shift = ((top + bottom) / 2 - (y0 + y1) / 2) * half, side = -(x0 + xx) / 2 * half * camera.aspect;
     const up = new THREE.Vector3(0, 1, 0).applyQuaternion(camera.quaternion), right = new THREE.Vector3(1, 0, 0).applyQuaternion(camera.quaternion);
-    camera.position.addScaledVector(up, -shift).addScaledVector(right, -side); camBase.copy(camera.position);
+    camera.position.addScaledVector(up, -shift).addScaledVector(right, -side);
+    // The player's zoom and slide: closer along the line of sight, then across it.
+    view.unit = 2 * half / view.zoom / h;
+    camera.position.addScaledVector(dir, -farD * (1 - 1 / view.zoom)).addScaledVector(right, -view.px).addScaledVector(up, view.py); camBase.copy(camera.position);
+}
+// One finger (or the mouse) turns the view, two fingers pinch to zoom and drag to slide, the wheel zooms, a double tap puts it back.
+function gestures() {
+    const touches = new Map(); let moved = false, span = 0, mid = null, lastTap = 0;
+    const turn = () => { view.az = clamp(view.az, -1.6, 1.6); view.el = clamp(view.el, -0.6, 0.8); view.zoom = clamp(view.zoom, 0.8, 4); const lim = 14 * (1 - 1 / Math.max(1, view.zoom)) + 2; view.px = clamp(view.px, -lim, lim); view.py = clamp(view.py, -lim, lim); view.dirty = true; };
+    stage.addEventListener('pointerdown', event => {
+        audio.start(); if (event.target.closest('button, a')) return;
+        touches.set(event.pointerId, { x: event.clientX, y: event.clientY, x0: event.clientX, y0: event.clientY }); if (touches.size === 1) moved = false; else { span = 0; mid = null; moved = true; }
+        try { stage.setPointerCapture(event.pointerId); } catch { /* a pointer that is already gone */ }
+    });
+    stage.addEventListener('pointermove', event => {
+        const p = touches.get(event.pointerId); if (!p) return;
+        const dx = event.clientX - p.x, dy = event.clientY - p.y; p.x = event.clientX; p.y = event.clientY;
+        if (touches.size === 1) {
+            if (!moved && Math.hypot(p.x - p.x0, p.y - p.y0) < 8) return;
+            moved = true; view.az -= dx * 0.006; view.el += dy * 0.005; turn();
+        } else if (touches.size === 2) {
+            const [a, b] = [...touches.values()], d = Math.hypot(a.x - b.x, a.y - b.y), m = { x: (a.x + b.x) / 2, y: (a.y + b.y) / 2 };
+            if (span > 0 && d > 0) view.zoom *= d / span;
+            if (mid) { view.px += (m.x - mid.x) * (view.unit || 0.05); view.py += (m.y - mid.y) * (view.unit || 0.05); }
+            span = d; mid = m; turn();
+        }
+    });
+    const lift = event => {
+        if (!touches.delete(event.pointerId)) return; span = 0; mid = null;
+        if (touches.size || moved || event.type !== 'pointerup') return;
+        const now = performance.now(); if (now - lastTap < 320) { Object.assign(view, { az: 0, el: 0, zoom: 1, px: 0, py: 0, dirty: true }); lastTap = 0; return; } lastTap = now;
+        if (state && state.phase === 'scene') pending.advance = true;
+    };
+    stage.addEventListener('pointerup', lift); stage.addEventListener('pointercancel', lift);
+    stage.addEventListener('wheel', event => { if (!stage.classList.contains('is-playing')) return; event.preventDefault(); view.zoom *= Math.exp(-event.deltaY * 0.0012); turn(); }, { passive: false });
 }
 function frame(now) {
     requestAnimationFrame(frame);
@@ -665,10 +722,11 @@ function boot() {
     Object.assign(moon.shadow.camera, { left: -26, right: 26, top: 22, bottom: -22, near: 1, far: 90 }); moon.shadow.camera.updateProjectionMatrix(); moon.shadow.bias = -0.0005; moon.shadow.normalBias = 0.05;
     built = {}; buildEarth(); buildLane(); buildYard(); buildTown();
     Object.assign(built, { house: buildHouse(), press: buildStables(), callers: buildPeople() });
-    sheets = [stack(P.reams[0], P.reams[1], 0.9, 1.2, M.ream, world), stack(P.pile[0], P.pile[1], 0.9, 1.0, M.paper, world), stack(P.houseStack[0], P.houseStack[1], 1.0, 1.4, M.paper, world), stack(P.houseReams[0], P.houseReams[1], 1.1, 1.5, M.ream, world)];
+    sheets = [stack(P.reams[0], P.reams[1], 0.9, 1.2, M.ream, world, 1, 6), stack(P.pile[0], P.pile[1], 0.9, 1.0, M.paper, world, 1, 5, M.cloth), stack(P.houseStack[0], P.houseStack[1], 1.5, 1.3, M.paper, world, 2, 12, M.cloth), stack(P.houseReams[0], P.houseReams[1], 1.6, 1.4, M.ream, world, 2, 16)];
+    ui.tags.forEach((tag, i) => { tag.insertAdjacentHTML('beforeend', '<i class="up-tag-bar"><b></b></i>'); tag.classList.toggle('up-tag-out', i === 2); });
     sheets.forEach(s => { s.g.position.y = s === sheets[0] ? 0.1 : s === sheets[1] ? 0.76 : 0.06; });
     faces = portraits();
-    stage.addEventListener('pointerdown', event => { audio.start(); if (event.target.closest('button')) return; if (state && state.phase === 'scene') pending.advance = true; });
+    gestures();
     ui.lever.forEach(b => b.addEventListener('click', () => lever(Number(b.dataset.level))));
     ui.hatch.addEventListener('click', () => { if (state && state.phase === 'run') pending.hatch = 'toggle'; });
     ui.forme.addEventListener('click', () => { if (state && state.phase === 'run') pending.forme = true; });

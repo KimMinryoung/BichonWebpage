@@ -28,7 +28,16 @@
 .up-tag { position: absolute; left: 0; top: 0; margin: 0; flex-direction: column; align-items: center; padding: 2px 6px; background: var(--bg-surface); border: 1px solid var(--border); color: var(--text-primary); line-height: 1.15; pointer-events: none; white-space: nowrap; }
 .up-tag span { font-size: 10px; font-weight: 700; }
 .up-tag strong { font-size: var(--text-sm); font-variant-numeric: tabular-nums; }
+.up-tag-bar { display: block; width: 100%; min-width: 44px; height: 5px; margin-top: 2px; background: color-mix(in srgb, var(--text-primary) 18%, transparent); }
+.up-tag-bar b { display: block; height: 100%; width: 0; background: var(--text-primary); }
+.up-tag-out { z-index: 2; padding: 3px 8px; border: 2px solid #a21e2a; }
+.up-tag-out strong { font-size: var(--text-base); }
+.up-tag-out .up-tag-bar { height: 7px; }
+.up-tag-out .up-tag-bar b { background: #a21e2a; }
+.up-tag-out.is-ready { background: #a21e2a; color: #fff; }
+.up-tag-out.is-ready .up-tag-bar b { background: #fff; }
 .up-tag:is(.is-brim, .is-out) { background: #a21e2a; border-color: #a21e2a; color: #fff; }
+.up-tag:is(.is-brim, .is-out) .up-tag-bar b { background: #fff; }
 .up-stage.is-waiting .up-tag { visibility: hidden; }
 
 .up-alert { position: absolute; left: 50%; bottom: 14px; transform: translateX(-50%); margin: 0; padding: 7px 14px; background: var(--bg-surface); border: 2px solid var(--border); color: var(--text-primary); font-weight: 700; font-size: var(--text-base); white-space: nowrap; pointer-events: none; font-variant-numeric: tabular-nums; }
@@ -95,8 +104,12 @@
   .up-hud { inset: 6px 6px auto 6px; padding: 5px 6px; gap: 5px 8px; font-size: var(--text-xs); grid-template-columns: minmax(0, .9fr) minmax(0, 1.5fr) minmax(0, .8fr) auto; }
   .up-cell-sent > span { display: none; }
   .up-cell-sent > strong { grid-column: 1 / -1; }
-  .up-talk.is-bark { top: 100px; }
-  .up-env { top: 70px; right: 6px; font-size: var(--text-xs); }
+  /* A word from the house is one slim strip under the gauges, so it does not cover the rooms. */
+  .up-talk.is-bark { top: 62px; left: 6px; right: 6px; max-width: none; padding: 4px 8px; gap: 6px; }
+  .up-talk.is-bark img { width: 30px; height: 30px; }
+  .up-talk.is-bark .up-talk-who span { display: none; }
+  .up-talk.is-bark :is(.up-talk-who, .up-talk-line) { display: inline; font-size: var(--text-xs); line-height: 1.3; }
+  .up-env { top: auto; bottom: 62px; left: 50%; right: auto; transform: translateX(-50%); font-size: var(--text-xs); }
   .up-alert { bottom: 14px; max-width: calc(100% - 210px); white-space: normal; text-align: center; word-break: keep-all; font-size: var(--text-sm); padding: 6px 8px; }
   .up-talk.is-scene { bottom: 10px; }
   .up-talk img { width: 56px; height: 56px; }
