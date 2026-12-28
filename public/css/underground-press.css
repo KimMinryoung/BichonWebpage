@@ -1,0 +1,96 @@
+/* 「지하 인쇄소」: the picture fills the stage, the panels sit on its edges.
+   Panels are paper with a dark edge (no grey buttons, no rounded corners). */
+.up-stage { position: relative; height: min(calc(100dvh - 142px), 760px); min-height: 420px; margin-top: 8px; overflow: hidden; border: 1px solid var(--border); background: #0b1020; user-select: none; -webkit-user-select: none; -webkit-tap-highlight-color: transparent; }
+.up-stage.is-playing { touch-action: none; }
+.up-stage canvas { display: block; width: 100%; height: 100%; }
+.up-stage.is-waiting canvas { cursor: pointer; }
+.up-dread { position: absolute; inset: 0; pointer-events: none; opacity: 0; background: radial-gradient(ellipse at 50% 50%, #0000 35%, #000c 100%); }
+.up-flash { position: absolute; inset: 0; pointer-events: none; opacity: 0; box-shadow: inset 0 0 120px 40px #c2121f; }
+.up-stage :is(.up-hud, .up-alert, .up-talk, .up-lever, .up-hands, .up-act, .up-tag) { display: none; }
+.up-stage.is-playing .up-hud { display: grid; }
+.up-stage.is-playing :is(.up-alert, .up-talk, .up-lever, .up-hands, .up-act, .up-tag) { display: flex; }
+
+.up-hud { position: absolute; inset: 8px 8px auto 8px; grid-template-columns: minmax(0, 1fr) minmax(0, 1.2fr) minmax(0, 1fr) auto; gap: 6px 10px; align-items: end; padding: 6px 8px; background: var(--bg-surface); border: 1px solid var(--border); color: var(--text-primary); font-size: var(--text-sm); pointer-events: none; }
+.up-cell { display: grid; grid-template-columns: auto 1fr; gap: 2px 6px; align-items: baseline; min-width: 0; }
+.up-cell > span { font-size: 10px; font-weight: 700; white-space: nowrap; }
+.up-cell > strong { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.up-bar { grid-column: 1 / -1; position: relative; display: block; height: 10px; border: 1px solid var(--border); }
+.up-bar > b { display: block; height: 100%; width: 0; background: var(--text-primary); }
+.up-bar.is-done > b { background: #a21e2a; }
+.up-bar-night > u { position: absolute; top: -3px; bottom: -3px; width: 3px; margin-left: -1px; background: #a21e2a; }
+.up-bar-sus > b { background: #c2121f; }
+.up-cell-sus.is-low > span { color: #ff5a64; }
+.up-cell-sus::after { content: attr(data-raids) " / 3"; grid-column: 2; grid-row: 1; text-align: right; font-weight: 700; font-variant-numeric: tabular-nums; }
+.games-shell .up-sound { pointer-events: auto; min-height: 32px; width: 32px; padding: 0; background: var(--bg-surface); border: 1px solid var(--border); color: var(--text-primary); font-weight: 700; }
+.games-shell .up-sound[aria-pressed="false"] { text-decoration: line-through; opacity: .6; }
+
+/* The counts that ride on the stacks in the picture. */
+.up-tag { position: absolute; left: 0; top: 0; margin: 0; flex-direction: column; align-items: center; padding: 2px 6px; background: var(--bg-surface); border: 1px solid var(--border); color: var(--text-primary); line-height: 1.15; pointer-events: none; white-space: nowrap; }
+.up-tag span { font-size: 10px; font-weight: 700; }
+.up-tag strong { font-size: var(--text-sm); font-variant-numeric: tabular-nums; }
+.up-tag:is(.is-brim, .is-out) { background: #a21e2a; border-color: #a21e2a; color: #fff; }
+.up-stage.is-waiting .up-tag { visibility: hidden; }
+
+.up-alert { position: absolute; left: 50%; bottom: 14px; transform: translateX(-50%); margin: 0; padding: 7px 14px; background: var(--bg-surface); border: 2px solid var(--border); color: var(--text-primary); font-weight: 700; font-size: var(--text-base); white-space: nowrap; pointer-events: none; font-variant-numeric: tabular-nums; }
+.up-alert.is-danger { background: #a21e2a; border-color: #a21e2a; color: #fff; }
+.up-stage :is(.up-alert, .up-talk, .up-door)[hidden] { display: none; }
+
+.up-act { position: absolute; top: 34%; left: 0; right: 0; margin: 0; justify-content: center; color: #fff; font-size: clamp(1.5rem, 5vw, 2.6rem); font-weight: 800; letter-spacing: .02em; text-shadow: 0 2px 0 #14110d, 0 0 18px #14110d; opacity: 0; pointer-events: none; }
+.up-act.is-shown { animation: up-act 2.6s ease-out both; }
+@keyframes up-act { 0% { opacity: 0; transform: translateY(10px); } 15%, 70% { opacity: 1; transform: none; } 100% { opacity: 0; } }
+
+.up-talk { position: absolute; left: 8px; right: 8px; gap: 10px; align-items: center; padding: 8px 10px; background: var(--bg-surface); border: 2px solid var(--border); color: var(--text-primary); pointer-events: none; }
+.up-talk img { flex: 0 0 auto; width: 72px; height: 72px; border: 1px solid var(--border); }
+.up-talk p { margin: 0; line-height: var(--leading-snug, 1.4); }
+.up-talk-who { font-size: var(--text-sm); }
+.up-talk-who span { color: var(--text-secondary); }
+.up-talk-line { font-size: var(--text-base); word-break: keep-all; }
+.up-talk-next { margin-left: auto; align-self: flex-end; color: #ff5a64; animation: up-next 1s steps(2) infinite; }
+@keyframes up-next { 50% { opacity: .2; } }
+.up-talk.is-bark { top: 84px; right: auto; max-width: min(460px, calc(100% - 16px)); }
+.up-talk.is-bark img { width: 44px; height: 44px; }
+.up-talk.is-bark .up-talk-next { display: none; }
+.up-talk.is-bark .up-talk-line { font-size: var(--text-sm); }
+.up-talk.is-scene { bottom: 14px; max-width: 720px; margin-inline: auto; }
+
+.up-lever { position: absolute; right: 8px; bottom: 14px; flex-direction: column; gap: 0; }
+.games-shell .up-lever button { min-height: 44px; min-width: 76px; padding: 6px 12px; margin-top: -2px; background: var(--bg-surface); border: 2px solid var(--border); color: var(--text-primary); font-weight: 700; }
+.games-shell .up-lever button.is-on { background: #a21e2a; border-color: #a21e2a; color: #fff; position: relative; }
+.up-hands { position: absolute; left: 8px; bottom: 14px; flex-direction: column; align-items: stretch; gap: 8px; }
+.games-shell .up-hatch { display: flex; flex-direction: column; align-items: center; gap: 0; min-height: 56px; min-width: 92px; padding: 6px 12px; background: var(--bg-surface); border: 2px solid var(--border); color: var(--text-primary); font-weight: 700; box-shadow: 3px 3px 0 #a21e2a; }
+.up-hatch span { font-size: 10px; }
+.up-hatch strong { font-size: var(--text-base); }
+.games-shell .up-hatch.is-on { background: #a21e2a; border-color: #a21e2a; color: #fff; box-shadow: 3px 3px 0 #fff; }
+.games-shell .up-door { min-height: 52px; padding: 6px 12px; background: #a21e2a; border: 2px solid #a21e2a; color: #fff; font-weight: 700; font-size: var(--text-base); box-shadow: 3px 3px 0 #fff; animation: up-next 0.7s steps(2) infinite; }
+.games-shell .up-door.is-wait { background: var(--bg-surface); color: var(--text-primary); border-color: var(--border); box-shadow: none; animation: none; text-decoration: line-through; }
+.up-stage.is-waiting :is(.up-lever, .up-hands, .up-alert) { visibility: hidden; }
+
+.up-cover { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 10px; padding: 20px; text-align: center; color: #fff; background: #0b1020d9; }
+.up-cover[hidden] { display: none; }
+.up-cover :is(h1, h2) { margin: 0; font-size: clamp(2.2rem, 8vw, 3.6rem); letter-spacing: -.02em; line-height: 1.1; color: #fff; }
+.up-cover p { margin: 0; word-break: keep-all; }
+.up-cover .games-kicker { color: #f3d9a6; }
+.up-cover-how, .up-cover-best { font-size: var(--text-sm); color: #f3e9d2; }
+.up-stage .up-cover .up-talk:not([hidden]) { display: flex; position: static; width: min(520px, 100%); text-align: left; }
+.up-stars { font-size: 2rem; color: #f2c14e; letter-spacing: .1em; }
+.games-shell .up-primary { min-width: 160px; min-height: 48px; margin-top: 8px; background: #a21e2a; border: 2px solid #a21e2a; color: #fff; font-weight: 700; font-size: var(--text-base); box-shadow: 4px 4px 0 #fff; }
+.games-shell .up-primary:hover { filter: brightness(1.12); }
+.games-shell .up-primary:active { transform: translate(3px, 3px); box-shadow: 1px 1px 0 #fff; }
+@media (pointer: coarse) { .up-keys { display: none; } }
+
+.up-rules { margin: 14px 0 0; color: var(--text-secondary); font-size: var(--text-sm); line-height: var(--leading-relaxed); }
+.up-rules summary { cursor: pointer; padding: 10px 0; color: var(--text-primary); font-weight: 700; }
+.up-rules ul { margin: 0 0 8px; padding-left: 20px; }
+.up-rules a { color: var(--link); }
+
+@media (max-width: 560px) {
+  .up-stage { height: calc(100dvh - 140px); min-height: 420px; margin-top: 6px; }
+  .up-hud { inset: 6px 6px auto 6px; padding: 5px 6px; gap: 5px 8px; font-size: var(--text-xs); grid-template-columns: minmax(0, .9fr) minmax(0, 1.5fr) minmax(0, .8fr) auto; }
+  .up-cell-sent > span { display: none; }
+  .up-cell-sent > strong { grid-column: 1 / -1; }
+  .up-talk.is-bark { top: 76px; }
+  .up-alert { bottom: 14px; max-width: calc(100% - 210px); white-space: normal; text-align: center; word-break: keep-all; font-size: var(--text-sm); padding: 6px 8px; }
+  .up-talk.is-scene { bottom: 10px; }
+  .up-talk img { width: 56px; height: 56px; }
+  .games-shell .up-lever button { min-width: 70px; }
+}

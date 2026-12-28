@@ -59,8 +59,8 @@ function isKoreanOnlyPath(path) {
     const bare = String(path || '').split('?')[0];
     if (!inKoreanOnlyMenu(bare)) return false;
     if (/^\/games\/?$/.test(bare)) return !englishGames().length;
-    // 「장갑열차」 has its English in its own page and script (views/public/armored-train.ejs).
-    if (/^\/games\/armored-train\/?$/.test(bare)) return false;
+    // 「장갑열차」 and 「지하 인쇄소」 have their English in their own pages and scripts (views/public/armored-train.ejs, underground-press.ejs).
+    if (/^\/games\/(armored-train|underground-press)\/?$/.test(bare)) return false;
     const war = WAR_PAGE.exec(bare);
     return !(war && englishOffered(war[1]));
 }

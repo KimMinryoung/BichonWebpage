@@ -26,6 +26,7 @@
 | 전쟁 게임 공통 엔진·새 전쟁 시나리오 | [모듈·시나리오 스키마·조건 언어·저장 세대·골든 마스터](war-engine.md) |
 | 전쟁 게임 개선 TO-DO | [두 게임의 남은 일·보류 모음](war-games-todo.md) |
 | 장갑열차 게임(Three.js) | [규칙·파일·화면·봇 검사](armored-train-game.md) |
+| 지하 인쇄소 게임(Three.js) | [규칙·고증 근거·화면·봇 검사](underground-press-game.md) |
 | 노노그램 | [화면·입력·저장](nonogram.md) |
 
 ## CommuLingo 구조·기준

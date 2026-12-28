@@ -42,8 +42,8 @@ module.exports = [
         rules,
     },
     {
-        // The one ES module among the browser files: it imports Three.js (public/js/vendor/).
-        files: ['public/js/armored-train.js'],
+        // The ES modules among the browser files: they import Three.js (public/js/vendor/).
+        files: ['public/js/armored-train.js', 'public/js/underground-press.js'],
         languageOptions: { ecmaVersion: 2022, sourceType: 'module', globals: browserGlobals },
         rules,
     },

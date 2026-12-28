@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="<%= lang %>">
+<head>
+  <%# The page's words in both languages; the lines of the play are in underground-press-script.js. %>
+  <% const T = (lang === 'en' ? {"title": "Underground Press", "desc": "A 3D game of the secret Bolshevik press Nina in Baku, 1903–1904: print through the night behind a trapdoor and get the sheets out before light", "noscript": "Turn on JavaScript in your browser to play.", "canvas": "A cutaway of a house, a passage under the yard and a hidden press room inside the stables next door", "clock": "Hour", "sent": "Sent out", "sus": "Suspicion", "sound": "Sound", "lever": "Machine lever", "fast": "Fast", "slow": "Slow", "stop": "Stop", "hatch": "Trapdoor", "open": "Open", "shut": "Shut", "door": "Open the door", "paper": "Paper", "pile": "Printed", "out": "To go out", "kicker": "1903–1904 · Baku", "lead": "Print through the night at the secret press Nina and get the sheets out before light.", "how": "Run the machine with the lever. Shut the trapdoor when anyone is in the lane.", "keys": " Keyboard: W and S, Space for the trapdoor, Enter for the door.", "go": "Start the press", "noWebgl": "This browser cannot turn on 3D graphics.", "again": "Again", "rules": "Rules", "rule": [["The machine.", "Fast, slow, stop. It prints while there is paper in the room and space for the printed pile (500 sheets)."], ["The trapdoor.", "Open, paper goes down the passage and printed sheets come up to the house. Shut, only a quarter of the noise gets out."], ["The ring.", "The white ring is how far the machine is heard. A passing constable must stay outside it; one who stops under the wall stands closer, so run slow."], ["The cab.", "The cabman brings paper and takes away what is in the house. The door opens only with the trapdoor shut."], ["A knock from the constable.", "Shut the trapdoor, run slow or stop, and open. If he finds the trapdoor open or hears the machine, the press is lost."], ["Suspicion.", "Every second he hears the machine it grows; full, he comes to search. The third search of a game puts the house under watch."], ["Daylight.", "Only what has left with the cabman counts towards the night's share."], ["Stars.", "The three nights, a fifth more than asked, never searched on suspicion."]], "note": "The house, the passage, the Augsburg machine, the rule of the door and the people come from the memoirs of <a href=\"/commulingo/people/leonid-krasin\">Leonid Krasin</a> and of the printer Vano Sturua on the Baku press Nina (1901–1905), which was never found. The constable's rounds and searches, the nightly shares and the strike leaflets of the third night are the game's own. The people of the quarter, whom the sources of the time call Tatars, were Azerbaijanis."}
+    : {"title": "지하 인쇄소", "desc": "1903~1904년 바쿠, 볼셰비키 비밀 인쇄소 「니나」에서 굴 문 뒤의 기계를 돌려 날이 밝기 전에 인쇄물을 내보내는 3D 게임", "noscript": "플레이하려면 브라우저에서 JavaScript를 켜 주세요.", "canvas": "집과 마당 밑의 굴, 옆집 마구간 속에 숨은 기계 방을 잘라 보인 모형", "clock": "시각", "sent": "내보낸 부수", "sus": "의심", "sound": "소리", "lever": "기계 레버", "fast": "빠르게", "slow": "천천히", "stop": "멈춤", "hatch": "굴 문", "open": "열기", "shut": "닫기", "door": "대문 열기", "paper": "종이", "pile": "찍은 것", "out": "내갈 것", "kicker": "1903~1904년 · 바쿠", "lead": "비밀 인쇄소 「니나」에서 밤새 찍어 날이 밝기 전에 내보낸다.", "how": "레버로 기계를 돌리고, 골목에 누가 오면 굴 문을 닫는다.", "keys": " 키보드는 W·S, 굴 문은 스페이스, 대문은 엔터.", "go": "인쇄 시작", "noWebgl": "이 브라우저에서는 3D 그래픽을 켤 수 없습니다.", "again": "다시", "rules": "규칙", "rule": [["기계.", "빠르게·천천히·멈춤. 기계 방에 종이가 있고 찍은 것을 쌓을 자리(500장)가 있어야 찍힌다."], ["굴 문.", "열면 종이가 굴로 들어가고 찍은 것이 집으로 나온다. 닫으면 소리가 넷에 하나만 샌다."], ["흰 고리.", "기계 소리가 들리는 범위다. 지나가는 순사가 고리 안에 들면 안 된다. 담 밑에 서는 순사는 더 가까우니 천천히 돌린다."], ["마차.", "마부가 종이를 가져오고 집에 내놓은 인쇄물을 싣고 간다. 대문은 굴 문을 닫아야 열린다."], ["순사의 노크.", "굴 문을 닫고, 천천히 돌리거나 멈추고, 문을 연다. 굴 문이 열려 있거나 기계 소리가 들리면 인쇄소를 잃는다."], ["의심.", "순사가 소리를 듣는 동안 오르고, 다 차면 수색하러 온다. 한 판에 세 번째 수색이면 집이 감시를 받는다."], ["새벽.", "마부가 싣고 나간 것만 그날 밤 몫으로 친다."], ["별.", "세 밤 완주, 몫보다 5분의 1 더, 의심으로 수색받지 않기."]], "note": "집과 굴, 아우크스부르크 인쇄기, 대문의 규율과 인물은 <a href=\"/commulingo/people/leonid-krasin\">레오니트 크라신</a>과 인쇄공 바노 스투루아가 바쿠의 인쇄소 「니나」(1901~1905)를 돌아본 글에서 가져왔다. 이 인쇄소는 끝내 들키지 않았다. 순사의 순찰과 수색, 밤마다의 몫, 셋째 밤의 총파업 전단은 게임이 보탠 것이다. 당시 기록이 타타르인이라 부른 이 구역 사람들은 아제르바이잔인이다."}); %>
+  <%- include('../partials/head', { pageTitle: T.title, pageDescription: T.desc, pagePath: '/games/underground-press/', hasEnglishVersion: true }) %>
+  <link rel="stylesheet" href="/css/games.css?v=<%= assetVersion %>">
+  <link rel="stylesheet" href="/css/underground-press.css?v=<%= assetVersion %>">
+  <link rel="modulepreload" href="/js/vendor/three-0.188.0.module.min.js" integrity="sha384-svC8Paxz3LiW+B5FW+v0EvPH/aRqhqD9gjvKV6HzTrOv68qlq1+J73XhHx0icetR">
+</head>
+<body>
+  <%- include('../partials/nav') %>
+  <main class="ui-page-shell games-shell up-shell">
+    <%- include('../partials/games-crumb', { current: T.title }) %>
+    <noscript><p><%= T.noscript %></p></noscript>
+    <div id="upStage" class="up-stage" data-dev="<%= locals.devPreview ? '1' : '0' %>">
+      <canvas id="upCanvas" aria-label="<%= T.canvas %>"></canvas>
+      <div id="upDread" class="up-dread" aria-hidden="true"></div>
+      <div id="upFlash" class="up-flash" aria-hidden="true"></div>
+      <div class="up-hud">
+        <div class="up-cell up-cell-clock"><span><%= T.clock %></span><strong id="upClock">22:00</strong><i id="upNight" class="up-bar up-bar-night"><b></b></i></div>
+        <div class="up-cell up-cell-sent"><span><%= T.sent %></span><strong id="upSent"></strong><i id="upSentBar" class="up-bar"><b></b></i></div>
+        <div class="up-cell up-cell-sus"><span><%= T.sus %></span><i id="upSus" class="up-bar up-bar-sus"><b></b></i></div>
+        <button id="upSound" type="button" class="up-sound" aria-label="<%= T.sound %>" aria-pressed="true">♪</button>
+      </div>
+      <p id="upTagPaper" class="up-tag"><span><%= T.paper %></span><strong>0</strong></p>
+      <p id="upTagPile" class="up-tag"><span><%= T.pile %></span><strong>0</strong></p>
+      <p id="upTagOut" class="up-tag"><span><%= T.out %></span><strong>0</strong></p>
+      <p id="upTagReams" class="up-tag"><span><%= T.paper %></span><strong>0</strong></p>
+      <p id="upAlert" class="up-alert" role="status" hidden></p>
+      <p id="upAct" class="up-act" aria-live="polite"></p>
+      <div id="upTalk" class="up-talk" hidden><img id="upFace" alt="" width="72" height="72"><div><p class="up-talk-who"><strong id="upWho"></strong> <span id="upRole"></span></p><p id="upLine" class="up-talk-line"></p></div><span class="up-talk-next" aria-hidden="true">▶</span></div>
+      <div class="up-hands">
+        <button id="upDoor" type="button" class="up-door" hidden><%= T.door %></button>
+        <button id="upHatch" type="button" class="up-hatch" data-open="<%= T.open %>" data-shut="<%= T.shut %>"><span><%= T.hatch %></span><strong><%= T.open %></strong></button>
+      </div>
+      <div id="upLever" class="up-lever" role="group" aria-label="<%= T.lever %>">
+        <button type="button" data-level="2"><%= T.fast %></button><button type="button" data-level="1"><%= T.slow %></button><button type="button" data-level="0"><%= T.stop %></button>
+      </div>
+      <section id="upStart" class="up-cover">
+        <p class="games-kicker"><%= T.kicker %></p>
+        <h1><%= T.title %></h1>
+        <p><%= T.lead %></p>
+        <p class="up-cover-how"><%= T.how %><span class="up-keys"><%= T.keys %></span></p>
+        <button type="button" class="up-primary" data-up-start><%= T.go %></button>
+        <p id="upStartBest" class="up-cover-best" hidden></p>
+        <p id="upNoWebgl" class="up-cover-best" hidden><%= T.noWebgl %></p>
+      </section>
+      <section id="upEnd" class="up-cover" hidden>
+        <h2 id="upEndTitle"></h2>
+        <p id="upEndStars" class="up-stars"></p>
+        <div id="upEndTalk" class="up-talk" hidden><img id="upEndFace" alt="" width="72" height="72"><div><p class="up-talk-who"><strong id="upEndWho"></strong> <span id="upEndRole"></span></p><p id="upEndLine" class="up-talk-line"></p></div></div>
+        <p id="upEndStats" class="up-cover-how"></p>
+        <button type="button" class="up-primary" data-up-start><%= T.again %></button>
+        <p id="upEndBest" class="up-cover-best" hidden></p>
+      </section>
+    </div>
+    <details class="up-rules"><summary><%= T.rules %></summary>
+      <ul>
+        <% T.rule.forEach(([name, text]) => { %><li><strong><%= name %></strong> <%= text %></li><% }) %>
+      </ul>
+      <p class="games-note"><%- T.note %></p>
+    </details>
+  </main>
+  <%- include('../partials/footer') %>
+  <script src="/js/underground-press-engine.js?v=<%= assetVersion %>"></script>
+  <script src="/js/underground-press-script.js?v=<%= assetVersion %>"></script>
+  <script type="module" src="/js/underground-press.js?v=<%= assetVersion %>"></script>
+</body>
+</html>

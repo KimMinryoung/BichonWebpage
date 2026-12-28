@@ -168,7 +168,7 @@ router.get('/games/:scenario/battle/:battle', asyncHandler(async (req, res, next
     } catch (error) { next(error); }
 }));
 
-for (const [path, view] of [['/games/', 'games'], ['/games/strike/', 'strike'], ['/games/armored-train/', 'armored-train'], ['/games/civil-war/', 'civil-war'], ['/games/great-patriotic-war/', 'great-patriotic-war']]) {
+for (const [path, view] of [['/games/', 'games'], ['/games/strike/', 'strike'], ['/games/armored-train/', 'armored-train'], ['/games/underground-press/', 'underground-press'], ['/games/civil-war/', 'civil-war'], ['/games/great-patriotic-war/', 'great-patriotic-war']]) {
     router.get(path, asyncHandler(async (req, res, next) => {
         setNoStore(res);
         if (!req.path.endsWith('/')) {
@@ -193,8 +193,8 @@ for (const [path, view] of [['/games/', 'games'], ['/games/strike/', 'strike'], 
             if (path === '/games/' && res.locals.lang === 'en') await Promise.all(warText.englishGames().map(id => warPeople.ready(id, scenarioIn(id, 'en'), 'en')));
             res.render('public/' + view, gameLocals[path] ? await gameLocals[path](res.locals.lang, path)
                 : path === '/games/' ? listLocals(res.locals.lang)
-                    // 「장갑열차」 has its English in its own view and script; the strike game is Korean only.
-                    : { pagePath: path, hasEnglishVersion: view === 'armored-train', canonicalUrl: res.locals.siteOrigin + (view === 'armored-train' ? englishPrefix(req) : '') + path });
+                    // 「장갑열차」 and 「지하 인쇄소」 have their English in their own views and scripts; the strike game is Korean only.
+                    : { pagePath: path, hasEnglishVersion: view !== 'strike', canonicalUrl: res.locals.siteOrigin + (view !== 'strike' ? englishPrefix(req) : '') + path });
         } catch (error) { next(error); }
     }));
 }
