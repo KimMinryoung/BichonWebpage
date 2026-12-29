@@ -1502,7 +1502,7 @@ const en = {
             people: 'People',
             citizenship: 'Citizenship',
             nationalBackground: 'National background',
-            careerTimeline: 'Career Timeline',
+            careerTimeline: 'Career timeline',
             offices: 'Offices held',
             theSovietPolitburo: 'The Soviet Politburo',
             relatedHistoricalEvents: 'Related historical events',

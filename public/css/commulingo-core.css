@@ -2784,8 +2784,8 @@ button.commu-people-condition-reset { background: none; }
 .commu-people-row-icon .commu-role-icon { width: 18px; height: 18px; }
 .commu-people-row-main,
 .commu-people-row-meta { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
-.commu-people-row-name { line-height: var(--leading-snug); }
-.commu-people-row-native { color: var(--text-muted); font-size: var(--text-sm); }
+.commu-people-row-name { display: flex; flex-wrap: wrap; align-items: baseline; column-gap: .4rem; line-height: var(--leading-snug); }
+.commu-people-row-native { min-width: 0; max-width: 100%; overflow: hidden; color: var(--text-muted); font-size: var(--text-sm); text-overflow: ellipsis; white-space: nowrap; }
 .commu-people-row-alias { color: var(--text-muted); font-size: var(--text-xs, .75rem); }
 .commu-people-row-epithet { overflow: hidden; color: var(--text-secondary); font-size: var(--text-sm); line-height: var(--leading-snug); text-overflow: ellipsis; white-space: nowrap; }
 .commu-people-row-role { color: var(--text-secondary); font-size: var(--text-sm); line-height: var(--leading-snug); }
@@ -2803,9 +2803,10 @@ button.commu-people-condition-reset { background: none; }
     .commu-people-shell .commu-people-filterbar { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); }
     .commu-people-shell .commu-people-facet { min-width: 0; }
     .commu-people-shell .commu-people-facet > summary { gap: var(--space-1); }
-    .commu-people-row-link { grid-template-columns: 32px minmax(0, 1fr); padding-inline: var(--space-2); }
+    .commu-people-row-link { grid-template-columns: 32px minmax(0, 1fr); align-items: start; padding-inline: var(--space-2); }
     .commu-people-row-icon { width: 32px; height: 32px; }
-    .commu-people-row-meta { grid-column: 2; }
+    .commu-people-row-epithet { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; white-space: normal; }
+    .commu-people-row-meta { grid-column: 2; flex-direction: row; flex-wrap: wrap; align-items: center; gap: 0 var(--space-2); }
     .commu-people-results-tools { width: 100%; justify-content: space-between; }
 }
 @media (prefers-reduced-motion: reduce) {
