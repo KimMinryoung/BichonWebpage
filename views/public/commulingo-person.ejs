@@ -9,7 +9,6 @@
     <%
     var en = lang === 'en';
     var medalHref = typeof roleHubHref === 'function' ? roleHubHref(person.role) : '';
-    var medalTitle = person.role && person.role.label ? person.role.label : (strings.commuLingoViews.person.contextMarker);
     %>
 
     <main class="container commulingo-shell commu-person-page" data-lang="<%= lang %>">
@@ -23,19 +22,11 @@
 
         <header class="commu-person-detail-head<%= person.position ? ' pos-' + person.position : '' %>">
             <div class="commu-person-detail-top">
-                <%# Cards show the role by the medal alone; the detail head also names it,
-                    as a kicker line over the name beside the medal's top edge, so the
-                    two stay together however long the label or the name runs. %>
-                <div class="commu-person-detail-badge">
-                <% if (medalHref) { %>
-                <a class="commu-person-medal" href="<%= medalHref %>" title="<%= medalTitle %>" aria-label="<%= medalTitle %>"><%- roleIconSvg(person.role.icon) %></a>
-                <% } else { %>
-                <span class="commu-person-medal" title="<%= medalTitle %>" aria-hidden="true"><%- roleIconSvg(person.role ? person.role.icon : 'circle-help') %></span>
-                <% } %>
-                </div>
+                <%# The role stands as a kicker line over the name: its icon and its
+                    label, one link to the role's page. %>
                 <div class="commu-person-detail-title">
                     <% if (person.role && person.role.label) { %>
-                    <% if (medalHref) { %><a class="commu-person-role-tag" href="<%= medalHref %>" aria-hidden="true" tabindex="-1"><%= person.role.label %></a><% } else { %><span class="commu-person-role-tag"><%= person.role.label %></span><% } %>
+                    <% if (medalHref) { %><a class="commu-person-role-tag" href="<%= medalHref %>"><%- roleIconSvg(person.role.icon) %><%= person.role.label %></a><% } else { %><span class="commu-person-role-tag"><%- roleIconSvg(person.role.icon) %><%= person.role.label %></span><% } %>
                     <% } %>
                     <h1<%- include('../partials/commulingo-name-em-class', { name: person.displayName || person.name }) %>><%= person.displayName || person.name %></h1>
                     <% if (person.qualifier) { %><span class="commu-person-qualifier"><%= person.qualifier %></span><% } %>

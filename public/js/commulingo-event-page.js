@@ -37,6 +37,9 @@
         });
         if (ol.children.length < 3) return;
         auto.querySelector('.commu-event-toc-count').textContent = ol.children.length;
+        // One column: folded at first, so the page does not open on a screen of
+        // contents; the reading bar offers the same list further down.
+        if (window.matchMedia('(max-width: 999px)').matches) auto.querySelector('details').open = false;
         auto.hidden = false;
         auto.parentNode.classList.add('has-toc');
     })();

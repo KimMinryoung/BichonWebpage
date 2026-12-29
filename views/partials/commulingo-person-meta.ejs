@@ -12,6 +12,8 @@ var badge = person.badgeActivity || person.primaryActivity;
         <% if (badge.affiliationId) { %></a><% } else { %></span><% } %>
         <% } %>
         <%- include('commulingo-person-position', { person: person, showOtherPositions: typeof showOtherPositions !== 'undefined' && showOtherPositions }) %>
+        <%# The detail head breaks the line here: affiliation and positions above, flags, dates and fate below. %>
+        <% if ((badge && badge.affiliationLabel) || person.positionTag) { %><span class="commu-person-meta-break" aria-hidden="true"></span><% } %>
         <span class="commu-person-years">
             <% if (typeof flagImg === 'function') { %>
             <% if (person.citizenship) { %><%- flagImg(person.citizenship.code, person.citizenship.label, strings.commuLingoViews.personCard.citizenship, personFlagHref('citizenship', person.citizenship.code)) %><% } %>

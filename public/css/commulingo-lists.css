@@ -1351,6 +1351,7 @@ a.commu-person-role-tag:hover {
     border-radius: 0;
     padding: 18px;
 }
+.commu-person-meta-break { display: none; }
 
 .commu-hub-section {
     border-top: 1px solid var(--border);
