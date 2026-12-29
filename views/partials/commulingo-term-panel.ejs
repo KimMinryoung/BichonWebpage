@@ -8,7 +8,7 @@
             <%# The original and the years are a quiet line under the name, not a bold one over it. %>
             <% var termSub = [p.term.work ? p.term.work.kindLabel : '', p.term.original, p.term.period && p.term.period !== '개념' ? p.term.period : ''].filter(Boolean); %>
             <% if (termSub.length) { %><span class="commu-term-sub"><%= termSub.join(' · ') %></span><% } %>
-            <% if (p.term.termOther) { %><p class="commu-event-question"><%= p.term.termOther %></p><% } %>
+            <% if (p.term.termOther) { %><span class="commu-term-sub commu-term-other"><%= p.term.termOther %></span><% } %>
             <% if (p.term.parent) { %>
             <p class="commu-term-parent">
                 <a href="/commulingo/terms/<%= encodeURIComponent(p.term.parent.id) %>">

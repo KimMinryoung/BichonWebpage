@@ -23,6 +23,8 @@
 .commu-event-head > p:last-child { margin-bottom: 0; }
 .commu-event-head h1 { margin: .25rem 0; }
 .commu-term-sub { display: block; margin: -.1rem 0 .35rem; color: var(--text-muted); font-size: var(--text-sm); line-height: var(--leading-snug); }
+.commu-term-sub + .commu-term-other { margin-top: -.25rem; }
+.commu-event-head + .commu-person-detail-section { border-top: 0; }
 .commu-event-question { font-weight: 700; font-size: var(--text-lg); }
 .commu-event-head > p { max-width: 44rem; font-size: var(--text-base); line-height: var(--leading-relaxed); }
 .commu-event-head > p.commu-event-question { font-size: var(--text-md); line-height: var(--leading-normal); }

@@ -4671,6 +4671,11 @@ html[lang="en"] .commu-person-detail-head :is(.commu-person-bio, .commu-person-m
 .commu-media figcaption strong { display: block; }
 .commu-media figcaption span { display: block; margin-top: .2rem; color: var(--text-muted); }
 .commu-term-sub { display: block; margin: -.1rem 0 .35rem; color: var(--text-muted); font-size: var(--text-sm); line-height: var(--leading-snug); }
+/* The name in the other language is a second quiet line, so the bold
+   one-sentence definition is the only bold line under the name. */
+.commu-term-sub + .commu-term-other { margin-top: -.25rem; }
+/* The head card's edge already closes it: the first section has no rule of its own. */
+.commu-event-head + .commu-person-detail-section { border-top: 0; }
 .commu-event-question { font-weight: 700; font-size: var(--text-lg); }
 /* The head paragraphs are the 개요, read as prose rather than card text, so
    they take the long-form scale below instead of the 1.65 card leading. The
