@@ -97,6 +97,13 @@
         targets.forEach(function (target, index) {
             if (target && target.getClientRects().length && target.getBoundingClientRect().top <= line) found = index;
         });
+        // Before the article the page's own list is at hand; over an
+        // ordinary event the bar also leaves when the article ends. A docked
+        // bar waits until it is pinned under the crumb: still in the page's
+        // flow it would lie, with no line over it, on the page's own list.
+        var on = found >= 0 && (!dock || (found < articleEnd && dock.getBoundingClientRect().top <= from + 1));
+        bar.classList.toggle('is-on', on);
+        if (!on && dock) open(false);
         if (found === reading) return;
         reading = found;
         links.concat(ownLinks).forEach(function (link, index) {
@@ -106,11 +113,6 @@
         if (label) Array.prototype.forEach.call(label.querySelectorAll('.commu-event-toc-tag'), function (tag) { tag.remove(); });
         title.textContent = label ? label.textContent.trim() : '';
         keepCurrentInView();
-        // Before the article the page's own list is at hand; over an
-        // ordinary event the bar also leaves when the article ends.
-        var on = found >= 0 && (!dock || found < articleEnd);
-        bar.classList.toggle('is-on', on);
-        if (!on && dock) open(false);
     }
     bar.addEventListener('click', function () { open(panel.classList.contains('is-closed')); });
     panel.addEventListener('click', function (event) { if (event.target.closest('a')) open(false); });
