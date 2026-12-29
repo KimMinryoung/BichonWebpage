@@ -491,9 +491,9 @@
     border-top: 0;
 }
 @media (min-width: 1000px) {
-    .commu-event-relations + .commu-event-read:has(> .commu-event-toc) { border-top: 0; padding-top: 0; }
     .commu-event-read:has(> .commu-event-toc) > .commu-event-body { border-top: 0; margin-top: 0; padding-top: 0; }
 }
+.commu-event-read > .commu-event-toc:not([hidden]) + .commu-event-body { border-top: 0; }
 .commu-event-body h2[id] { scroll-margin-top: calc(var(--war-top, var(--bar-height)) + var(--war-dock, var(--crumb-height)) + .5rem); }
 
 .commu-event-timeline-list { list-style: none; padding: 0; margin: 0; }
