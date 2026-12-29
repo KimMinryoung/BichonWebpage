@@ -3693,6 +3693,9 @@ a.commu-person-position:focus-visible {
 
 .commu-person-cyr {
     display: block;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
     font-size: 0.82rem;
     color: var(--text-muted);
     transition: color 0.16s ease;
@@ -4247,9 +4250,11 @@ a.commu-person-role-tag:hover {
 .commu-person-detail-head > .commu-person-meta {
     margin-bottom: var(--space-3);
 }
-/* Two lines: affiliation and positions, then flags, dates and fate. */
-.commu-person-meta-break { display: none; }
-.commu-person-detail-head > .commu-person-meta > .commu-person-meta-break { display: block; flex: 0 0 100%; height: 0; }
+/* Two lines, in the card and the detail head alike: affiliation and
+   positions, then flags, dates and fate. */
+.commu-person-meta-break { display: block; flex: 0 0 100%; height: 0; }
+/* English words justified at this width leave wide gaps: ragged right. */
+html[lang="en"] .commu-person-detail-head :is(.commu-person-bio, .commu-person-moment) { text-align: left; hyphens: manual; }
 /* The card's prose keeps a readable line length however wide the card is. */
 .commu-person-detail-head > :is(.commu-person-epithet, .commu-person-moment, .commu-person-bio, .commu-person-detail-other-names) { max-width: 42rem; }
 
@@ -8215,6 +8220,13 @@ button.commu-people-condition-reset { background: none; }
     line-height: 1.45;
     color: var(--text-muted);
     white-space: nowrap;
+}
+/* Beside the page's contents the function keeps its place at the right of
+   the first line: a long heading wraps under itself, not the function under it. */
+@media (min-width: 641px) {
+    .commu-activity-head { flex-wrap: nowrap; }
+    .commu-activity-main { min-width: 0; }
+    .commu-activity-function { flex: none; }
 }
 .commu-activity-posts {
     list-style: none;

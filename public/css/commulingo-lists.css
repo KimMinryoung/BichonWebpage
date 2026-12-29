@@ -1091,6 +1091,9 @@ a.commu-person-position:focus-visible {
 
 .commu-person-cyr {
     display: block;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
     font-size: 0.82rem;
     color: var(--text-muted);
     transition: color 0.16s ease;
@@ -1351,7 +1354,7 @@ a.commu-person-role-tag:hover {
     border-radius: 0;
     padding: 18px;
 }
-.commu-person-meta-break { display: none; }
+.commu-person-meta-break { display: block; flex: 0 0 100%; height: 0; }
 
 .commu-hub-section {
     border-top: 1px solid var(--border);
