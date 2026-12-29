@@ -1329,15 +1329,10 @@ a.commu-person-position:focus-visible {
 .commu-flag-link {
     display: inline-flex;
     align-items: center;
-    border-radius: 2px;
     line-height: var(--leading-none);
 }
-
-.commu-flag-link:hover,
-.commu-flag-link:focus-visible {
-    outline: 2px solid var(--accent-line);
-    outline-offset: 2px;
-}
+.commu-flag-link:hover { outline: 1px solid var(--text-primary); outline-offset: 1px; }
+.commu-flag-link:focus-visible { outline: 2px solid var(--text-primary); outline-offset: 2px; }
 
 .commu-flag {
     height: 0.86em;
@@ -2093,7 +2088,9 @@ a.commu-person-role-tag:hover {
 }
 .commu-event-toc[hidden] { display: none; }
 @media (max-width: 999px) {
-    .commu-event-read.is-whole > .commu-event-toc { margin-top: 0; border-top: 0; }
+    .commu-event-read.is-whole > .commu-event-toc { margin-top: 0; }
+    .commu-person-detail-head + .commu-event-read.is-whole { margin-top: -8px; }
+    .commu-person-detail-head + .commu-event-read.is-whole > .commu-event-toc { border-top: 0; }
     .commu-event-read.is-whole > .commu-event-toc .commu-event-toc-head { min-height: var(--crumb-height); padding-block: 0; color: var(--text-primary); font-size: var(--text-sm); font-weight: 700; letter-spacing: 0; text-transform: none; }
     .commu-event-read.is-whole > .commu-event-toc .commu-event-toc-count { color: var(--text-muted); }
     .commu-event-read.is-whole > .commu-event-toc + .commu-person-detail-section { border-top: 0; margin-top: 0; }

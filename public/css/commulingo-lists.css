@@ -1134,15 +1134,10 @@ a.commu-person-position:focus-visible {
 .commu-flag-link {
     display: inline-flex;
     align-items: center;
-    border-radius: 2px;
     line-height: var(--leading-none);
 }
-
-.commu-flag-link:hover,
-.commu-flag-link:focus-visible {
-    outline: 2px solid var(--accent-line);
-    outline-offset: 2px;
-}
+.commu-flag-link:hover { outline: 1px solid var(--text-primary); outline-offset: 1px; }
+.commu-flag-link:focus-visible { outline: 2px solid var(--text-primary); outline-offset: 2px; }
 
 .commu-flag {
     height: 0.86em;
