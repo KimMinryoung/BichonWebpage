@@ -2073,8 +2073,7 @@ a.commu-person-role-tag:hover {
 .commu-event-toc[hidden] { display: none; }
 @media (max-width: 999px) {
     .commu-event-read.is-whole > .commu-event-toc { margin-top: 0; }
-    .commu-person-detail-head + .commu-event-read.is-whole { margin-top: -8px; }
-    .commu-person-detail-head + .commu-event-read.is-whole > .commu-event-toc { border-top: 0; }
+    .commu-person-detail-head + .commu-event-read.is-whole { margin-top: -9px; }
     .commu-event-read.is-whole > .commu-event-toc .commu-event-toc-head { min-height: var(--crumb-height); padding-block: 0; }
     .commu-event-read.is-whole > .commu-event-toc + .commu-person-detail-section { border-top: 0; margin-top: 0; }
 }
