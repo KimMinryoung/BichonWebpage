@@ -164,19 +164,13 @@
 
     // Chosen: on to the next decision still open, brought under the bar
     // (a phone shows it in place of the one just decided).
-    let onward = null;              // the wait before the operations open
     function decidedNow() {
         const now = decideNow();
-        window.clearTimeout(onward);
-        // The last of them chosen: the operations open by themselves, as
-        // the next decision does (2026-12-30, the owner: five visitors of
+        // The last of them chosen: the operations open at once, as the
+        // next decision does (2026-12-30, the owner: five visitors of
         // sixteen pressed the fork's two ways in turn and left, the step's
-        // button out of sight). The way taken shows pressed for a moment
-        // first; a press on the other within it starts the wait again.
-        if (!now) {
-            const turn = ui.s.turn;
-            onward = window.setTimeout(() => { if (ui.s && ui.s.phase === 'plan' && ui.s.turn === turn && ui.campTab === 'state' && decideNow() === null) stepTo('ops'); }, 520);
-        }
+        // button out of sight; and no pause on the way taken first).
+        if (!now) return stepTo('ops');
         if (PHONE.matches) {
             if (now) deckAt = now;
             render();

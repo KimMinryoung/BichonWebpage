@@ -2022,19 +2022,14 @@ a.cw-person:hover { color: var(--cw-chip-ink, #fff); text-decoration: none; tran
    (2026-12-30, the owner: an underlined word did not read as a tab). */
 .games-shell .cw-tabs button[aria-pressed="true"] { z-index: 1; background: var(--text-primary); color: var(--bg-canvas); }
 .cw-tabs button.is-undone::after { content: ''; position: absolute; top: 5px; right: 5px; width: 7px; height: 7px; border-radius: 50%; background: var(--cw-red); }
-/* A step turned to (game.js turned): a sheet of the paper is drawn off the
-   screen toward the side the old step lies on, its red edge trailing, and
-   the open tab's fill grows. Nothing of the step itself moves (its map and
-   bubbles are placed by measure). */
+/* A step turned to (game.js turned): the open tab flashes red and settles
+   to its fill. Nothing is drawn over the step itself: a layer moved across
+   the strategic map broke the screen on the owner's phone (2026-12-30), as
+   its live svg once did (basemap.js). */
 @media (prefers-reduced-motion: no-preference) {
-    .cw-campaign.is-turning::after { content: ''; position: fixed; inset: 0; z-index: 4; pointer-events: none; background: var(--bg-canvas); }
-    .cw-campaign.is-turn-fwd::after { border-right: 8px solid var(--cw-red); animation: cw-turn-fwd .36s cubic-bezier(.5, 0, .3, 1) both; }
-    .cw-campaign.is-turn-back::after { border-left: 8px solid var(--cw-red); animation: cw-turn-back .36s cubic-bezier(.5, 0, .3, 1) both; }
-    .cw-campaign.is-turning .cw-tabs button[aria-pressed="true"] { animation: cw-turn-mark .36s ease-out both; }
+    .cw-campaign.is-turning .cw-tabs button[aria-pressed="true"] { animation: cw-turn-mark .5s ease-out both; }
 }
-@keyframes cw-turn-fwd { from { translate: 0 0; } to { translate: -101% 0; } }
-@keyframes cw-turn-back { from { translate: 0 0; } to { translate: 101% 0; } }
-@keyframes cw-turn-mark { from { background: var(--cw-red); } to { background: var(--text-primary); } }
+@keyframes cw-turn-mark { from { background: var(--cw-red); border-color: var(--cw-red); } to { background: var(--text-primary); border-color: var(--text-primary); } }
 .cw-campaign[data-tab="scene"] [data-pane]:not([data-pane="scene"]),
 .cw-campaign[data-tab="state"] [data-pane]:not([data-pane="state"]) { display: none; }
 @media (min-width: 721px) {
