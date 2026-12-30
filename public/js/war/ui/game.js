@@ -620,7 +620,10 @@
         if (planning && ui.tabTurn !== ui.s.turn) { ui.campTab = G.turnData(ui.s).scene && !firstSeason ? 'scene' : 'state'; ui.tabTurn = ui.s.turn; }
         $('cwPlay').classList.toggle('is-first-season', firstSeason);
         ui.campTab = ui.tabOf(ui.campTab);
+        const turnedFrom = planning && shown.turn === ui.s.turn && shown.tab && shown.tab !== ui.campTab ? shown.tab : null;
+        shown = { turn: ui.s.turn, tab: planning ? ui.campTab : null };
         markTab($('cwCampaign'), planning ? ui.campTab : null);
+        if (turnedFrom) turned(turnedFrom, ui.campTab);
         $('cwTabs').querySelector('[data-tab="scene"]').hidden = !G.turnData(ui.s).scene;
         renderScene(planning);
         renderBrief();
@@ -882,6 +885,25 @@
                 el('div', { class: 'cw-scene-story' }, ...t.brief.map(p => el('p', {}, ...glossed(p, seen)))),
                 sc.witness ? witness(sc.witness, seen) : null,
                 el('button', { type: 'button', class: 'cw-primary cw-step-next', 'data-key': 'scene-next', onclick: () => stepTo('state') }, txt('renderScene.1'))));
+    }
+
+    // A step of the season turned to another (2026-12-30, the owner: the
+    // change of tab is shown and heard as a page turned): the step's parts
+    // slide in from the side it lies on (a later step from the right), the
+    // bar's mark under it grows, a page sounds (cue step). The season's
+    // first screen and a new season (its own cue, next) turn nothing.
+    const STEPS = ['scene', 'state', 'ops', 'cards'];
+    let shown = { turn: null, tab: null };
+    let turnTimer = null;
+    function turned(from, to) {
+        S.play('step');
+        const box = $('cwCampaign');
+        box.classList.remove('is-turning', 'is-turn-fwd', 'is-turn-back');
+        if (stillMotion()) return;
+        void box.offsetWidth;
+        box.classList.add('is-turning', STEPS.indexOf(to) > STEPS.indexOf(from) ? 'is-turn-fwd' : 'is-turn-back');
+        window.clearTimeout(turnTimer);
+        turnTimer = window.setTimeout(() => box.classList.remove('is-turning', 'is-turn-fwd', 'is-turn-back'), 420);
     }
 
     // On to a step of the season, from its top.

@@ -2145,6 +2145,8 @@
                 fronts: 'great-patriotic-war/fronts-v1.mp3',
                 medal: 'great-patriotic-war/medal-v1.mp3',
                 next: 'great-patriotic-war/next-v1.mp3',
+                // A step of the season turned to: the page again, softer (2026-12-30).
+                step: { src: 'great-patriotic-war/next-v1.mp3', gain: 0.6 },
                 battle: 'great-patriotic-war/battle-v1.mp3',
                 'end.won': 'great-patriotic-war/end.won-v1.mp3',
                 'end.lost': 'great-patriotic-war/end.lost-v1.mp3',

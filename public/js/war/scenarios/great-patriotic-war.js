@@ -2175,6 +2175,8 @@
                 fronts: 'fronts-v1.mp3',
                 medal: 'medal-v1.mp3',
                 next: 'next-v1.mp3',
+                // A step of the season turned to: the page again, softer (2026-12-30).
+                step: { src: 'next-v1.mp3', gain: 0.6 },
                 battle: 'battle-v1.mp3',
                 'end.won': 'end.won-v1.mp3',
                 'end.lost': 'end.lost-v1.mp3',

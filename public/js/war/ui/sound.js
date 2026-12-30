@@ -58,6 +58,7 @@
         fronts: 'the fronts move after a season is sent',
         medal: 'the season\'s medal is won',
         next: 'the next season opens',
+        step: 'a step of the season is turned to (장면 · 결정 · 작전 · 카드)',
         battle: 'a battle opens',
         end: 'the war is over (.won on the ending\'s screen, .lost when it ends at the table; a lost last battle sounds lost alone)',
         aim: 'a feat is armed on the screen, before it is used (no event)',
