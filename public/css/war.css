@@ -2016,22 +2016,25 @@ a.cw-person:hover { color: var(--cw-chip-ink, #fff); text-decoration: none; tran
 .cw-tabs { display: none; }
 .cw-command .cw-todo { display: none; }
 .cw-command .cw-tabs { display: flex; flex: 0 1 auto; min-width: 0; }
-.games-shell .cw-tabs button { position: relative; flex: 1 1 0; min-width: 0; min-height: 40px; padding: 4px 14px; border: 0; border-bottom: 3px solid transparent; background: none; color: var(--text-secondary); font-weight: 700; white-space: nowrap; }
-.games-shell .cw-tabs button[aria-pressed="true"] { color: var(--text-primary); border-bottom-color: var(--cw-red); }
-.cw-tabs button.is-undone::after { content: ''; position: absolute; top: 7px; right: 4px; width: 7px; height: 7px; border-radius: 50%; background: var(--cw-red); }
-/* A step turned to (game.js turned): its parts slide in from the side it
-   lies on, the bar's mark under it grows from the middle. */
-.games-shell .cw-command .cw-tabs button[aria-pressed="true"]::before { content: ''; position: absolute; left: 0; right: 0; bottom: -3px; height: 3px; background: var(--cw-red); }
-.games-shell .cw-command .cw-tabs button[aria-pressed="true"] { border-bottom-color: transparent; }
+.games-shell .cw-tabs button { position: relative; flex: 1 1 0; min-width: 0; min-height: 40px; margin-left: -1px; padding: 4px 14px; border: 1px solid var(--text-primary); background: var(--bg-surface); color: var(--text-primary); font-weight: 700; white-space: nowrap; }
+.games-shell .cw-tabs button:first-child, .games-shell .cw-tabs button[hidden] + button { margin-left: 0; }
+/* The open step's tab is filled, the others stand as paper cells beside it
+   (2026-12-30, the owner: an underlined word did not read as a tab). */
+.games-shell .cw-tabs button[aria-pressed="true"] { z-index: 1; background: var(--text-primary); color: var(--bg-canvas); }
+.cw-tabs button.is-undone::after { content: ''; position: absolute; top: 5px; right: 5px; width: 7px; height: 7px; border-radius: 50%; background: var(--cw-red); }
+/* A step turned to (game.js turned): a sheet of the paper is drawn off the
+   screen toward the side the old step lies on, its red edge trailing, and
+   the open tab's fill grows. Nothing of the step itself moves (its map and
+   bubbles are placed by measure). */
 @media (prefers-reduced-motion: no-preference) {
-    .cw-campaign.is-turning { overflow-x: clip; }
-    .cw-campaign.is-turn-fwd > [data-pane] { animation: cw-turn-fwd .34s cubic-bezier(.2, .7, .2, 1) both; }
-    .cw-campaign.is-turn-back > [data-pane] { animation: cw-turn-back .34s cubic-bezier(.2, .7, .2, 1) both; }
-    .cw-campaign.is-turning .cw-tabs button[aria-pressed="true"]::before { animation: cw-turn-mark .34s ease-out both; }
+    .cw-campaign.is-turning::after { content: ''; position: fixed; inset: 0; z-index: 4; pointer-events: none; background: var(--bg-canvas); }
+    .cw-campaign.is-turn-fwd::after { border-right: 8px solid var(--cw-red); animation: cw-turn-fwd .36s cubic-bezier(.5, 0, .3, 1) both; }
+    .cw-campaign.is-turn-back::after { border-left: 8px solid var(--cw-red); animation: cw-turn-back .36s cubic-bezier(.5, 0, .3, 1) both; }
+    .cw-campaign.is-turning .cw-tabs button[aria-pressed="true"] { animation: cw-turn-mark .36s ease-out both; }
 }
-@keyframes cw-turn-fwd { from { opacity: 0; translate: 44px 0; } to { opacity: 1; translate: 0 0; } }
-@keyframes cw-turn-back { from { opacity: 0; translate: -44px 0; } to { opacity: 1; translate: 0 0; } }
-@keyframes cw-turn-mark { from { scale: 0 1; } to { scale: 1 1; } }
+@keyframes cw-turn-fwd { from { translate: 0 0; } to { translate: -101% 0; } }
+@keyframes cw-turn-back { from { translate: 0 0; } to { translate: 101% 0; } }
+@keyframes cw-turn-mark { from { background: var(--cw-red); } to { background: var(--text-primary); } }
 .cw-campaign[data-tab="scene"] [data-pane]:not([data-pane="scene"]),
 .cw-campaign[data-tab="state"] [data-pane]:not([data-pane="state"]) { display: none; }
 @media (min-width: 721px) {
@@ -2043,7 +2046,6 @@ a.cw-person:hover { color: var(--cw-chip-ink, #fff); text-decoration: none; tran
     .cw-tabs { display: flex; flex: 1 0 100%; border-bottom: 1px solid var(--border); }
     .cw-command .cw-tabs { flex: 1 1 auto; border-bottom: 0; }
     .games-shell .cw-tabs button { padding: 4px 6px; }
-    .cw-tabs button.is-undone::after { right: calc(50% - 1.6em); }
     .cw-battle-actions .cw-tabs { order: -1; margin-top: -4px; }
     .cw-campaign[data-tab="ops"] [data-pane]:not([data-pane="ops"]),
     .cw-campaign[data-tab="cards"] [data-pane]:not([data-pane="cards"]),
@@ -2591,7 +2593,7 @@ a.cw-person:hover { color: var(--cw-chip-ink, #fff); text-decoration: none; tran
     .cw-battle .cw-act-orders { gap: 6px; }
     .cw-battle-actions .cw-act-views .cw-tabs { flex: 0 0 auto; order: 0; margin: 0 auto 0 0; border-bottom: 0; }
     .games-shell .cw-act-views .cw-tabs button { flex: 0 0 auto; min-height: 34px; padding: 2px 9px; }
-    .games-shell .cw-act-views .cw-tabs button.is-undone::after { top: 4px; right: 2px; }
+    .games-shell .cw-act-views .cw-tabs button.is-undone::after { top: 3px; right: 3px; }
     .games-shell .cw-battle-actions .cw-act-views > button { flex: 0 0 auto; min-height: 30px; padding: 2px 8px; font-size: .78rem; white-space: nowrap; }
     .games-shell .cw-battle-actions .cw-act-orders > button { flex: 0 0 auto; white-space: nowrap; }
     .games-shell .cw-battle-actions .cw-act-orders > .cw-primary { flex: 0 1 auto; min-width: 0; margin-left: auto; overflow: hidden; text-overflow: ellipsis; }
@@ -2614,7 +2616,7 @@ a.cw-person:hover { color: var(--cw-chip-ink, #fff); text-decoration: none; tran
     .cw-battle[data-tab="field"] .cw-sky { padding: 2px 6px; gap: 5px; }
     .games-shell .cw-battle[data-tab="field"] .cw-sky-wing, .cw-battle[data-tab="field"] .cw-sky-foe { min-height: 26px; padding-block: 1px; }
     .cw-battle .cw-battle-actions:not(.cw-battle-close) { gap: 3px; padding-block: 3px; }
-    .games-shell .cw-act-views .cw-tabs button { min-height: 26px; padding: 0 9px; border-bottom-width: 2px; font-size: .86rem; }
+    .games-shell .cw-act-views .cw-tabs button { min-height: 26px; padding: 0 9px; font-size: .86rem; }
     .games-shell .cw-battle-actions .cw-act-views > button { min-height: 24px; padding: 0 8px; }
     .cw-battle .cw-act-views { padding-bottom: 2px; }
     .games-shell .cw-battle-actions .cw-act-orders > button { min-height: 32px; padding: 3px 12px; }
