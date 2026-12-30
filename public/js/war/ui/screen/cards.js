@@ -162,24 +162,26 @@
         return next ? next[0] : null;
     }
 
-    // Chosen: on to the next decision still open, brought under the bar
-    // (a phone shows it in place of the one just decided).
-    function decidedNow() {
-        const now = decideNow();
+    // Chosen: on to the decision after it, brought under the bar (a phone
+    // shows it in place of the one just decided), whether or not that one
+    // is decided already (2026-12-30, the owner: an incident answered again
+    // went past a fork chosen before, straight to the operations).
+    function decidedNow(from) {
+        const order = G.incidentsOf(ui.s).map(inc => inc.id).concat('choice');
+        const now = order[order.indexOf(from) + 1];
         // The last of them chosen: the operations open at once, as the
         // next decision does (2026-12-30, the owner: five visitors of
         // sixteen pressed the fork's two ways in turn and left, the step's
         // button out of sight; and no pause on the way taken first).
-        if (!now) return stepTo('ops');
+        if (!now) return decideNow() === null ? stepTo('ops') : render();
         if (PHONE.matches) {
-            if (now) deckAt = now;
+            deckAt = now;
             render();
-            const step = now && document.querySelector(`[data-key="deck-${now}"]`);
+            const step = document.querySelector(`[data-key="deck-${now}"]`);
             if (step) step.focus({ preventScroll: true });
             return;
         }
         render();
-        if (!now) return;
         const next = now === 'choice' ? $('cwChoice') : $('cwIncident').querySelector(`[data-decision="${now}"]`);
         if (!next) return;
         const pin = crumbPinned() ? crumb.getBoundingClientRect().bottom : 0;
@@ -250,7 +252,7 @@
 
     function choiceOptions(c) {
         return el('div', { class: 'cw-options', role: 'group', 'aria-label': c.title }, ...c.options.map(o => optionButton(o, `choice-${o.id}`, ui.s.plan.choice === o.id,
-            () => { if (!act('choose', o.id)) { notice(tooMany()); return render(); } decidedNow(); })));
+            () => { if (!act('choose', o.id)) { notice(tooMany()); return render(); } decidedNow('choice'); })));
     }
 
     function renderChoice() {
@@ -291,7 +293,7 @@
                     notice(card && ui.s.plan.cards.some(c => o.bars.includes(c.id)) ? txt('parts.3', card.title) : tooMany());
                     return render();
                 }
-                decidedNow();
+                decidedNow(inc.id);
             })))];
         };
         if (deck) {
