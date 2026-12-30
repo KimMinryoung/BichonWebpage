@@ -9,7 +9,9 @@
     // are clipped to the whole coastline and the Whites' are outlined in
     // dashes thousands of segments long; phone GPUs redrew that per tile
     // and showed the map broken the moment the layer was switched on.
-    // The svg stays underneath, hidden, for its size and as the fallback.
+    // The svg stays underneath, hidden from the first (war.css: a phone's
+    // screen broke for seconds on the live drawing shown until the bitmap
+    // came, 2026-12-30), for its size and as the fallback (no-bitmap).
     const BITMAP_STYLE = ['display', 'opacity', 'fill', 'fill-opacity', 'stroke', 'stroke-width', 'stroke-opacity', 'stroke-dasharray', 'stroke-linecap', 'stroke-linejoin'];
     function create(mapEl) {
         const basemap = { canvas: null, key: null, job: 0, frame: 0 };
@@ -59,8 +61,9 @@
                 c.style.width = `${box.width}px`;
                 c.style.height = `${box.height}px`;
                 mapEl.classList.add('has-bitmap');
+                mapEl.classList.remove('no-bitmap');
             };
-            img.onerror = () => mapEl.classList.remove('has-bitmap');
+            img.onerror = () => { mapEl.classList.remove('has-bitmap'); mapEl.classList.add('no-bitmap'); };
             img.src = url;
         }
         new MutationObserver(paintBasemap).observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });

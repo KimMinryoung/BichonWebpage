@@ -623,7 +623,7 @@
         const turnedFrom = planning && shown.turn === ui.s.turn && shown.tab && shown.tab !== ui.campTab ? shown.tab : null;
         shown = { turn: ui.s.turn, tab: planning ? ui.campTab : null };
         markTab($('cwCampaign'), planning ? ui.campTab : null);
-        if (turnedFrom) turned();
+        if (turnedFrom) turned(turnedFrom, ui.campTab);
         $('cwTabs').querySelector('[data-tab="scene"]').hidden = !G.turnData(ui.s).scene;
         renderScene(planning);
         renderBrief();
@@ -888,21 +888,23 @@
     }
 
     // A step of the season turned to another (2026-12-30, the owner: the
-    // change of tab is shown and heard): the open tab flashes red and a
-    // page sounds (cue step). Nothing moves over the step itself: a layer
-    // drawn across the strategic map broke the screen on a phone. The
-    // season's first screen and a new season (its own cue, next) turn nothing.
+    // change of tab is shown and heard as a page turned): a sheet of the
+    // paper is drawn off the screen toward the side the old step lies on
+    // (a later step: to the left), the open tab flashes red, a page sounds
+    // (cue step). The season's first screen and a new season (its own cue,
+    // next) turn nothing.
+    const STEPS = ['scene', 'state', 'ops', 'cards'];
     let shown = { turn: null, tab: null };
     let turnTimer = null;
-    function turned() {
+    function turned(from, to) {
         S.play('step');
         const box = $('cwCampaign');
-        box.classList.remove('is-turning');
+        box.classList.remove('is-turning', 'is-turn-fwd', 'is-turn-back');
         if (stillMotion()) return;
         void box.offsetWidth;
-        box.classList.add('is-turning');
+        box.classList.add('is-turning', STEPS.indexOf(to) > STEPS.indexOf(from) ? 'is-turn-fwd' : 'is-turn-back');
         window.clearTimeout(turnTimer);
-        turnTimer = window.setTimeout(() => box.classList.remove('is-turning'), 560);
+        turnTimer = window.setTimeout(() => box.classList.remove('is-turning', 'is-turn-fwd', 'is-turn-back'), 560);
     }
 
     // On to a step of the season, from its top.
