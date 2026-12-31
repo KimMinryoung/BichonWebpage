@@ -206,6 +206,42 @@ async function main() {
                 assert.equal(await page.evaluate(() => window.WarScreen.s.battle.def.id), later.to, `${id}: the later season's own battle opens`);
                 assert.equal(await page.evaluate(() => window.WarScreen.upNext), null, `${id}: no board is held back`);
             });
+            // A whole recorded war through the screen (2026-12-31, after the dead board above went unseen for a
+            // month: the rules' tests never pass through the screen, and this test pressed one season only).
+            // The recorded war that sees the most seasons is given order by order to the screen's own handlers:
+            // the send button, the turn's end, the verdict's way on, the review's 「다음 시기로」, and the screen's
+            // act for the rest. After every order the screen's war must stand where the rules' own replay stands.
+            const seasons = w => w.log.filter(o => o[0] === 'next').length;
+            const whole = golden.reduce((a, w) => (seasons(w) > seasons(a) ? w : a));
+            await visit(async page => {
+                page.setDefaultTimeout(20000);
+                await page.goto(origin + path);
+                await page.locator('#cwStart').click();
+                await page.waitForFunction(() => window.WarScreen.s && window.WarScreen.s.phase === 'plan');
+                const ref = G.start();
+                const view = st => ({ len: st.log.length, phase: st.phase, turn: st.turn, battle: st.phase === 'battle' ? st.battle.def.id : null, bturn: st.phase === 'battle' ? st.battle.turn : null });
+                for (const [i, order] of whole.log.entries()) {
+                    assert.ok(G.act(ref, ...order), `${id}: the recorded order ${i} is the rules'`);
+                    const got = await page.evaluate(([name, ...args]) => {
+                        const ui = window.WarScreen;
+                        const n = ui.s.log.length;
+                        const grown = () => ui.s.log.length > n;
+                        const fighting = ui.s.phase === 'battle';
+                        if (name === 'settle') for (let k = 0; k < 3 && !grown(); k++) document.getElementById('cwSettle').click();
+                        else if (name === 'next') { const b = [...document.querySelectorAll('button.cw-primary')].find(x => x.textContent.trim() === ui.txt('next.2')); if (b) b.click(); }
+                        else if (name === 'b:end') for (let k = 0; k < 4 && !grown(); k++) ui.endTurn();
+                        else if (fighting) { if (ui.act(name, ...args)) ui.afterBattleAct(''); }
+                        else if (ui.act(name, ...args)) ui.render();
+                        // An ended battle's verdict is read at once.
+                        const leave = document.querySelector('.cw-battle-close button[data-key="leave"]');
+                        if (leave) leave.click();
+                        const st = ui.s;
+                        return { len: st.log.length, phase: st.phase, turn: st.turn, battle: st.phase === 'battle' ? st.battle.def.id : null, bturn: st.phase === 'battle' ? st.battle.turn : null, held: Boolean(ui.upNext), ended: ui.battleEnded };
+                    }, order);
+                    assert.deepEqual(got, Object.assign(view(ref), { held: false, ended: false }), `${id}: after order ${i} (${order.join(' ')}) of 「${whole.name}」 the screen's war is the rules'`);
+                }
+                if (ref.phase === 'done') assert.ok(await page.locator('#cwOutcome button[data-key="menu"]').count(), `${id}: the walked war ends on its outcome`);
+            });
             // On its own page: it ends there, never in the season's battle.
             const alone = [...preludes].find(b => Object.hasOwn(G.DATA.promo.battles, b));
             if (alone) await visit(async page => {
