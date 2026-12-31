@@ -5,7 +5,7 @@ under the board as a tiling pattern): a seamless 384x384 tile of mottling
 and the mottling alone for snow. Neutral ink on transparency, so the
 season's colour (war.css .cw-ground-base.is-*) shows through.
 
-    python3 -P scripts/war-ground-textures.py   # writes public/images/war/{turf,snow}-v1.webp
+    python3 -P scripts/war-ground-textures.py   # writes public/images/war/turf-v{1,2}.webp and snow-v1.webp
 """
 import math
 import random
@@ -40,9 +40,9 @@ def noise(period, seed):
     return out
 
 
-def mottle(seed, strength):
+def mottle(seed, strength, layers=((4, .5), (8, .3), (16, .2))):
     """Dark and light patches: ink where the summed noise runs low, paper where it runs high."""
-    layers = [(noise(4, seed), .5), (noise(8, seed + 1), .3), (noise(16, seed + 2), .2)]
+    layers = [(noise(period, seed + i), w) for i, (period, w) in enumerate(layers)]
     img = Image.new('RGBA', (SIZE, SIZE), (0, 0, 0, 0))
     px = img.load()
     for y in range(SIZE):
@@ -56,7 +56,7 @@ def mottle(seed, strength):
     return img
 
 
-def blades(img, seed, count):
+def blades(img, seed, count, dark=(40, 85), light=(35, 70)):
     """Short strokes of grass, dark and light, leaning a little either way; those over an edge wrap round."""
     rng = random.Random(seed)
     layer = Image.new('RGBA', (SIZE, SIZE), (0, 0, 0, 0))
@@ -64,7 +64,7 @@ def blades(img, seed, count):
     for _ in range(count):
         x, y = rng.uniform(0, SIZE), rng.uniform(0, SIZE)
         length, lean = rng.uniform(3, 7), rng.uniform(-1.6, 1.6)
-        ink = (18, 34, 8, rng.randint(40, 85)) if rng.random() < .62 else (250, 250, 205, rng.randint(35, 70))
+        ink = (18, 34, 8, rng.randint(*dark)) if rng.random() < .62 else (250, 250, 205, rng.randint(*light))
         for ox in (-SIZE, 0, SIZE):
             for oy in (-SIZE, 0, SIZE):
                 draw.line([(x + ox, y + oy), (x + ox + lean, y + oy - length)], fill=ink, width=1)
@@ -73,6 +73,10 @@ def blades(img, seed, count):
 
 OUT.mkdir(parents=True, exist_ok=True)
 blades(mottle(11, 70), 5, 5200).save(OUT / 'turf-v1.webp', 'WEBP', lossless=True, method=6)
+# v2 (2026-12-31): the field reads as ground, not as static. Broad patches carry the tone (two
+# tiles and more across), and the grass is a third as many blades, fainter, so a counter's
+# small figures and the board's dashed lines are not set on a field of ticks.
+blades(mottle(11, 62, ((2, .45), (4, .35), (8, .2))), 5, 1700, dark=(26, 52), light=(22, 44)).save(OUT / 'turf-v2.webp', 'WEBP', lossless=True, method=6)
 mottle(23, 46).save(OUT / 'snow-v1.webp', 'WEBP', lossless=True, method=6)
-for name in ('turf-v1.webp', 'snow-v1.webp'):
+for name in ('turf-v1.webp', 'turf-v2.webp', 'snow-v1.webp'):
     print(name, (OUT / name).stat().st_size)

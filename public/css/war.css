@@ -339,7 +339,11 @@
 .cw-map-frame.is-op-zoom > svg { max-width: none; }
 /* The season's own markers step back while the operation is told, and
    the map's words keep their size on screen however close it goes. */
-.cw-map-frame.is-op-zoom #cwOverlay :is([data-front], .cw-troop-pips) { opacity: .15; }
+/* (2026-12-31: at .15 the enemy's strength panel, the divisions and a front's big title stood behind
+   the arrows as ghosts many times their size. They leave the map while it is told; the fronts' own
+   lines and cities stay, faint, to say where the arrows are.) */
+.cw-map-frame.is-op-zoom #cwOverlay [data-front] { opacity: .32; }
+.cw-map-frame.is-op-zoom #cwOverlay :is(.cw-foe-marker, .cw-pips, .cw-front-title) { opacity: 0; }
 .cw-map-frame.is-op-zoom #cwOverlay :is(.cw-city-label, .cw-map-place, .cw-railway-label) { font-size: calc(13px / var(--opk)); stroke-width: calc(3px / var(--opk)); }
 .cw-op-under { fill: none; stroke: var(--cw-ink); stroke-width: calc(var(--u) * 13); stroke-linecap: round; stroke-linejoin: round; }
 .cw-op-line { fill: none; stroke: var(--cw-red); stroke-width: calc(var(--u) * 8); stroke-linecap: round; stroke-linejoin: round; }
@@ -693,6 +697,8 @@ a.cw-person:hover { color: var(--cw-chip-ink, #fff); text-decoration: none; tran
 .cw-g-hill { fill: color-mix(in srgb, #8a6a3c 46%, transparent) !important; }
 .cw-g-built { fill: color-mix(in srgb, #c9bfa8 80%, var(--bg-surface)) !important; }
 .cw-g-water { fill: color-mix(in srgb, #5f93c2 72%, var(--bg-surface)) !important; }
+.cw-g-shallow { fill: none !important; stroke: color-mix(in srgb, #cfe3f1 55%, transparent) !important; stroke-width: 5; stroke-linejoin: round; }
+.cw-g-ripple { fill: none !important; stroke: color-mix(in srgb, #eef6fb 70%, transparent) !important; stroke-width: 1.1; stroke-linecap: round; }
 .cw-g-shore { stroke: color-mix(in srgb, #244f78 75%, var(--bg-surface)) !important; stroke-width: 1.6; }
 .cw-g-deep { fill: color-mix(in srgb, #1f4f8a 70%, var(--bg-surface)) !important; }
 .cw-g-ford { fill: color-mix(in srgb, #a9c9e0 80%, var(--bg-surface)) !important; }
@@ -960,6 +966,9 @@ a.cw-person:hover { color: var(--cw-chip-ink, #fff); text-decoration: none; tran
 .cw-battle-status > div.is-alarm dd { font-weight: 700; }
 .cw-unit-info { border: 1px solid var(--border); padding: 10px 12px; background: var(--bg-canvas); }
 .cw-unit-info h3 { font-size: 1rem; }
+/* A wide screen: the picked unit's counter stands large at the card's left (2026-12-31). */
+.cw-info-with-art { display: grid; grid-template-columns: 112px minmax(0, 1fr); gap: 0 14px; align-items: start; }
+.cw-info-counter { width: 112px; height: 112px; }
 .cw-unit-info small { color: var(--text-secondary); font-weight: 400; }
 .cw-unit-info p { margin: 4px 0 0; font-size: .88rem; line-height: var(--leading-normal); }
 .cw-unit-info h3 small { font-size: .88rem; }
@@ -2443,7 +2452,7 @@ a.cw-person:hover { color: var(--cw-chip-ink, #fff); text-decoration: none; tran
     .cw-field-goal.is-held::after { content: ' ✓'; }
     .cw-field-bar .is-alarm { font-weight: 800; background: color-mix(in srgb, var(--cw-foe-accent) 30%, transparent); padding: 0 4px; }
     /* 「전장」: the board takes the height the screen leaves it, so its
-       squares are as large as they can be (up to 72px a square, the room measured by game.js boardRoom, never
+       squares are as large as they can be (up to 72px a square; the band left under it is where a picked unit's strip opens, the room measured by game.js boardRoom, never
        under the 540px the scrolling board had); it scrolls sideways. */
     .cw-battle[data-tab="field"] .cw-grid { width: max(540px, min(calc(var(--cw-cols, 11) * 72px), calc(var(--cw-board-room, calc(100dvh - 290px)) * var(--cw-board-ar, 1.3)))); min-width: 0; max-width: none; }
     .cw-battle[data-tab="field"] .cw-grid-scroll { flex: 1 1 auto; }

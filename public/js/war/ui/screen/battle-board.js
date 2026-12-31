@@ -85,8 +85,9 @@
         const winter = def.map.some((row, r) => [...row].some((_, c) => B.terrain(b, r, c).cls === 'snow'));
         const season = winter ? 'winter' : def.ground || 'summer';
         const turf = svg('pattern', { id: 'cwTurf', width: 384, height: 384, patternUnits: 'userSpaceOnUse' });
-        turf.append(svg('image', { href: `/images/war/${winter ? 'snow' : 'turf'}-v1.webp`, width: 384, height: 384 }));
+        turf.append(svg('image', { href: `/images/war/${winter ? 'snow-v1' : 'turf-v2'}.webp`, width: 384, height: 384 }));
         defs.append(turf);
+        let pickedArt = null;
         board.append(svg('rect', { x: 0, y: 0, width: cols * CELL, height: rows * CELL, class: 'cw-ground-base is-' + season }));
         board.append(svg('rect', { x: 0, y: 0, width: cols * CELL, height: rows * CELL, fill: 'url(#cwTurf)', class: 'cw-ground-turf' }));
         board.append(window.WarGround.paint(rows, cols, (r, c) => {
@@ -121,18 +122,27 @@
         if (ui.tilePicked) board.append(svg('path', { d: corners(ui.tilePicked.c * CELL, ui.tilePicked.r * CELL), class: 'cw-tile-pick' }));
         const open = Object.keys(def.lines).filter(id => !b.turned[id]);
         for (const id of open) board.append(rearOutline(b, id));
+        // The board's names lie over the supply lines (a dashed line struck through them: 2026-12-31),
+        // under the counters. A name that would run under a counter to its right is written leftward
+        // from its tile when that side is clear.
+        const names = svg('g', { class: 'cw-names', 'aria-hidden': 'true' });
         for (const [text, r, c] of def.places.filter(([, r, c]) => !held(r, c))) {
             // A long name is written on two rows (a line break in the words: English names are longer).
-            const rows = String(text).split('\n'), at = svg('text', { x: c * CELL + 4, y: r * CELL + 12, class: 'cw-place' });
+            const rows = String(text).split('\n');
+            const wide = Math.max(...rows.map(row => window.WarDom.textWidth(row, 10)));
+            const over = n => Array.from({ length: Math.max(0, Math.ceil((wide + 4) / CELL) - 1) }, (_, i) => c + (i + 1) * n).some(cc => cc >= 0 && cc < cols && held(r, cc));
+            const left = over(1) && !over(-1) && c * CELL + CELL - 4 - wide >= 0;
+            const x = left ? c * CELL + CELL - 4 : c * CELL + 4;
+            const at = svg('text', Object.assign({ x, y: r * CELL + 12, class: 'cw-place' }, left ? { 'text-anchor': 'end' } : {}));
             if (rows.length === 1) at.textContent = text;
-            else rows.forEach((row, i) => at.append(svg('tspan', { x: c * CELL + 4, dy: i ? 11 : 0 }, row)));
-            board.append(at);
+            else rows.forEach((row, i) => at.append(svg('tspan', { x, dy: i ? 11 : 0 }, row)));
+            names.append(at);
         }
         // A line's word on the board: what standing behind it does, then (the
         // line turned, its zone gone) what it did. On the rear tiles no counter covers.
         for (const id of Object.keys(def.lines)) {
             const [r, c] = flankSpot(b, id);
-            board.append(svg('text', { x: c * CELL + 4, y: r * CELL + CELL - 6, class: `cw-place is-flank${b.turned[id] ? ' is-turned' : ''}` },
+            names.append(svg('text', { x: c * CELL + 4, y: r * CELL + CELL - 6, class: `cw-place is-flank${b.turned[id] ? ' is-turned' : ''}` },
                 b.turned[id] ? txt('drawBattle.1', def.lines[id].name, fortOf(def, id)) : txt('drawBattle.2', def.lines[id].name, fortOf(def, id))));
         }
         // A feat armed that strikes no target shows what it would do before
@@ -221,6 +231,7 @@
             counterBar.show(p ? Math.min(counterBar.hp, p.counter) : 0);
         };
         board.append(supplyMarks(b, unit || foe || null));
+        board.append(names);
         // Fog: the tiles a picked gun would reach on a clear day, misted over (it strikes only beside it now).
         const gun = unit || foe;
         if (gun && gun.range > 1 && B.fogged(b)) {
@@ -271,6 +282,15 @@
             // its name, what it is and its strength.
             g.append(svg('rect', { x: x + 4, y: y + 4, width: CELL - 8, height: CELL - 8 }));
             const show = unitCounter(g, b, u, x, y, p ? Math.min(u.hp, p.dmg) : 0);
+            // The picked unit's counter, drawn again large in its card beside the board (a wide screen).
+            if ((u.id === ui.selected || u.id === ui.inspected) && !PHONE.matches) {
+                const big = svg('svg', { viewBox: `${x + 2} ${y + 2} ${CELL - 4} ${CELL - 4}`, class: 'cw-info-counter', 'aria-hidden': 'true' });
+                const copy = g.cloneNode(true);
+                copy.setAttribute('class', `cw-unit is-${sideOf(b, u)} k-${u.kind}`);
+                for (const name of ['tabindex', 'role', 'style', 'aria-label']) copy.removeAttribute(name);
+                big.append(copy);
+                pickedArt = big;
+            }
             if (unit && u.id === unit.id && targets.length) counterBar = { hp: u.hp, show };
             // The unit picked, or one a blow can reach: brackets on the tile's corners.
             if (u.id === ui.selected || u.id === ui.inspected || isTarget) g.append(svg('path', { d: corners(x, y), class: 'cw-unit-pick' }));
@@ -535,7 +555,7 @@
                     el('dl', { class: 'cw-battle-status', 'data-pane': 'status' }, ...status.map(x => el('div', { class: x.tone || null }, el('dt', {}, x.label), el('dd', {}, x.text)))),
                     PHONE.matches && !ui.battleEnded ? ui.battleBrief(b) : null,
                     targets.length && !ui.battleEnded ? el('div', { id: 'cwForecast', class: 'cw-forecast-box cw-wide-only', 'aria-hidden': 'true', 'data-empty': txt('drawBattle.empty') }) : null,
-                    !wing && (unit || foe || hint) ? el('div', { id: 'cwUnitInfo', class: 'cw-unit-info' + ((unit || foe) && !ui.unitInfoOpen ? ' is-shut' : ''), 'data-pane': unit || foe ? 'field' : 'status' }, unit ? ui.unitInfo(unit) : foe ? ui.unitInfo(foe) : hint) : null,
+                    !wing && (unit || foe || hint) ? el('div', { id: 'cwUnitInfo', class: 'cw-unit-info' + ((unit || foe) && !ui.unitInfoOpen ? ' is-shut' : ''), 'data-pane': unit || foe ? 'field' : 'status' }, (unit || foe) && pickedArt ? el('div', { class: 'cw-info-with-art' }, pickedArt, ui.unitInfo(unit || foe)) : unit ? ui.unitInfo(unit) : foe ? ui.unitInfo(foe) : hint) : null,
                     ui.battleEnded ? ui.battleClose(b) : el('div', { class: 'cw-battle-actions' },
                         unit || foe ? ui.pickedStrip(b, unit || foe) : ui.tilePicked ? ui.tileCard(b, ui.tilePicked.r, ui.tilePicked.c, 'cw-act-unit cw-act-tile') : null,
                         closers.length ? el('p', { class: 'cw-pocket-hint' }, txt('drawBattle.31', closers.map(u => u.tag).join('·'))) : null,
