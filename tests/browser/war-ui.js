@@ -9,7 +9,7 @@ const assert = require('node:assert/strict');
 const { launchChromium } = require('../lib/browser');
 const { createGameTestServer } = require('../lib/game-test-server');
 const { liveFor } = require('../../services/war-frozen');
-/* global window, document, localStorage */
+/* global window, document, localStorage, MouseEvent */
 
 const GAMES = [
     { id: 'civil-war', golden: require('../fixtures/civil-war-golden.json').wars },
@@ -125,27 +125,7 @@ async function main() {
                 await page.waitForFunction(() => document.querySelectorAll('#cwPlay:not([hidden]) svg *').length > 20);
                 assert.equal(await page.evaluate(k => localStorage.getItem(k), key), null);
             });
-            // A recorded war one order short of its end: the ending leads back to the opening screen.
             const G = require('../../public/js/war/engine.js').create(require(`../../public/js/war/scenarios/${id}.js`));
-            const over = w => { const s = G.start(); return w.log.every(o => G.act(s, ...o)) && s.phase === 'done'; };
-            const ended = golden.find(w => w.log[w.log.length - 1][0] === 'b:end' && over(w)) || null;
-            if (ended) await visit(async page => {
-                await page.goto(origin + path);
-                await keep(page, key, Object.assign({}, stamp, { log: ended.log.slice(0, -1) }));
-                await page.goto(origin + path);
-                await page.locator('#cwContinue').click();
-                for (let i = 0; i < 12 && !(await page.locator('#cwOutcome button').count()); i++) {
-                    const next = (await page.locator('button:visible').allTextContents()).find(t => /턴 종료|결과 보기|^다음$/.test(t.trim()));
-                    assert.ok(next, `${id}: a way on to the war's end`);
-                    await page.locator('button:visible', { hasText: next }).first().click();
-                    await page.waitForTimeout(600);
-                }
-                const buttons = await page.locator('#cwOutcome button').allTextContents();
-                assert.ok(!buttons.includes('새 게임 시작'), `${id}: no new war from the ending`);
-                await page.locator('#cwOutcome button[data-key="menu"]').click();
-                await page.waitForSelector('#cwSetup:not([hidden])');
-                assert.equal(new URL(page.url()).pathname, path);
-            });
             // A season's prelude (a battle before the season's own): its end stays on its board with a verdict.
             const preludes = new Set(G.DATA.turns.map(t => t.prelude).filter(Boolean));
             const endTurn = async (page, done) => {
@@ -178,39 +158,15 @@ async function main() {
                 await page.waitForFunction(() => !document.querySelector('.cw-battle-close'));
                 assert.ok((await page.locator('#cwBattle').textContent()).includes(cut.to), `${id}: the season's battle opens`);
             });
-            // A later season sent: its own battle opens, not the board of the battle the season before ended
-            // (2026-12-31: the ended battle, kept by the rules through the next plan, came back as a dead board).
-            let later = null;
-            for (const w of golden) {
-                const s = G.start();
-                for (let i = 0; i < w.log.length && !later; i++) {
-                    const before = s.battle;
-                    const sent = w.log[i][0] === 'settle' && s.phase === 'plan';
-                    if (!G.act(s, ...w.log[i])) break;
-                    if (sent && before && before.result && s.phase === 'battle' && s.battle !== before && !s.battle.def.final) later = { log: w.log.slice(0, i), to: s.battle.def.id };
-                }
-                if (later) break;
-            }
-            assert.ok(later, `${id}: a recorded war sends a second season to a battle`);
-            await visit(async page => {
-                await page.goto(origin + path);
-                await keep(page, key, Object.assign({}, stamp, { log: later.log }));
-                await page.goto(origin + path);
-                await page.locator('#cwContinue').click();
-                await page.waitForFunction(() => window.WarScreen.s && window.WarScreen.s.phase === 'plan');
-                for (let i = 0; i < 2 && await page.evaluate(() => window.WarScreen.s.phase) === 'plan'; i++) {
-                    await page.evaluate(() => document.getElementById('cwSettle').click());
-                    await page.waitForTimeout(400);
-                }
-                assert.equal(await page.evaluate(() => window.WarScreen.s.phase), 'battle', `${id}: the later season is sent`);
-                assert.equal(await page.evaluate(() => window.WarScreen.s.battle.def.id), later.to, `${id}: the later season's own battle opens`);
-                assert.equal(await page.evaluate(() => window.WarScreen.upNext), null, `${id}: no board is held back`);
-            });
-            // A whole recorded war through the screen (2026-12-31, after the dead board above went unseen for a
-            // month: the rules' tests never pass through the screen, and this test pressed one season only).
-            // The recorded war that sees the most seasons is given order by order to the screen's own handlers:
-            // the send button, the turn's end, the verdict's way on, the review's 「다음 시기로」, and the screen's
-            // act for the rest. After every order the screen's war must stand where the rules' own replay stands.
+            // A whole recorded war through the screen (2026-12-31: a later season's send brought back the board of
+            // the battle the season before had ended, a dead board, and nothing saw it for a month; the rules'
+            // tests never pass through the screen, and this test pressed one season only).
+            // The recorded war that sees the most seasons is given to the screen order by order, each by the
+            // press a hand would make: a march by its tile on the board, a blow by the enemy's counter, the
+            // season by the send button, the turn by its end, the verdict by its way on, the review by
+            // 「다음 시기로」; the rest (the plan's orders, feats, wings, waits) by the screen's own act. After
+            // every order the screen's war must stand where the rules' replay of the record stands. Every
+            // season begins from the save, the page loaded again. The ending leads back to the opening screen.
             const seasons = w => w.log.filter(o => o[0] === 'next').length;
             const whole = golden.reduce((a, w) => (seasons(w) > seasons(a) ? w : a));
             await visit(async page => {
@@ -219,28 +175,72 @@ async function main() {
                 await page.locator('#cwStart').click();
                 await page.waitForFunction(() => window.WarScreen.s && window.WarScreen.s.phase === 'plan');
                 const ref = G.start();
-                const view = st => ({ len: st.log.length, phase: st.phase, turn: st.turn, battle: st.phase === 'battle' ? st.battle.def.id : null, bturn: st.phase === 'battle' ? st.battle.turn : null });
+                const view = st => ({
+                    phase: st.phase, turn: st.turn, battle: st.phase === 'battle' ? st.battle.def.id : null, bturn: st.phase === 'battle' ? st.battle.turn : null,
+                    units: st.phase === 'battle' ? st.battle.units.map(u => [u.id, u.r, u.c, u.hp].join(' ')).join(',') : null,
+                });
+                const press = order => page.evaluate(([name, ...args]) => {
+                    const ui = window.WarScreen, C = ui.CELL;
+                    const fighting = ui.s.phase === 'battle';
+                    const n = ui.s.log.length;
+                    const grown = () => ui.s.log.length > n;
+                    const at = (el, x, y) => Number(el.getAttribute('x')) === x && Number(el.getAttribute('y')) === y;
+                    const pick = id => { ui.selected = id; ui.inspected = null; ui.featArmed = null; ui.wingArmed = null; ui.renderBattle(); };
+                    let missing = null;
+                    if (fighting) {
+                        // (The last battle opens from the season's review; the battle's opening scene and the enemy's turn played back are passed.)
+                        const open = [...document.querySelectorAll('button.cw-primary')].find(x => x.textContent.trim() === ui.s.battle.def.open);
+                        if (open) open.click();
+                        for (let k = 0; k < 8 && document.querySelector('[data-key="battle-scene-next"]'); k++) document.querySelector('[data-key="battle-scene-next"]').click();
+                        if (ui.replay) ui.skipReplay();
+                    }
+                    if (name === 'settle') for (let k = 0; k < 3 && !grown(); k++) document.getElementById('cwSettle').click();
+                    else if (name === 'next') { const b = [...document.querySelectorAll('button.cw-primary')].find(x => x.textContent.trim() === ui.txt('next.2')); if (b) b.click(); else missing = 'the review\'s way on'; }
+                    else if (name === 'b:end') for (let k = 0; k < 4 && !grown(); k++) ui.endTurn();
+                    else if (name === 'b:move') {
+                        pick(args[0]);
+                        const tile = [...document.querySelectorAll('#cwBattle rect.cw-hit:not(.is-feat)')].find(h => at(h, args[2] * C + 3, args[1] * C + 3));
+                        if (tile) tile.dispatchEvent(new MouseEvent('click', { bubbles: true })); else missing = 'the tile to march to';
+                    } else if (name === 'b:attack') {
+                        pick(args[0]);
+                        const foe = ui.s.battle.units.find(u => u.id === args[1]);
+                        const counter = [...document.querySelectorAll('#cwBattle g.cw-unit.is-target')].find(g => at(g.querySelector('rect'), foe.c * C + 4, foe.r * C + 4));
+                        if (counter) counter.dispatchEvent(new MouseEvent('click', { bubbles: true })); else missing = 'the enemy to strike';
+                    } else if (fighting) {
+                        // (A unit the screen has halted of itself after its march has nothing left to wait for.)
+                        const halted = name === 'b:wait' && (ui.s.battle.units.find(u => u.id === args[0]) || {}).acted;
+                        if (!halted && ui.act(name, ...args)) ui.afterBattleAct('');
+                    } else if (ui.act(name, ...args)) ui.render();
+                    // An ended battle's verdict is read at once.
+                    const leave = document.querySelector('.cw-battle-close button[data-key="leave"]');
+                    if (leave) leave.click();
+                    const st = ui.s;
+                    return {
+                        phase: st.phase, turn: st.turn, battle: st.phase === 'battle' ? st.battle.def.id : null, bturn: st.phase === 'battle' ? st.battle.turn : null,
+                        units: st.phase === 'battle' ? st.battle.units.map(u => [u.id, u.r, u.c, u.hp].join(' ')).join(',') : null,
+                        held: Boolean(ui.upNext), ended: ui.battleEnded, missing,
+                    };
+                }, order);
+                let pressed = 0;
                 for (const [i, order] of whole.log.entries()) {
                     assert.ok(G.act(ref, ...order), `${id}: the recorded order ${i} is the rules'`);
-                    const got = await page.evaluate(([name, ...args]) => {
-                        const ui = window.WarScreen;
-                        const n = ui.s.log.length;
-                        const grown = () => ui.s.log.length > n;
-                        const fighting = ui.s.phase === 'battle';
-                        if (name === 'settle') for (let k = 0; k < 3 && !grown(); k++) document.getElementById('cwSettle').click();
-                        else if (name === 'next') { const b = [...document.querySelectorAll('button.cw-primary')].find(x => x.textContent.trim() === ui.txt('next.2')); if (b) b.click(); }
-                        else if (name === 'b:end') for (let k = 0; k < 4 && !grown(); k++) ui.endTurn();
-                        else if (fighting) { if (ui.act(name, ...args)) ui.afterBattleAct(''); }
-                        else if (ui.act(name, ...args)) ui.render();
-                        // An ended battle's verdict is read at once.
-                        const leave = document.querySelector('.cw-battle-close button[data-key="leave"]');
-                        if (leave) leave.click();
-                        const st = ui.s;
-                        return { len: st.log.length, phase: st.phase, turn: st.turn, battle: st.phase === 'battle' ? st.battle.def.id : null, bturn: st.phase === 'battle' ? st.battle.turn : null, held: Boolean(ui.upNext), ended: ui.battleEnded };
-                    }, order);
-                    assert.deepEqual(got, Object.assign(view(ref), { held: false, ended: false }), `${id}: after order ${i} (${order.join(' ')}) of 「${whole.name}」 the screen's war is the rules'`);
+                    const got = await press(order);
+                    if (['b:move', 'b:attack'].includes(order[0])) pressed++;
+                    assert.deepEqual(got, Object.assign(view(ref), { held: false, ended: false, missing: null }), `${id}: after order ${i} (${order.join(' ')}) of 「${whole.name}」 the screen's war is the rules'`);
+                    if (order[0] === 'next') {
+                        await page.goto(origin + path);
+                        await page.locator('#cwContinue').click();
+                        await page.waitForFunction(() => window.WarScreen.s && window.WarScreen.s.phase === 'plan');
+                        assert.deepEqual(await page.evaluate(() => [window.WarScreen.s.turn, window.WarScreen.s.phase]), [ref.turn, ref.phase], `${id}: the season ${ref.turn} begins from the save`);
+                    }
                 }
-                if (ref.phase === 'done') assert.ok(await page.locator('#cwOutcome button[data-key="menu"]').count(), `${id}: the walked war ends on its outcome`);
+                assert.ok(pressed > 50, `${id}: the walked war marches and strikes on the board (${pressed} presses)`);
+                assert.equal(ref.phase, 'done', `${id}: the walked war is played to its end`);
+                const buttons = await page.locator('#cwOutcome button').allTextContents();
+                assert.ok(!buttons.includes('새 게임 시작'), `${id}: no new war from the ending`);
+                await page.locator('#cwOutcome button[data-key="menu"]').click();
+                await page.waitForSelector('#cwSetup:not([hidden])');
+                assert.equal(new URL(page.url()).pathname, path);
             });
             // On its own page: it ends there, never in the season's battle.
             const alone = [...preludes].find(b => Object.hasOwn(G.DATA.promo.battles, b));
