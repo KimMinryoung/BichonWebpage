@@ -19,7 +19,8 @@
     const WET = new Set(['river', 'deep', 'ford', 'ice', 'bridge', 'strait', 'pontoon', 'blown', 'crossing']);
     const DUG = new Set(['trench', 'yushun', 'chongar']);
     // How many pictures each look has (public/images/war/terrain/<look>-<n>.webp); v is their edition, for the cache.
-    const ART = { v: 1, town: 4, city: 4, ruins: 5, works: 2, kremlin: 1, docks: 2, forest: 3 };
+    // How many pictures each look has (public/images/war/terrain-front/<look>-<n>.webp); v is their edition, for the cache.
+    const ART = { v: 3, town: 4, city: 4, ruins: 5, works: 2, kremlin: 1, docks: 2, forest: 3 };
 
     // A steady pseudo-random number in [0, 1) for a tile and a counter.
     const rnd = (r, c, i) => { const v = Math.sin(r * 127.1 + c * 311.7 + i * 74.7) * 43758.5453; return v - Math.floor(v); };
@@ -214,10 +215,10 @@
         add(rut, 'cw-g-rut'); add(bog, 'cw-g-bog'); add(bogTuft, 'cw-g-reed');
 
         // ── Painted things (2026-12-31: pictures from an image model, scripts/war-art/sprites.py): a village,
-        // a city block, ruins, a works, a stronghold, a wharf and a clump of firs stand one to a square, a
-        // little larger than it, the nearer over the further; a trench or a rampart is one length a square,
-        // lying the way its line runs, so the lengths meet. Which of a look's pictures a square gets is
-        // seeded by its place. ──
+        // a city block, ruins, a works, a stronghold, a wharf and a clump of firs stand one to a square, seen
+        // from the front (the owner: pictures at a three-quarter angle did not belong on the board); a trench
+        // or a rampart is one length a square in plan, lying the way its line runs, so the lengths meet.
+        // Which of a look's pictures a square gets is seeded by its place. ──
         const things = [];
         each((r, c, k) => {
             const x = c * CELL, y = r * CELL;
@@ -229,13 +230,13 @@
             }
             const count = ART[k];
             if (!count) return;
-            const size = CELL * (k === 'forest' ? 1.3 : 1.12);
-            const dx = k === 'forest' ? (rnd(r, c, 5) - .5) * 8 : 0;
-            things.push({ y, href: `${k}-${1 + (Math.floor(rnd(r, c, 7) * count) + r * 2 + c) % count}`, x: x + CELL / 2 - size / 2 + dx, top: y + CELL - size + (k === 'forest' ? 3 : 1), size });
+            // Standing, seen from the front as a counter's own figure is: on its square's lower edge, the nearer over the further (woods a little over the square, so a wood closes up).
+            const size = CELL * (k === 'forest' ? 1.25 : 1.04);
+            things.push({ y, href: `${k}-${1 + (Math.floor(rnd(r, c, 7) * count) + r * 2 + c) % count}`, dir: 'terrain-front', x: x + CELL / 2 - size / 2 + (k === 'forest' ? (rnd(r, c, 5) - .5) * 8 : 0), top: y + CELL - size + 2, size });
         });
         things.sort((a, b) => a.y - b.y);
         for (const t of things) {
-            g.append(svg('image', Object.assign({ href: `/images/war/terrain/${t.href}.webp?v=${ART.v}`, x: f1(t.x), y: f1(t.top), width: f1(t.size), height: f1(t.size), class: 'cw-g-thing' }, t.turn ? { transform: t.turn } : {})));
+            g.append(svg('image', Object.assign({ href: `/images/war/${t.dir || 'terrain'}/${t.href}.webp?v=${ART.v}`, x: f1(t.x), y: f1(t.top), width: f1(t.size), height: f1(t.size), class: 'cw-g-thing' }, t.turn ? { transform: t.turn } : {})));
         }
 
         // ── Crossings over the water ──

@@ -1,7 +1,10 @@
 """Terrain objects for the war boards, from an image model through the local proxy: each is drawn alone on flat
 magenta, the magenta is keyed out, and the object is trimmed and set in a square webp with transparency.
 
-    python3 scripts/war-art/sprites.py WORKDIR [key ...]     # raw pictures and a call log in WORKDIR, sprites in public/images/war/terrain/
+    python3 scripts/war-art/sprites.py WORKDIR [key ...]           # the lengths in plan → public/images/war/terrain/
+    python3 scripts/war-art/sprites.py WORKDIR --front [key ...]   # the standing things → public/images/war/terrain-front/
+
+Raw pictures and a call log are kept in WORKDIR.
 
 A raw picture already in WORKDIR is not asked for again (delete it to redraw that one).
 """
@@ -12,38 +15,45 @@ MODEL = 'gemini-3.1-flash-image'
 URL = f'http://127.0.0.1:8110/gemini/v1beta/models/{MODEL}:generateContent'
 OUT = pathlib.Path(__file__).resolve().parent.parent.parent / 'public' / 'images' / 'war' / 'terrain'
 SIZE = 256
-FRAME = ('A single game terrain asset for a top-down strategy board wargame, seen from high above at a steep three-quarter angle. '
-         'Style: stylized hand-painted game art, soft flat colours with simple shading, muted natural palette, clean readable shapes, not photographic, no outlines of ink. '
-         'The subject stands alone, centred, filling most of the square. The background is one perfectly flat pure magenta (#FF00FF) colour everywhere: '
-         'no ground, no grass, no cast shadow on the background, no gradient, no text, no border, no frame. Subject: ')
-# A length that runs on from square to square is drawn in plan, so its two ends can meet.
+# A length that runs on from square to square (a trench, a rampart) is drawn in plan, so its two ends can meet.
 PLAN = ('A single game terrain asset for a top-down strategy board wargame, seen from directly overhead (a true plan view, orthographic, no perspective, no isometric angle). '
         'Style: stylized hand-painted game art, soft flat colours with simple shading, muted natural palette, clean readable shapes, not photographic. '
         'The background is one perfectly flat pure magenta (#FF00FF) colour everywhere: no ground, no grass, no gradient, no text, no border. Subject: ')
 SUBJECTS = {
-    'town-1': 'a small cluster of three Russian village log cottages (izbas) with brown plank roofs, a low wooden fence and a small vegetable patch between them, 1910s.',
-    'town-2': 'four small Russian village log cottages with grey-brown thatched and plank roofs set loosely around a well, 1910s.',
-    'town-3': 'two Russian village log cottages and a small barn with brown roofs, a haystack beside them, 1910s.',
-    'city-1': 'a dense city block of four- and five-storey masonry apartment buildings of an early twentieth-century Russian city, plastered walls in ochre, cream and grey, rows of windows, low pitched iron roofs in dull red and green.',
-    'city-2': 'a dense city block of early twentieth-century Russian town houses and apartment buildings of three to five storeys round a small courtyard, ochre and grey walls, rows of windows, dull red and grey roofs.',
-    'city-3': 'a city block of five-storey masonry apartment and office buildings of the 1930s Soviet Union, plain grey and sand-coloured walls, many rows of windows, flat roofs.',
-    'ruins-1': 'a bombed-out city block: roofless shells of four-storey masonry buildings with empty window openings, broken walls and heaps of grey rubble, wartime 1942, no fire, no people.',
-    'ruins-2': 'the ruins of a city block: two burnt-out masonry building shells with jagged walls and empty windows, collapsed floors and brick rubble, wartime 1942, no fire, no people.',
-    'ruins-3': 'the ruins of a city block: one long gutted five-storey masonry building, its roof gone and one end collapsed into a slope of rubble, empty window openings, wartime 1942, no fire, no people.',
-    'ruins-4': 'the ruins of a city block: three separate fragments of burnt brick walls with empty windows standing among heaps of rubble and twisted beams, a lone surviving chimney stack, wartime 1942, no fire, no people.',
-    'ruins-5': 'the ruins of a city block: a gutted four-storey corner building with a broken corner tower and a smaller roofless house beside it, rubble in the street, wartime 1942, no fire, no people.',
-    'city-4': 'a dense city block of early twentieth-century Russian buildings: a church with a small green dome among three- and four-storey plastered houses in cream and ochre with grey and dull green iron roofs.',
-    'town-4': 'three Russian village log cottages with grey plank roofs in a row along a short stretch of dirt road, a wooden fence and a birch tree, 1910s.',
-    'works-2': 'a 1930s factory: two long brick workshops with glazed ridge roofs side by side, a water tower and a tall brick chimney giving a little pale smoke.',
-    'docks-2': 'a river landing stage on dry land: a long low timber goods shed with a grey plank roof, stacks of sacks, barrels and timber beside it, a short wooden pier on piles at one end. No water in the picture.',
-    'works-1': 'a 1930s factory: a long brick workshop with a saw-tooth roof and one tall brick chimney giving a little pale smoke.',
-    'kremlin-1': 'a small square fortress of red brick: crenellated curtain walls with a round tower at each corner and a white stone keep inside, medieval Russian kremlin.',
-    'docks-1': 'a riverside warehouse of timber and brick on dry land with a pitched roof, stacks of crates and barrels beside it and a small wooden loading crane on a plank quay, 1910s. No water in the picture.',
-    'forest-1': 'a tight clump of seven fir trees of different heights, dark green conifers, trunks barely showing.',
-    'forest-2': 'a tight clump of five tall spruce and fir trees with two small young firs in front, dark green.',
-    'forest-3': 'a dense clump of eight fir and pine trees of different heights, dark and mid green.',
     'trench-1': 'one straight length of a military field trench running exactly horizontally across the whole picture from the left edge to the right edge at mid-height, like a horizontal band: a narrow dark ditch with wooden plank revetment, a low bank of thrown-up brown earth along both sides, and a line of barbed wire on wooden stakes running parallel above it. It looks the same along its whole length and is cut off cleanly by the left and right edges. First World War.',
     'wall-1': 'one straight length of an old earthen rampart running exactly horizontally across the whole picture from the left edge to the right edge at mid-height, like a horizontal band: a grassy earth bank with a ditch along its upper side and a palisade of wooden stakes along its crest, the same along its whole length, cut off cleanly by the left and right edges.',
+}
+
+
+# The same things seen from the front, standing (an elevation, as a counter's own figure is drawn): `--front` draws
+# these into terrain-front/. Woods are kept this way (2026-12-31, the owner).
+FRONT = ('A single game terrain asset for a strategy board wargame, drawn as a flat front view: seen straight from the front at eye level, a pure side elevation with no perspective, '
+         'no isometric angle and no view from above, like a paper cut-out standing on the board. '
+         'Style: stylized hand-painted game art, soft flat colours with simple shading, muted natural palette, clean readable shapes, not photographic. '
+         'The subject is centred and fills most of the square, its base on one level line. The background is one perfectly flat pure magenta (#FF00FF) colour everywhere: '
+         'no ground plane, no grass, no sky, no cast shadow, no gradient, no text, no border. Subject: ')
+FRONT_SUBJECTS = {
+    'town-1': 'three Russian village log cottages of the 1910s side by side, brown plank roofs, small windows with carved frames, a low wooden fence in front.',
+    'town-2': 'two Russian village log cottages with grey thatched roofs and a well with a sweep between them, 1910s.',
+    'town-3': 'a Russian village log cottage, a plank barn and a haystack side by side, 1910s.',
+    'town-4': 'three small Russian village log cottages with grey plank roofs and a birch tree, a wooden fence in front, 1910s.',
+    'city-1': 'a row of four- and five-storey masonry apartment buildings of an early twentieth-century Russian city standing wall to wall, plastered fronts in ochre, cream and grey, rows of windows, low iron roofs in dull red and green.',
+    'city-2': 'a row of three early twentieth-century Russian town houses of three to five storeys standing wall to wall, ochre and grey fronts with cornices, rows of windows, an arched carriage gateway.',
+    'city-3': 'two plain five-storey Soviet apartment and office buildings of the 1930s standing side by side, grey and sand-coloured fronts, many rows of windows, flat roofs.',
+    'city-4': 'a small Russian church with a green onion dome between two three-storey plastered town houses in cream and ochre, early twentieth century.',
+    'ruins-1': 'the bombed-out shells of two four-storey masonry buildings side by side: roofless, jagged broken tops, empty window openings showing through, a heap of rubble at their foot, wartime 1942, no fire, no people.',
+    'ruins-2': 'the burnt-out front wall of a five-storey masonry building standing alone, its top broken in steps, empty windows, rubble at its foot, wartime 1942, no fire, no people.',
+    'ruins-3': 'a gutted four-storey masonry building, one half collapsed into a slope of rubble, the other half a wall with empty windows, wartime 1942, no fire, no people.',
+    'ruins-4': 'three separate fragments of burnt brick walls of different heights with empty windows and a lone chimney stack among heaps of rubble, wartime 1942, no fire, no people.',
+    'ruins-5': 'a gutted corner building with a broken turret and a smaller roofless house beside it, empty windows, rubble at their foot, wartime 1942, no fire, no people.',
+    'works-1': 'a 1930s factory: a long brick workshop with a saw-tooth roof and one tall brick chimney giving a little pale smoke.',
+    'works-2': 'a 1930s factory: a brick workshop with tall arched windows, a water tower on a steel frame and a tall brick chimney giving a little pale smoke.',
+    'kremlin-1': 'a medieval Russian fortress (kremlin): a red brick crenellated wall with a tall gate tower in the middle and a round tower at each end, the golden dome of a church showing above the wall.',
+    'docks-1': 'a riverside warehouse of timber and brick with a pitched roof, stacks of crates and barrels beside it and a small wooden loading crane, 1910s.',
+    'docks-2': 'a long low timber goods shed with a grey plank roof, stacks of sacks, barrels and timber beside it, 1910s.',
+    'forest-1': 'a tight clump of seven fir trees of different heights, dark green conifers, the nearer overlapping the further, trunks barely showing.',
+    'forest-2': 'a tight clump of five tall spruce and fir trees with two small young firs in front, dark green.',
+    'forest-3': 'a dense clump of eight fir and pine trees of different heights, dark and mid green.',
 }
 
 
@@ -71,7 +81,7 @@ def key(img):
     return img
 
 
-def fit(img, strip):
+def fit(img, strip, stand=False):
     box = img.getbbox()
     img = img.crop(box)
     if strip:
@@ -91,25 +101,29 @@ def fit(img, strip):
     k = SIZE / max(img.size)
     img = img.resize((max(1, round(img.width * k)), max(1, round(img.height * k))), Image.LANCZOS)
     out = Image.new('RGBA', (SIZE, SIZE), (0, 0, 0, 0))
-    out.alpha_composite(img, ((SIZE - img.width) // 2, SIZE - img.height))
+    out.alpha_composite(img, ((SIZE - img.width) // 2, SIZE - img.height if stand else (SIZE - img.height) // 2))
     return out
 
 
 def main():
-    work = pathlib.Path(sys.argv[1]); work.mkdir(parents=True, exist_ok=True); OUT.mkdir(parents=True, exist_ok=True)
-    for name in sys.argv[2:] or SUBJECTS:
+    args = sys.argv[1:]
+    front = '--front' in args
+    args = [a for a in args if a != '--front']
+    subjects, frame, out = (FRONT_SUBJECTS, FRONT, OUT.parent / 'terrain-front') if front else (SUBJECTS, PLAN, OUT)
+    work = pathlib.Path(args[0]) / ('front' if front else ''); work.mkdir(parents=True, exist_ok=True); out.mkdir(parents=True, exist_ok=True)
+    for name in args[1:] or subjects:
         raw = work / f'{name}.png'
         if not raw.exists():
             t = time.time()
             try:
-                data, usage = ask((PLAN if name.startswith(('trench', 'wall')) else FRAME) + SUBJECTS[name]); raw.write_bytes(data); note = {'key': name, 'ok': True, 'usage': usage}
+                data, usage = ask(frame + subjects[name]); raw.write_bytes(data); note = {'key': name, 'ok': True, 'usage': usage}
             except Exception as e:
                 note = {'key': name, 'ok': False, 'error': str(e)[:300] + (e.read().decode()[:300] if hasattr(e, 'read') else '')}
-            note.update(seconds=round(time.time() - t, 1), model=MODEL)
+            note.update(seconds=round(time.time() - t, 1), model=MODEL, view='front' if front else 'plan')
             with open(work / 'calls.jsonl', 'a') as f: f.write(json.dumps(note, ensure_ascii=False) + '\n')
-            print(name, 'ok' if note['ok'] else note['error'])
+            print(name, 'ok' if note['ok'] else note['error'], flush=True)
             if not note['ok']: continue
-        fit(key(Image.open(raw)), name.startswith(('trench', 'wall'))).save(OUT / f'{name}.webp', 'WEBP', quality=86, method=6)
+        fit(key(Image.open(raw)), name.startswith(('trench', 'wall')), front).save(out / f'{name}.webp', 'WEBP', quality=86, method=6)
 
 
 main()
