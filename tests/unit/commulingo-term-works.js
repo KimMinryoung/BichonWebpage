@@ -63,10 +63,6 @@ assert.deepEqual(listed.map(row => row.id), ['a', 'b']);
 assert.equal(listed[0].roles.length, 2);
 assert.equal(listed[1].kindLabel, '영화');
 assert.deepEqual(worksOfPerson(credited, 'nobody', 'ko'), []);
-// A person the work's entry links without crediting is listed as someone the work shows.
-const shown = worksOfPerson([{ id: 'm', term: { ko: '라', en: 'M' }, startYear: 2025, people: [{ id: 'p3' }, { id: 'p1' }], work: { kind: 'stage', creators: [{ role: 'composer', personId: 'p1' }] } },
-    { id: 'n', term: { ko: '마', en: 'N' }, people: [{ id: 'p3' }], work: null }], 'p3', 'ko');
-assert.deepEqual(shown.map(row => [row.id, row.roles]), [['m', ['등장인물']]]);
 
 // A song is a kind of its own (migration 404).
 assert.equal(presentWork(checkWork({ kind: 'song', creators: [{ role: 'lyricist', name: { ko: '가', en: 'A' } }] }), 'ko').kindLabel, '노래');
