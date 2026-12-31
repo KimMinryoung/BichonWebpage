@@ -354,7 +354,7 @@
         // A phone shows the enemy's planes on a second short row (the owner
         // kept them in view, 2026-12-03).
         const armed = wings.some(w => w.id === ui.wingArmed);
-        return el('div', { class: 'cw-sky' + (b.cover ? ' is-covered' : '') + (wings.length && B.grounded(b) ? ' is-fog' : '') + (armed ? ' has-armed' : ''), 'data-pane': 'field', role: 'group', 'aria-label': txt('skyBar.1') },
+        return el('div', { class: 'cw-sky' + (b.cover ? ' is-covered' : '') + (wings.length && B.grounded(b) ? ' is-fog' : '') + (armed ? ' has-armed' : ''), style: `background-image:url(/images/war/${wings.length && B.grounded(b) ? 'sky-fog' : 'sky'}-v1.webp)`, 'data-pane': 'field', role: 'group', 'aria-label': txt('skyBar.1') },
             el('strong', { class: 'cw-sky-label' }, txt('skyBar.2')),
             ...wings.map(w => el('button', {
                 type: 'button', class: 'cw-sky-wing' + (B.wingBlock(b, w) ? ' is-done' : w.ace ? ' is-ace' : '') + (w.flown ? ' is-up' : '') + (B.wingBlock(b, w) === 'grounded' ? ' is-fogged' : ''), 'data-key': `wing-${w.id}`, 'aria-pressed': String(w.id === ui.wingArmed),

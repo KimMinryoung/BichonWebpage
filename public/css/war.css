@@ -2863,8 +2863,9 @@ a.cw-person:hover { color: var(--cw-chip-ink, #fff); text-decoration: none; tran
 /* The battle's sky is a painted picture laid behind the strip (the owner, 2026-12-31: the drawn clouds were
    poor; scripts/war-art/gen.py): blue with small clouds, and a bank of fog when the wings are grounded. The
    strip shows the band of the picture where its clouds lie. */
-.cw-sky:not(.is-fog) { background: #6cc4f4 url("/images/war/sky-v1.webp") 20% 42% / cover; }
-.cw-sky.is-fog { background: #cfd0cc url("/images/war/sky-fog-v1.webp") 20% 70% / cover; }
+/* (The picture itself is set by battle-panels.js skyBar: a stylesheet of the CSS release may not name a file under /images.) */
+.cw-sky:not(.is-fog) { background-color: #6cc4f4; background-position: 20% 42%; background-size: cover; }
+.cw-sky.is-fog { background-color: #cfd0cc; background-position: 20% 70%; background-size: cover; }
 /* A wide screen's strip is one thin row: the picture (itself and its mirror, so it has no seam) repeats along it, four rows high. */
 @media (min-width: 721px) {
     .cw-sky:not(.is-fog) { background-size: auto 420%; background-repeat: repeat-x; background-position: 0 38%; }
