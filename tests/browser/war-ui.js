@@ -178,6 +178,34 @@ async function main() {
                 await page.waitForFunction(() => !document.querySelector('.cw-battle-close'));
                 assert.ok((await page.locator('#cwBattle').textContent()).includes(cut.to), `${id}: the season's battle opens`);
             });
+            // A later season sent: its own battle opens, not the board of the battle the season before ended
+            // (2026-12-31: the ended battle, kept by the rules through the next plan, came back as a dead board).
+            let later = null;
+            for (const w of golden) {
+                const s = G.start();
+                for (let i = 0; i < w.log.length && !later; i++) {
+                    const before = s.battle;
+                    const sent = w.log[i][0] === 'settle' && s.phase === 'plan';
+                    if (!G.act(s, ...w.log[i])) break;
+                    if (sent && before && before.result && s.phase === 'battle' && s.battle !== before && !s.battle.def.final) later = { log: w.log.slice(0, i), to: s.battle.def.id };
+                }
+                if (later) break;
+            }
+            assert.ok(later, `${id}: a recorded war sends a second season to a battle`);
+            await visit(async page => {
+                await page.goto(origin + path);
+                await keep(page, key, Object.assign({}, stamp, { log: later.log }));
+                await page.goto(origin + path);
+                await page.locator('#cwContinue').click();
+                await page.waitForFunction(() => window.WarScreen.s && window.WarScreen.s.phase === 'plan');
+                for (let i = 0; i < 2 && await page.evaluate(() => window.WarScreen.s.phase) === 'plan'; i++) {
+                    await page.evaluate(() => document.getElementById('cwSettle').click());
+                    await page.waitForTimeout(400);
+                }
+                assert.equal(await page.evaluate(() => window.WarScreen.s.phase), 'battle', `${id}: the later season is sent`);
+                assert.equal(await page.evaluate(() => window.WarScreen.s.battle.def.id), later.to, `${id}: the later season's own battle opens`);
+                assert.equal(await page.evaluate(() => window.WarScreen.upNext), null, `${id}: no board is held back`);
+            });
             // On its own page: it ends there, never in the season's battle.
             const alone = [...preludes].find(b => Object.hasOwn(G.DATA.promo.battles, b));
             if (alone) await visit(async page => {

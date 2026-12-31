@@ -349,9 +349,12 @@
 
     function act(name, ...args) {
         const was = ui.s.battle;
+        // (The rules keep a season's ended battle as s.battle through the next
+        // season's plan: only a battle this very order ended is a prelude's board to stay on.)
+        const live = Boolean(was) && !was.result;
         const ok = G.act(ui.s, name, ...args);
         if (ok) save();
-        if (ok && was && was.result && ui.s.phase === 'battle' && ui.s.battle !== was) { ui.upNext = ui.s.battle; ui.s.battle = was; backFloor = ui.s.log.length; }
+        if (ok && live && was.result && ui.s.phase === 'battle' && ui.s.battle !== was) { ui.upNext = ui.s.battle; ui.s.battle = was; backFloor = ui.s.log.length; }
         if (ok) heard(name, args);
         if (ok && name.startsWith('b:') && name !== 'b:end' && ui.s.battle) for (const e of ui.s.battle.events) if (e.type === 'turned') notice(ui.turnedLine(ui.s.battle, e.line));
         if (ok && PLAN_ORDERS.includes(name)) brief.read = true;
