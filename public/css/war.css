@@ -697,7 +697,10 @@ a.cw-person:hover { color: var(--cw-chip-ink, #fff); text-decoration: none; tran
 .cw-g-hill { fill: color-mix(in srgb, #8a6a3c 46%, transparent) !important; }
 .cw-g-built { fill: color-mix(in srgb, #c9bfa8 80%, var(--bg-surface)) !important; }
 .cw-g-water { fill: color-mix(in srgb, #5f93c2 72%, var(--bg-surface)) !important; }
-.cw-g-shallow { fill: none !important; stroke: color-mix(in srgb, #cfe3f1 55%, transparent) !important; stroke-width: 5; stroke-linejoin: round; }
+.cw-g-brook-bank { stroke: color-mix(in srgb, #244f78 75%, var(--bg-surface)) !important; stroke-width: 15; }
+.cw-g-brook { stroke: color-mix(in srgb, #5f93c2 72%, var(--bg-surface)) !important; stroke-width: 12; }
+.cw-g-brook-waves { stroke-width: 12; }
+.cw-g-canal-waves { stroke-width: 10; stroke-linecap: butt !important; }
 .cw-g-shore { stroke: color-mix(in srgb, #244f78 75%, var(--bg-surface)) !important; stroke-width: 1.6; }
 .cw-g-deep { fill: color-mix(in srgb, #1f4f8a 70%, var(--bg-surface)) !important; }
 .cw-g-ford { fill: color-mix(in srgb, #a9c9e0 80%, var(--bg-surface)) !important; }
@@ -710,7 +713,6 @@ a.cw-person:hover { color: var(--cw-chip-ink, #fff); text-decoration: none; tran
 .cw-g-bank { stroke: color-mix(in srgb, #2a1c0a 80%, transparent) !important; stroke-width: .9; }
 .cw-g-quay { stroke: color-mix(in srgb, #3a3a36 85%, var(--bg-surface)) !important; stroke-width: 15; stroke-linecap: butt !important; }
 .cw-g-canal { stroke: color-mix(in srgb, #5f93c2 80%, var(--bg-surface)) !important; stroke-width: 10; stroke-linecap: butt !important; }
-.cw-g-brook { stroke: color-mix(in srgb, #3a78b0 75%, var(--bg-surface)) !important; stroke-width: 4.5; }
 .cw-g-reed { stroke: color-mix(in srgb, #4f6a2a 80%, var(--text-primary)) !important; stroke-width: 1.1; }
 .cw-g-berm { stroke: color-mix(in srgb, #8a6f44 70%, transparent) !important; stroke-width: 17; stroke-linecap: butt !important; }
 .cw-g-ditch { stroke: #1e160a !important; stroke-width: 4.2; }

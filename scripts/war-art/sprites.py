@@ -21,6 +21,15 @@ PLAN = ('A single game terrain asset for a top-down strategy board wargame, seen
         'The background is one perfectly flat pure magenta (#FF00FF) colour everywhere: no ground, no grass, no gradient, no text, no border. Subject: ')
 SUBJECTS = {
     'trench-1': 'one straight length of a military field trench running exactly horizontally across the whole picture from the left edge to the right edge at mid-height, like a horizontal band: a narrow dark ditch with wooden plank revetment, a low bank of thrown-up brown earth along both sides, and a line of barbed wire on wooden stakes running parallel above it. It looks the same along its whole length and is cut off cleanly by the left and right edges. First World War.',
+    'bridge-1': 'one span of a steel truss railway bridge running exactly horizontally across the whole picture from the left edge to the right edge at mid-height, like a horizontal band: dark riveted steel girders with cross-bracing on both sides of a deck carrying a single railway track with wooden sleepers. It looks the same along its whole length and is cut off cleanly by the left and right edges. No water, no river banks. About 1910.',
+    'pontoon-1': 'one length of a military pontoon bridge running exactly horizontally across the whole picture from the left edge to the right edge at mid-height, like a horizontal band: a narrow deck of wooden planks laid over a row of grey-green boat-shaped pontoons whose bows and sterns stick out on both sides. It looks the same along its whole length and is cut off cleanly by the left and right edges. No water, no river banks.',
+    'blown-1': 'a destroyed steel truss railway bridge running exactly horizontally across the picture at mid-height: an intact stretch of deck and girders at the left edge and another at the right edge, and between them the middle span broken and fallen, twisted girders and a gap. No water, no river banks, no fire, no smoke.',
+    'ferry-1': 'a river ferry crossing: one flat wooden ferry barge with a plank deck and low rails, carrying a few crates, with a small rowing boat beside it. Centred, with magenta all round. No water, no river banks, no people.',
+    'ravine-1': 'one length of a dry steppe gully (a balka) running exactly horizontally across the whole picture from the left edge to the right edge at mid-height, like a horizontal band: a narrow winding eroded cut with steep crumbling clay banks, darker in its bed, a little dry scrub along its rims. It keeps about the same width along its whole length and is cut off cleanly by the left and right edges.',
+    'mud-1': 'an irregular patch of churned deep mud: dark brown wet earth with wheel ruts, hoof prints and a few shallow grey puddles, its edge ragged and broken up. Centred, with magenta all round.',
+    'mud-2': 'an irregular patch of churned deep mud: dark brown wet earth with two long cart ruts and small puddles, clods at its ragged edge. Centred, with magenta all round.',
+    'marsh-1': 'an irregular patch of marsh: dull green sedge tussocks and reeds round several small pools of dark still water, its edge ragged. Centred, with magenta all round.',
+    'marsh-2': 'an irregular patch of marsh: pale reed beds and mossy hummocks with a winding channel of dark water and two small pools, its edge ragged. Centred, with magenta all round.',
     'wall-1': 'one straight length of an old earthen rampart running exactly horizontally across the whole picture from the left edge to the right edge at mid-height, like a horizontal band: a grassy earth bank with a ditch along its upper side and a palisade of wooden stakes along its crest, the same along its whole length, cut off cleanly by the left and right edges.',
 }
 
@@ -39,7 +48,7 @@ FRONT_SUBJECTS = {
     'town-4': 'three small Russian village log cottages with grey plank roofs and a birch tree, a wooden fence in front, 1910s.',
     'city-1': 'a row of four- and five-storey masonry apartment buildings of an early twentieth-century Russian city standing wall to wall, plastered fronts in ochre, cream and grey, rows of windows, low iron roofs in dull red and green.',
     'city-2': 'a row of three early twentieth-century Russian town houses of three to five storeys standing wall to wall, ochre and grey fronts with cornices, rows of windows, an arched carriage gateway.',
-    'city-3': 'two plain five-storey Soviet apartment and office buildings of the 1930s standing side by side, grey and sand-coloured fronts, many rows of windows, flat roofs.',
+    'city-3': 'a row of early twentieth-century Russian provincial town buildings standing wall to wall: a two-storey brick merchant house with a shop front, a three-storey plastered house in pale yellow with white trim and a fire watchtower behind them, iron roofs in dull red and green.',
     'city-4': 'a small Russian church with a green onion dome between two three-storey plastered town houses in cream and ochre, early twentieth century.',
     'ruins-1': 'the bombed-out shells of two four-storey masonry buildings side by side: roofless, jagged broken tops, empty window openings showing through, a heap of rubble at their foot, wartime 1942, no fire, no people.',
     'ruins-2': 'the burnt-out front wall of a five-storey masonry building standing alone, its top broken in steps, empty windows, rubble at its foot, wartime 1942, no fire, no people.',
@@ -52,6 +61,10 @@ FRONT_SUBJECTS = {
     'docks-1': 'a riverside warehouse of timber and brick with a pitched roof, stacks of crates and barrels beside it and a small wooden loading crane, 1910s.',
     'docks-2': 'a long low timber goods shed with a grey plank roof, stacks of sacks, barrels and timber beside it, 1910s.',
     # A place with a picture of its own (the scenario's terrain names it: pic).
+    # High ground: a hill standing on its square, as the woods do.
+    'heights-1': 'a single rounded grassy hill, low and broad, covered in dry olive and straw-coloured steppe grass, a bare clay scar on one slope and two small bushes near the top.',
+    'heights-2': 'a single broad hill with a flattened top and gently stepped slopes, dry olive-green and ochre grass, a few rocks and a small bush.',
+    'heights-3': 'two low rounded hills overlapping, the nearer in front of the further, dry olive and straw-coloured grass with a little scrub in the fold between them.',
     # A bare river bank (Stalingrad's 「강가」: no wharf, only the shore under the city).
     'bank-1': 'two small wooden rowing boats lying side by side on a low flat patch of pale sand, their oars laid across them, one short mooring post. Nothing else: no water, no river, no shoreline, no cliff, no bluff, no building.',
     'bank-2': 'one wooden rowing boat lying on a low flat patch of pale sand beside a small stack of wooden crates and two barrels, a coil of rope. Nothing else: no water, no river, no shoreline, no cliff, no bluff, no building.',
@@ -62,6 +75,10 @@ FRONT_SUBJECTS = {
     'forest-2': 'a tight clump of five tall spruce and fir trees with two small young firs in front, dark green.',
     'forest-3': 'a dense clump of eight fir and pine trees of different heights, dark and mid green.',
 }
+
+
+# The plan pictures that run edge to edge of their square and on into the next.
+STRIPS = ('trench', 'wall', 'bridge', 'pontoon', 'blown', 'ravine')
 
 
 def ask(prompt):
@@ -130,7 +147,7 @@ def main():
             with open(work / 'calls.jsonl', 'a') as f: f.write(json.dumps(note, ensure_ascii=False) + '\n')
             print(name, 'ok' if note['ok'] else note['error'], flush=True)
             if not note['ok']: continue
-        fit(key(Image.open(raw)), name.startswith(('trench', 'wall')), front).save(out / f'{name}.webp', 'WEBP', quality=86, method=6)
+        fit(key(Image.open(raw)), name.startswith(STRIPS) and not front, front).save(out / f'{name}.webp', 'WEBP', quality=86, method=6)
 
 
 main()
