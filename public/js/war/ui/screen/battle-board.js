@@ -97,7 +97,7 @@
         board.append(svg('rect', { x: 0, y: 0, width: cols * CELL, height: rows * CELL, fill: 'url(#cwTurf)', class: 'cw-ground-turf' }));
         board.append(window.WarGround.paint(rows, cols, (r, c) => {
             const t = B.terrain(b, r, c);
-            return { cls: t.cls, flooded: Boolean(t.ford) && !B.fordOpen(b) };
+            return { cls: t.cls, pic: t.pic, flooded: Boolean(t.ford) && !B.fordOpen(b) };
         }));
         // A tile's name gives way to a unit standing there.
         const held = (r, c) => Boolean(B.unitAt(b, r, c));

@@ -51,6 +51,10 @@ FRONT_SUBJECTS = {
     'kremlin-1': 'a medieval Russian fortress (kremlin): a red brick crenellated wall with a tall gate tower in the middle and a round tower at each end, the golden dome of a church showing above the wall.',
     'docks-1': 'a riverside warehouse of timber and brick with a pitched roof, stacks of crates and barrels beside it and a small wooden loading crane, 1910s.',
     'docks-2': 'a long low timber goods shed with a grey plank roof, stacks of sacks, barrels and timber beside it, 1910s.',
+    # A place with a picture of its own (the scenario's terrain names it: pic).
+    'pavlov': 'a plain, wide four-storey brick apartment house of the 1930s with two entrances, in Stalingrad in autumn 1942, standing alone and held as a strongpoint: walls pocked by shells, part of the roof and one upper corner shot away, window openings empty or blocked with bricks and sandbags, rubble at its foot. No fire, no people, no flags.',
+    'reichstag': 'the Reichstag building in Berlin in spring 1945: a wide neo-Renaissance stone parliament with a columned portico and pediment in the middle, a square tower at each corner and the bare iron ribs of its burnt-out central dome, walls blackened and pocked by shells, windows bricked up. No fire, no people, no flags.',
+    'buda': 'Buda Castle in Budapest in winter 1945: a long baroque royal palace front in pale stone with a tall central dome of green copper, standing on a low rocky rise with a retaining wall, damaged by shelling, some roofs broken, windows empty. No fire, no people, no flags.',
     'forest-1': 'a tight clump of seven fir trees of different heights, dark green conifers, the nearer overlapping the further, trunks barely showing.',
     'forest-2': 'a tight clump of five tall spruce and fir trees with two small young firs in front, dark green.',
     'forest-3': 'a dense clump of eight fir and pine trees of different heights, dark and mid green.',
