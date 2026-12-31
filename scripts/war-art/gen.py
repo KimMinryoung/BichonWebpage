@@ -22,6 +22,9 @@ SKY = ('A wide panoramic picture of sky only, for the background of a thin banne
        'calm and clean, not photographic. No ground, no horizon, no land, no sun, no birds, no aircraft, no text, no border, no vignette. ')
 PROMPTS['sky'] = SKY + 'A bright clear sky-blue summer sky with small soft white cumulus clouds scattered evenly along the whole width, at different heights, with plenty of open blue between them.'
 PROMPTS['sky-fog'] = SKY + 'A sky closed in by fog: banks of pale grey and off-white fog and low cloud rolling along the whole width, soft and even, no blue showing.'
+# The face of high ground: the board shows a height as a raised table with its southern scarp (ground.js).
+PROMPTS['cliff'] = ('Seamless tileable texture of the face of a low earth scarp seen straight on: crumbling ochre and brown clay and loam in rough horizontal bands, a few embedded stones and roots, '
+                    'soft even lighting, low contrast, no sky, no grass, no objects, no text, no border. The texture fills the whole square edge to edge and repeats. ' + GAME)
 WIDE = {'sky', 'sky-fog'}
 for key, prompt in PROMPTS.items():
     out = HERE / f'{key}.png'

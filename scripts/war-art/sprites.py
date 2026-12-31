@@ -61,10 +61,6 @@ FRONT_SUBJECTS = {
     'docks-1': 'a riverside warehouse of timber and brick with a pitched roof, stacks of crates and barrels beside it and a small wooden loading crane, 1910s.',
     'docks-2': 'a long low timber goods shed with a grey plank roof, stacks of sacks, barrels and timber beside it, 1910s.',
     # A place with a picture of its own (the scenario's terrain names it: pic).
-    # High ground: a hill standing on its square, as the woods do.
-    'heights-1': 'a single rounded grassy hill, low and broad, covered in dry olive and straw-coloured steppe grass, a bare clay scar on one slope and two small bushes near the top.',
-    'heights-2': 'a single broad hill with a flattened top and gently stepped slopes, dry olive-green and ochre grass, a few rocks and a small bush.',
-    'heights-3': 'two low rounded hills overlapping, the nearer in front of the further, dry olive and straw-coloured grass with a little scrub in the fold between them.',
     # A bare river bank (Stalingrad's 「강가」: no wharf, only the shore under the city).
     'bank-1': 'two small wooden rowing boats lying side by side on a low flat patch of pale sand, their oars laid across them, one short mooring post. Nothing else: no water, no river, no shoreline, no cliff, no bluff, no building.',
     'bank-2': 'one wooden rowing boat lying on a low flat patch of pale sand beside a small stack of wooden crates and two barrels, a coil of rope. Nothing else: no water, no river, no shoreline, no cliff, no bluff, no building.',
@@ -79,6 +75,8 @@ FRONT_SUBJECTS = {
 
 # The plan pictures that run edge to edge of their square and on into the next.
 STRIPS = ('trench', 'wall', 'bridge', 'pontoon', 'blown', 'ravine')
+# Those whose line ends on the open board get a closed end as well (<name>-end, <name>-lone).
+ENDED = ('trench', 'wall', 'ravine')
 
 
 def ask(prompt):
@@ -129,6 +127,29 @@ def fit(img, strip, stand=False):
     return out
 
 
+def closed(img, name, both):
+    """A strip's last square: its right end closed off (both: the left end too) — a trench or rampart ends in a
+    rounded head, a gully is pinched to a point. Measured on the strip's own band of the square."""
+    w, h = img.size
+    box = img.getbbox()
+    mid, half = (box[1] + box[3]) / 2, (box[3] - box[1]) / 2
+    taper = name.startswith('ravine')
+    span = w * (.55 if taper else .3)
+    a = img.getchannel('A'); ap = a.load()
+    for x in range(w):
+        t = min(1, (w - 1 - x) / span)            # 0 at the end, 1 where the strip is whole
+        if both: t = min(t, x / span)
+        if t >= 1: continue
+        # how far from the band's middle the strip still reaches at this x
+        reach = half * ((t ** .8) if taper else (1 - (1 - t) ** 2) ** .5)
+        for y in range(h):
+            d = abs(y - mid)
+            k = 1 if d < reach - 5 else 0 if d > reach else (reach - d) / 5
+            ap[x, y] = int(ap[x, y] * k)
+    out = img.copy(); out.putalpha(a)
+    return out
+
+
 def main():
     args = sys.argv[1:]
     front = '--front' in args
@@ -147,7 +168,11 @@ def main():
             with open(work / 'calls.jsonl', 'a') as f: f.write(json.dumps(note, ensure_ascii=False) + '\n')
             print(name, 'ok' if note['ok'] else note['error'], flush=True)
             if not note['ok']: continue
-        fit(key(Image.open(raw)), name.startswith(STRIPS) and not front, front).save(out / f'{name}.webp', 'WEBP', quality=86, method=6)
+        tile = fit(key(Image.open(raw)), name.startswith(STRIPS) and not front, front)
+        tile.save(out / f'{name}.webp', 'WEBP', quality=86, method=6)
+        if not front and name.startswith(ENDED):
+            closed(tile, name, False).save(out / f'{name}-end.webp', 'WEBP', quality=86, method=6)
+            closed(tile, name, True).save(out / f'{name}-lone.webp', 'WEBP', quality=86, method=6)
 
 
 main()

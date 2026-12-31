@@ -4,7 +4,7 @@
    trench as one line through the tiles it runs over. The board's tiles
    stay on top of it as the (transparent) squares that are pressed.
 
-   WarGround.paint(rows, cols, at) → an svg group. at(r, c) gives the
+   WarGround.paint(rows, cols, at, season) → an svg group (season: the board's ground, for the top of high ground). at(r, c) gives the
    tile's look: { cls, pic, flooded } (cls as the scenario's terrain names it,
    one of the looks below; an unknown look is plain ground). Drawing is
    seeded by the tile's place, so a board looks the same every time. */
@@ -20,7 +20,7 @@
     const DUG = new Set(['trench', 'yushun', 'chongar']);
     // How many pictures each look has (public/images/war/terrain/<look>-<n>.webp); v is their edition, for the cache.
     // How many pictures each look has (public/images/war/terrain-front/<look>-<n>.webp); v is their edition, for the cache.
-    const ART = { v: 8, town: 4, city: 4, ruins: 5, works: 2, kremlin: 1, docks: 2, forest: 3, bank: 2, heights: 3 };
+    const ART = { v: 9, town: 4, city: 4, ruins: 5, works: 2, kremlin: 1, docks: 2, forest: 3, bank: 2 };
     // The ways over water, each a picture in plan (terrain/): a bridge, a pontoon bridge, a blown bridge, a ferry.
     const SPANS = { bridge: 'bridge-1', strait: 'bridge-1', pontoon: 'pontoon-1', blown: 'blown-1', crossing: 'ferry-1' };
 
@@ -28,7 +28,7 @@
     const rnd = (r, c, i) => { const v = Math.sin(r * 127.1 + c * 311.7 + i * 74.7) * 43758.5453; return v - Math.floor(v); };
     const f1 = v => Math.round(v * 10) / 10;
 
-    function paint(rows, cols, at) {
+    function paint(rows, cols, at, season) {
         const g = svg('g', { class: 'cw-ground', 'aria-hidden': 'true' });
         const look = (r, c) => (r < 0 || c < 0 || r >= rows || c >= cols ? null : at(r, c));
         const cls = (r, c) => { const t = look(r, c); return t ? (t.cls === 'ford' && t.flooded ? 'river' : t.cls) : null; };
@@ -115,6 +115,21 @@
         });
         add(bar, 'cw-g-bar'); add(cracks, 'cw-g-crack');
 
+        // ── High ground: one raised table over all its squares (the owner, 2026-12-31: a hill a square did not
+        // read as a height that runs on). Its southern scarp shows as a face of earth (battle-board.js
+        // #cwCliffTex); the top is the board's own ground again, lifted a little, lit, with a rim. ──
+        const high = k => k === 'heights' || k === 'hill';
+        const table = region((r, c) => high(cls(r, c)), inSet(high), 2, 13);
+        const edge = outline((r, c) => high(cls(r, c)), inSet(high), 2, 13);
+        if (table) {
+            // The scarp: the table's shape set lower, in earth; then the top over it, with a bank of the same earth along its whole edge (the slope up to it).
+            g.append(svg('path', { d: table, class: 'cw-g-scarp', transform: 'translate(0 6)', style: 'fill:url(#cwCliffTex)' }));
+            const top = svg('g', { transform: 'translate(0 -5)' });
+            top.append(svg('path', { d: table, class: 'cw-g-top is-' + (season || 'summer') }), svg('path', { d: table, class: 'cw-g-top-turf', style: 'fill:url(#cwTurf)' }),
+                svg('path', { d: table, class: 'cw-g-top-lit' }), svg('path', { d: edge, class: 'cw-g-slope', style: 'stroke:url(#cwCliffTex)' }), svg('path', { d: edge, class: 'cw-g-rim' }));
+            g.append(top);
+        }
+
         // ── Lines: gullies, streams, trenches, walls ──
         const wiggle = (x1, y1, x2, y2, amp, step, seed) => {
             const len = Math.hypot(x2 - x1, y2 - y1), n = Math.max(2, Math.round(len / step));
@@ -136,7 +151,12 @@
         }
         // A canal: a straight cut between stone banks.
         let canal = '';
-        for (const [x1, y1, x2, y2] of runs(new Set(['canal']), [1, 3])) canal += `M${x1} ${y1}L${x2} ${y2}`;
+        // It runs on under the bridge that crosses it, as a stream does.
+        const byCanal = (r, c) => DIRS.some(([dr, dc]) => cls(r + dr, c + dc) === 'canal');
+        for (const [x1, y1, x2, y2, r, c] of runs(new Set(['canal', ...Object.keys(SPANS)]), [1, 3])) {
+            if (cls(r, c) !== 'canal' && !byCanal(r, c)) continue;
+            canal += `M${x1} ${y1}L${x2} ${y2}`;
+        }
         add(canal, 'cw-g-quay'); add(canal, 'cw-g-canal');
         // A stream is a narrow river: its banks, its water, and the water's painted wavelets on top.
         add(brook, 'cw-g-brook-bank'); add(brook, 'cw-g-brook');
@@ -149,12 +169,19 @@
         // or a rampart is one length a square in plan, lying the way its line runs, so the lengths meet.
         // Which of a look's pictures a square gets is seeded by its place. ──
         const things = [];
-        const flat = (r, c, href, turn, size = CELL) => things.push({ y: r * CELL - 1000, href, x: c * CELL + CELL / 2 - size / 2, top: r * CELL + CELL / 2 - size / 2, size, turn: turn ? `rotate(90 ${c * CELL + CELL / 2} ${r * CELL + CELL / 2})` : null });
+        const flat = (r, c, href, turn, size = CELL, mirror = false) => {
+            const cx = c * CELL + CELL / 2, cy = r * CELL + CELL / 2;
+            const how = [turn ? `rotate(90 ${cx} ${cy})` : '', mirror ? `translate(${2 * cx} 0) scale(-1 1)` : ''].filter(Boolean).join(' ');
+            things.push({ y: r * CELL - 1000, href, x: cx - size / 2, top: cy - size / 2, size, turn: how || null });
+        };
         each((r, c, k) => {
             const x = c * CELL, y = r * CELL;
             if (DUG.has(k) || k === 'wall' || k === 'ravine') {
-                const same = (dr, dc) => { const n = cls(r + dr, c + dc); return DUG.has(k) ? DUG.has(n) : n === k; };
-                flat(r, c, DUG.has(k) ? 'trench-1' : `${k}-1`, (same(-1, 0) || same(1, 0)) && !(same(0, -1) || same(0, 1)));
+                const same = (dr, dc) => { const n = cls(r + dr, c + dc); return n === null || (DUG.has(k) ? DUG.has(n) : n === k); };
+                const upright = (same(-1, 0) || same(1, 0)) && !(same(0, -1) || same(0, 1));
+                // Where the line stops on the open board its last length is closed off: -end (the picture's right end), turned about for the other, -lone for a length alone.
+                const before = upright ? same(-1, 0) : same(0, -1), after = upright ? same(1, 0) : same(0, 1);
+                flat(r, c, (DUG.has(k) ? 'trench-1' : `${k}-1`) + (before && after ? '' : before || after ? '-end' : '-lone'), upright, CELL, !before && after);
                 return;
             }
             if (SPANS[k]) {
@@ -165,11 +192,11 @@
                 return;
             }
             if (k === 'mud' || k === 'marsh') { flat(r, c, `${k}-${1 + (r + c) % 2}`, false, CELL * 1.14); return; }
-            const art = k === 'hill' ? 'heights' : k;
+            const art = k;
             const count = ART[art];
             if (!count) return;
-            // Standing, seen from the front as a counter's own figure is: on its square's lower edge, the nearer over the further (woods and hills a little over the square, so they close up).
-            const wide = art === 'forest' || art === 'heights';
+            // Standing, seen from the front as a counter's own figure is: on its square's lower edge, the nearer over the further (woods a little over the square, so a wood closes up).
+            const wide = art === 'forest';
             const size = CELL * (wide ? 1.25 : 1.04);
             // A place with a picture of its own (the scenario's terrain: pic) shows that one, or one of that name's set.
             const own = look(r, c).pic && (ART[look(r, c).pic] ? `${look(r, c).pic}-${1 + (r + c) % ART[look(r, c).pic]}` : look(r, c).pic);

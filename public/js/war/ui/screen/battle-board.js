@@ -91,14 +91,16 @@
         turf.append(svg('image', { href: `/images/war/${winter ? 'snow-v2' : 'turf-v3'}.webp`, width: size, height: size }));
         const water = svg('pattern', { id: 'cwWaterTex', width: 384, height: 384, patternUnits: 'userSpaceOnUse' });
         water.append(svg('image', { href: '/images/war/water-v1.webp', width: 384, height: 384 }));
-        defs.append(turf, water);
+        const cliff = svg('pattern', { id: 'cwCliffTex', width: 30, height: 30, patternUnits: 'userSpaceOnUse' });
+        cliff.append(svg('image', { href: '/images/war/cliff-v1.webp', width: 30, height: 30 }));
+        defs.append(turf, water, cliff);
         let pickedArt = null;
         board.append(svg('rect', { x: 0, y: 0, width: cols * CELL, height: rows * CELL, class: 'cw-ground-base is-' + season }));
         board.append(svg('rect', { x: 0, y: 0, width: cols * CELL, height: rows * CELL, fill: 'url(#cwTurf)', class: 'cw-ground-turf' }));
         board.append(window.WarGround.paint(rows, cols, (r, c) => {
             const t = B.terrain(b, r, c);
             return { cls: t.cls, pic: t.pic, flooded: Boolean(t.ford) && !B.fordOpen(b) };
-        }));
+        }, season));
         // A tile's name gives way to a unit standing there.
         const held = (r, c) => Boolean(B.unitAt(b, r, c));
         for (let r = 0; r < rows; r++) {
