@@ -117,7 +117,7 @@
 
         // ── High ground: one raised table over all its squares (the owner, 2026-12-31: a hill a square did not
         // read as a height that runs on). Its southern scarp shows as a face of earth (battle-board.js
-        // #cwCliffTex); the top is the board's own ground again, lifted a little, lit, with a rim. ──
+        // #cwCliffTex); the top is the board's own ground again, lifted a little, in the dry straw colour of upland (a cool grey on snow), with a rim. ──
         const high = k => k === 'heights' || k === 'hill';
         const table = region((r, c) => high(cls(r, c)), inSet(high), 2, 13);
         const edge = outline((r, c) => high(cls(r, c)), inSet(high), 2, 13);
@@ -126,7 +126,7 @@
             g.append(svg('path', { d: table, class: 'cw-g-scarp', transform: 'translate(0 6)', style: 'fill:url(#cwCliffTex)' }));
             const top = svg('g', { transform: 'translate(0 -5)' });
             top.append(svg('path', { d: table, class: 'cw-g-top is-' + (season || 'summer') }), svg('path', { d: table, class: 'cw-g-top-turf', style: 'fill:url(#cwTurf)' }),
-                svg('path', { d: table, class: 'cw-g-top-lit' }), svg('path', { d: edge, class: 'cw-g-slope', style: 'stroke:url(#cwCliffTex)' }), svg('path', { d: edge, class: 'cw-g-rim' }));
+                svg('path', { d: table, class: 'cw-g-top-lit is-' + (season || 'summer') }), svg('path', { d: edge, class: 'cw-g-slope', style: 'stroke:url(#cwCliffTex)' }), svg('path', { d: edge, class: 'cw-g-rim' }));
             g.append(top);
         }
 
