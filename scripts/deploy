@@ -139,6 +139,17 @@ run_tests_once() {
         err "npm test failed; not deploying."
         return 1
     fi
+    # The war games' screen has no other guard: the rules' tests never pass
+    # through it (2026-12-31: a dead board at the second season's battle ran
+    # for a month). With a game file changed, the browser test that walks a
+    # recorded war through the screen runs too (about a minute and a half).
+    if (( ${#skip[@]} == 0 )); then
+        log "Running the war games' screen test (browser/war-ui)..."
+        if ! scripts/test --browser browser/war-ui.js; then
+            err "The war games' screen test failed; not deploying."
+            return 1
+        fi
+    fi
     TESTS_RAN=1
 }
 # Runtime image (dependencies only), tagged by the files that define it
