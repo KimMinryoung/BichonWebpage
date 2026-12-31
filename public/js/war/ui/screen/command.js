@@ -50,9 +50,16 @@
     // lost should the battle be lost (risk); divisions kept back while a
     // front would do better with them (idle: a reserve kept on purpose,
     // with no front to gain from it, is not asked about). Null when none.
+    // Before any of them, a plan that sends nothing at all (2026-12-31, the
+    // owner, after a visitor sent the first season with every division
+    // unsent and lost the war four times at its battle): the line says so
+    // and how they are sent, on the front that stands worst.
     function sendWarning(look = outlook()) {
         const battle = G.battleOf(ui.s);
         const city = id => josa(lastCity(id, D.fronts[id].defeat.at), '이', '가');
+        if (G.free(ui.s) && G.free(ui.s) === ui.s.plan.divisions && G.activeFronts(ui.s).length) {
+            return { why: 'unsent', front: look.doom || look.risk || G.activeFronts(ui.s)[0], text: txt('sendWarning.9', josa(U.unit, '을', '를')) };
+        }
         if (look.doom) {
             const elsewhere = battle && !battle.final && battle.front !== look.doom;
             return { why: 'doom', front: look.doom, text: elsewhere ? txt('sendWarning.1', josa(battle.title, '을', '를'), city(look.doom)) : txt('renderCommand.12', city(look.doom)) };

@@ -526,8 +526,8 @@
             $('cwContinue').textContent = txt('initSetup.1', D.turns[saved.turn].date, D.turns[saved.turn].title);
             // A battle already under way skips the review that opened it.
             $('cwContinue').onclick = () => startGame(saved, saved.phase === 'battle' && saved.log.some(e => e[0].startsWith('b:')));
-        } else if (saved && G.canRetryBattle(saved)) {
-            // A war lost in a battle: that battle again.
+        } else if (saved && G.canRetryBattle(saved) && !ui.keptBack(saved)) {
+            // A war lost in a battle: that battle again (the plan again when it had kept divisions back).
             $('cwContinue').hidden = false;
             $('cwContinue').textContent = txt('initSetup.2', saved.battle.def.title);
             $('cwContinue').onclick = ui.retryBattle.bind(null, saved);

@@ -8,7 +8,14 @@
     const { txt, W, josa, D, G, U, S, el, svg, link, signed, $, figure, witness, glossed, announce, report, save, act, trendMark, startGame, initSetup,
         render, unveil, renderControlPhase, meter, go, planKey, medalOf, medalIcon, missingSteps, foughtText, meritsOf, meritStars,
         battleFeats, answeredIn, skipReplay, help, nextUnit, showBest, cancel, endTurn } = ui;
-    Object.assign(ui, { retryBattle, retrySeason, renderOutcome });
+    Object.assign(ui, { retryBattle, retrySeason, renderOutcome, keptBack });
+
+    // The divisions the plan that lost the war had kept back (0 when it
+    // cannot be planned again).
+    function keptBack(lost) {
+        const plan = G.canRetrySeason(lost) ? G.retrySeason(lost) : null;
+        return plan ? G.free(plan) : 0;
+    }
 
     // ── Outcome ──
 
@@ -54,12 +61,16 @@
         // A war lost on the way offers its battle or its season again,
         // right under the verdict; a new war is begun from the game's
         // opening screen, where the ending leads back to.
+        // The plan comes first (2026-12-31, the owner: a visitor fought the
+        // lost battle four times over with a plan that had sent nothing),
+        // and the note says how many divisions that plan kept back.
         const actions = [];
-        if (G.canRetryBattle(ui.s)) actions.push(el('button', { type: 'button', class: 'cw-primary', 'data-key': 'retry', onclick: () => retryBattle(ui.s) }, txt('renderOutcome.5', ui.s.battle.def.title)));
         const replan = G.canRetrySeason(ui.s);
-        if (replan) actions.push(el('button', { type: 'button', class: G.canRetryBattle(ui.s) ? '' : 'cw-primary', 'data-key': 'replan', onclick: () => retrySeason(ui.s) }, txt('renderOutcome.6', D.turns[ui.s.turn].date)));
+        if (replan) actions.push(el('button', { type: 'button', class: 'cw-primary', 'data-key': 'replan', onclick: () => retrySeason(ui.s) }, txt('renderOutcome.6', D.turns[ui.s.turn].date)));
+        if (G.canRetryBattle(ui.s)) actions.push(el('button', { type: 'button', class: replan ? '' : 'cw-primary', 'data-key': 'retry', onclick: () => retryBattle(ui.s) }, txt('renderOutcome.5', ui.s.battle.def.title)));
         actions.push(el('button', { type: 'button', class: G.canRetryBattle(ui.s) || replan ? '' : 'cw-primary', 'data-key': 'menu', onclick: () => { location.href = `/games/${D.id}/`; } }, txt('renderOutcome.7')));
-        if (replan) items.push(el('p', { class: 'cw-note' }, txt('renderOutcome.8', U.unit)));
+        const kept = replan ? ui.keptBack(ui.s) : 0;
+        if (replan) items.push(el('p', { class: 'cw-note' }, kept ? el('strong', {}, txt('renderOutcome.9', josa(U.unit, '이', '가'), kept)) : null, txt('renderOutcome.8', U.unit)));
         if (!o.stars) items.push(el('div', { class: 'cw-outcome-actions' }, ...actions));
         items.push(...retrospect());
         if (o.stars) items.push(...actions);
