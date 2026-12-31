@@ -92,7 +92,6 @@ function fight(s, rand, maxOrders = 600) {
             reach.sort((a, z) => near(a, goal) - near(z, goal));
             const t = rand() < 0.65 ? reach[0] : reach[Math.floor(rand() * reach.length)];
             G.act(s, 'b:move', u.id, t.r, t.c);
-            if (rand() < 0.08) G.act(s, 'b:undo', u.id);
         } else {
             G.act(s, 'b:wait', u.id);
         }

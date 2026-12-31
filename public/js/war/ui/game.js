@@ -388,7 +388,7 @@
         if (name === 'play') { S.play([`play.${args[0]}`, 'play']); return; }
         if (['alloc', 'commissar', 'choose', 'respond', 'next'].includes(name)) { S.play(name); return; }
         const b = ui.s.battle;
-        if (!b || !name.startsWith('b:') || name === 'b:undo' || name === 'b:wait') return;
+        if (!b || !name.startsWith('b:') || name === 'b:wait') return;
         if (name === 'b:end') { S.play('turn'); ui.soundUntil = performance.now(); return; }
         ui.soundUntil = performance.now() + S.battle(b, name === 'b:move' ? [{ type: 'move', id: args[0] }, ...b.events] : b.events, { peaks: airPeaks() });
     }

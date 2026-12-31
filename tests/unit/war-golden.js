@@ -96,7 +96,6 @@ function randomBattle(s, rand, maxOrders = 400) {
             reach.sort((a, z) => (Math.abs(a.r - goal[0]) + Math.abs(a.c - goal[1])) - (Math.abs(z.r - goal[0]) + Math.abs(z.c - goal[1])));
             const t = rand() < 0.6 ? reach[0] : reach[Math.floor(rand() * reach.length)];
             G.act(s, 'b:move', u.id, t.r, t.c);
-            if (rand() < 0.1) G.act(s, 'b:undo', u.id);
         } else {
             G.act(s, 'b:wait', u.id);
         }

@@ -6,9 +6,9 @@
    units and its moments are data (a scenario's battles; schema in
    dev_docs/war-engine.md).
 
-   Orders (the player's side): move(unit, row, col), undo(unit) takes a
-   move back before the unit acts, attack(unit, target), wait(unit),
-   feat(unit, target?), end().
+   Orders (the player's side): move(unit, row, col), attack(unit, target),
+   wait(unit), feat(unit, target?), end(). (An order is taken back by the
+   war's log replayed without it: engine.js takeBack.)
 
    Sides: def.sides names them ({ player: 'red', enemy: 'white' }); every
    unit's side is one of the two, and a unit that surrenders changes side.
@@ -912,26 +912,11 @@
         if (b.result || !u || !canMove(b, u)) return false;
         if (!reachable(b, u).some(t => t.r === r && t.c === c)) return false;
         b.events = [];
-        u.prev = { r: u.r, c: u.c, turned: Object.assign({}, b.turned) };
+        u.prev = { r: u.r, c: u.c };
         u.r = r; u.c = c; u.moved = true;
         updateTurned(b);
         tellSupply(b);
         checkResult(b);
-        return true;
-    }
-
-    // A move not yet followed by an attack or a halt can be taken back; a
-    // line it turned turns again only if another player unit still stands
-    // behind it.
-    function undo(b, id) {
-        const u = byId(b, id);
-        if (b.result || !u || !isPlayer(b, u) || !u.prev || u.acted) return false;
-        b.events = [];
-        u.r = u.prev.r; u.c = u.prev.c; u.moved = false;
-        for (const line of Object.keys(b.turned)) if (!u.prev.turned[line]) b.turned[line] = false;
-        updateTurned(b);
-        tellSupply(b);
-        u.prev = null;
         return true;
     }
 
@@ -1861,7 +1846,7 @@
         return b.units.filter(u => u.hp <= 0 && isPlayer(b, u) && !u.yielded).length;
     }
 
-    const ORDERS = { move, undo, attack, wait, end, feat, sortie, cover };
+    const ORDERS = { move, attack, wait, end, feat, sortie, cover };
     function act(b, name, ...args) {
         const fn = ORDERS[name];
         return fn ? fn(b, ...args) : false;

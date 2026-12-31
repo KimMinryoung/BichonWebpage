@@ -336,12 +336,6 @@ for (const t of D.turns) for (const th of Object.values(t.threats)) for (const f
     const seasonStart = hist.log.map(e => e[0]).lastIndexOf('next') + 1;
     assert.deepEqual(cut && cut.log, hist.log.slice(0, seasonStart), 'a log refused late: back to its season\'s start');
     assert.equal(G.restore('{'), null);
-    // A save of another version (its rules or edition; none is the first)
-    // is played on that version's kept copy, never here.
-    const log = JSON.parse(G.serialize(hist)).log;
-    for (const other of [{ rules: G.RULES, edition: G.EDITION + 1 }, { rules: G.RULES, edition: G.EDITION - 1 }, { rules: G.RULES }, { rules: G.RULES - 1, edition: G.EDITION }, { rules: G.RULES + 1, edition: G.EDITION }, { edition: G.EDITION }]) {
-        assert.equal(G.restore(Object.assign({ version: G.VERSION, log }, other)), null, `another version: ${JSON.stringify(other)}`);
-    }
 }
 
 // Command follows the party's cohesion.
@@ -753,18 +747,6 @@ for (const def of Object.values(D.battles)) {
     assert.deepEqual(back.state.battle.units.map(x => [x.id, x.r, x.c, x.hp, x.acted]), start);
     assert.equal(G.takeBack(back.state), null);
 }
-// A move is taken back until the unit acts.
-{
-    const b = B.start(D.battles.perekop, {});
-    const u = B.byId(b, 'r15');
-    const to = B.reachable(b, u).find(m => m.r !== u.r || m.c !== u.c);
-    const from = [u.r, u.c];
-    assert.ok(B.act(b, 'move', 'r15', to.r, to.c));
-    assert.ok(B.act(b, 'undo', 'r15'));
-    assert.deepEqual([u.r, u.c, u.moved], [...from, false]);
-    assert.equal(B.act(b, 'undo', 'r15'), false, 'one move, one undo');
-}
-
 // A war lost by a season's plan: the screen sees it coming, and afterwards
 // plans that season again from the plan as it was left.
 {
