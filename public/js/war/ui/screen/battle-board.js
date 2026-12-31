@@ -84,9 +84,14 @@
         // texture of turf or snow.
         const winter = def.map.some((row, r) => [...row].some((_, c) => B.terrain(b, r, c).cls === 'snow'));
         const season = winter ? 'winter' : def.ground || 'summer';
-        const turf = svg('pattern', { id: 'cwTurf', width: 384, height: 384, patternUnits: 'userSpaceOnUse' });
-        turf.append(svg('image', { href: `/images/war/${winter ? 'snow-v1' : 'turf-v2'}.webp`, width: 384, height: 384 }));
-        defs.append(turf);
+        // Painted tiles (2026-12-31: pictures from an image model, their light and dark kept as neutral
+        // ink so the season's colour shows through): one covers ten squares, so the repeat is far apart.
+        const size = 480;
+        const turf = svg('pattern', { id: 'cwTurf', width: size, height: size, patternUnits: 'userSpaceOnUse' });
+        turf.append(svg('image', { href: `/images/war/${winter ? 'snow-v2' : 'turf-v3'}.webp`, width: size, height: size }));
+        const water = svg('pattern', { id: 'cwWaterTex', width: 384, height: 384, patternUnits: 'userSpaceOnUse' });
+        water.append(svg('image', { href: '/images/war/water-v1.webp', width: 384, height: 384 }));
+        defs.append(turf, water);
         let pickedArt = null;
         board.append(svg('rect', { x: 0, y: 0, width: cols * CELL, height: rows * CELL, class: 'cw-ground-base is-' + season }));
         board.append(svg('rect', { x: 0, y: 0, width: cols * CELL, height: rows * CELL, fill: 'url(#cwTurf)', class: 'cw-ground-turf' }));

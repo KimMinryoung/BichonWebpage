@@ -101,20 +101,14 @@
         add(outline((r, c) => WET.has(cls(r, c)), wet, 7, 16), 'cw-g-shore');
         add(region((r, c) => cls(r, c) === 'deep', wet, 7, 16), 'cw-g-deep');
         add(region((r, c) => cls(r, c) === 'ford', wet, 7, 16), 'cw-g-ford');
+        // The water's painted wavelets (battle-board.js #cwWaterTex), over every colour of open water and under the ice.
+        const waves = region((r, c) => WET.has(cls(r, c)) && cls(r, c) !== 'ice', wet, 7, 16);
+        if (waves) g.append(svg('path', { d: waves, class: 'cw-g-waves', style: 'fill:url(#cwWaterTex)' }));
         add(region((r, c) => cls(r, c) === 'ice', wet, 7, 16), 'cw-g-ice');
-        let cracks = '', bar = '', ripple = '';
+        let cracks = '', bar = '';
         each((r, c, k) => {
             if (!WET.has(k)) return;
             const x = c * CELL, y = r * CELL;
-            // Open water: two or three short wavelets, lying across the stream.
-            if (k === 'river' || k === 'deep') {
-                const ns = WET.has(cls(r - 1, c)) || WET.has(cls(r + 1, c));
-                for (let i = 0; i < 3; i++) {
-                    if (rnd(r, c, i + 30) < .25) continue;
-                    const a = 15 + rnd(r, c, i + 33) * 14, o = 6 + i * 14 + rnd(r, c, i + 36) * 6, w = 4 + rnd(r, c, i + 39) * 3;
-                    ripple += ns ? `M${f1(x + a)} ${f1(y + o)}q${f1(w / 2)} -2 ${f1(w)} 0t${f1(w)} 0` : `M${f1(x + o)} ${f1(y + a)}q${f1(w / 2)} -2 ${f1(w)} 0t${f1(w)} 0`;
-                }
-            }
             if (k === 'ice') { cracks += `M${x + 8} ${y + 16 + rnd(r, c, 1) * 8}l10 4l7 -6l9 7l8 -3M${x + 18} ${y + 22}l-3 11`; return; }
             if (k === 'ford') {
                 // Shallows: sandbars showing through, the water rippling over them.
@@ -125,7 +119,7 @@
                 return;
             }
         });
-        add(ripple, 'cw-g-ripple'); add(bar, 'cw-g-bar'); add(cracks, 'cw-g-crack');
+        add(bar, 'cw-g-bar'); add(cracks, 'cw-g-crack');
 
         // ── Heights: contours following the hill's edge ──
         const hill = new Set(['heights']);

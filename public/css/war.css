@@ -698,7 +698,6 @@ a.cw-person:hover { color: var(--cw-chip-ink, #fff); text-decoration: none; tran
 .cw-g-built { fill: color-mix(in srgb, #c9bfa8 80%, var(--bg-surface)) !important; }
 .cw-g-water { fill: color-mix(in srgb, #5f93c2 72%, var(--bg-surface)) !important; }
 .cw-g-shallow { fill: none !important; stroke: color-mix(in srgb, #cfe3f1 55%, transparent) !important; stroke-width: 5; stroke-linejoin: round; }
-.cw-g-ripple { fill: none !important; stroke: color-mix(in srgb, #eef6fb 70%, transparent) !important; stroke-width: 1.1; stroke-linecap: round; }
 .cw-g-shore { stroke: color-mix(in srgb, #244f78 75%, var(--bg-surface)) !important; stroke-width: 1.6; }
 .cw-g-deep { fill: color-mix(in srgb, #1f4f8a 70%, var(--bg-surface)) !important; }
 .cw-g-ford { fill: color-mix(in srgb, #a9c9e0 80%, var(--bg-surface)) !important; }
