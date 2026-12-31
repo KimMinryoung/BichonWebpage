@@ -1124,7 +1124,7 @@
             S: { name: tx('stalingradBattle.terrain.S.name'), cost: 2, def: 2, cls: 'ruins' },
             P: { name: tx('stalingradBattle.terrain.P.name'), cost: 2, def: 3, cls: 'kremlin', pic: 'pavlov' },
             E: { name: tx('stalingradBattle.terrain.E.name'), cost: 2, def: 2, cls: 'works' },
-            d: { name: tx('stalingradBattle.terrain.d.name'), cost: 1, def: 0, cls: 'docks' },
+            d: { name: tx('stalingradBattle.terrain.d.name'), cost: 1, def: 0, cls: 'docks', pic: 'bank' },
             L: { name: tx('stalingradBattle.terrain.L.name'), cost: 1, def: 1, cls: 'docks' },
             N: { name: tx('stalingradBattle.terrain.N.name'), cost: 1, def: 1, cls: 'docks' },
             '~': { name: tx('stalingradBattle.terrain.wave.name'), cost: 99, def: 0, water: true, cls: 'river' },

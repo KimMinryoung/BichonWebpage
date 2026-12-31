@@ -20,7 +20,7 @@
     const DUG = new Set(['trench', 'yushun', 'chongar']);
     // How many pictures each look has (public/images/war/terrain/<look>-<n>.webp); v is their edition, for the cache.
     // How many pictures each look has (public/images/war/terrain-front/<look>-<n>.webp); v is their edition, for the cache.
-    const ART = { v: 4, town: 4, city: 4, ruins: 5, works: 2, kremlin: 1, docks: 2, forest: 3 };
+    const ART = { v: 5, town: 4, city: 4, ruins: 5, works: 2, kremlin: 1, docks: 2, forest: 3, bank: 2 };
 
     // A steady pseudo-random number in [0, 1) for a tile and a counter.
     const rnd = (r, c, i) => { const v = Math.sin(r * 127.1 + c * 311.7 + i * 74.7) * 43758.5453; return v - Math.floor(v); };
@@ -232,8 +232,8 @@
             if (!count) return;
             // Standing, seen from the front as a counter's own figure is: on its square's lower edge, the nearer over the further (woods a little over the square, so a wood closes up).
             const size = CELL * (k === 'forest' ? 1.25 : 1.04);
-            // A place with a picture of its own (the scenario's terrain: pic) shows that one.
-            const own = look(r, c).pic;
+            // A place with a picture of its own (the scenario's terrain: pic) shows that one, or one of that name's set.
+            const own = look(r, c).pic && (ART[look(r, c).pic] ? `${look(r, c).pic}-${1 + (r + c) % ART[look(r, c).pic]}` : look(r, c).pic);
             things.push({ y, href: own || `${k}-${1 + (Math.floor(rnd(r, c, 7) * count) + r * 2 + c) % count}`, dir: 'terrain-front', x: x + CELL / 2 - size / 2 + (k === 'forest' ? (rnd(r, c, 5) - .5) * 8 : 0), top: y + CELL - size + 2, size });
         });
         things.sort((a, b) => a.y - b.y);
