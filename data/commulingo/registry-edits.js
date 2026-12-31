@@ -410,6 +410,23 @@ const OPS = {
         return { entityType: 'term_person', entityId: `${termId}/${personId}`, note: relation ? 'set relation' : 'clear relation',
             snapshot: { before: current, after }, changed: JSON.stringify(current) !== JSON.stringify(after) };
     },
+    // A work shows a person (migration 407): the mark on the link is what lists
+    // the work on the person's page (term-works.js worksOfPerson). The pair
+    // must already be linked and the entry must be a work.
+    async term_person_portrayed_set(client, op) {
+        const termId = id(op.termId, 'termId');
+        const personId = id(op.personId, 'personId');
+        if (typeof op.value !== 'boolean') throw badRequest('value must be true or false');
+        const current = (await client.query(`SELECT portrayed FROM commulingo_term_people
+            WHERE term_id = $1 AND person_id = $2 FOR UPDATE`, [termId, personId])).rows[0];
+        if (!current) throw badRequest(`${personId} is not linked to term ${termId}: add the person to the term's people first`, 404);
+        if (op.value && !(await client.query('SELECT 1 FROM commulingo_works WHERE term_id = $1', [termId])).rows[0]) {
+            throw badRequest(`term ${termId} is not a work: only a work shows a person (term_work_set first)`);
+        }
+        await client.query('UPDATE commulingo_term_people SET portrayed = $3 WHERE term_id = $1 AND person_id = $2', [termId, personId, op.value]);
+        return { entityType: 'term_person', entityId: `${termId}/${personId}`, note: op.value ? 'mark portrayed' : 'clear portrayed',
+            snapshot: { before: current, after: { portrayed: op.value } }, changed: current.portrayed !== op.value };
+    },
     // The entry stays in the glossary as an ordinary term.
     async term_work_remove(client, op) {
         const termId = id(op.termId, 'termId');

@@ -10,6 +10,10 @@ assert.deepEqual(peopleRelationsOf({ peopleRelations: [{ personId: 'gorky', rela
 assert.deepEqual(peopleRelationsOf({ people: ['fadeev'], peopleRelations: [{ personId: 'fadeev', relation, note: { ko: '1946년에 다시 맡았다.', en: 'He took it again in 1946.' } }] }, current)[0].note.ko,
     '1946년에 다시 맡았다.');
 assert.throws(() => peopleRelationsOf({ peopleRelations: [{ personId: 'stalin', relation }] }, current), /not in this term's people/);
+// portrayed (migration 407) is carried only when sent, and only as a boolean.
+assert.equal(peopleRelationsOf({ peopleRelations: [{ personId: 'gorky', relation, portrayed: true }] }, current)[0].portrayed, true);
+assert.equal(peopleRelationsOf({ peopleRelations: [{ personId: 'gorky', relation, portrayed: false }] }, current)[0].portrayed, false);
+assert.throws(() => peopleRelationsOf({ peopleRelations: [{ personId: 'gorky', relation, portrayed: 'yes' }] }, current), /portrayed/);
 assert.throws(() => peopleRelationsOf({ peopleRelations: [{ personId: 'gorky', relation: { ko: '초대 의장' } }] }, current), /relation\.en/);
 assert.throws(() => peopleRelationsOf({ peopleRelations: [{ personId: 'gorky', relation: { ko: '관련 인물', en: 'Related' } }] }, current), /what the person did/);
 assert.throws(() => peopleRelationsOf({ peopleRelations: [{ personId: 'gorky', relation }, { personId: 'gorky', relation }] }, current), /twice/);

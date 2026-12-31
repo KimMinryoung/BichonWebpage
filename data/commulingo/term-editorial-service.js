@@ -49,7 +49,10 @@ async function readTermEditorial(id, options = {}) {
     result.peopleRelations = state.people.filter(row => row.relation_ko).map(row => ({
         personId: row.person_id, relation: { ko: row.relation_ko, en: row.relation_en },
         ...(row.note_ko ? { note: { ko: row.note_ko, en: row.note_en } } : {}),
+        ...(row.portrayed ? { portrayed: true } : {}),
     }));
+    // The people a work shows (migration 407), with or without a relation line.
+    result.portrayedPeople = state.people.filter(row => row.portrayed).map(row => row.person_id);
     state.people = state.people.map(({ term_id, person_id, sort_order }) => ({ term_id, person_id, sort_order }));
     state.relations = (await client.query('SELECT * FROM commulingo_term_relations WHERE term_id=$1 OR related_id=$1 ORDER BY term_id,related_id', [id])).rows;
     // Undirected; written with registry_edit term_relation_add/remove.
@@ -225,8 +228,9 @@ async function save(client, id, fields, current, action, actor, sources) {
                 ? ` ON CONFLICT (term_id,${column}) DO UPDATE SET sort_order=EXCLUDED.sort_order` : ''}`,[id,other,index]);
     }
     for (const entry of value.peopleRelations) await client.query(
-        `UPDATE commulingo_term_people SET relation_ko=$3, relation_en=$4, note_ko=$5, note_en=$6 WHERE term_id=$1 AND person_id=$2`,
-        [id, entry.personId, entry.relation.ko, entry.relation.en, entry.note?.ko ?? null, entry.note?.en ?? null]);
+        `UPDATE commulingo_term_people SET relation_ko=$3, relation_en=$4, note_ko=$5, note_en=$6, portrayed=COALESCE($7::boolean, portrayed)
+            WHERE term_id=$1 AND person_id=$2`,
+        [id, entry.personId, entry.relation.ko, entry.relation.en, entry.note?.ko ?? null, entry.note?.en ?? null, entry.portrayed ?? null]);
     const after = await readTermEditorial(id,{client});
     // carryLinkReviews: the headword was respelled, not repurposed, so link
     // reviews valid under the old headword stay valid (link-review-carry.js).

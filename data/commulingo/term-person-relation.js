@@ -8,10 +8,11 @@ function badRequest(message) {
 // What a linked person has to do with the entry (migration 403): one line in
 // both languages, an optional sentence of detail. The same limits as
 // registry_edit term_person_relation_set.
-const PEOPLE_RELATIONS_GUIDE = 'peopleRelations [{personId, relation {ko, en}, note? {ko, en}}]: what each linked person had to do with this entry — '
+const PEOPLE_RELATIONS_GUIDE = 'peopleRelations [{personId, relation {ko, en}, note? {ko, en}, portrayed?}]: what each linked person had to do with this entry — '
     + 'relation is one short line naming the person\'s part ("초대 의장", "1946년 결의로 제명된 작가"; never "관련 인물"), note one optional sentence '
     + 'with the date, act or outcome; only what the entry\'s text or its sources say. Every person an edit newly adds to people needs one; '
-    + 'a person the text says nothing about is not linked.';
+    + 'a person the text says nothing about is not linked. On a work, portrayed: true marks a person the work shows (a character played on stage, '
+    + 'someone the memoir tells of; not its critics, censors or advisers): the person page then lists the work; false clears the mark, omitted leaves it.';
 function peopleRelationsOf(fields, current) {
     const list = fields.peopleRelations;
     if (list === undefined) return [];
@@ -36,7 +37,9 @@ function peopleRelationsOf(fields, current) {
         if (!people.has(entry.personId)) throw badRequest(`${what}: ${entry.personId} is not in this term's people`);
         const relation = line(entry.relation, `${what}.relation`, 120);
         if (/관련 인물|연관된 인물|관련된 인물/.test(relation.ko)) throw badRequest(`${what}.relation.ko must say what the person did, not that they are related`);
-        return { personId: entry.personId, relation, note: entry.note == null ? null : line(entry.note, `${what}.note`, 600) };
+        if (entry.portrayed !== undefined && typeof entry.portrayed !== 'boolean') throw badRequest(`${what}.portrayed must be true or false`);
+        return { personId: entry.personId, relation, note: entry.note == null ? null : line(entry.note, `${what}.note`, 600),
+            ...(entry.portrayed === undefined ? {} : { portrayed: entry.portrayed }) };
     });
 }
 

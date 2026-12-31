@@ -63,6 +63,14 @@ assert.deepEqual(listed.map(row => row.id), ['a', 'b']);
 assert.equal(listed[0].roles.length, 2);
 assert.equal(listed[1].kindLabel, '영화');
 assert.deepEqual(worksOfPerson(credited, 'nobody', 'ko'), []);
+// A work whose link to a person is marked portrayed lists as one that shows them;
+// an unmarked link (a critic, a censor) lists nothing, and a credit wins over the mark.
+const shown = [{ id: 'm', term: { ko: '라', en: 'M' }, startYear: 2025, people: [{ id: 'p3', portrayed: true }, { id: 'p4' }, { id: 'p1', portrayed: true }],
+    work: { kind: 'stage', creators: [{ role: 'composer', personId: 'p1' }] } },
+    { id: 'n', term: { ko: '마', en: 'N' }, people: [{ id: 'p3', portrayed: true }], work: null }];
+assert.deepEqual(worksOfPerson(shown, 'p3', 'ko').map(row => [row.id, row.roles]), [['m', ['등장인물']]]);
+assert.deepEqual(worksOfPerson(shown, 'p4', 'ko'), []);
+assert.deepEqual(worksOfPerson(shown, 'p1', 'en')[0].roles, ['Composer']);
 
 // A song is a kind of its own (migration 404).
 assert.equal(presentWork(checkWork({ kind: 'song', creators: [{ role: 'lyricist', name: { ko: '가', en: 'A' } }] }), 'ko').kindLabel, '노래');

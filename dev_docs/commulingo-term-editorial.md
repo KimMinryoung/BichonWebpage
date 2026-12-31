@@ -59,6 +59,7 @@ Python의 term_editorial_service와 legacy_shared_budget은 준비 이후 활성
 - 용어 편집으로도 쓴다(2026-12-20): `fields.peopleRelations [{personId, relation {ko,en}, note? {ko,en}}]`. 편집이 `people`에 새로 넣는 인물마다 하나씩 있어야 하고(없으면 거부, 오류가 빠진 인물을 댄다), 이미 연결된 인물의 것도 고칠 수 있다. 목록에 없는 인물, 한 언어만 쓴 것, 「관련 인물」류 표현은 거부한다. 규칙과 안내문은 DB 없이 읽히는 `data/commulingo/term-person-relation.js` 한 곳에 있고 `editorial_store` 설명이 인용한다. leninbot 용어 도구와 파이프라인 작성자 스키마(`commulingo/people.py`)에도 같은 칸이 있다.
 - 기존 12,016건은 2026-12-20에 용어 글과 인물 소개만 근거로 한 번 채웠다(10,596건, DeepSeek V4.1 Flash, 작업물 `scripts/content/term-person-relations-20261220/`). 글에 관계가 나오지 않는 1,274건 등 1,420건은 비어 있다.
 - 화면에는 아직 쓰지 않는다.
+- `portrayed`(마이그레이션 407, 2026-12-31): 작품 항목이 그 사람을 보여 준다는 표시. 인물 페이지 「작품」 절이 읽는다. 쓰기·규칙은 [작품 문서](commulingo-works.md)의 「등장인물」. 용어 revision 밖이다.
 
 ## 분류(종류)와 지역 — migration 286
 

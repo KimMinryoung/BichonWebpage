@@ -46,7 +46,7 @@ async function fetchTerms() {
              ORDER BY term_id, lang, sort_order, alias`
         ),
         client.query(
-            `SELECT tp.term_id, tp.person_id, ${nameColumns('p')}
+            `SELECT tp.term_id, tp.person_id, tp.portrayed, ${nameColumns('p')}
              FROM commulingo_term_people tp
              JOIN commulingo_people p ON p.id = tp.person_id
              ORDER BY tp.term_id, tp.sort_order, tp.person_id`
@@ -107,6 +107,9 @@ async function fetchTerms() {
         (peopleByTerm[row.term_id] || (peopleByTerm[row.term_id] = [])).push({
             id: row.person_id,
             name: personLabels(row),
+            // The work shows this person (migration 407): the person page
+            // lists the work among theirs (term-works.js worksOfPerson).
+            ...(row.portrayed ? { portrayed: true } : {}),
         });
     });
     const eventsByTerm = {};

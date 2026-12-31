@@ -241,9 +241,13 @@ function workKindsWithCounts(terms, lang) {
         .map(kind => ({ id: kind, label: pick(WORK_KINDS[kind], lang), count: counts[kind] }));
 }
 
-// The works that credit one person, oldest first, for the person page: every
-// glossary entry whose work record names the person id among its creators.
-// Nothing is stored on the card: crediting a person on a work is what lists it.
+// The works of one person, oldest first, for the person page: every glossary
+// entry whose work record names the person id among its creators, and every
+// work whose link to the person is marked portrayed (migration 407: the work
+// shows them). A link without the mark is a critic, a censor or an adviser
+// and lists nothing. Nothing is stored on the card.
+const PORTRAYED = { ko: '등장인물', en: 'Portrayed' };
+
 function worksOfPerson(terms, personId, lang) {
     const rows = [];
     (terms || []).forEach(term => {
@@ -253,13 +257,14 @@ function worksOfPerson(terms, personId, lang) {
         (work.creators || []).forEach(creator => {
             if (creator.personId === personId && WORK_ROLES[creator.role] && !roles.includes(creator.role)) roles.push(creator.role);
         });
-        if (!roles.length) return;
+        const portrayed = !roles.length && (term.people || []).some(person => person && person.id === personId && person.portrayed);
+        if (!roles.length && !portrayed) return;
         rows.push({
             id: term.id,
             title: pick(term.term, lang),
             year: term.startYear || null,
             kindLabel: pick(WORK_KINDS[work.kind], lang),
-            roles: roles.map(role => pick(WORK_ROLES[role], lang)),
+            roles: portrayed ? [pick(PORTRAYED, lang)] : roles.map(role => pick(WORK_ROLES[role], lang)),
             blurb: pick(term.blurb, lang),
         });
     });
