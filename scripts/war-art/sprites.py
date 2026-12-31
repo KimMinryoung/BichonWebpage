@@ -79,8 +79,9 @@ STRIPS = ('trench', 'wall', 'bridge', 'pontoon', 'blown', 'ravine')
 ENDED = ('trench', 'wall', 'ravine')
 
 
-def ask(prompt):
-    body = {'contents': [{'parts': [{'text': prompt}]}], 'generationConfig': {'responseModalities': ['IMAGE'], 'imageConfig': {'aspectRatio': '1:1'}}}
+def ask(prompt, picture=None):
+    parts = [{'text': prompt}] + ([{'inlineData': {'mimeType': 'image/png', 'data': base64.b64encode(picture).decode()}}] if picture else [])
+    body = {'contents': [{'parts': parts}], 'generationConfig': {'responseModalities': ['IMAGE'], 'imageConfig': {'aspectRatio': '1:1'}}}
     req = urllib.request.Request(URL, json.dumps(body).encode(), {'Content-Type': 'application/json', 'x-llm-caller': 'frontend:war-terrain-art'})
     d = json.load(urllib.request.urlopen(req, timeout=180))
     part = next(p['inlineData'] for p in d['candidates'][0]['content']['parts'] if 'inlineData' in p)
@@ -127,9 +128,42 @@ def fit(img, strip, stand=False):
     return out
 
 
+# Where a trench stops, the model redraws the strip's own picture with its right part ended (so the
+# style and the width are the strip's), and the end is set into a square that joins the strip exactly.
+END_ASK = {
+    'trench': 'Edit this picture. Keep the left half exactly as it is. Make the trench stop a little past the middle of the picture: the ditch ends in a squared-off dead end closed by a plank wall, '
+              'the bank of thrown-up earth wraps closely round that end, and the barbed wire stops at a last stake above it. Everything to the right of the end is the same flat pure magenta (#FF00FF) as the background. '
+              'Same style, colours, scale and height as the original.',
+}
+
+
+def ended(name, work, tile):
+    """The strip's last square from the model's edit of the strip (<name>-end.png in WORKDIR), and the square of a length alone."""
+    kind = next(k for k in END_ASK if name.startswith(k))
+    raw, cut = work / f'{name}.png', work / f'{name}-end.png'
+    if not cut.exists():
+        data, usage = ask(END_ASK[kind], raw.read_bytes()); cut.write_bytes(data)
+        with open(work / 'calls.jsonl', 'a') as f: f.write(json.dumps({'key': name + '-end', 'ok': True, 'usage': usage, 'model': MODEL}) + '\n')
+    # the strip's own measures, as fit() took them
+    box = key(Image.open(raw)).getbbox()
+    w0 = box[2] - box[0]; body = w0 * .7 * 5 / 6; scale = SIZE / body
+    img = key(Image.open(cut).resize(Image.open(raw).size, Image.LANCZOS))
+    band = img.crop((0, box[1], img.width, box[3]))
+    right = band.getbbox()[2] + round(body * .05)
+    part = band.crop((round(right - body), 0, right, band.height)).resize((SIZE, round(band.height * scale)), Image.LANCZOS)
+    end = Image.new('RGBA', (SIZE, SIZE), (0, 0, 0, 0)); end.alpha_composite(part, (0, max(0, (SIZE - part.height) // 2)))
+    # its first quarter is the strip's own, faded into the edit, so the join is the strip meeting itself
+    lap = SIZE // 4
+    mask = Image.linear_gradient('L').rotate(90).resize((lap, SIZE))
+    end.paste(Image.composite(end.crop((0, 0, lap, SIZE)), tile.crop((0, 0, lap, SIZE)), mask), (0, 0))
+    lone = Image.new('RGBA', (SIZE, SIZE), (0, 0, 0, 0))
+    half = end.crop((SIZE // 2, 0, SIZE, SIZE))
+    lone.paste(half, (SIZE // 2, 0)); lone.paste(half.transpose(Image.FLIP_LEFT_RIGHT), (0, 0))
+    return end, lone
+
+
 def closed(img, name, both):
-    """A strip's last square: its right end closed off (both: the left end too) — a trench or rampart ends in a
-    rounded head, a gully is pinched to a point. Measured on the strip's own band of the square."""
+    """The last square of a gully or a rampart: its right end closed off (both: the left end too) — a gully pinched to a point, a rampart's bank rounded down. Measured on the strip's own band of the square."""
     w, h = img.size
     box = img.getbbox()
     mid, half = (box[1] + box[3]) / 2, (box[3] - box[1]) / 2
@@ -171,8 +205,9 @@ def main():
         tile = fit(key(Image.open(raw)), name.startswith(STRIPS) and not front, front)
         tile.save(out / f'{name}.webp', 'WEBP', quality=86, method=6)
         if not front and name.startswith(ENDED):
-            closed(tile, name, False).save(out / f'{name}-end.webp', 'WEBP', quality=86, method=6)
-            closed(tile, name, True).save(out / f'{name}-lone.webp', 'WEBP', quality=86, method=6)
+            end, lone = ended(name, work, tile) if name.startswith(tuple(END_ASK)) else (closed(tile, name, False), closed(tile, name, True))
+            end.save(out / f'{name}-end.webp', 'WEBP', quality=86, method=6)
+            lone.save(out / f'{name}-lone.webp', 'WEBP', quality=86, method=6)
 
 
 main()

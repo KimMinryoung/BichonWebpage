@@ -702,9 +702,9 @@ a.cw-person:hover { color: var(--cw-chip-ink, #fff); text-decoration: none; tran
 .cw-g-brook-waves { stroke-width: 12; }
 .cw-g-canal-waves { stroke-width: 10; stroke-linecap: butt !important; }
 .cw-g-scarp { stroke: #3a2a18 !important; stroke-width: 1.4; }
-/* the top of high ground is told from the field by its colour (the owner, 2026-12-31): dry straw; on snow a cool grey */
-.cw-g-top-lit { fill: #d8b862 !important; fill-opacity: .5; }
-.cw-g-top-lit.is-steppe, .cw-g-top-lit.is-autumn { fill: #c99a4e !important; fill-opacity: .45; }
+/* the top of high ground is told from the field by its colour (the owner, 2026-12-31): the same ground, paler and sunlit (straw read as a sand road); on snow a cool grey */
+.cw-g-top-lit { fill: #eef2a4 !important; fill-opacity: .36; }
+.cw-g-top-lit.is-steppe, .cw-g-top-lit.is-autumn { fill: #f4e7a8 !important; fill-opacity: .38; }
 .cw-g-top-lit.is-winter { fill: #9fb2c8 !important; fill-opacity: .34; }
 /* the bank lies inside the edge: the stroke is clipped to the table by drawing the rim over its outer half */
 .cw-g-slope { stroke-width: 9; stroke-opacity: .85; }

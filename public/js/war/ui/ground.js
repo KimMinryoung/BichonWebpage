@@ -20,7 +20,7 @@
     const DUG = new Set(['trench', 'yushun', 'chongar']);
     // How many pictures each look has (public/images/war/terrain/<look>-<n>.webp); v is their edition, for the cache.
     // How many pictures each look has (public/images/war/terrain-front/<look>-<n>.webp); v is their edition, for the cache.
-    const ART = { v: 9, town: 4, city: 4, ruins: 5, works: 2, kremlin: 1, docks: 2, forest: 3, bank: 2 };
+    const ART = { v: 10, town: 4, city: 4, ruins: 5, works: 2, kremlin: 1, docks: 2, forest: 3, bank: 2 };
     // The ways over water, each a picture in plan (terrain/): a bridge, a pontoon bridge, a blown bridge, a ferry.
     const SPANS = { bridge: 'bridge-1', strait: 'bridge-1', pontoon: 'pontoon-1', blown: 'blown-1', crossing: 'ferry-1' };
 
