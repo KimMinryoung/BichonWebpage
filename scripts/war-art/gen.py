@@ -1,6 +1,6 @@
-"""Field texture candidates for the war boards (image model through the local proxy). Each call is logged; a finished candidate is skipped."""
+"""Ground and sky pictures for the war boards (image model through the local proxy): python3 scripts/war-art/gen.py WORKDIR. Each call is logged; a finished picture is skipped."""
 import json, base64, urllib.request, pathlib, sys, time
-HERE = pathlib.Path(__file__).parent
+HERE = pathlib.Path(sys.argv[1])  # the work folder: raw pictures and the call log
 MODEL = 'gemini-3.1-flash-image'
 URL = f'http://127.0.0.1:8110/gemini/v1beta/models/{MODEL}:generateContent'
 BASE = ('Seamless tileable ground texture for a board wargame map, seen straight from above (orthographic, no perspective, no horizon). '
@@ -17,13 +17,19 @@ COMMON = ('Seamless tileable ground texture for a board wargame map, seen straig
 PROMPTS = {key: BASE + ' ' + style for key, style in STYLES.items()}
 PROMPTS['water'] = COMMON + 'Calm river water: muted blue with slightly lighter small soft wavelets and faint darker patches, no shore, no foam, no reflections of sky, no boats. ' + GAME
 PROMPTS['snow'] = COMMON + 'A snow-covered field: white snow with soft pale blue-grey shadows of low drifts and a few tufts of dry grass barely poking through, no footprints, no trees. ' + GAME
+# The sky strip over a battle's board: a wide picture laid as its background (war.css .cw-sky).
+SKY = ('A wide panoramic picture of sky only, for the background of a thin banner in a strategy game. Style: stylized hand-painted game art, soft flat colours with simple shading, '
+       'calm and clean, not photographic. No ground, no horizon, no land, no sun, no birds, no aircraft, no text, no border, no vignette. ')
+PROMPTS['sky'] = SKY + 'A bright clear sky-blue summer sky with small soft white cumulus clouds scattered evenly along the whole width, at different heights, with plenty of open blue between them.'
+PROMPTS['sky-fog'] = SKY + 'A sky closed in by fog: banks of pale grey and off-white fog and low cloud rolling along the whole width, soft and even, no blue showing.'
+WIDE = {'sky', 'sky-fog'}
 for key, prompt in PROMPTS.items():
     out = HERE / f'{key}.png'
     if out.exists(): continue
-    body = {'contents': [{'parts': [{'text': prompt}]}], 'generationConfig': {'responseModalities': ['IMAGE'], 'imageConfig': {'aspectRatio': '1:1'}}}
+    body = {'contents': [{'parts': [{'text': prompt}]}], 'generationConfig': {'responseModalities': ['IMAGE'], 'imageConfig': {'aspectRatio': '21:9' if key in WIDE else '1:1'}}}
     t = time.time()
     try:
-        req = urllib.request.Request(URL, json.dumps(body).encode(), {'Content-Type': 'application/json', 'x-llm-caller': 'frontend:war-turf-texture'})
+        req = urllib.request.Request(URL, json.dumps(body).encode(), {'Content-Type': 'application/json', 'x-llm-caller': 'frontend:war-terrain-art'})
         d = json.load(urllib.request.urlopen(req, timeout=180))
         parts = d['candidates'][0]['content']['parts']
         img = next(p['inlineData'] for p in parts if 'inlineData' in p)
