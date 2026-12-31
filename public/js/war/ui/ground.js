@@ -20,7 +20,7 @@
     const DUG = new Set(['trench', 'yushun', 'chongar']);
     // How many pictures each look has (public/images/war/terrain/<look>-<n>.webp); v is their edition, for the cache.
     // How many pictures each look has (public/images/war/terrain-front/<look>-<n>.webp); v is their edition, for the cache.
-    const ART = { v: 5, town: 4, city: 4, ruins: 5, works: 2, kremlin: 1, docks: 2, forest: 3, bank: 2 };
+    const ART = { v: 6, town: 4, city: 4, ruins: 5, works: 2, kremlin: 1, docks: 2, forest: 3, bank: 2 };
 
     // A steady pseudo-random number in [0, 1) for a tile and a counter.
     const rnd = (r, c, i) => { const v = Math.sin(r * 127.1 + c * 311.7 + i * 74.7) * 43758.5453; return v - Math.floor(v); };
