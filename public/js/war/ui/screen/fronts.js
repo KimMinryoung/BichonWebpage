@@ -78,6 +78,7 @@
                 foeFold(id, f, threat));
             bindSpotlight(card, id);
             bindHints(card, hint);
+            bindTips(card.querySelector('.cw-front-controls'));
             items.push(card);
         }
         if (fc.supply.ratio < 1) items.push(el('p', { class: 'cw-warn' }, txt('renderFronts.6', josa(U.food, '이', '가'), fc.supply.need, fc.supply.have, josa(W.strength, '이', '가'), Math.round((1 - (FED + (1 - FED) * fc.supply.ratio)) * 100))));
@@ -94,7 +95,7 @@
     // Under the battle front's name, one line: its divisions are the battle's
     // units, how many of them join now, and the divisions that bring the next.
     function battleBand(id, m) {
-        return el('div', { class: 'cw-battle-band' }, el('p', {}, swords(), txt('battleBand.1', W.strength, m.units.concat(m.wings || []).filter(u => u.joins).length, m.units.length + (m.wings || []).length)), musterStep(id, m));
+        return el('div', { class: 'cw-battle-band' }, el('p', {}, swords(), txt('battleBand.1', W.strength, m.units.concat(m.wings || []).filter(u => u.joins).length, m.units.length + (m.wings || []).length)), musterStep(id, m) || musterNext(id, m));
     }
 
     // The steps to the next result and back, right after the stepper and
@@ -110,12 +111,12 @@
         const out = [];
         if (step.more && step.more <= G.free(ui.s)) out.push(el('button', {
             type: 'button', class: 'cw-step is-more', 'data-key': `step-${id}`,
-            'aria-label': txt('stepButtons.1', U.unit, step.more), title: txt('stepButtons.2', U.unit, step.more), 'data-hint': txt('stepButtons.3', U.unit, step.more),
+            'aria-label': txt('stepButtons.1', U.unit, step.more), 'aria-description': txt('stepButtons.2', U.unit, step.more), 'data-tip': txt('stepButtons.3', U.unit, step.more),
             onclick: () => { act('alloc', id, n + step.more); render(); },
         }, `+${step.more} ▲`));
         if (step.spare) out.push(el('button', {
             type: 'button', class: 'cw-step is-spare', 'data-key': `spare-${id}`,
-            'aria-label': txt('stepButtons.4', U.unit, step.spare), title: txt('stepButtons.5', U.unit, step.spare), 'data-hint': txt('stepButtons.6', U.unit, step.spare),
+            'aria-label': txt('stepButtons.4', U.unit, step.spare), 'aria-description': txt('stepButtons.5', U.unit, step.spare), 'data-tip': txt('stepButtons.6', U.unit, step.spare),
             onclick: () => { act('alloc', id, n - step.spare); render(); },
         }, `−${step.spare} =`));
         return out;
@@ -214,6 +215,7 @@
     // The Red units the plan on this front brings to the season's battle:
     // those that join, and for each that waits, the strength it waits for
     // or the card that brings it.
+    let musterOpen = false;
     function musterRow(id) {
         const m = G.musterOf(ui.s);
         if (!m || m.def.front !== id) return null;
@@ -229,13 +231,16 @@
         if (!m.def.final) notes.push(m.def.stakes || txt('musterRow.8', m.def.reward.quick ? txt('musterRow.9', m.def.reward.quick, W.strength, m.def.reward.quickBy) : '', signed(m.def.reward.lostBy)));
         // Right under the front's name (2026-12-06, the owner): the band, the
         // units, then the battle's name and what rides on it.
-        return el('div', { class: 'cw-muster' },
-            battleBand(id, m),
+        // The units fold under the band (2027-01-01, the owner: nine names took four rows over the stepper).
+        const fold = el('details', { class: 'cw-muster-fold', open: musterOpen }, el('summary', {}, battleBand(id, m)),
             el('ul', {}, ...musterOrder(id, m).map(({ u, more }) => el('li', { class: (u.joins ? 'is-in' : 'is-out') + (u.wing ? ' is-wing' : '') },
                 u.wing ? window.WarGlyphs.planeIcon() : null,
                 el('span', {}, u.name),
                 u.joins ? null : el('small', {}, u.card ? txt('musterRow.11', josa(D.cards[u.card].short || D.cards[u.card].title, '을', '를'))
-                    : more !== undefined ? `${U.unit} +${more}` : txt('musterRow.12', W.strength, u.at))))),
+                    : more !== undefined ? `${U.unit} +${more}` : txt('musterRow.12', W.strength, u.at))))));
+        fold.addEventListener('toggle', () => { musterOpen = fold.open; });
+        return el('div', { class: 'cw-muster' },
+            fold,
             el('p', {}, el('strong', {}, txt('musterRow.10', m.def.title)), notes.length ? ` · ${notes.join(' · ')}` : null));
     }
 
@@ -275,6 +280,14 @@
             for (const u of mm.units) if (u.joins && !u.card && !(u.id in out)) out[u.id] = k;
         }
         return out;
+    }
+    // On the band, when no button brings it: the unit that joins next and what it waits for.
+    function musterNext(id, m) {
+        const x = musterOrder(id, m).find(o => !o.u.joins);
+        if (!x) return null;
+        const { u, more } = x;
+        const wait = u.card ? txt('musterRow.11', josa(D.cards[u.card].short || D.cards[u.card].title, '을', '를')) : more !== undefined ? `${U.unit} +${more}` : txt('musterRow.12', W.strength, u.at);
+        return el('small', { class: 'cw-muster-next' }, txt('battleBand.2', u.name, wait));
     }
     function musterStep(id, m) {
         const need = musterNeed(id, m);
@@ -402,6 +415,42 @@
         card.addEventListener('focusout', e => { if (!card.contains(e.relatedTarget)) hint.textContent = ''; });
     }
 
+    // What a mark is, said beside it while the pointer is on it or the finger holds it
+    // (2027-01-01, the owner: 「−1 =」 over the stepper and the bar's blocks said nothing).
+    // One box for the page; a finger's tip stays a moment after it lifts, and a hold
+    // longer than a tap is a question only: its press is not taken.
+    let tipBox = null, tipOff = 0;
+    function showTip(node) {
+        clearTimeout(tipOff);
+        if (!tipBox) tipBox = el('div', { class: 'cw-tip', role: 'tooltip' });
+        (document.querySelector('.games-shell') || document.body).append(tipBox);
+        tipBox.textContent = node.dataset.tip;
+        tipBox.hidden = false;
+        const r = node.getBoundingClientRect(), w = tipBox.offsetWidth, h = tipBox.offsetHeight;
+        const x = Math.min(window.innerWidth - w - 6, Math.max(6, r.left + r.width / 2 - w / 2));
+        const y = r.top - h - 8 >= 6 ? r.top - h - 8 : r.bottom + 8;
+        tipBox.style.left = `${x}px`;
+        tipBox.style.top = `${y}px`;
+    }
+    function hideTip(after) {
+        clearTimeout(tipOff);
+        tipOff = setTimeout(() => { if (tipBox) tipBox.hidden = true; }, after || 0);
+    }
+    function bindTips(card) {
+        const of = e => e.target.closest && e.target.closest('[data-tip]');
+        let held = 0;
+        card.addEventListener('pointerover', e => { if (e.pointerType === 'mouse') { const n = of(e); if (n) showTip(n); else hideTip(); } });
+        card.addEventListener('pointerleave', e => { if (e.pointerType === 'mouse') hideTip(); });
+        card.addEventListener('pointerdown', e => { if (e.pointerType === 'mouse') return; const n = of(e); held = n ? Date.now() : 0; if (n) showTip(n); else hideTip(); });
+        const up = e => { if (e.pointerType !== 'mouse') hideTip(1500); };
+        card.addEventListener('pointerup', up);
+        card.addEventListener('pointercancel', up);
+        card.addEventListener('focusin', e => { const n = of(e); if (n && n.matches(':focus-visible')) showTip(n); });
+        card.addEventListener('focusout', () => hideTip());
+        card.addEventListener('click', e => { if (held && Date.now() - held > 450 && of(e)) { e.preventDefault(); e.stopPropagation(); } held = 0; }, true);
+        card.addEventListener('contextmenu', e => { if (held && of(e)) e.preventDefault(); });
+    }
+
     // Cards aimed at a front (Trotsky's train) are sent from the front's own
     // card: pressing it on another front moves the card there.
     function frontCards(id) {
@@ -424,7 +473,7 @@
                     if (!here) act('play', cid, id);
                     render();
                 },
-            }, seatMark(here ? 'on' : blocked ? 'off' : 'open'), mark ? MAP_MARKS[mark].icon() : null, el('span', mark ? { class: 'visually-hidden' } : {}, name), mark ? el('b', { 'aria-hidden': 'true' }, `+${card.bonus}`) : null, away ? el('small', {}, txt('frontCards.4', away)) : null);
+            }, seatMark(here ? 'on' : blocked ? 'off' : 'open'), mark ? MAP_MARKS[mark].icon() : null, el('span', { class: 'cw-seat-name' }, mark ? card.short || name : name), mark ? el('b', { 'aria-hidden': 'true' }, `+${card.bonus}`) : null, away ? el('small', {}, txt('frontCards.4', away)) : null);
         });
     }
 
@@ -503,7 +552,7 @@
         // took off left as empty marks after it.
         const momentum = Math.min(f.pressure, f.momentumIn || 0);
         const pursued = f.pursuitIn || 0;
-        const foeRow = el('div', { class: 'cw-foe-row', 'aria-hidden': 'true' },
+        const foeRow = el('div', { class: 'cw-foe-row', 'aria-hidden': 'true', 'data-tip': txt('meter.4', W.pressure, f.pressure) + (momentum ? txt('meter.5', momentum) : '') + (pursued ? txt('meter.6', pursued) : '') },
             ...Array.from({ length: f.pressure }, (_, i) => el('i', { class: `cw-unit-mark k-${kind}${i >= f.pressure - momentum ? ' is-momentum' : ''}${i + 1 <= f.strength ? ' is-met' : ''}`, style: span(i, i + 1) })),
             ...Array.from({ length: pursued }, (_, i) => el('i', { class: 'cw-unit-mark is-pursued', style: span(f.pressure + i, f.pressure + i + 1) })),
             // The enemy's pressure, and what this result leaves on the front's
@@ -520,22 +569,24 @@
             current.toll ? el('span', { class: 'cw-next ' + ((current.toll.food || current.toll.by || current.toll.divisions) > 0 ? 'is-pursuit' : 'is-momentum') }, `(${f.fx.name}: ${ui.tollWord(current.toll)})`) : null,
         ].filter(Boolean);
         const bar = el('div', { class: 'cw-meter-bar', 'aria-hidden': 'true' },
-            ...bands.map(b => el('span', { class: `cw-meter-band ${b.tone}`, style: span(b.from, b.to === null ? top : b.to) })),
+            ...bands.map(b => el('span', { class: `cw-meter-band ${b.tone}`, style: span(b.from, b.to === null ? top : b.to), 'data-tip': txt('meter.2', W.strength, b.from, versus(b.after)) })),
             ...strengthSegments(f, span),
             el('span', { class: 'cw-meter-now', style: `left:${at(Math.max(0, f.strength))}` }));
         // Each band's start, labelled by what it gives against history where
         // that changes (the momentum and pursuit bands between keep their
         // tick without a word): across both bars, the words under them.
-        const ticks = bands.slice(1).map((b, i) => el('i', { class: 'cw-meter-tick', style: `left:${at(b.from)}`, title: txt('ticks.1', W.strength, b.from, versus(b.after)) },
+        const ticks = bands.slice(1).map((b, i) => el('i', { class: 'cw-meter-tick', style: `left:${at(b.from)}`, 'data-tip': txt('ticks.1', W.strength, b.from, versus(b.after)) },
             b.after === bands[i].after ? null : el('small', {}, b.after === hist ? txt('ticks.2') : (b.after > hist ? '▲' : '▼') + Math.abs(b.after - hist))));
+        const scale = el('div', { class: 'cw-meter-scale' }, bar, foeRow, ...ticks);
+        bindTips(scale);
         return el('div', { class: 'cw-meter' },
             el('div', { class: 'cw-meter-top' },
                 el('span', { class: 'cw-meter-strength' }, el('strong', {}, `${W.strength} ${f.strength}`), note || null),
                 el('span', { class: 'cw-sr' }, txt('meter.1', W.pressure, f.pressure, U.unit, f.divisions || 0, W.perDivision, f.perDivision || 0, (f.bonuses || []).map(b => `, ${b.label} ${signed(b.v)}`).join('')))),
             // The strength right under its number, the enemy's pressure under
             // it as thick, on one scale: the two to compare.
-            // Pressed (a phone has no hover), the ticks are read out: from which strength the result changes.
-            el('div', { class: 'cw-meter-scale', onclick: bands.length > 1 ? () => notice(bands.slice(1).map(b => txt('meter.2', W.strength, b.from, versus(b.after))).join(' · ')) : null }, bar, foeRow, ...ticks),
+            // Each part says what it is under the pointer or the finger (bindTips).
+            scale,
             el('div', { class: 'cw-stake-head' },
                 now === txt('card.1') ? null : el('span', { class: 'cw-stake-verdict ' + current.tone }, `${now}: ${versus(current.after)}`),
                 ...nexts),
@@ -555,18 +606,18 @@
             // A division moved by rail brings TRANSFER of its share.
             const moved = i >= f.divisions - (f.moved || 0);
             const w = moved ? per * G.TRANSFER : per;
-            out.push(el('span', { class: 'cw-seg is-div' + (moved ? ' is-moved' : ''), style: span(x, x + w), title: moved ? txt('strengthSegments.1', U.unit) : null }));
+            out.push(el('span', { class: 'cw-seg is-div' + (moved ? ' is-moved' : ''), style: span(x, x + w), 'data-tip': moved ? txt('strengthSegments.1', U.unit) : txt('strengthSegments.2', U.unit, W.strength, Math.round(w * 100) / 100) }));
             x += w;
         }
         const bonuses = f.bonuses || [];
         for (const b of bonuses.filter(b => b.v > 0)) {
             const mark = markOf(D.cards[b.kind]);
             const icon = b.kind === 'commissar' ? starIcon() : mark ? MAP_MARKS[mark].icon() : el('small', {}, `+${b.v}`);
-            out.push(el('span', { class: `cw-seg is-${b.kind === 'commissar' ? 'commissar' : mark ? 'train' : 'other'}`, style: span(x, x + b.v), title: `${b.label} +${b.v}` }, icon));
+            out.push(el('span', { class: `cw-seg is-${b.kind === 'commissar' ? 'commissar' : mark ? 'train' : 'other'}`, style: span(x, x + b.v), 'data-tip': `${b.label}: ${W.strength} +${b.v}` }, icon));
             x += b.v;
         }
         const minus = bonuses.filter(b => b.v < 0 && b.kind !== 'rail').reduce((a, b) => a - b.v, 0);
-        if (minus) out.push(el('span', { class: 'cw-seg is-minus', style: span(Math.max(0, x - minus), x) }, el('small', {}, `−${minus}`)));
+        if (minus) out.push(el('span', { class: 'cw-seg is-minus', style: span(Math.max(0, x - minus), x), 'data-tip': bonuses.filter(b => b.v < 0 && b.kind !== 'rail').map(b => `${b.label}: ${W.strength} ${signed(b.v)}`).join(' · ') }, el('small', {}, `−${minus}`)));
         return out;
     }
 
