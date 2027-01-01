@@ -544,6 +544,14 @@ a.cw-person:hover { color: var(--cw-chip-ink, #fff); text-decoration: none; tran
 .cw-option span, .cw-option small { color: var(--text-secondary); line-height: var(--leading-normal); }
 .games-shell .cw-option[aria-pressed="true"] { border: 2px solid var(--cw-red); padding: 13px; }
 .cw-option[aria-pressed="true"] strong::before { content: '✓ '; color: var(--cw-red); }
+/* A fork that changes what a division is worth: the army's strength this season and from the next, a block a division, every way on one scale. */
+.cw-optforce { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 3px 8px; align-items: center; margin-top: 4px; padding-top: 8px; border-top: 1px solid var(--border); }
+.cw-optforce .cw-optforce-when { font-weight: 800; color: var(--text-primary); white-space: nowrap; }
+.cw-optforce-bar { display: block; height: 16px; }
+.cw-optforce-fill { display: flex; height: 100%; gap: 1.5px; }
+.cw-optforce-fill i { flex: 1 1 0; min-width: 0; background: color-mix(in srgb, var(--cw-red) 55%, var(--bg-surface)); }
+.cw-optforce-fill.is-more i { background: var(--cw-red); }
+.cw-optforce .cw-optforce-sum { grid-column: 2; margin-top: -2px; font-variant-numeric: tabular-nums; }
 
 .cw-command { display: flex; flex-wrap: wrap; align-items: center; justify-content: flex-end; gap: 12px; margin-bottom: 18px; padding: 0 var(--content-inset); }
 .cw-command p { margin: 0; color: var(--text-secondary); }

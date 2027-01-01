@@ -147,9 +147,40 @@
         return chips.length ? el('span', { class: 'cw-chips' }, ...chips.map(([label, n]) => el('span', { class: 'cw-chip ' + (n < 0 ? 'is-minus' : 'is-plus') }, `${label} ${signed(n)}`))) : null;
     }
 
-    function optionButton(o, key, pressed, onclick) {
+    // A fork one of whose ways changes what a division is worth for the
+    // rest of the war (D.quality's mods on that way's flag): every way of
+    // it drawn as the army's strength this season and from the next, a
+    // block a division, on one scale. So a lasting gain is seen against a
+    // season's (the owner, 2027-01-01: the military specialists' fork
+    // weighs on the whole war and was told in words alone; its chips
+    // showed only what it costs).
+    const qualityMods = o => ((D.quality && D.quality.mods) || []).filter(m => m.when && m.when.flag && m.when.flag === o.flag);
+    function optionForce(o, c) {
+        if (!c || !c.options.some(x => qualityMods(x).length)) return null;
+        const turn = ui.s.turn;
+        const left = D.turns.length - 1 - turn;
+        if (left < 1) return null;
+        const taken = c.options.find(x => x.id === ui.s.plan.choice);
+        const count = ui.s.plan.divisions - ((taken && taken.divisions) || 0);
+        // What a division is worth before this fork: the base and the ways already taken.
+        const base = D.quality.base + D.quality.mods.filter(m => m.when && m.when.flag && ui.s.flags[m.when.flag]).reduce((a, m) => a + m.add, 0);
+        const rowsOf = x => [
+            { label: txt('optionForce.1'), n: count + (x.divisions || 0), q: base + qualityMods(x).filter(m => (m.when.turnMin || 0) <= turn).reduce((a, m) => a + m.add, 0) },
+            { label: txt('optionForce.2', left), n: count, q: base + qualityMods(x).reduce((a, m) => a + m.add, 0) },
+        ];
+        const most = Math.max(...c.options.flatMap(x => rowsOf(x).map(r => r.n * r.q)));
+        const num = v => String(Math.round(v * 100) / 100);
+        return el('span', { class: 'cw-optforce', role: 'img', 'aria-label': rowsOf(o).map(r => `${r.label}: ${txt('optionForce.3', U.unit, r.n, num(r.q), num(r.n * r.q))}`).join(', ') },
+            ...rowsOf(o).flatMap(r => [
+                el('small', { class: 'cw-optforce-when' }, r.label),
+                el('span', { class: 'cw-optforce-bar' }, el('span', { class: 'cw-optforce-fill' + (r.q > base ? ' is-more' : ''), style: `width:${(r.n * r.q / most * 100).toFixed(1)}%` }, ...Array.from({ length: r.n }, () => el('i', {})))),
+                el('small', { class: 'cw-optforce-sum' }, txt('optionForce.3', U.unit, r.n, num(r.q), num(r.n * r.q))),
+            ]));
+    }
+
+    function optionButton(o, key, pressed, onclick, c) {
         return el('button', { type: 'button', class: 'cw-option', 'data-key': key, 'aria-pressed': String(pressed), onclick },
-            el('strong', {}, o.label), optionChips(o), el('span', {}, o.effect));
+            el('strong', {}, o.label), optionChips(o), el('span', {}, o.effect), optionForce(o, c));
     }
 
     // The season's decisions come one at a time: its incidents, then its
@@ -252,7 +283,7 @@
 
     function choiceOptions(c) {
         return el('div', { class: 'cw-options', role: 'group', 'aria-label': c.title }, ...c.options.map(o => optionButton(o, `choice-${o.id}`, ui.s.plan.choice === o.id,
-            () => { if (!act('choose', o.id)) { notice(tooMany()); return render(); } decidedNow('choice'); })));
+            () => { if (!act('choose', o.id)) { notice(tooMany()); return render(); } decidedNow('choice'); }, c)));
     }
 
     function renderChoice() {
