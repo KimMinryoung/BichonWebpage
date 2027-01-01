@@ -154,13 +154,16 @@
             // The commander whose rule it is (a threat's lead) shows his face in the faction's place.
             const lead = G.leadOf(ui.s, threat);
             const his = lead && G.traitOf(ui.s, fid, threat) === lead.trait;
-            return tr ? el('div', { class: 'cw-foe-rule' + (his ? ' is-lead' : '') }, his ? person(lead.who) : factionChip(fid, foeAs(fid, id).short || foeAs(fid, id).name),
-                his ? el('strong', { class: 'cw-foe-rule-name' }, tr.name) : null, traitRule(tr)) : null;
+            if (!tr) return null;
+            // A commander's rule takes two lines (2027-01-01, the owner: name, rule's name and its text ran on and
+            // broke under the face): he, the rule's name as a tag and what it adds; under them the rule, the row's width.
+            if (his) return el('div', { class: 'cw-foe-rule is-lead' }, el('div', { class: 'cw-foe-rule-head' }, person(lead.who), el('strong', { class: 'cw-foe-rule-name' }, tr.name), traitMark(tr)), traitRule(tr, true));
+            return el('div', { class: 'cw-foe-rule' }, factionChip(fid, foeAs(fid, id).short || foeAs(fid, id).name), traitRule(tr));
         }).filter(Boolean);
         // A commander whose rule a named leader took off this season (unlead): struck, with who did it.
         if (threat.unled && D.commanders[threat.unled]) {
             const c = D.commanders[threat.unled], by = G.personOf(threat.unledBy);
-            rules.unshift(el('div', { class: 'cw-foe-rule is-lead is-unled' }, person(c.who), el('strong', { class: 'cw-foe-rule-name' }, el('s', {}, c.trait.name)),
+            rules.unshift(el('div', { class: 'cw-foe-rule is-lead is-unled' }, el('div', { class: 'cw-foe-rule-head' }, person(c.who), el('strong', { class: 'cw-foe-rule-name' }, el('s', {}, c.trait.name))),
                 el('span', { class: 'cw-foe-rule-text' }, txt('foeFold.1', by ? by.who[0].split(' ').pop() : U.leader))));
         }
         // With rules, they are the fold's own line (2026-12-06, the owner: 「적 정보」
@@ -454,12 +457,16 @@
 
     // The mark is the number alone: the rule beside it already names the
     // pressure, and a phone's row has no width for it twice.
-    function traitRule(tr) {
-        const state = !tr.counted ? null : tr.on ? (tr.by > 0 ? 'is-bites' : 'is-works') : (tr.by > 0 ? 'is-blunted' : null);
-        const mark = state === 'is-blunted'
-            ? el('b', { 'aria-label': txt('mark.1', W.pressure, signed(tr.by)) }, el('s', {}, signed(tr.by)))
-            : state ? el('b', { 'aria-label': txt('mark.2', W.pressure, signed(tr.by)) }, signed(tr.by)) : null;
-        return el('p', { class: 'cw-trait ' + (state || 'is-idle') }, tr.rule, mark);
+    const traitState = tr => (!tr.counted ? null : tr.on ? (tr.by > 0 ? 'is-bites' : 'is-works') : (tr.by > 0 ? 'is-blunted' : null));
+    function traitMark(tr) {
+        const state = traitState(tr);
+        return state === 'is-blunted'
+            ? el('b', { class: 'cw-trait-mark ' + state, 'aria-label': txt('mark.1', W.pressure, signed(tr.by)) }, el('s', {}, signed(tr.by)))
+            : state ? el('b', { class: 'cw-trait-mark ' + state, 'aria-label': txt('mark.2', W.pressure, signed(tr.by)) }, signed(tr.by)) : null;
+    }
+    // bare: the rule alone (its mark stands elsewhere: a commander's row has it on the line above).
+    function traitRule(tr, bare) {
+        return el('p', { class: 'cw-trait ' + (traitState(tr) || 'is-idle') }, tr.rule, bare ? null : traitMark(tr));
     }
 
     // Who holds a front's lost cities: this season's attacker, or the

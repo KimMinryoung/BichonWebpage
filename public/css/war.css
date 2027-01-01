@@ -1732,11 +1732,6 @@ a.cw-person:hover { color: var(--cw-chip-ink, #fff); text-decoration: none; tran
 .cw-foe-rules { display: grid; gap: 4px; border-top: 1px solid var(--border); padding-top: 6px; }
 .cw-foe-rule { display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: center; gap: 6px; }
 .cw-foe-rule .cw-trait { font-size: .84rem !important; padding: 3px 6px; }
-/* The enemy commander whose rule it is: his face and name, the rule's name beside, the rule under them. */
-.cw-foe-rule.is-lead { grid-template-columns: auto minmax(0, 1fr); row-gap: 4px; }
-.cw-foe-rule.is-lead > :first-child { justify-self: start; min-width: 0; }
-.cw-foe-rule.is-lead .cw-foe-rule-name { font-size: .9rem; white-space: nowrap; }
-.cw-foe-rule.is-lead .cw-trait { grid-column: 1 / -1; }
 /* A phone's row holds the attacker and its whole rule on one line. */
 .cw-foe-rule .cw-faction { font-size: .76rem; gap: 4px; padding: 1px 5px 1px 2px; white-space: nowrap; }
 .cw-foe-rule .cw-faction .cw-face { width: 1.35em; height: 1.35em; }
@@ -2787,12 +2782,17 @@ a.cw-person:hover { color: var(--cw-chip-ink, #fff); text-decoration: none; tran
 .games-shell .cw-front .cw-stepper-steps .cw-step:active { translate: 1px 1px; box-shadow: 1px 1px 0 var(--text-primary); }
 .games-shell .cw-front .cw-stepper-steps .cw-step.is-more { border-color: var(--cw-red); color: var(--cw-red); box-shadow: 2px 2px 0 var(--cw-red); }
 .cw-front-controls:has(.cw-stepper-wrap) { align-items: flex-end; }
-/* An enemy commander's rule on one line where it fits: face, name, rule's name: its text (2026-12-06, the owner). */
-.cw-foe-rule.is-lead { display: block; line-height: 1.9; }
-.cw-foe-rule.is-lead > :first-child { display: inline-flex; vertical-align: middle; margin-right: 6px; }
-.cw-foe-rule.is-lead .cw-foe-rule-name { margin-right: 6px; }
-.cw-foe-rule.is-lead .cw-foe-rule-name::after { content: ':'; }
-.cw-foe-rule.is-lead .cw-trait { display: inline; margin: 0; line-height: 1.5; }
+/* An enemy commander's rule on two lines (2027-01-01, the owner; on 2026-12-06 it ran on one, and broke under the face):
+   he, the rule's name as a filled tag and what it adds at the row's end; under them the rule, the row's width. */
+.cw-foe-rule.is-lead { display: grid; grid-template-columns: minmax(0, 1fr); gap: 3px; }
+.cw-foe-rule-head { display: flex; align-items: center; gap: 6px; min-width: 0; }
+.cw-foe-rule-head > :first-child { min-width: 0; }
+.cw-foe-rule.is-lead .cw-foe-rule-name { flex: none; padding: 1px 7px; font-size: .8rem; white-space: nowrap; color: var(--bg-surface); background: var(--text-primary); }
+.cw-foe-rule-head .cw-trait-mark { flex: none; margin-left: auto; font-size: .78rem; padding: 0 5px; border: 1px solid currentColor; white-space: nowrap; font-variant-numeric: tabular-nums; }
+.cw-foe-rule-head .cw-trait-mark.is-bites { color: var(--bg-surface); background: var(--text-primary); border-color: var(--text-primary); }
+.cw-foe-rule-head .cw-trait-mark.is-blunted { color: var(--text-secondary); }
+.cw-foe-rule-head .cw-trait-mark.is-works { color: var(--cw-good-ink); background: var(--cw-good); border-color: var(--cw-good); }
+.cw-foe-rule.is-lead .cw-trait { display: block; margin: 0; }
 .cw-front > .cw-muster { margin-bottom: 0; }
 .cw-muster > p { margin: 0; }
 /* The row of fronts sits on its card, no gap between (2026-12-06, the owner). */
