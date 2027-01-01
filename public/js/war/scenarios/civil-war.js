@@ -2403,7 +2403,11 @@
     // The rehearsal's cards (engine rehearse, ?battle=<id>): Trotsky's
     // train to the heaviest front, no requisition, the party's cohesion
     // kept at 40.
-    const rehearsal = { lead: ['train'], skip: ['requisition'], guard: { stat: 'cohesion', min: 40 } };
+    // Warsaw's own page: on history's way the 1st Cavalry Army is at Lwów
+    // and the flank falls on turn 2 whatever is ordered; the page raises
+    // the cavalry the season before, sends the army west and the divisions
+    // that bring the front's heavy guns (margin 3).
+    const rehearsal = { lead: ['train'], skip: ['requisition'], guard: { stat: 'cohesion', min: 40 }, boards: { warsaw: { counter: { cards: { cavalry: true } }, poland: { cards: { konarmia: 'west' }, margin: { west: 3 } } } } };
 
 
     // The enemy's commanders: on a front a threat names as his

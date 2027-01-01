@@ -1378,9 +1378,18 @@
         // How the rehearsal plays the cards (D.rehearsal): lead, cards sent
         // to the heaviest front; skip, cards never played; guard: { stat,
         // min }, a stat the cards may not take below min.
-        const REHEARSAL = Object.assign({ lead: [], skip: [], guard: null, spread: false }, D.rehearsal);
-        // A season planned the rehearsal's way (after its answers).
-        function rehearsalPlan(s) {
+        // boards: { <battle>: { <season>: { cards: { <card>: <front> or
+        // true }, margin: { <front>: n } } } }, for a battle history lost
+        // by what it sent elsewhere: on the way to that battle alone
+        // (rehearse(id)), those seasons play those cards first and their
+        // own way (to that front; true: a card with no front) and, the
+        // divisions shared out, move them from the fronts best off until
+        // that front's margin is n, so the battle's own page opens on a
+        // board that can be won.
+        const REHEARSAL = Object.assign({ lead: [], skip: [], guard: null, spread: false, boards: {} }, D.rehearsal);
+        // A season planned the rehearsal's way (after its answers); own:
+        // what the board rehearsed for does its own way this season.
+        function rehearsalPlan(s, { cards: own = {}, margin = {} } = {}) {
             // The scenario's lead cards (rehearsal.lead) to the
             // heaviest front, a card history sent somewhere
             // (historyAt) there, the other cards but those it
@@ -1389,7 +1398,9 @@
             // the heaviest fronts, the rest by need.
             const threats = threatsOf(s);
             const fronts = activeFronts(s).sort((a, b) => threats[b].pressure - threats[a].pressure);
+            for (const c of turnData(s).cards) if (own[c]) act(s, 'play', ...(own[c] === true ? [c] : [c, own[c]]));
             for (const c of turnData(s).cards) {
+                if (own[c]) continue;
                 if (REHEARSAL.lead.includes(c)) act(s, 'play', c, fronts[0]);
                 else if (D.cards[c].historyAt) { if (D.cards[c].historyAt[turnData(s).id]) act(s, 'play', c, D.cards[c].historyAt[turnData(s).id]); }
                 // spread: a front card history gives no place goes
@@ -1404,6 +1415,13 @@
                 const f = fronts.slice().sort((a, b) => fc[a].margin - fc[b].margin)[0];
                 if (!act(s, 'alloc', f, s.plan.alloc[f] + 1)) break;
             }
+            for (const [to, n] of Object.entries(margin)) {
+                for (let guard = 0; guard < 40 && forecast(s).fronts[to].margin < n; guard++) {
+                    const fc = forecast(s).fronts;
+                    const from = fronts.filter(f => f !== to && s.plan.alloc[f] > 0).sort((a, b) => fc[b].margin - fc[a].margin)[0];
+                    if (!from || !act(s, 'alloc', from, s.plan.alloc[from] - 1) || !act(s, 'alloc', to, s.plan.alloc[to] + 1)) break;
+                }
+            }
         }
         function rehearse(id) {
             const s = start();
@@ -1416,7 +1434,7 @@
                 } else if (s.phase === 'plan') {
                     act(s, 'choose', turnData(s).choice.history);
                     for (const inc of incidentsOf(s)) if (!responseOf(s, inc)) act(s, 'respond', inc.history);
-                    rehearsalPlan(s);
+                    rehearsalPlan(s, (REHEARSAL.boards[id] || {})[turnData(s).id]);
                     if (!act(s, 'settle')) return null;
                 } else return null;
             }

@@ -289,10 +289,10 @@
      "runs": 200,
      "turns": 5.3
     },
-    "warsaw:-1.4:train,konarmia": {
+    "warsaw:-1:train,konarmia": {
      "battle": "warsaw",
-     "margin": -1.4,
-     "history": true,
+     "margin": -1,
+     "history": false,
      "cards": [
       "train",
       "konarmia"
@@ -301,10 +301,10 @@
      "runs": 200,
      "turns": null
     },
-    "warsaw:-1.4:": {
+    "warsaw:-1:": {
      "battle": "warsaw",
-     "margin": -1.4,
-     "history": true,
+     "margin": -1,
+     "history": false,
      "cards": [],
      "wins": 0,
      "runs": 200,
@@ -331,10 +331,10 @@
      "runs": 200,
      "turns": null
     },
-    "warsaw:3:train,konarmia": {
+    "warsaw:3.2:train,konarmia": {
      "battle": "warsaw",
-     "margin": 3,
-     "history": false,
+     "margin": 3.2,
+     "history": true,
      "cards": [
       "train",
       "konarmia"
@@ -343,10 +343,10 @@
      "runs": 200,
      "turns": 5.9
     },
-    "warsaw:3:": {
+    "warsaw:3.2:": {
      "battle": "warsaw",
-     "margin": 3,
-     "history": false,
+     "margin": 3.2,
+     "history": true,
      "cards": [],
      "wins": 0,
      "runs": 200,
