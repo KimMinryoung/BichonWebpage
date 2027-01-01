@@ -1846,6 +1846,49 @@
         return b.units.filter(u => u.hp <= 0 && isPlayer(b, u) && !u.yielded).length;
     }
 
+    // A board's state copied whole (the definition shared, no supply map
+    // kept over), so the enemy's turns can be played ahead on the copy.
+    function copyBoard(b) {
+        const copy = v => (Array.isArray(v) ? v.map(copy) : v && typeof v === 'object' && Object.getPrototypeOf(v) === Object.prototype ? Object.fromEntries(Object.keys(v).map(k => [k, copy(v[k])])) : v);
+        const out = {};
+        for (const k of Object.keys(b)) out[k] = k === 'def' ? b.def : k === 'supplyCache' ? null : copy(b[k]);
+        return out;
+    }
+
+    // The posts standing empty that the enemy would enter within `turns`
+    // of its turns if the player gave no more orders: the enemy's turns
+    // are played on a copy of the board. For each: the post, the enemy
+    // turn it falls on (1 is the turn now ending), the unit that enters
+    // and where that unit stood at the start and after each turn.
+    function postsAhead(b, turns = 2) {
+        if (b.result) return [];
+        const open = postsOf(b.def).filter(p => !unitAt(b, p.at[0], p.at[1]));
+        if (!open.length) return [];
+        const x = copyBoard(b);
+        const trail = new Map();
+        const mark = () => {
+            for (const u of alive(x)) {
+                if (!isEnemy(x, u)) continue;
+                const t = trail.get(u.id) || [];
+                if (!t.length || t[t.length - 1][0] !== u.r || t[t.length - 1][1] !== u.c) t.push([u.r, u.c]);
+                trail.set(u.id, t);
+            }
+        };
+        mark();
+        const out = [];
+        for (let n = 1; n <= turns; n++) {
+            if (!end(x)) break;
+            mark();
+            for (const post of open) {
+                if (out.some(o => o.post === post)) continue;
+                const u = unitAt(x, post.at[0], post.at[1]);
+                if (u && isEnemy(x, u)) out.push({ post, turns: n, by: u.id, path: trail.get(u.id).slice() });
+            }
+            if (x.result) break;
+        }
+        return out;
+    }
+
     const ORDERS = { move, attack, wait, end, feat, sortie, cover };
     function act(b, name, ...args) {
         const fn = ORDERS[name];
@@ -1853,7 +1896,7 @@
     }
 
     const api = {
-        start, tagOf, joins, act, reachable, fogged, rangeNow, skyOf, raidDue, wingOf, wingBlock, wingTargets, wingPreview, grounded, cutOff, wouldCut, cutRule, supplyMap, supplyRows, supplyFlood, supplyRoad, supplyShut, postsOf, aimOf, enterCost, targets, preview, hitParts, halts, menace, marching, dangers, reserveSector, behind,
+        start, tagOf, joins, act, reachable, fogged, rangeNow, skyOf, raidDue, wingOf, wingBlock, wingTargets, wingPreview, grounded, cutOff, wouldCut, cutRule, supplyMap, supplyRows, supplyFlood, supplyRoad, supplyShut, postsOf, postsAhead, aimOf, enterCost, targets, preview, hitParts, halts, menace, marching, dangers, reserveSector, behind,
         terrain, groundOf, tileAt, weatherOf, raidsOf, raidTurns, raidOn, kindOf, unitAt, byId, defenseOf, fordOpen, onRail, isPlayer, isEnemy, alone, preyOf,
         canMove, hugging, stuck, muted, giftsDue, raidUnits, raidDmg, shieldOf, featBlock, featTargets, featMod, featAimed, featPreview, featReach, featField, musterSpot, yields, lost, YIELD_RING, FEATS, ROLES, KINDS,
     };

@@ -766,6 +766,10 @@ a.cw-person:hover { color: var(--cw-chip-ink, #fff); text-decoration: none; tran
 .cw-post { pointer-events: none; }
 .cw-post-frame { fill: none; stroke: var(--text-primary); stroke-width: 2.5; stroke-dasharray: 6 3; }
 .cw-post .is-open .cw-post-frame { stroke: var(--cw-foe-accent); stroke-width: 3.5; stroke-dasharray: none; }
+/* An empty post the enemy reaches the turn after next: the alarm's colour, still dashed; and the road of the enemy that gets there (whole when it arrives at this turn's end). */
+.cw-post .is-near .cw-post-frame { stroke: var(--cw-foe-accent); stroke-width: 3.5; }
+.cw-post-road { fill: none; stroke: var(--cw-foe-accent); stroke-width: 3; stroke-dasharray: 7 5; stroke-linejoin: round; }
+.cw-post-road.is-soon { stroke-width: 4; stroke-dasharray: none; }
 /* Supply (battle.js): a side's sources as arrowheads on the board's edge; a unit cut off wears a band across its foot. */
 .cw-supply { pointer-events: none; }
 .cw-supply-mark { stroke: var(--text-primary); stroke-width: 1.2; stroke-linejoin: round; }

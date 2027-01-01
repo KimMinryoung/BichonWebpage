@@ -7,7 +7,7 @@
 
     const { txt, D, B, A, U, S, KEY, el, svg, signed, josa, CELL, planeGlyph, unitPicture, $, lessonAck, PHONE, fallAt, FALL_MS, BLOW_MS,
         stillMotion, AIR, airPeaks, announce, markTab, sideOf, holdOf, bubble } = ui;
-    Object.assign(ui, { keepVoiceInView, renderBattleVoice, flankSpot, rearOutline, unitCounter, statusMarks, badge, eventArrows, postOpen, postMark,
+    Object.assign(ui, { keepVoiceInView, renderBattleVoice, flankSpot, rearOutline, unitCounter, statusMarks, badge, eventArrows, postOpen, postNear, postMark,
         areaMarks, pocketMarks, lessonBox, supplyMarks, wreck, startReplay, skipReplay, replayOn });
 
     let lessonFor = null;           // battle: the board whose lesson (def.lesson) is being shown
@@ -346,27 +346,70 @@
 
     // The post the player must hold (def.protect): a dashed frame over
     // whatever stands there and its name at its foot, so a unit on it hides
-    // neither. Left empty with an enemy able to march in next turn, the
-    // frame turns to the alarm's blue.
+    // neither. Left empty with an enemy that marches in at the end of this
+    // turn, the frame turns to the alarm's blue; with one that gets there
+    // the turn after, it is framed in the same blue, still dashed. The road
+    // that enemy takes is drawn to the post, with the turn it arrives on.
+
+    // The empty posts the enemy reaches within two of its turns if no more
+    // orders are given (battle.js postsAhead plays them on a copy): asked
+    // again only after an order. Not during the enemy's turn played back
+    // (the units stand where the telling has them).
+    const aheadOf = new WeakMap();
+    function postsAhead(b) {
+        if (b.result || ui.battleEnded || ui.replay) return [];
+        const stamp = `${ui.s.log.length}:${b.turn}`;
+        const kept = aheadOf.get(b);
+        if (kept && kept.stamp === stamp) return kept.list;
+        const list = B.postsAhead(b, 2);
+        aheadOf.set(b, { stamp, list });
+        return list;
+    }
+
     // The post left empty with an enemy able to march in next turn.
     // (def.protect is one post or a list: battle.js postsOf.) Returns the
     // open post, or null.
     function postOpen(b) {
         if (b.result) return null;
+        const soon = postsAhead(b).find(a => a.turns === 1);
+        if (soon) return soon.post;
         const foes = b.units.filter(u => B.isEnemy(b, u) && u.hp > 0 && B.marching(b, u)).map(u => B.reachable(b, u));
         return B.postsOf(b.def).find(({ at: [r, c] }) => !B.unitAt(b, r, c) && foes.some(reach => reach.some(t => t.r === r && t.c === c))) || null;
+    }
+
+    // The empty post an enemy reaches the turn after next, and that enemy:
+    // there is still a turn to send a unit there. Null when a post is
+    // already open (postOpen's alarm stands alone).
+    function postNear(b) {
+        if (b.result || postOpen(b)) return null;
+        const a = postsAhead(b).find(x => x.turns === 2);
+        return a ? { post: a.post, by: B.byId(b, a.by) } : null;
     }
 
     function postMark(b) {
         const g = svg('g', { class: 'cw-post', 'aria-hidden': 'true' });
         const open = postOpen(b);
+        const ahead = postsAhead(b);
         for (const post of B.postsOf(b.def)) {
             const [r, c] = post.at;
-            const one = svg('g', { class: open === post ? 'is-open' : null });
+            const near = open !== post && ahead.some(a => a.post === post);
+            const one = svg('g', { class: open === post ? 'is-open' : near ? 'is-near' : null });
             one.append(svg('rect', { x: c * CELL + 1, y: r * CELL + 1, width: CELL - 2, height: CELL - 2, class: 'cw-post-frame' }));
             // Its name hangs below the frame, unless a unit there would wear it.
             if (!B.unitAt(b, r, c) && !B.unitAt(b, r + 1, c)) one.append(svg('text', { x: c * CELL + CELL / 2, y: (r + 1) * CELL + 4, 'text-anchor': 'middle', class: 'cw-post-name' }, post.name));
             g.append(one);
+        }
+        // The road of the enemy that gets there: from where it stands, by where its next turn leaves it.
+        for (const a of ahead) {
+            const pts = a.path.map(([r, c]) => center(r, c));
+            if (pts.length < 2) continue;
+            // (The head stops at the post's frame, not under the name.)
+            const [x1, y1] = pts[pts.length - 2], [x2, y2] = pts[pts.length - 1];
+            const len = Math.hypot(x2 - x1, y2 - y1) || 1, k = Math.min(1, (CELL / 2 - 4) / len);
+            pts[pts.length - 1] = [x2 - (x2 - x1) * k, y2 - (y2 - y1) * k];
+            g.append(svg('path', { d: 'M' + pts.map(p => `${p[0].toFixed(1)} ${p[1].toFixed(1)}`).join('L'), class: 'cw-post-road' + (a.turns === 1 ? ' is-soon' : ''), 'marker-end': 'url(#cwHead-white)' }));
+            const [pr, pc] = a.post.at;
+            g.append(badge((pc + 1) * CELL - 1, pr * CELL + 1, a.turns === 1 ? txt('postMark.1') : txt('postMark.2'), 'is-white'));
         }
         return g;
     }

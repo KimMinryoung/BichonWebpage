@@ -6,14 +6,25 @@
     'use strict';
 
     const { txt, B, U, KEY, el, svg, josa, CELL, star, planeGlyph, $, PHONE, fallAt, canBack, LUNGE_MS, stillMotion, AIR, markTab, act, sideOf,
-        keepVoiceInView, renderBattleVoice, meritsOf, meritList, foeName, fortOf, flankSpot, rearOutline, unitCounter, statusMarks, badge,
-        eventArrows, postOpen, postMark, areaMarks, pocketMarks, lessonBox, supplyMarks, corners, wreck, replayOn } = ui;
+        notice, keepVoiceInView, renderBattleVoice, meritsOf, meritList, foeName, fortOf, flankSpot, rearOutline, unitCounter, statusMarks, badge,
+        eventArrows, postOpen, postNear, postMark, areaMarks, pocketMarks, lessonBox, supplyMarks, corners, wreck, replayOn } = ui;
     Object.assign(ui, { renderBattle, cellPx, frameCells, frameReds, edgeMarks });
 
     let menaceAll = false;          // battle: every White unit's reach shown at once
     let tabBattle = null;           // the battle it was set in
     let airTimer = null;
 
+
+    // A unit marched off the post it stood on, leaving it empty: said at
+    // once, while the order can still be taken back (the owner, 2027-01-01:
+    // visitors' lost boards began with the garrison sent forward on turn 1,
+    // turns before any enemy could reach the post).
+    const postUnder = u => B.postsOf(ui.s.battle.def).find(p => p.at[0] === u.r && p.at[1] === u.c) || null;
+    function leftPost(post) {
+        const b = ui.s.battle;
+        if (!post || !b || b.result || B.unitAt(b, post.at[0], post.at[1])) return;
+        notice(txt('leftPost.1', josa(post.name, '을', '를'), josa(foeName(), '이', '가')));
+    }
 
     function renderBattle() {
         ui.featPeek = null; // the star's card goes with the board it stood on
@@ -178,8 +189,10 @@
                 press(m.r, m.c, txt('drawBattle.3', ghost.name, t.name, m.r + 1, m.c + 1), () => {
                     ui.featArmed = null;
                     if (!act('b:feat', unit.id)) return;
+                    const post = postUnder(unit);
                     const moved = act('b:move', unit.id, m.r, m.c);
                     ui.afterBattleAct(txt('drawBattle.4', unit.name, ghost.name) + (moved ? txt('drawBattle.5') + (ui.autoHalt(unit) ? txt('drawBattle.6') : '') : ''));
+                    if (moved) leftPost(post);
                 });
             }
             // A feat that covers ground (a bombardment's reach, a rally's, an ambush's): any tile of it uses the feat (2026-12-04, the owner).
@@ -191,7 +204,7 @@
         for (const m of moves) {
             const t = B.terrain(b, m.r, m.c);
             const hit = svg('rect', { x: m.c * CELL + 3, y: m.r * CELL + 3, width: CELL - 6, height: CELL - 6, class: 'cw-hit', tabindex: '0', role: 'button', 'aria-label': txt('hit.1', t.name, m.r + 1, m.c + 1) });
-            const go = () => { if (act('b:move', unit.id, m.r, m.c)) ui.afterBattleAct(txt('go.1', unit.name) + (ui.autoHalt(unit) ? txt('go.2') : '')); };
+            const go = () => { const post = postUnder(unit); if (act('b:move', unit.id, m.r, m.c)) { ui.afterBattleAct(txt('go.1', unit.name) + (ui.autoHalt(unit) ? txt('go.2') : '')); leftPost(post); } };
             hit.addEventListener('click', go);
             hit.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); go(); } });
             board.append(hit);
@@ -569,6 +582,10 @@
                         postOpen(b) ? el('p', { class: 'cw-post-alarm' },
                             el('span', { class: 'cw-wide-only' }, txt('drawBattle.32', josa(postOpen(b).name, '이', '가'), josa(foeName(), '이', '가'))),
                             el('span', { class: 'cw-narrow-only' }, txt('drawBattle.33', postOpen(b).name, josa(foeName(), '이', '가')))) : null,
+                        // An empty post an enemy reaches the turn after next: a turn is left to send a unit there.
+                        postNear(b) ? el('p', { class: 'cw-post-alarm is-near' },
+                            el('span', { class: 'cw-wide-only' }, txt('drawBattle.57', josa(postNear(b).post.name, '이', '가'), josa(postNear(b).by.name, '이', '가'))),
+                            el('span', { class: 'cw-narrow-only' }, txt('drawBattle.58', postNear(b).post.name, josa(postNear(b).by.name, '이', '가')))) : null,
                         // A phone keeps two rows that never wrap (war.css): the tabs with the toggles, then the orders.
                         el('div', { class: 'cw-act-views' },
                             ui.battleTabs(),
