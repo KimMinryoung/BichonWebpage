@@ -478,7 +478,7 @@
                 { by: 'don', who: who('pyotr-krasnov'), at: 'volga', text: tx('turns.tsaritsyn.voices.0.text') },
                 { who: who('trotsky'), at: 'moscow', text: tx('turns.tsaritsyn.voices.1.text'), src: [tx('turns.tsaritsyn.voices.1.src.0'), TRS('1931/stalin_school/10')] },
                 { by: 'komuch', at: 'east', text: tx('turns.tsaritsyn.voices.2.text') },
-                { by: 'kolchak', who: who('alexander-kolchak'), at: 'east', text: tx('turns.tsaritsyn.voices.3.text') },
+                { by: 'kolchak', who: who('alexander-kolchak'), at: 'east', text: tx('turns.tsaritsyn.voices.3.text'), src: [tx('turns.tsaritsyn.voices.3.src.0'), 'https://cyber-lenin.com' + D_('white-movement-declarations-orders-1917-1922') + '#kolchak-to-population-1918'] },
             ],
             threats: {
                 east: { pressure: 7, foes: ['komuch', 'kolchak'], text: tx('turns.tsaritsyn.threats.east.text'), who: who('alexander-kolchak') },
@@ -608,7 +608,7 @@
                 tx('turns.directive.brief.1'),
             ],
             voices: [
-                { by: 'denikin', who: who('anton-denikin'), at: 'south', text: tx('turns.directive.voices.0.text'), src: [tx('turns.directive.voices.0.src.0'), RU('Московская_директива')] },
+                { by: 'denikin', who: who('anton-denikin'), at: 'south', text: tx('turns.directive.voices.0.text'), src: [tx('turns.directive.voices.0.src.0'), 'https://cyber-lenin.com' + D_('white-movement-declarations-orders-1917-1922') + '#moscow-directive-1919'] },
                 { who: who('lenin'), at: 'moscow', text: tx('turns.directive.voices.1.text'), src: [tx('turns.directive.voices.1.src.0'), WS('Все_на_борьбу_с_Деникиным!_(Ленин)')] },
                 { by: 'yudenich', at: 'northwest', text: tx('turns.directive.voices.2.text') },
                 { by: 'kolchak', at: 'east', text: tx('turns.directive.voices.3.text') },
@@ -744,7 +744,7 @@
             ],
             voices: [
                 { who: who('semyon-budyonny'), at: 'south', text: tx('turns.counter.voices.0.text') },
-                { by: 'denikin', at: 'south', text: tx('turns.counter.voices.1.text') },
+                { by: 'denikin', who: who('anton-denikin'), at: 'south', text: tx('turns.counter.voices.1.text'), src: [tx('turns.counter.voices.1.src.0'), 'https://cyber-lenin.com' + D_('white-movement-declarations-orders-1917-1922') + '#denikin-nakaz-1919'] },
                 { by: 'north', at: 'north', text: tx('turns.counter.voices.2.text') },
             ],
             threats: {
@@ -832,7 +832,7 @@
             ],
             voices: [
                 { who: who('trotsky'), at: 'moscow', text: tx('turns.perekop.voices.0.text'), src: [tx('turns.perekop.voices.0.src.0'), TR(819)] },
-                { by: 'wrangel', who: who('pyotr-wrangel'), at: 'crimea', text: tx('turns.perekop.voices.1.text') },
+                { by: 'wrangel', who: who('pyotr-wrangel'), at: 'crimea', text: tx('turns.perekop.voices.1.text'), src: [tx('turns.perekop.voices.1.src.0'), 'https://cyber-lenin.com' + D_('white-movement-declarations-orders-1917-1922') + '#wrangel-evacuation-order-1920'] },
                 { who: who('frunze'), at: 'crimea', text: tx('turns.perekop.voices.2.text'), src: [tx('turns.perekop.voices.2.src.0'), 'https://aif.ru/society/history/molchanie-barona-pochemu-vrangel-vinovat-v-krasnom-terrore-v-krymu'] },
             ],
             threats: {
