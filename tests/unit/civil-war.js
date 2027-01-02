@@ -196,7 +196,9 @@ for (const t of D.turns) for (const th of Object.values(t.threats)) for (const f
     const off = by => { const s = until(G.start(), 'counter'); s.lines.south -= by; clear(s); return G.forecast(s).fronts.south; };
     assert.deepEqual(off(1).pressureParts.filter(p => p.startsWith('역사보다')), [], 'one city behind is a slip');
     assert.ok(off(2).pressureParts.includes('역사보다 밀린 전선 +2'), 'two behind, a different war');
-    assert.equal(off(3).pressure - off(0).pressure, 3);
+    // (Denikin's rear no longer splits behind a front that is losing: his rule's `by` comes back on top.)
+    assert.equal(off(3).pressure - off(0).pressure, 3 + D.commanders.denikinRear.trait.by);
+    assert.equal(off(1).pressure - off(0).pressure, D.commanders.denikinRear.trait.by, 'a front behind history meets a rear that holds');
 }
 
 // A thin southern front left empty loses Tula, and the war.

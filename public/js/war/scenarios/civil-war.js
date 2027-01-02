@@ -611,6 +611,7 @@
                 { by: 'denikin', who: who('anton-denikin'), at: 'south', text: tx('turns.directive.voices.0.text'), src: [tx('turns.directive.voices.0.src.0'), 'https://cyber-lenin.com' + D_('white-movement-declarations-orders-1917-1922') + '#moscow-directive-1919'] },
                 { who: who('lenin'), at: 'moscow', text: tx('turns.directive.voices.1.text'), src: [tx('turns.directive.voices.1.src.0'), WS('Все_на_борьбу_с_Деникиным!_(Ленин)')] },
                 { by: 'yudenich', at: 'northwest', text: tx('turns.directive.voices.2.text') },
+                { by: 'denikin', who: who('pyotr-wrangel'), at: 'volga', text: tx('turns.directive.voices.wrangel.text'), src: [tx('turns.directive.voices.wrangel.src.0'), WS('Записки._Книга_первая_(Врангель)/Глава_III')] },
                 { by: 'kolchak', at: 'east', text: tx('turns.directive.voices.3.text') },
             ],
             threats: {
@@ -746,9 +747,11 @@
                 { who: who('semyon-budyonny'), at: 'south', text: tx('turns.counter.voices.0.text') },
                 { by: 'denikin', who: who('anton-denikin'), at: 'south', text: tx('turns.counter.voices.1.text'), src: [tx('turns.counter.voices.1.src.0'), 'https://cyber-lenin.com' + D_('white-movement-declarations-orders-1917-1922') + '#denikin-nakaz-1919'] },
                 { by: 'north', at: 'north', text: tx('turns.counter.voices.2.text') },
+                { by: 'denikin', who: who('yakov-slashchov'), at: 'south', text: tx('turns.counter.voices.slashchov.text') },
             ],
             threats: {
-                south: { pressure: 13, foes: ['denikin'], traits: { denikin: { name: tx('turns.counter.threats.south.traits.denikin.name'), motion: 'march', when: { flag: 'mironov' }, by: -2, rule: tx('turns.counter.threats.south.traits.denikin.rule'), text: tx('turns.counter.threats.south.traits.denikin.text') } }, text: tx('turns.counter.threats.south.text') },
+                // (Denikin's rear splits this winter, leads: on history's way his rule takes 4 off, so the pressure is as much more than the 11 it comes to.)
+                south: { pressure: 15, foes: ['denikin'], text: tx('turns.counter.threats.south.text') },
                 volga: { pressure: 3, foes: ['denikin'], as: { denikin: tx('turns.counter.threats.volga.as.denikin') }, traits: { denikin: { name: tx('turns.counter.threats.volga.traits.denikin.name'), motion: 'march', when: { played: 'cavalry' }, by: -2, rule: tx('turns.counter.threats.volga.traits.denikin.rule'), text: tx('turns.counter.threats.volga.traits.denikin.text') } }, text: tx('turns.counter.threats.volga.text') },
                 northwest: { pressure: 3, foes: ['yudenich'], text: tx('turns.counter.threats.northwest.text') },
                 north: { pressure: 3, foes: ['north'], text: tx('turns.counter.threats.north.text') },
@@ -780,7 +783,8 @@
                 lead: tx('turns.poland.scene.lead'),
                 witness: { who: who('babel'), text: tx('turns.poland.scene.witness.text'), src: [tx('turns.poland.scene.witness.src.0'), D_('babel-cavalry-diary-1920') + '#entry-08'] },
             },
-            mobilize: 19, commissars: 3, army: [['conscripts', 15], ['latvian', 1], ['cavalry', 3]], phase: 5, battle: 'warsaw',
+            // (Three divisions more than the Polish war's: the Caucasus Front's, in the Kuban when Ulagay lands.)
+            mobilize: 22, commissars: 3, army: [['conscripts', 18], ['latvian', 1], ['cavalry', 3]], phase: 5, battle: 'warsaw',
             brief: [
                 tx('turns.poland.brief.0'),
                 tx('turns.poland.brief.1'),
@@ -788,6 +792,7 @@
             voices: [
                 { by: 'poland', who: who('jozef-pilsudski'), at: 'west', text: tx('turns.poland.voices.0.text') },
                 { by: 'wrangel', who: who('pyotr-wrangel'), at: 'crimea', text: tx('turns.poland.voices.1.text') },
+                { by: 'wrangel', who: who('sergei-ulagay'), at: 'south', text: tx('turns.poland.voices.ulagay.text') },
                 { who: who('trotsky'), at: 'west', text: tx('turns.poland.voices.2.text'), src: [tx('turns.poland.voices.2.src.0'), TR(798)] },
             ],
             threats: {
@@ -796,6 +801,9 @@
                 // The 1st Cavalry Army was on the South-Western Front this
                 // summer, so Crimea's pressure does not count its +4.
                 crimea: { pressure: 4, foes: ['wrangel'], text: tx('turns.poland.threats.crimea.text'), who: who('pyotr-wrangel') },
+                // Ulagay's landing in the Kuban, 14 August – 7 September 1920: Wrangel's last try at raising the
+                // Cossacks beyond Crimea. Divisions kept back meet it; a front stripped for Warsaw loses Yekaterinodar.
+                south: { pressure: 3, foes: ['wrangel'], as: { wrangel: tx('turns.poland.threats.south.as.wrangel') }, traits: { wrangel: { name: tx('turns.poland.threats.south.traits.wrangel.name'), motion: 'sail', when: { reserve: ['>=', 2] }, by: -2, rule: tx('turns.poland.threats.south.traits.wrangel.rule'), text: tx('turns.poland.threats.south.traits.wrangel.text') } }, text: tx('turns.poland.threats.south.text'), who: who('sergei-ulagay') },
             },
             cards: ['train', 'konarmia', 'requisition', 'relief', 'cheka', 'amnesty'],
             choice: {
@@ -1010,7 +1018,8 @@
             { id: 'w4', tag: tx('perekop.units.w4.tag'), side: 'white', name: tx('perekop.units.w4.name'), sub: tx('perekop.units.w4.sub'), kind: 'cav', at: [9, 6], hp: 13, atk: 6, def: 2, role: 'strike', person: who('ivan-barbovich'), gift: { id: 'barbovich', name: tx('perekop.units.w4.gift.name'), kind: 'pounce', rows: [5, 7], cols: [4, 9], plus: 3, who: who('ivan-barbovich'),
             text: tx('perekop.units.w4.gift.text'),
             history: tx('perekop.units.w4.gift.history') } },
-            { id: 'w5', tag: tx('perekop.units.w5.tag'), look: 'officer', side: 'white', name: tx('perekop.units.w5.name'), sub: tx('perekop.units.w5.sub'), kind: 'inf', at: [8, 2], hp: 13, atk: 4, def: 3, role: 'field', reach: 2 },
+            { id: 'w5', tag: tx('perekop.units.w5.tag'), look: 'officer', side: 'white', name: tx('perekop.units.w5.name'), sub: tx('perekop.units.w5.sub'), kind: 'inf', at: [8, 2], hp: 13, atk: 4, def: 3, role: 'field', reach: 2, person: who('anton-turkul'),
+                gift: { id: 'turkul', name: tx('perekop.units.w5.gift.name'), kind: 'unshaken', who: who('anton-turkul'), text: tx('perekop.units.w5.gift.text'), history: tx('perekop.units.w5.gift.history') } },
             { id: 'w6', tag: tx('perekop.units.w6.tag'), look: 'officer', side: 'white', name: tx('perekop.units.w6.name'), sub: tx('perekop.units.w6.sub'), kind: 'inf', at: [8, 5], hp: 12, atk: 4, def: 3, role: 'field', reach: 2 },
             { id: 'wc1', tag: tx('perekop.units.wc1.tag'), side: 'white', name: tx('perekop.units.wc1.name'), sub: tx('perekop.units.wc1.sub'), kind: 'inf', at: [7, 11], hp: 11, atk: 4, def: 3, role: 'field', line: 'chongar', reach: 1 },
             { id: 'wc2', tag: tx('perekop.units.wc2.tag'), side: 'white', name: tx('perekop.units.wc2.name'), sub: tx('perekop.units.wc2.sub'), kind: 'inf', at: [7, 12], hp: 11, atk: 3, def: 3, role: 'field', line: 'chongar', reach: 1 },
@@ -1889,6 +1898,9 @@
         'wladyslaw-sikorski': { side: 'national', cap: 'maciejowka', moustache: true, face: 'square', dress: 'epaulets', photo: { file: 'Sikorski prime minister.jpg', by: tx('portraits.wladyslaw-sikorski.photo.by'), licence: 'Public domain' } },
         'oka-gorodovikov': { side: 'red', cap: 'papakha', face: 'square', brows: 'heavy', moustache: 'great', dress: 'tunic', photo: { file: 'Oka Gorodovikov.jpg', by: tx('portraits.oka-gorodovikov.photo.by'), licence: 'Public domain' } },
         timoshenko: { side: 'red', cap: 'budenovka', face: 'long', dress: 'tunic', photo: { file: 'Semyon Timoshenko.jpg', by: tx('portraits.timoshenko.photo.by'), licence: 'CC BY 4.0' } },
+        'sergei-ulagay': { side: 'white', face: 'long', moustache: true, brows: 'heavy', dress: 'epaulets', photo: { file: 'Улагай.jpg', wiki: 'ru', by: tx('portraits.sergei-ulagay.photo.by'), licence: 'Public domain' } },
+        'anton-turkul': { side: 'white', cap: 'peaked', face: 'long', moustache: true, brows: 'heavy', dress: 'field', photo: { file: 'Туркул.jpg', by: tx('portraits.anton-turkul.photo.by'), licence: 'Public domain' } },
+        'yakov-slashchov': { side: 'white', cap: 'papakha', face: 'square', dress: 'cherkeska', photo: { file: 'Yakov Aleksandrovich Slashchov.jpg', by: tx('portraits.yakov-slashchov.photo.by'), licence: 'Public domain' } },
         'alexander-pavlov': { side: 'white', cap: 'peaked', face: 'long', moustache: true, beard: 'short', dress: 'epaulets', photo: { file: 'Polkovnik Pavlov A A.jpg', wiki: 'ru', by: tx('portraits.alexander-pavlov.photo.by'), licence: 'Public domain', v: 2 } },
     };
 
@@ -1943,6 +1955,8 @@
         'vladimir-kappel': tx('roles.vladimir-kappel'),
         'mikhail-hanzhin': tx('roles.mikhail-hanzhin'),
         'ivan-barbovich': tx('roles.ivan-barbovich'),
+        'sergei-ulagay': tx('roles.sergei-ulagay'),
+        'yakov-slashchov': tx('roles.yakov-slashchov'),
     };
 
     // Words a newcomer may not know, as they appear in the briefings and
@@ -2437,6 +2451,11 @@
         krasnov: { who: who('pyotr-krasnov'), faction: 'don', trait: { name: tx('commanders.krasnov.trait.name'), motion: 'charge', kind: 'wane', from: 'tsaritsyn', by: 1,
             rule: tx('commanders.krasnov.trait.rule'),
             text: tx('commanders.krasnov.trait.text') } },
+        // Denikin in the winter of 1919–20: the Kuban Rada put down by force in November (Kalabukhov hanged), the Kuban
+        // Cossacks leaving the front, the Don Cossacks unwilling to fight beyond the Don.
+        denikinRear: { who: who('anton-denikin'), faction: 'denikin', trait: { name: tx('commanders.denikinRear.trait.name'), motion: 'march', kind: 'rift', by: 2, also: { when: { flag: 'mironov' }, by: 2 },
+            rule: tx('commanders.denikinRear.trait.rule'),
+            text: tx('commanders.denikinRear.trait.text') } },
         kutepov: { who: who('alexander-kutepov'), faction: 'denikin', trait: { name: tx('commanders.kutepov.trait.name'), motion: 'charge', kind: 'reel',
             rule: tx('commanders.kutepov.trait.rule'),
             text: tx('commanders.kutepov.trait.text') } },
@@ -2461,7 +2480,7 @@
         czech: { east: 'kappel', volga: 'krasnov', north: 'poole' }, kazan: { east: 'kappel', volga: { lead: 'krasnov', pressure: 3 } },
         tsaritsyn: { east: 'kolchak', volga: { lead: 'krasnov', pressure: 6 } }, kolchak: { east: 'kolchak', volga: { lead: 'krasnov', pressure: 5 }, south: 'maimaevsky' },
         directive: { south: 'denikin', volga: 'wrangel', northwest: 'yudenich', east: { lead: 'gajda', pressure: 7 } },
-        orel: { south: 'kutepov', volga: 'wrangel', northwest: 'yudenich', west: 'pilsudski' }, counter: { north: 'miller', northwest: 'yudenich' },
+        orel: { south: 'kutepov', volga: 'wrangel', northwest: 'yudenich', west: 'pilsudski' }, counter: { north: 'miller', northwest: 'yudenich', south: 'denikinRear' },
         poland: { west: 'pilsudski', crimea: 'wrangel', southwest: { lead: 'petliura', pressure: 9 } }, perekop: { crimea: 'wrangel' },
     };
 
@@ -2589,7 +2608,7 @@
 
     const battles = { simbirsk, kazan, tsaritsyn, ufa, orel, warsaw, perekop, yegorlyk };
     const data = {
-        id: 'civil-war', title: tx('data.title'), saveVersion: 1, edition: 15, factions, troops, fronts, frontOrder, startLines, cards, turns, battles, epilogue,
+        id: 'civil-war', title: tx('data.title'), saveVersion: 1, edition: 16, factions, troops, fronts, frontOrder, startLines, cards, turns, battles, epilogue,
         map, ui, portraits, pictures, pictureDir: '/images/civil-war/', roles, glossary,
         commanders, leads, texts, economy, command, leaders, quality, mobilize, unrest, outcome, spoils, frontMoves, verdict, modifiers, extraThreats, scoring, rehearsal, promo,
     };

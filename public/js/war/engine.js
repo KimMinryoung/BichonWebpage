@@ -624,6 +624,14 @@
                     const by = Math.min(pressure, Math.max(0, since) * lead.trait.by);
                     if (by > 0) { pressure -= by; pressureParts.push(`${lead.trait.name} −${by}`); }
                 }
+                // An enemy whose rear splits (his commander's rule, rift): weaker by `by` while the front is not behind
+                // history's line, and by `also.by` under `also.when`.
+                if (lead && lead.trait.kind === 'rift') {
+                    const tr = lead.trait;
+                    const off = (s.lines[id] >= historyBefore(id, s.turn) ? tr.by : 0) + (tr.also && when(s, tr.also.when, { front: id }) ? tr.also.by : 0);
+                    const by = Math.min(pressure, off);
+                    if (by > 0) { pressure -= by; pressureParts.push(`${tr.name} −${by}`); }
+                }
                 // A calm on the front: this season and the next.
                 for (const cid of calmCards(s)) {
                     const calm = D.cards[cid].calm;
@@ -689,6 +697,7 @@
         //   weary    a strength `over` (0) or more above his pressure: the next pressure here less `by`
         //   wane     from season `from` on his pressure is `by` less, a season more each season (forecastWith)
         //   hollow   the cards sent here weigh half
+        //   rift     his pressure is `by` less while the front is not behind history's line, `also.by` less under `also.when` (forecastWith)
         function leadOf(s, threat) {
             const c = threat && threat.lead && !threat.unled && D.commanders ? D.commanders[threat.lead] : null;
             return c || null;
@@ -699,7 +708,7 @@
         function fxOf(s, id, threat) {
             const lead = leadOf(s, threat);
             const tr = lead && lead.trait;
-            if (!tr || !tr.kind || tr.kind === 'shift' || tr.kind === 'divert' || tr.kind === 'wane') return null;
+            if (!tr || !tr.kind || tr.kind === 'shift' || tr.kind === 'divert' || tr.kind === 'wane' || tr.kind === 'rift') return null;
             if (tr.when && !when(s, tr.when, { front: id })) return null;
             return Object.assign({ name: tr.name }, tr.kind === 'rout' ? { rout: tr.extra || 1 } : tr.kind === 'siege' ? { siege: true, food: tr.food || 0 }
                 : tr.kind === 'stubborn' ? { stubborn: true } : tr.kind === 'elastic' ? { elastic: true } : tr.kind === 'wedge' ? { wedge: tr.by }

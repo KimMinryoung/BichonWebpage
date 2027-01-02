@@ -1,5 +1,9 @@
 {
- "civil-war": [],
+ "civil-war": [
+  "turns.counter.threats.south.traits.denikin.name",
+  "turns.counter.threats.south.traits.denikin.rule",
+  "turns.counter.threats.south.traits.denikin.text"
+ ],
  "great-patriotic-war": [],
  "pages": [],
  "screen": []

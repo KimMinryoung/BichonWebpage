@@ -4,7 +4,7 @@
   "civil-war": {
    "scenario": "civil-war",
    "rules": 18,
-   "edition": 15,
+   "edition": 16,
    "results": {
     "simbirsk:-1:": {
      "battle": "simbirsk",
@@ -331,9 +331,9 @@
      "runs": 200,
      "turns": null
     },
-    "warsaw:3.2:train,konarmia": {
+    "warsaw:3.3:train,konarmia": {
      "battle": "warsaw",
-     "margin": 3.2,
+     "margin": 3.3,
      "history": true,
      "cards": [
       "train",
@@ -343,9 +343,9 @@
      "runs": 200,
      "turns": 5.9
     },
-    "warsaw:3.2:": {
+    "warsaw:3.3:": {
      "battle": "warsaw",
-     "margin": 3.2,
+     "margin": 3.3,
      "history": true,
      "cards": [],
      "wins": 0,
@@ -381,16 +381,16 @@
       "mironov",
       "train"
      ],
-     "wins": 10,
+     "wins": 11,
      "runs": 200,
-     "turns": 8.4
+     "turns": 8.1
     },
     "perekop:-1:": {
      "battle": "perekop",
      "margin": -1,
      "history": false,
      "cards": [],
-     "wins": 12,
+     "wins": 11,
      "runs": 200,
      "turns": 8.2
     },
@@ -402,18 +402,18 @@
       "mironov",
       "train"
      ],
-     "wins": 21,
+     "wins": 26,
      "runs": 200,
-     "turns": 8.3
+     "turns": 9
     },
     "perekop:0:": {
      "battle": "perekop",
      "margin": 0,
      "history": false,
      "cards": [],
-     "wins": 15,
+     "wins": 14,
      "runs": 200,
-     "turns": 8.9
+     "turns": 8.7
     },
     "perekop:3:mironov,train": {
      "battle": "perekop",
@@ -423,9 +423,9 @@
       "mironov",
       "train"
      ],
-     "wins": 51,
+     "wins": 55,
      "runs": 200,
-     "turns": 9.1
+     "turns": 9
     },
     "perekop:3:": {
      "battle": "perekop",
@@ -434,26 +434,26 @@
      "cards": [],
      "wins": 20,
      "runs": 200,
-     "turns": 8.3
+     "turns": 8.4
     },
-    "perekop:13.7:mironov,train": {
+    "perekop:12.1:mironov,train": {
      "battle": "perekop",
-     "margin": 13.7,
+     "margin": 12.1,
      "history": true,
      "cards": [
       "mironov",
       "train"
      ],
-     "wins": 57,
+     "wins": 56,
      "runs": 200,
-     "turns": 9.4
+     "turns": 9.6
     },
-    "perekop:13.7:": {
+    "perekop:12.1:": {
      "battle": "perekop",
-     "margin": 13.7,
+     "margin": 12.1,
      "history": true,
      "cards": [],
-     "wins": 36,
+     "wins": 35,
      "runs": 200,
      "turns": 9.4
     },
