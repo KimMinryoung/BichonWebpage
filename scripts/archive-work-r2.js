@@ -44,7 +44,12 @@ const TYPES = {
 
 function workFiles() {
     const out = execFileSync('git', ['ls-files', '--others', '-z', '--', ...DIRS], { cwd: ROOT, maxBuffer: 64 << 20 });
-    return out.toString('utf8').split('\0').filter(Boolean).filter(f => !SKIP.test(f)).sort();
+    // git also lists an untracked symlink. One that points at a file is read
+    // through; one that points at a folder cannot be read (EISDIR) and a
+    // broken one has nothing to read, so both are left out. The folder's own
+    // files are listed on their own when they sit under DIRS.
+    const readable = f => { try { return fs.statSync(path.join(ROOT, f)).isFile(); } catch { return false; } };
+    return out.toString('utf8').split('\0').filter(Boolean).filter(f => !SKIP.test(f)).filter(readable).sort();
 }
 
 // scripts/x -> commulingo-work/x, docs/x -> commulingo-work/docs/x,
