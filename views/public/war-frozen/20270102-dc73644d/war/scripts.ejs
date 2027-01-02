@@ -1,0 +1,39 @@
+<%# The war engine and a scenario, in load order. Locals: id (the scenario);
+    ui true for the play screen (the art and the screen itself); warGate
+    (the page's, services/war-frozen.js) for the version gate before them;
+    warText (res.locals, routes/redirects.js) names the scenario's and the
+    screen's words by their hash (services/war-text.js), warNamesVersion the
+    names of its people (services/war-people.js). %>
+<% if (locals.warGate) { %>
+  <script src="/js/war-gate.js?v=<%= assetVersion %>" data-gate="<%= JSON.stringify(warGate) %>"<% if (locals.devPreview) { %> data-dev="1"<% } %>></script>
+<% } %>
+  <script src="/js/war-frozen/20270102-dc73644d/words.js?v=<%= assetVersion %>"></script>
+  <script src="/js/war-frozen/20270102-dc73644d/text/<%= id %><%= locals.warEn ? '.en' : '' %>.js"></script>
+  <script src="/games/war-names/<%= id %>.js?v=<%= warNamesVersion(id) %>"></script>
+  <script src="/js/war-frozen/20270102-dc73644d/scenarios/<%= id %>.js?v=<%= assetVersion %>"></script>
+  <script src="/js/war-frozen/20270102-dc73644d/cond.js?v=<%= assetVersion %>"></script>
+  <script src="/js/war-frozen/20270102-dc73644d/battle.js?v=<%= assetVersion %>"></script>
+  <script src="/js/war-frozen/20270102-dc73644d/engine.js?v=<%= assetVersion %>"></script>
+<% if (locals.ui) { %>
+  <script src="/js/war-frozen/20270102-dc73644d/art.js?v=<%= assetVersion %>"></script>
+  <script src="/js/war-frozen/20270102-dc73644d/ui/dom.js?v=<%= assetVersion %>"></script>
+  <script src="/js/war-frozen/20270102-dc73644d/ui/glyphs.js?v=<%= assetVersion %>"></script>
+  <script src="/js/war-frozen/20270102-dc73644d/ui/ground.js?v=<%= assetVersion %>"></script>
+  <script src="/js/war-frozen/20270102-dc73644d/ui/air.js?v=<%= assetVersion %>"></script>
+  <script src="/js/war-frozen/20270102-dc73644d/ui/rail.js?v=<%= assetVersion %>"></script>
+  <script src="/js/war-frozen/20270102-dc73644d/ui/basemap.js?v=<%= assetVersion %>"></script>
+  <script src="/js/war-frozen/20270102-dc73644d/ui/report.js?v=<%= assetVersion %>"></script>
+  <script src="/js/war-frozen/20270102-dc73644d/ui/sound.js?v=<%= assetVersion %>"></script>
+  <script src="/js/war-frozen/20270102-dc73644d/text<%= locals.warEn ? '.en' : '' %>.js"></script>
+  <script src="/js/war-frozen/20270102-dc73644d/ui/game.js?v=<%= assetVersion %>"></script>
+  <%# The screen's parts, in this order (each takes from the ones before: war/ui/game.js 「What the screen's parts share」). %>
+  <script src="/js/war-frozen/20270102-dc73644d/ui/screen/map.js?v=<%= assetVersion %>"></script>
+  <script src="/js/war-frozen/20270102-dc73644d/ui/screen/fronts.js?v=<%= assetVersion %>"></script>
+  <script src="/js/war-frozen/20270102-dc73644d/ui/screen/cards.js?v=<%= assetVersion %>"></script>
+  <script src="/js/war-frozen/20270102-dc73644d/ui/screen/command.js?v=<%= assetVersion %>"></script>
+  <script src="/js/war-frozen/20270102-dc73644d/ui/screen/battle-marks.js?v=<%= assetVersion %>"></script>
+  <script src="/js/war-frozen/20270102-dc73644d/ui/screen/battle-board.js?v=<%= assetVersion %>"></script>
+  <script src="/js/war-frozen/20270102-dc73644d/ui/screen/battle-panels.js?v=<%= assetVersion %>"></script>
+  <script src="/js/war-frozen/20270102-dc73644d/ui/screen/battle-turn.js?v=<%= assetVersion %>"></script>
+  <script src="/js/war-frozen/20270102-dc73644d/ui/screen/outcome.js?v=<%= assetVersion %>"></script>
+<% } %>
