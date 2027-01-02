@@ -6,6 +6,7 @@
 // Only the JSON goes to stdout: the pool's own start-up lines are dropped.
 for (const method of ['log', 'info', 'debug']) console[method] = () => {};
 const { db } = require('./lib/bootstrap');
+const { noAutoLinkStrings } = require('../data/commulingo/doc-entry');
 
 const PIN_COLUMNS = [['person_links', 'personId', 'people'], ['term_links', 'termId', 'terms'], ['event_links', 'eventId', 'events']];
 const ENTRY_PINS = [['termLinks', 'termId', 'terms'], ['eventLinks', 'eventId', 'events']];
@@ -30,7 +31,7 @@ function pins(row, columns) {
     const docs = await db.query(`SELECT id, entry FROM commulingo_docs
         WHERE entry ? 'noAutoLink' OR entry ? 'termLinks' OR entry ? 'eventLinks' ORDER BY id`);
     for (const { id, entry } of docs.rows) {
-        const row = { path: `/commulingo/docs/${id}`, blocks: Array.isArray(entry.noAutoLink) ? entry.noAutoLink : [], pins: pins(entry, ENTRY_PINS) };
+        const row = { path: `/commulingo/docs/${id}`, blocks: noAutoLinkStrings(entry.noAutoLink), pins: pins(entry, ENTRY_PINS) };
         if (row.blocks.length || row.pins.length) rows.push(row);
     }
     process.stdout.write(JSON.stringify(rows) + '\n');
