@@ -221,6 +221,7 @@
 - `--suspects`에 `glued-tail`을 더했다: 한국어 용어·사건·문헌 링크 뒤에 조사도 파생 접미(~자·~원·~장·~론, ~하다·~되다)도 아닌 글자가 붙은 것(뉴레프트|리뷰, 프랑스 혁명|력). 규칙으로 막지 않고 후보로만 낸다. 틀린 것은 `term-phrase`·`event-phrase` 차단으로 넣는다.
 - 읽고 맞다고 본 항목은 `scripts/reviews/commulingo-link-suspects-reviewed.json`에 둔다(`notNames`: 이름이 아닌 앞 낱말, `preceded-by-name`·`glued-tail`: 「앞 낱말 표기 → 대상」 키). 목록에는 새 항목만 남고 첫 줄 `reviewed-hidden`이 가린 수를 센다. 틀린 것은 이 파일에 넣지 않고 차단 목록·쪽 예외로 고친다.
 - 2026-12-10 첫 검토: 차단 118건(영어 구절 61·한국어 구절 30·용어 복합어 20·사건 복합어 4·영어 `alias` 3: List·Lie·Kan)과 쪽 예외 4건(소련-폴란드 전쟁의 카메네프 → 세르게이 카메네프 등). 사양 `scripts/content/link-suspects-20261210/blocks.json`.
+- 2027-01-02 검토(162건, 12월 19일부터 일일 수집이 멈춰 쌓인 것): 차단 99건과 쪽 예외 2건. 영어 맨 성 `alias` 7(Green·Major·Rice·Grant·Sharif·Morris·Newton — 그 성으로 걸린 링크가 전부 또는 거의 전부 다른 것이었다: Major General 90건, Isaac Newton 15건), 다른 사람의 이름 + 성 `phrase` 영어 55·한국어 30, `term-phrase` 5(우랄군관구, 평화이행위원회 등), `event-phrase` 2(「6·7·9·11월」, 이란 이슬람 혁명수비대). 쪽 예외: 윤보선 쪽의 「Green」 → 마셜 그린 지정, 영국 성심리학회 쪽의 「Summers」 차단. 맞다고 본 61건(철자 변형 22, 이름이 아닌 앞 낱말 14, 붙은 꼬리 24, Markov II)은 확인 목록에 넣었다. 적용 뒤 해당 158쪽을 다시 수집해 의심 0건. 사양 `scripts/content/link-suspects-20270102/blocks.json`.
 - 남은 유형: 한국어에서 성 뒤에 사전에 없는 이름이 오는 일본 인명(「오카다 지사쿠」→ 오카다 게이스케). 영어와 달리 자동 후보가 없어 이번에는 영어판 대응 쪽에서 찾아 차단했다.
 
 ## 사건도 쪽마다 잇는다, 차단을 지정으로 (2026-12-10)
