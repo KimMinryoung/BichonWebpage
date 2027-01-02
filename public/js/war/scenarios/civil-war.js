@@ -654,7 +654,7 @@
                 links: [[nameOf('sergey-kamenev'), P('sergey-kamenev')], [nameOf('ioakim-vatsetis'), P('ioakim-vatsetis')]],
             },
             after: tx('turns.directive.after'),
-            links: [[tx('turns.directive.links.0.0'), T('moscow-directive')], [tx('turns.directive.links.1.0'), T('ufa-operation-1919')], [tx('turns.directive.links.2.0'), T('chelyabinsk-operation-1919')], [tx('turns.directive.links.3.0'), T('krasnaya-gorka-mutiny')], [nameOf('anton-denikin'), P('anton-denikin')], [nameOf('nikolai-yudenich'), P('nikolai-yudenich')]],
+            links: [[tx('turns.directive.links.0.0'), T('moscow-directive')], [tx('turns.directive.links.white.0'), T('special-council-denikin')], [tx('turns.directive.links.1.0'), T('ufa-operation-1919')], [tx('turns.directive.links.2.0'), T('chelyabinsk-operation-1919')], [tx('turns.directive.links.3.0'), T('krasnaya-gorka-mutiny')], [nameOf('anton-denikin'), P('anton-denikin')], [nameOf('nikolai-yudenich'), P('nikolai-yudenich')]],
         },
         {
             id: 'orel', date: tx('turns.orel.date'), end: [1919, 10], title: tx('turns.orel.title'),
@@ -770,7 +770,7 @@
                 links: [[tx('turns.counter.choice.links.0.0'), T('nep')], [tx('turns.counter.choice.links.1.0'), T('antonovshchina')]],
             },
             after: tx('turns.counter.after'),
-            links: [[tx('turns.counter.links.0.0'), T('kharkov-operation-1919')], [tx('turns.counter.links.1.0'), T('rostov-novocherkassk-operation-1920')], [tx('turns.counter.links.2.0'), T('kuban-novorossiysk-operation-1920')], [tx('turns.counter.links.3.0'), T('great-siberian-ice-march')], [tx('turns.counter.links.4.0'), T('novorossiysk-evacuation-1920')], [tx('turns.counter.links.5.0'), T('first-cavalry-army')], [tx('turns.counter.links.white.0'), E('white-south-1917-1920')], [nameOf('alexander-kolchak'), P('alexander-kolchak')]],
+            links: [[tx('turns.counter.links.0.0'), T('kharkov-operation-1919')], [tx('turns.counter.links.1.0'), T('rostov-novocherkassk-operation-1920')], [tx('turns.counter.links.2.0'), T('kuban-novorossiysk-operation-1920')], [tx('turns.counter.links.3.0'), T('great-siberian-ice-march')], [tx('turns.counter.links.4.0'), T('novorossiysk-evacuation-1920')], [tx('turns.counter.links.5.0'), T('first-cavalry-army')], [tx('turns.counter.links.white.0'), E('white-south-1917-1920')], [tx('turns.counter.links.white.1'), T('kuban-peoples-republic')], [nameOf('alexander-kolchak'), P('alexander-kolchak')]],
             battle: 'yegorlyk',
         },
         {
@@ -856,7 +856,7 @@
                 links: [[tx('turns.perekop.choice.links.0.0'), T('starobilsk-agreement')], [nameOf('semyon-karetnik'), P('semyon-karetnik')], [nameOf('nestor-makhno'), P('nestor-makhno')]],
             },
             after: tx('turns.perekop.after'),
-            links: [[tx('turns.perekop.links.0.0'), T('northern-taurida-operation-1920')], [tx('turns.perekop.links.1.0'), T('kakhovka-bridgehead')], [tx('turns.perekop.links.2.0'), T('perekop-chongar-operation')], [tx('turns.perekop.links.3.0'), T('crimean-evacuation-1920')], [tx('turns.perekop.links.4.0'), T('peace-of-riga-1921')], [tx('turns.perekop.links.white.0'), E('white-south-1917-1920')], [nameOf('frunze'), P('frunze')], [nameOf('pyotr-wrangel'), P('pyotr-wrangel')]],
+            links: [[tx('turns.perekop.links.0.0'), T('northern-taurida-operation-1920')], [tx('turns.perekop.links.1.0'), T('kakhovka-bridgehead')], [tx('turns.perekop.links.2.0'), T('perekop-chongar-operation')], [tx('turns.perekop.links.3.0'), T('crimean-evacuation-1920')], [tx('turns.perekop.links.4.0'), T('peace-of-riga-1921')], [tx('turns.perekop.links.white.0'), E('white-south-1917-1920')], [tx('turns.perekop.links.white.1'), T('wrangel-land-law-1920')], [nameOf('frunze'), P('frunze')], [nameOf('pyotr-wrangel'), P('pyotr-wrangel')]],
         },
     ];
 
