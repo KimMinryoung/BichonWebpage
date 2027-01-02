@@ -79,7 +79,10 @@ function extractLinks(page, html, fragment) {
         const title = decode((m[1].match(/\btitle="([^"]*)"/) || [])[1] || '');
         out.push({ page, kind: m[2], target, text: plain(m[3]), title, before, after });
     }
-    return out;
+    // Copied through JSON: a regex capture or a slice is a view that keeps
+    // the whole page's HTML in memory, and a crawl holds every link to the
+    // end, so it would hold every page it read (heap limit at ~2 GB).
+    return JSON.parse(JSON.stringify(out));
 }
 
 const pacing = { ratio: 0, minPause: 0 };
