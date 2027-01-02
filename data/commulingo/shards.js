@@ -90,6 +90,10 @@ function buildPayloads(bundle, version) {
             format: collection.format,
             category: collection.category,
             noAutoLink: collection.noAutoLink,
+            // The book page links its chapter summaries with the same pins the lessons get.
+            personLinks: collection.personLinks,
+            termLinks: collection.termLinks,
+            eventLinks: collection.eventLinks,
             conceptGraph: collection.conceptGraph,
             decisionTimeline: collection.decisionTimeline,
             factionGuide: collection.factionGuide,
