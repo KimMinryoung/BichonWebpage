@@ -419,7 +419,7 @@
                 links: [[tx('turns.czech.choice.links.0.0'), T('military-opposition')], [tx('turns.czech.choice.links.1.0'), T('political-commissar')]],
             },
             after: tx('turns.czech.after'),
-            links: [[tx('turns.czech.links.0.0'), T('czechoslovak-legion')], [tx('turns.czech.links.1.0'), T('komuch')], [tx('turns.czech.links.2.0'), T('ice-march-1918')], [tx('turns.czech.links.3.0'), T('allied-intervention-russia')], [tx('turns.czech.links.4.0'), E('civil-war')]],
+            links: [[tx('turns.czech.links.0.0'), T('czechoslovak-legion')], [tx('turns.czech.links.1.0'), T('komuch')], [tx('turns.czech.links.2.0'), T('ice-march-1918')], [tx('turns.czech.links.3.0'), T('allied-intervention-russia')], [tx('turns.czech.links.4.0'), E('civil-war')], [tx('turns.czech.links.5.0'), T('white-movement')], [tx('turns.czech.links.6.0'), T('kolchak-gold')]],
         },
         {
             id: 'kazan', date: tx('turns.kazan.date'), end: [1918, 9], title: tx('turns.kazan.title'),
@@ -770,7 +770,7 @@
                 links: [[tx('turns.counter.choice.links.0.0'), T('nep')], [tx('turns.counter.choice.links.1.0'), T('antonovshchina')]],
             },
             after: tx('turns.counter.after'),
-            links: [[tx('turns.counter.links.0.0'), T('kharkov-operation-1919')], [tx('turns.counter.links.1.0'), T('rostov-novocherkassk-operation-1920')], [tx('turns.counter.links.2.0'), T('kuban-novorossiysk-operation-1920')], [tx('turns.counter.links.3.0'), T('great-siberian-ice-march')], [tx('turns.counter.links.4.0'), T('novorossiysk-evacuation-1920')], [tx('turns.counter.links.5.0'), T('first-cavalry-army')], [nameOf('alexander-kolchak'), P('alexander-kolchak')]],
+            links: [[tx('turns.counter.links.0.0'), T('kharkov-operation-1919')], [tx('turns.counter.links.1.0'), T('rostov-novocherkassk-operation-1920')], [tx('turns.counter.links.2.0'), T('kuban-novorossiysk-operation-1920')], [tx('turns.counter.links.3.0'), T('great-siberian-ice-march')], [tx('turns.counter.links.4.0'), T('novorossiysk-evacuation-1920')], [tx('turns.counter.links.5.0'), T('first-cavalry-army')], [tx('turns.counter.links.white.0'), E('white-south-1917-1920')], [nameOf('alexander-kolchak'), P('alexander-kolchak')]],
             battle: 'yegorlyk',
         },
         {
@@ -856,7 +856,7 @@
                 links: [[tx('turns.perekop.choice.links.0.0'), T('starobilsk-agreement')], [nameOf('semyon-karetnik'), P('semyon-karetnik')], [nameOf('nestor-makhno'), P('nestor-makhno')]],
             },
             after: tx('turns.perekop.after'),
-            links: [[tx('turns.perekop.links.0.0'), T('northern-taurida-operation-1920')], [tx('turns.perekop.links.1.0'), T('kakhovka-bridgehead')], [tx('turns.perekop.links.2.0'), T('perekop-chongar-operation')], [tx('turns.perekop.links.3.0'), T('crimean-evacuation-1920')], [tx('turns.perekop.links.4.0'), T('peace-of-riga-1921')], [nameOf('frunze'), P('frunze')], [nameOf('pyotr-wrangel'), P('pyotr-wrangel')]],
+            links: [[tx('turns.perekop.links.0.0'), T('northern-taurida-operation-1920')], [tx('turns.perekop.links.1.0'), T('kakhovka-bridgehead')], [tx('turns.perekop.links.2.0'), T('perekop-chongar-operation')], [tx('turns.perekop.links.3.0'), T('crimean-evacuation-1920')], [tx('turns.perekop.links.4.0'), T('peace-of-riga-1921')], [tx('turns.perekop.links.white.0'), E('white-south-1917-1920')], [nameOf('frunze'), P('frunze')], [nameOf('pyotr-wrangel'), P('pyotr-wrangel')]],
         },
     ];
 
@@ -1050,7 +1050,9 @@
             { when: { stat: ['peasants', '>=', 40] }, text: tx('epilogue.texts.1.text') },
             { text: tx('epilogue.texts.2.text') },
         ],
-        links: [[tx('epilogue.links.0.0'), E('kronstadt-1921')], [tx('epilogue.links.1.0'), T('antonovshchina')], [tx('epilogue.links.2.0'), T('nep')]],
+        // The losing side's end, under whichever afterword shows.
+        also: tx('epilogue.also'),
+        links: [[tx('epilogue.links.0.0'), E('kronstadt-1921')], [tx('epilogue.links.1.0'), T('antonovshchina')], [tx('epilogue.links.2.0'), T('nep')], [tx('epilogue.links.3.0'), E('white-emigration-1920-1945')], [tx('epilogue.links.4.0'), T('gallipoli-encampment')], [tx('epilogue.links.5.0'), D_('crimea-red-terror-letters-1920')]],
     };
 
     // Simbirsk, 14–17 August 1918: Tukhachevsky's 1st Army

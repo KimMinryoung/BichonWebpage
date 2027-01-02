@@ -56,6 +56,7 @@
             if (D.epilogue.scene) items.push(el('div', { class: 'cw-scene cw-epilogue-scene' }, figure(D.epilogue.scene.picture, 'cw-scene-photo'), D.epilogue.scene.witness ? witness(D.epilogue.scene.witness, endGlossed) : null));
             items.push(el('div', { class: 'cw-history' }, el('p', { class: 'games-kicker' }, D.epilogue.title),
                 el('p', {}, ...glossed(D.epilogue.texts.find(x => G.when(ui.s, x.when)).text, endGlossed)),
+                D.epilogue.also ? el('p', {}, ...glossed(D.epilogue.also, endGlossed)) : null,
                 el('p', { class: 'cw-links' }, ...D.epilogue.links.map(link))));
         }
         // A war lost on the way offers its battle or its season again,
