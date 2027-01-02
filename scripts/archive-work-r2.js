@@ -34,6 +34,7 @@ const { createR2Client } = require('../services/r2');
 
 const DIRS = ['scripts/content', 'scripts/reviews', 'scripts/migrations/data', 'docs', 'sources-private'];
 const PREFIX = 'commulingo-work/';
+const CONCURRENCY = 8;
 const SKIP = /(^|\/)(__pycache__|node_modules)\/|\.(tmp|pyc|swp)$|(^|\/)\.DS_Store$/;
 const TYPES = {
     '.json': 'application/json', '.jsonl': 'application/x-ndjson', '.js': 'text/javascript',
@@ -84,22 +85,29 @@ async function main() {
         return;
     }
 
-    let uploaded = 0, unchanged = 0, bytes = 0;
-    for (const rel of workFiles()) {
-        const body = fs.readFileSync(path.join(ROOT, rel));
-        const md5 = crypto.createHash('md5').update(body).digest('hex');
-        const key = keyFor(rel);
-        const prev = remote.get(key);
-        if (prev && prev.etag === md5) { unchanged++; continue; }
-        const note = prev ? `changed, previous kept as ${PREFIX}.history/…${prev.etag.slice(0, 8)}` : 'new';
-        console.log(`${dryRun ? 'would upload' : 'upload'} ${key} (${body.length} bytes, ${note})`);
-        if (!dryRun) {
-            if (prev) await r2.copy(key, `${PREFIX}.history/${key.slice(PREFIX.length)}.${prev.etag.slice(0, 8)}`);
-            await r2.put(key, body, TYPES[path.extname(rel)] || 'application/octet-stream');
+    // Several uploads at a time: one at a time managed about 290 files a
+    // minute, so a large batch of new work outran the unit's 15 minutes.
+    const files = workFiles();
+    let uploaded = 0, unchanged = 0, bytes = 0, next = 0;
+    async function worker() {
+        while (next < files.length) {
+            const rel = files[next++];
+            const body = fs.readFileSync(path.join(ROOT, rel));
+            const md5 = crypto.createHash('md5').update(body).digest('hex');
+            const key = keyFor(rel);
+            const prev = remote.get(key);
+            if (prev && prev.etag === md5) { unchanged++; continue; }
+            const note = prev ? `changed, previous kept as ${PREFIX}.history/…${prev.etag.slice(0, 8)}` : 'new';
+            console.log(`${dryRun ? 'would upload' : 'upload'} ${key} (${body.length} bytes, ${note})`);
+            if (!dryRun) {
+                if (prev) await r2.copy(key, `${PREFIX}.history/${key.slice(PREFIX.length)}.${prev.etag.slice(0, 8)}`);
+                await r2.put(key, body, TYPES[path.extname(rel)] || 'application/octet-stream');
+            }
+            uploaded++;
+            bytes += body.length;
         }
-        uploaded++;
-        bytes += body.length;
     }
+    await Promise.all(Array.from({ length: CONCURRENCY }, worker));
     console.log(`${dryRun ? 'would upload' : 'uploaded'} ${uploaded} file(s), ${bytes} bytes; ${unchanged} unchanged (bucket ${r2.bucket})`);
 }
 
