@@ -40,7 +40,10 @@
 `ops/systemd/commulingo-link-audit.{service,timer}`를 grass 사용자 서비스로 설치하면
 매일 UTC 04:20 이후 10분 이내에 실행한다. `scripts/audit-commulingo-links-daily`가
 검사에 성공한 JSON만 `temp_dev/commulingo-link-audit.json`에 원자적으로 교체한다.
-메일·메신저 알림이나 자동 승인은 하지 않는다.
+메일·메신저 알림이나 자동 승인은 하지 않는다. 대신 Claude Code 세션을 시작할 때
+`scripts/claude-hooks/link-audit-summary.js`(`.claude/settings.json`의 SessionStart 훅)가
+`temp_dev/commulingo-link-audit-summary.txt`의 합계 줄을 보여 준다. 요약이 없거나 36시간보다
+오래됐으면 마지막 실행이 끝나지 않았다고 알린다.
 
 ### 의미 검토 저장과 반복 감사
 

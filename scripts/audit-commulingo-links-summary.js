@@ -97,7 +97,8 @@ if (deadText) {
 const workFile = path.join(root, 'commulingo-work-links.txt');
 const workText = read(workFile);
 if (workText) {
-    const m = workText.split('\n')[0].match(/(\d+) checked, (\d+) gone, (\d+) unsure/) || [];
+    // Anywhere in the text: a log line (the DB pool's) can come before the totals.
+    const m = workText.match(/(\d+) checked, (\d+) gone, (\d+) unsure/) || [];
     lines.push(`작품 링크·그림      ${m[1] || '?'}  (끊김 ${m[2] || '?'}, 판단 못 함 ${m[3] || '?'})`);
     const gone = detail(workText).filter(l => l.startsWith('gone'));
     if (gone.length) finding(`끊긴 작품 링크 ${gone.length}`, gone, workFile);
